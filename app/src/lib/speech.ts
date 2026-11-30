@@ -101,7 +101,7 @@ export function listen(opts: {
   const started = Date.now()
   let committed: Segment[] = []        // phrases from finished sessions
   let session: Segment[] = []         // phrases of the running session, by result index (best + n-best)
-  let lastWords = 0, finished = false, userStop = false, fails = 0
+  let lastWords = 0, finished = false, userStop = false, fails = 0, lastChecked = '', lastComplete = false
   let rec: Rec | null = null
   const stab = makeStabiliser()
   let timer: ReturnType<typeof setInterval> | undefined
@@ -150,7 +150,9 @@ export function listen(opts: {
   }
   timer = setInterval(() => {
     const now = Date.now(), t = text()
-    const need = opts.isComplete?.(t) ? Math.min(silenceFor(t, silence), 1000) : silenceFor(t, silence)
+    // evaluate "is the order complete?" only when the words changed (parsing on every tick made slow phones hang)
+    if (t !== lastChecked) { lastChecked = t; lastComplete = !!t && !!opts.isComplete?.(t) }
+    const need = lastComplete ? Math.min(silenceFor(t, silence), 1000) : silenceFor(t, silence)
     if (t && now - lastWords > need) { userStop = true; finish() }   // spoke, then paused (longer if the sentence sounds unfinished)
     else if (!t && now - started > 9000) finish('no-speech')                          // nothing heard
     else if (now - started > 40000) finish()                                           // safety cap

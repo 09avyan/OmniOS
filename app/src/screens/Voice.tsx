@@ -47,6 +47,7 @@ export function Voice() {
   const [typed, setTyped] = useState('')
   const [shop, setShop] = useState<Shop | null>(null)
   const shopRef = useRef<Shop | null>(null); shopRef.current = shop
+  const liveCache = useRef<{ w: string; p: ReturnType<typeof parse> } | null>(null)   // one parse per distinct live text (the mic screen re-renders often)
   const [draft, setDraft] = useState<Draft | null>(null)
   const [saved, setSaved] = useState<Saved | null>(null)
   const [appendMode, setAppendMode] = useState(false)
@@ -162,7 +163,7 @@ export function Voice() {
   // ---------- LISTEN ----------
   if (stage === 'listen') {
     const msg = err === 'denied' ? t('micDenied') : err === 'unsupported' ? t('noMicSupport') : err === 'network' ? t('offline') : err ? t('noSpeech') : null
-    const live = listening && shop && words ? parse(words, shop.index, shop.customers.map((c) => c.name)) : null
+    const live = listening && shop && words ? (liveCache.current?.w === words ? liveCache.current.p : (liveCache.current = { w: words, p: parse(words, shop.index, shop.customers.map((c) => c.name)) }).p) : null
     return (
       <div className="app">
         <main className="screen v2 has-flow">

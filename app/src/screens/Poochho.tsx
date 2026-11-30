@@ -6,6 +6,8 @@ import { speakOn, speakRate } from '../lib/prefs'
 import { EXAMPLES, parse, plan, type Parsed } from '../lib/assistant'
 import { HomeBtn, LoadError, Tap, TopBar } from '../components/ui'
 import { Icon } from '../components/Icon'
+import { loadShop } from '../lib/shop'
+import { matchName } from '../voice/match'
 
 type Row = { a: string; b?: string; ud?: boolean }
 type Answer = { big?: string; sub?: string; rows?: Row[]; empty?: string }
@@ -89,6 +91,13 @@ export function format(p: Parsed, d: any, L: (hi: string, hl: string, en: string
       if (!l.length) return none('कोई बिल नहीं मिला', 'Koi bill nahi mila', 'No bill found')
       return { rows: l.map((x) => ({ a: `${when(x.at)} · ${x.customer ?? 'Walk-in'}`, b: rupees(num(x.total)), ud: x.pay === 'udhaar' })) }
     }
+    case 'item_sales': {
+      const rows = ((d as J).rows ?? []) as J[]
+      if (!rows.length) return none('इस दौरान यह नहीं बिका', 'Is dauran yeh nahi bika', 'None sold in this period')
+      const units = new Set(rows.map((r) => r.unit))
+      const q = rows.reduce((a, r) => a + num(r.qty), 0)
+      return { big: units.size === 1 ? qty(q, rows[0].unit) : rupees(rows.reduce((a, r) => a + num(r.amount), 0)), sub: `${rupees(rows.reduce((a, r) => a + num(r.amount), 0))} · ${rows.reduce((a, r) => a + num(r.bills), 0)} bills`, rows: rows.map((r) => ({ a: r.name, b: `${qty(r.qty, r.unit)} · ${rupees(num(r.amount))}` })) }
+    }
     case 'online_orders': {
       const s = ((d as J).by_status ?? {}) as J, n = Object.values(s).reduce<number>((a, v) => a + num(v), 0)
       if (!n) return none('इस हफ़्ते कोई ऑनलाइन ऑर्डर नहीं', 'Is hafte koi online order nahi', 'No online orders this week')
@@ -118,6 +127,14 @@ export function Poochho() {
     if (!p) { setMiss(true); return }
     setBusy(true)
     const { fn, args } = plan(p)
+    if (p.intent === 'item_sales') {
+      // the spoken word ("chini") -> this shop's real item names, through the same matcher the billing screen uses
+      try {
+        const shop = await loadShop()
+        const names = matchName(p.name ?? '', shop.index, 3).filter((c) => c.score >= 0.6).flatMap((c) => [(c.item as { shop?: { name?: string } }).shop?.name, c.item.hinglish, c.item.en].filter(Boolean) as string[])
+        if (names.length) (args as { p_names: string[] }).p_names = [...new Set(names)]
+      } catch { /* keep the spoken word */ }
+    }
     const { data, error } = await supabase.rpc(fn, args)
     setBusy(false)
     if (error) { setFail(true); return }
@@ -151,10 +168,12 @@ export function Poochho() {
       {busy && <div className="vsk" style={{ height: 120, marginTop: 16 }} />}
       {fail && <LoadError onRetry={() => ask(heard)} />}
       {ans && !busy && (
-        <div className="vc vstack" style={{ marginTop: 16 }} aria-live="polite">
+        <div className="vc" style={{ marginTop: 16, padding: 0, overflow: 'hidden' }} aria-live="polite">
+          <div style={{ padding: '16px 16px 8px' }}>
           {ans.empty && <p style={{ font: '700 20px/28px var(--font)' }}>{ans.empty}</p>}
           {ans.big && <div className="vbig">{ans.big}</div>}
           {ans.sub && <p className="vlab">{ans.sub}</p>}
+          </div>
           {ans.rows?.map((r, i) => <div className="vrow" key={i}><span className="t"><b>{r.a}</b></span>{r.b && <span className={`a ${r.ud ? 'ud' : ''}`}>{r.b}</span>}</div>)}
         </div>
       )}
@@ -164,10 +183,10 @@ export function Poochho() {
           {EXAMPLES.slice(0, 6).map((e) => <Tap key={e} className="vrow" onClick={() => ask(e)}><span className="t"><b>{e}</b></span></Tap>)}
         </div>
       )}
-      <div className="vfoot">
+      <div className="vfoot"><div className="vgrid2">
         <Tap className={`btn vo ${live ? 'on' : ''}`} onClick={mic}><Icon name="mic" size={24} />{live ? L('सुन रहा हूँ…', 'Sun raha hoon…', 'Listening…') : t('poochho')}</Tap>
-        {ans && <HomeBtn />}
-      </div>
+        <HomeBtn />
+      </div></div>
     </main>
   )
 }

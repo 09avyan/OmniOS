@@ -4,7 +4,7 @@ import { devToLatin } from '../voice/normalize'
 export type Intent =
   | 'sales' | 'top_items' | 'slow_items' | 'low_stock' | 'item_stock' | 'customer_balance' | 'top_debtors' | 'customer_history'
   | 'supplier_due' | 'last_price' | 'cash_expected' | 'bill_count' | 'busiest_hour' | 'udhaar_collected' | 'profit'
-  | 'bill_search' | 'online_orders'
+  | 'bill_search' | 'online_orders' | 'item_sales'
 
 export type Range = { from: string; to: string; label: 'today' | 'yesterday' | 'week' | 'lastweek' | 'month' | 'lastmonth' | 'day' }
 export type Parsed = { intent: Intent; range: Range; name?: string; days?: number }
@@ -44,7 +44,8 @@ export function rangeOf(q: string, now = new Date()): Range {
 const STOP = new Set(('ka ki ke ko se me mein pe par hai hain tha the kitna kitni kitne kya kab kaun kaise kisko kisse aaj kal parso is iss us ye wo yeh woh '
   + 'batao bata do dikhao dikha de dena dedo mujhe mera meri mere hamara total sab sabse zyada jyada kam bacha bachi bache baki baaki bakaya '
   + 'the a an of for to in on my me how much many what is are was show tell give udhaar udhar udhari khata khate hisaab hisab balance history '
-  + 'stock maal item items bill bills price rate bhav bhaav last latest hafte week mahine month pichle is hafta mahina ji bhai').split(' '))
+  + 'stock maal item items bill bills price rate bhav bhaav last latest hafte week mahine month pichle is hafta mahina ji bhai '
+  + 'bika biki bike bik gaye gayi gaya becha bechi sold sale sales bikri kul aj kl').split(' '))
 
 const SALUTE = new Set(['ji', 'bhai', 'bhaiya', 'sahab', 'sahib', 'madam', 'mam', 'aunty', 'uncle', 'didi'])
 
@@ -57,6 +58,7 @@ function entity(q: string): string | undefined {
 type Rule = { intent: Intent; re: RegExp; w: number }
 // Higher weight wins; the first match of equal weight wins. Order = priority.
 const RULES: Rule[] = [
+  { intent: 'item_sales', re: /\b(kitna|kitni|kitne|how much|how many)\b.*\b(bika|biki|bike|bik|becha|sold|sale)\b|\b(bika|biki|bike|bikri|becha|sold)\b.*\b(kitna|kitni|kitne)\b/, w: 9 },
   { intent: 'profit', re: /\b(profit|munafa|munaafa|nafa|naafa|labh|margin)\b/, w: 9 },
   { intent: 'busiest_hour', re: /\b(bheed|bhid|busy|rush|peak)\b|kab\b.*\b(zyada|jyada|sabse)\b.*\b(grahak|customer|bill|bikri|log)\b|\bkis (time|waqt|samay)\b.*\b(zyada|jyada)\b/, w: 9 },
   { intent: 'cash_expected', re: /\b(galla|gulla|gallay)\b|\bcash\b.*\b(hona|kitna|expected|chahiye|count|milana)\b|\bcash in hand\b/, w: 9 },
@@ -86,6 +88,7 @@ export function parse(text: string, now = new Date()): Parsed | null {
   const range = rangeOf(q, now)
   const name = entity(q)
   // "<name> ka udhaar" vs "sabka udhaar": no name left -> everyone
+  if (intent === 'item_sales' && !name) intent = 'sales'
   if (intent === 'customer_balance' && !name) intent = 'top_debtors'
   if (intent === 'customer_history' && !name) return { intent: 'top_debtors', range }
   if ((intent === 'item_stock' || intent === 'last_price' || intent === 'bill_search') && !name) return null
@@ -116,10 +119,11 @@ export function plan(p: Parsed): { fn: string; args: Record<string, unknown> } {
     case 'profit': return { fn: 'ask_profit_estimate', args: dates }
     case 'bill_search': return { fn: 'ask_bill_search', args: { p_text: p.name ?? '', p_limit: 8 } }
     case 'online_orders': return { fn: 'ask_online_orders', args: {} }
+    case 'item_sales': return { fn: 'ask_item_sales', args: { p_names: [p.name ?? ''], ...dates } }   // the screen swaps in the shop's real item names
   }
 }
 
 export const EXAMPLES = [
-  'Aaj kitna bika?', 'Sharma ji ka udhaar?', 'Kya kya khatam ho raha hai?', 'Cheeni kitni bachi?',
+  'Aaj kitna bika?', 'Aaj kitni cheeni biki?', 'Sharma ji ka udhaar?', 'Kya kya khatam ho raha hai?', 'Cheeni kitni bachi?',
   'Sabse zyada kya bika is hafte?', 'Galla mein kitna hona chahiye?', 'Kis kis ka udhaar baaki hai?', 'Maggi ka last rate?',
 ]

@@ -7,6 +7,9 @@ const q = (s: string) => parse(s, NOW)
 describe('assistant parse', () => {
   const cases: [string, string, string?][] = [
     ['Aaj kitna bika?', 'sales'],
+    ['aaj kitni chini biki', 'item_sales', 'chini'],
+    ['is hafte kitna atta bika', 'item_sales', 'atta'],
+    ['maggi kitne bik gaye kal', 'item_sales', 'maggi'],
     ['kal ki bikri', 'sales'],
     ['is mahine ka total', 'sales'],
     ['Sharma ji ka udhaar kitna hai', 'customer_balance', 'sharma'],
