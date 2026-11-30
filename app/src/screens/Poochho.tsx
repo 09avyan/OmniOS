@@ -10,7 +10,7 @@ import { loadShop } from '../lib/shop'
 import { matchName } from '../voice/match'
 
 type Row = { a: string; b?: string; ud?: boolean }
-type Answer = { big?: string; sub?: string; rows?: Row[]; empty?: string }
+type Answer = { period?: string; big?: string; sub?: string; rows?: Row[]; empty?: string }
 type J = Record<string, any>
 
 const num = (x: unknown) => Number(x ?? 0)
@@ -139,6 +139,7 @@ export function Poochho() {
     setBusy(false)
     if (error) { setFail(true); return }
     const a = format(p, data, L)
+    if (['sales', 'top_items', 'item_sales', 'bill_count', 'udhaar_collected', 'busiest_hour'].includes(p.intent)) { const f = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); a.period = p.range.from === p.range.to ? f(p.range.from) : `${f(p.range.from)} – ${f(p.range.to)}` }
     setAns(a)
     const say = a.empty ?? [a.big, a.sub].filter(Boolean).join(', ') ?? ''
     if (say && speakOn()) speak(say, lang, speakRate())
@@ -170,6 +171,7 @@ export function Poochho() {
       {ans && !busy && (
         <div className="vc" style={{ marginTop: 16, padding: 0, overflow: 'hidden' }} aria-live="polite">
           <div style={{ padding: '16px 16px 8px' }}>
+          {ans.period && <p className="vlab" style={{ marginBottom: 4 }}>{ans.period}</p>}
           {ans.empty && <p style={{ font: '700 20px/28px var(--font)' }}>{ans.empty}</p>}
           {ans.big && <div className="vbig">{ans.big}</div>}
           {ans.sub && <p className="vlab">{ans.sub}</p>}

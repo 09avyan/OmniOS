@@ -141,8 +141,10 @@ export function Voice() {
     let p = parse(text, s.index, s.customers.map((c) => c.name))
     // opened from the Maal tab: whatever is said is stock coming in
     if (new URLSearchParams(location.search).get('stock') && (p.intent === 'bill' || p.intent === 'unknown') && p.items.length) p = { ...p, intent: 'stock_in', customer: null, customerSure: true }
-    // a question ("aaj kitna bika", "Sharma ji ka udhaar") has no quantities: hand it to Poochho, the rules-based answerer
-    if (!new URLSearchParams(location.search).get('stock') && (p.intent === 'bill' || p.intent === 'unknown' || p.intent === 'query') && p.items.every((i) => i.qty == null && i.rupees == null) && parseQuestion(text)) {
+    // a question ("aaj kitna bika", "aakhri tees dino me kitna bika", "Sharma ji ka udhaar") goes to Poochho, the rules-based answerer.
+    // A question word + a question the rules know = a question, even if a number in it ("tees dino") looks like a quantity.
+    const askWord = /\b(kitna|kitni|kitne|kya|kaun|kab|kis|how|what|which|when)\b|क्या|कितन|कौन|कब/i.test(text)
+    if (!new URLSearchParams(location.search).get('stock') && (p.intent === 'bill' || p.intent === 'unknown' || p.intent === 'query') && (askWord || p.items.every((i) => i.qty == null && i.rupees == null)) && parseQuestion(text)) {
       navigate('/poochho?q=' + encodeURIComponent(text), true); return
     }
     if (needsAi(p)) {
@@ -692,7 +694,10 @@ function SavedView({ saved, onUndo }: { saved: Saved; onUndo: () => void }) {
         {saved.kind === 'bill' && !saved.queued && <a className="btn wa tap" style={{ textDecoration: 'none' }} href={wa} target="_blank" rel="noreferrer"><Icon name="send" size={22} />{t('waSend')}</a>}
         <div className="vgrid2">
           <HomeBtn />
-          <Tap className="btn outline s" onClick={() => navigate('/bolo?new=' + Date.now(), true)}><Icon name="plus" size={22} />{t('newBill')}</Tap>
+          {/* the second button depends on what was just saved (a new bill is one tap away on the Bolo bar anyway) */}
+          {saved.kind === 'bill' ? <Tap className="btn outline s" onClick={() => navigate(saved.billId ? '/bill/' + saved.billId : '/bill', true)}><Icon name="receipt" size={22} />{lang === 'en' ? 'See bill' : lang === 'hi' ? 'बिल देखें' : 'Bill dekho'}</Tap>
+            : saved.kind === 'stock' ? <Tap className="btn outline s" onClick={() => navigate('/maal', true)}><Icon name="box" size={22} />{t('tabMaal')}</Tap>
+            : <Tap className="btn outline s" onClick={() => navigate('/udhaar', true)}><Icon name="book" size={22} />{t('tabUdhaar')}</Tap>}
         </div>
       </div>
     </div>

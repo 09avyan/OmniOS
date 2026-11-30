@@ -52,3 +52,15 @@ export function Load<T>({ s, rows = 4, children }: { s: { data: T | null; err: s
 }
 
 export type Act = (fn: () => Promise<unknown>, done: string) => Promise<void>
+
+export const num = (v: unknown) => Number(v) || 0
+export const fullTime = (s?: string | null) => s ? new Date(s).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' }) : ''
+// CSV cell: quotes escaped; cells starting with = + - @ get a leading quote so spreadsheets never run them as formulas.
+export function csvCell(v: unknown) {
+  let s = v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v)
+  if (/^[=+\-@\t\r]/.test(s) && isNaN(Number(s))) s = "'" + s
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+}
+export function saveFile(name: string, text: string, type = 'text/csv') {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); URL.revokeObjectURL(a.href)
+}

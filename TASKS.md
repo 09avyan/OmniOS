@@ -13,6 +13,7 @@
 ✅ Backend 0001–0020 live (bags, lockout, idempotent bills, assistant RPCs, admin reports/analytics, device_key, receipt items) · ✅ v2 look + logo A on merchant, customer and admin (dark mode) · ✅ Poochho (rules, no Gemini) · ✅ own-brand bags shop + admin margins · ✅ Universe 5,750 · ✅ voice: corrections replace rejected line, fewer questions, faster end-of-speech · ✅ iOS 15 fix · ✅ All receipts, 14-section T&C, Settings wrong-PIN alert, speak-answers switch, Ghar after receipt.
 
 ### REMAINING (priority order — details in docs/HANDOFF.md)
+0. ⏳ **OFFLINE FALLBACK (owner ask, 30 Nov):** the app must still be usable with no/poor internet: open instantly from cache (service worker + app shell), keep billing working fully offline (bill queue exists; add offline shop data snapshot + offline customer/item lookup + offline voice parse, which is already on-phone), show last-known Home/Bills/Udhaar/Maal (screen cache exists via `lib/swr.ts`), queue returns/payments/stock-in the same way as bills (idempotent keys), clear "Offline — will sync" banner + sync status, retry with backoff, conflict rules (server wins for stock, bills never lost), and a test plan (airplane mode, flaky 2G).
 1. ⏳ Real-phone test of voice billing, bag order → admin, iPhone 6s; read `usage_events` kind `voice_save` for real failures.
 2. ✅ Returns by voice ("wapas …") built 30 Nov: /wapas screen, `return_items` (0022), voice routing, "Saaman wapas" on bill detail — real-phone test pending.
 3. ⏳ Move old styles (`df7-pages.css`, NumberSheet) to v2; then delete df7-pages.css.

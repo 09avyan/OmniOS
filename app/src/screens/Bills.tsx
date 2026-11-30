@@ -74,7 +74,7 @@ export function Bills() {
             </div>
             <div className="vc">
               {bills.map((b) => {
-                const back = b.bill_lines.reduce((a, l) => a + Number(l.returned_qty ?? 0), 0) > 0
+                const back = b.status === 'saved' && b.bill_lines.reduce((a, l) => a + Number(l.returned_qty ?? 0), 0) > 0
                 return (
                   <Tap key={b.id} className="vrow" style={b.status === 'saved' ? undefined : { opacity: .55 }} onClick={() => navigate('/bill/' + b.id)}>
                     <span className="vav">{b.customers?.name ? initials(b.customers.name) : '—'}</span>

@@ -8,6 +8,9 @@ describe('assistant parse', () => {
   const cases: [string, string, string?][] = [
     ['Aaj kitna bika?', 'sales'],
     ['aaj kitni chini biki', 'item_sales', 'chini'],
+    ['aakhri tees dino me kitna bika', 'sales'],
+    ['pichle 7 din ki bikri', 'sales'],
+    ['last 30 days mein kitni cheeni bechi', 'item_sales', 'cheeni'],
     ['is hafte kitna atta bika', 'item_sales', 'atta'],
     ['maggi kitne bik gaye kal', 'item_sales', 'maggi'],
     ['kal ki bikri', 'sales'],
@@ -44,5 +47,6 @@ describe('assistant parse', () => {
     expect(rangeOf('pichle hafte', NOW)).toMatchObject({ from: '2026-11-16', to: '2026-11-22' })
     expect(rangeOf('pichle mahine', NOW)).toMatchObject({ from: '2026-10-01', to: '2026-10-31' })
   })
+  it('last N days', () => { expect(rangeOf('aakhri tees dino me kitna bika', NOW)).toMatchObject({ from: '2026-10-29', to: '2026-11-27', label: 'days' }); expect(rangeOf('pichle 7 din', NOW)).toMatchObject({ from: '2026-11-21' }) })
   it('plan', () => expect(plan(q('Aaj kitna bika')!)).toEqual({ fn: 'ask_sales', args: { p_from: '2026-11-27', p_to: '2026-11-27' } }))
 })

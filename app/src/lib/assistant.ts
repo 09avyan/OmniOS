@@ -6,7 +6,7 @@ export type Intent =
   | 'supplier_due' | 'last_price' | 'cash_expected' | 'bill_count' | 'busiest_hour' | 'udhaar_collected' | 'profit'
   | 'bill_search' | 'online_orders' | 'item_sales'
 
-export type Range = { from: string; to: string; label: 'today' | 'yesterday' | 'week' | 'lastweek' | 'month' | 'lastmonth' | 'day' }
+export type Range = { from: string; to: string; label: 'today' | 'yesterday' | 'week' | 'lastweek' | 'month' | 'lastmonth' | 'day' | 'days' }
 export type Parsed = { intent: Intent; range: Range; name?: string; days?: number }
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -19,9 +19,21 @@ export function norm(text: string): string {
   return t.split(/\s+/).filter(Boolean).map((w) => (/[ऀ-ॿ]/.test(w) ? devToLatin(w) : w)).join(' ')
 }
 
+const NUMW: Record<string, number> = { ek: 1, do: 2, teen: 3, char: 4, chaar: 4, panch: 5, paanch: 5, chhe: 6, chah: 6, saat: 7, aath: 8, nau: 9, das: 10, gyarah: 11, barah: 12, terah: 13, chaudah: 14, pandrah: 15, pandra: 15, solah: 16, satrah: 17, atharah: 18, unnis: 19, bees: 20, bis: 20, pachis: 25, tees: 30, tis: 30, chalis: 40, pachas: 50, panchas: 50, saath: 60, sath: 60, sattar: 70, assi: 80, nabbe: 90, sau: 100 }
+const DAYS_RE = /\b(aakhri|akhri|pichle|pichhle|pichla|last|previous|guzre|bite|past)\s+(\d{1,3}|[a-z]+)\s+(din|dino|dinon|days?)\b|\b(\d{1,3})\s*(din|dino|dinon|days?)\b/
+/** "aakhri tees dino" / "last 30 days" / "pichle 7 din" -> 30 / 30 / 7 */
+export function lastDays(q: string): number | null {
+  const m = q.match(DAYS_RE)
+  if (!m) return null
+  const w = m[2] ?? m[4]
+  const n = /^\d+$/.test(w) ? Number(w) : NUMW[w]
+  return n && n >= 1 && n <= 3650 ? n : null
+}
 export function rangeOf(q: string, now = new Date()): Range {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const has = (re: RegExp) => re.test(q)
+  const nd = lastDays(q)
+  if (nd) return { from: iso(addDays(today, -(nd - 1))), to: iso(today), label: 'days' }
   if (has(/\b(pichle|pichhle|last|previous|guzre|bite|pichla)\b.*\b(hafte|haphte|hapta|week)\b|\blast week\b/)) {
     const mon = addDays(today, -((today.getDay() + 6) % 7) - 7)
     return { from: iso(mon), to: iso(addDays(mon, 6)), label: 'lastweek' }
@@ -49,7 +61,8 @@ const STOP = new Set(('ka ki ke ko se me mein pe par hai hain tha the kitna kitn
 
 const SALUTE = new Set(['ji', 'bhai', 'bhaiya', 'sahab', 'sahib', 'madam', 'mam', 'aunty', 'uncle', 'didi'])
 
-function entity(q: string): string | undefined {
+function entity(q0: string): string | undefined {
+  const q = q0.replace(new RegExp(DAYS_RE.source, 'g'), ' ').replace(/\b(me|mein|mai|in|for|ka|ki|ke)\s*$/, ' ')   // the period words are not part of a name
   const w = q.split(' ').filter((x) => x && !STOP.has(x) && !SALUTE.has(x) && !/^\d+$/.test(x))
   const s = w.join(' ').trim()
   return s.length >= 2 ? s : undefined
@@ -58,7 +71,7 @@ function entity(q: string): string | undefined {
 type Rule = { intent: Intent; re: RegExp; w: number }
 // Higher weight wins; the first match of equal weight wins. Order = priority.
 const RULES: Rule[] = [
-  { intent: 'item_sales', re: /\b(kitna|kitni|kitne|how much|how many)\b.*\b(bika|biki|bike|bik|becha|sold|sale)\b|\b(bika|biki|bike|bikri|becha|sold)\b.*\b(kitna|kitni|kitne)\b/, w: 9 },
+  { intent: 'item_sales', re: /\b(kitna|kitni|kitne|how much|how many)\b.*\b(bika|biki|bike|bik|becha|bechi|beche|sold|sale)\b|\b(bika|biki|bike|bikri|becha|bechi|sold)\b.*\b(kitna|kitni|kitne)\b/, w: 9 },
   { intent: 'profit', re: /\b(profit|munafa|munaafa|nafa|naafa|labh|margin)\b/, w: 9 },
   { intent: 'busiest_hour', re: /\b(bheed|bhid|busy|rush|peak)\b|kab\b.*\b(zyada|jyada|sabse)\b.*\b(grahak|customer|bill|bikri|log)\b|\bkis (time|waqt|samay)\b.*\b(zyada|jyada)\b/, w: 9 },
   { intent: 'cash_expected', re: /\b(galla|gulla|gallay)\b|\bcash\b.*\b(hona|kitna|expected|chahiye|count|milana)\b|\bcash in hand\b/, w: 9 },

@@ -94,7 +94,7 @@ export function Bags() {
 }
 
 // ---------- Niyam aur shartein ----------
-const TERMS: Key[][] = [['tUseH', 'tUseB'], ['tDataH', 'tDataB'], ['tShareH', 'tShareB'], ['tMoneyH', 'tMoneyB'], ['tSafeH', 'tSafeB'], ['tEndH', 'tEndB'], ['tOrdersH', 'tOrdersB'], ['tVoiceH', 'tVoiceB'], ['tBillsH', 'tBillsB'], ['tCustomersH', 'tCustomersB'], ['tOfflineH', 'tOfflineB'], ['tFairH', 'tFairB'], ['tLiabH', 'tLiabB'], ['tLawH', 'tLawB']]
+const TERMS: Key[][] = [['tUseH', 'tUseB'], ['tDataH', 'tDataB'], ['tShareH', 'tShareB'], ['tMoneyH', 'tMoneyB'], ['tSafeH', 'tSafeB'], ['tEndH', 'tEndB'], ['tOrdersH', 'tOrdersB'], ['tVoiceH', 'tVoiceB'], ['tBillsH', 'tBillsB'], ['tCustomersH', 'tCustomersB'], ['tOfflineH', 'tOfflineB'], ['tFairH', 'tFairB'], ['tLiabH', 'tLiabB'], ['tLawH', 'tLawB'], ['tBetaH', 'tBetaB'], ['tReturnsH', 'tReturnsB'], ['tPartnersH', 'tPartnersB'], ['tKeepH', 'tKeepB'], ['tPriceH', 'tPriceB'], ['tBreachH', 'tBreachB'], ['tCommsH', 'tCommsB'], ['tAccessH', 'tAccessB']]
 export function Terms() {
   const { t } = useT()
   return (
@@ -118,6 +118,14 @@ const SOON: { id: string; icon: string; phase: 2 | 3; h: Key; b: Key }[] = [
   { id: 'offline', icon: 'globe', phase: 2, h: 'sOfflineH', b: 'sOfflineB' },
   { id: 'loan', icon: 'cash', phase: 2, h: 'sLoanH', b: 'sLoanB' },
   { id: 'profit', icon: 'chart', phase: 2, h: 'sProfitH', b: 'sProfitB' },
+  { id: 'dailywa', icon: 'wa', phase: 2, h: 'sDailyWaH', b: 'sDailyWaB' },
+  { id: 'scan', icon: 'camera', phase: 2, h: 'sScanH', b: 'sScanB' },
+  { id: 'gst', icon: 'doc', phase: 2, h: 'sGstH', b: 'sGstB' },
+  { id: 'reorder', icon: 'cart', phase: 2, h: 'sReorderH', b: 'sReorderB' },
+  { id: 'expense', icon: 'cash', phase: 2, h: 'sExpenseH', b: 'sExpenseB' },
+  { id: 'staff', icon: 'lock', phase: 2, h: 'sStaffH', b: 'sStaffB' },
+  { id: 'ear', icon: 'mic', phase: 2, h: 'sEarH', b: 'sEarB' },
+  { id: 'group', icon: 'box', phase: 3, h: 'sGroupH', b: 'sGroupB' },
   { id: 'delivery', icon: 'bag', phase: 3, h: 'sDeliveryH', b: 'sDeliveryB' },
   { id: 'cust-credit', icon: 'book', phase: 3, h: 'sCredH', b: 'sCredB' },
   { id: 'trends', icon: 'chart', phase: 3, h: 'sTrendsH', b: 'sTrendsB' },

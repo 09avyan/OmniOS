@@ -293,6 +293,36 @@ describe('universe data', () => {
     // sabun and soap both reach the same product
     for (const [said, id] of [['lux soap', 'lux'], ['lifebuoy soap', 'lifebuoy'], ['dettol soap', 'dettol-soap']]) expect(findInUniverse(said).map((x) => x.id), said).toContain(id)
   })
+  it('v14: 20 mis-heard names of the 1040 new items find the right product', () => {
+    const idx = buildIndex(universeMatchables())
+    const cases: [string, string][] = [
+      ['britennia good day choco chip cookies', 'britannia-good-day-choco-chip-cookies'],
+      ['cemlin kokuyo gel pen blue', 'camlin-kokuyo-gel-pen-blue'],
+      ['cycle lia agurbatti', 'cycle-lia-agarbatti'],
+      ['pampars active baby pants s', 'pampers-active-baby-pants-s'],
+      ['pedigree adult chicken and vegatables dry dog food', 'pedigree-adult-chicken-and-vegetables-dry-dog-food'],
+      ['meggi pichkoo tomato ketchup', 'maggi-pichkoo-tomato-ketchup'],
+      ['top ramen musala noodles', 'top-ramen-masala-noodles'],
+      ['mccein smiles potato', 'mccain-smiles-potato'],
+      ['cedbury dairy milk roasted almond', 'cadbury-dairy-milk-roasted-almond'],
+      ['debur hajmola chatpata', 'dabur-hajmola-chatpata'],
+      ['almunds celifornia loose', 'almonds-california-loose'],
+      ['toor dal sortax loose', 'toor-dal-sortex-loose'],
+      ['mtr dosa mix pluin', 'mtr-dosa-mix-plain'],
+      ['paanut butter sundrop creamy', 'peanut-butter-sundrop-creamy'],
+      ['milton thermosteel flusk duo', 'milton-thermosteel-flask-duo'],
+      ['amul mesti dahi cup', 'amul-masti-dahi-cup'],
+      ['coca-cola maeza mango', 'coca-cola-maaza-mango'],
+      ['dhera refined soyabean oil', 'dhara-refined-soyabean-oil'],
+      ['mdh chaet masala', 'mdh-chaat-masala'],
+      ['vim dishwash liquid lamon', 'vim-dishwash-liquid-lemon'],
+    ]
+    expect(cases.length).toBe(20)
+    for (const [said, id] of cases) {
+      expect(findInUniverse(said).map((x) => x.id), said).toContain(id)
+      expect(matchName(said, idx)[0].id, said).toBe('u:' + id)
+    }
+  })
   it('v12: mis-heard names of the 500 new items find the right product', () => {
     const idx = buildIndex(universeMatchables())
     const cases: [string, string][] = [['tamil tenkuzhal murukku', 'tamil-thenkuzhal-murukku'], ['punjab methri', 'punjab-mathri'], ['heemachal siddu mix', 'himachal-siddu-mix'], ['tirunelveli helwa', 'tirunelveli-halwa'], ['maharashtreean lonche mix', 'maharashtrian-lonche-mix'], ['peenk peppercorn', 'pink-peppercorn'], ['saffron spaneesh', 'saffron-spanish'], ['kuttu etta buckwheat', 'kuttu-atta-buckwheat'], ['urad dal bleck whole sabut', 'urad-dal-black-whole-sabut'], ['filips led tube light 20w', 'philips-led-tube-light-20w'], ['hewkins contura pressure cooker 5l', 'hawkins-contura-pressure-cooker-5l'], ['stil sev maker sancha', 'steel-sev-maker-sancha'], ['toy car pooll back', 'toy-car-pull-back'], ['ganesh chaturthi decoretion set', 'ganesh-chaturthi-decoration-set'], ['christmes tree artificial 3ft', 'christmas-tree-artificial-3ft'], ['volini gel paeen relief', 'volini-gel-pain-relief'], ['cac 1000 plus calcium affervescent', 'cac-1000-plus-calcium-effervescent'], ['shrichand elaichi cup', 'shrikhand-elaichi-cup'], ['meelk a2 gir cow bottle', 'milk-a2-gir-cow-bottle'], ['doms scale 30cm stil', 'doms-scale-30cm-steel'], ['book covar brown paper roll', 'book-cover-brown-paper-roll'], ['calculator besic 8 digit pocket', 'calculator-basic-8-digit-pocket'], ['bakery focaccia harb', 'bakery-focaccia-herb'], ['bakery cake base sponga', 'bakery-cake-base-sponge'], ['pocaree sweat drink', 'pocari-sweat-drink'], ['mothar dairy ice cream matka kulfi', 'mother-dairy-ice-cream-matka-kulfi']]

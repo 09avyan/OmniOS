@@ -55,6 +55,7 @@ export function Home() {
       <div className="vtop" style={{ gap: 12 }}>
         <Logo size={40} />
         <h1>{store?.name}</h1>
+        <Tap className="ib" aria-label="QR" onClick={() => navigate('/dukaan')}><Icon name="qr" size={24} /></Tap>
         <Tap className="ib" aria-label={t('settingsShort')} onClick={() => navigate('/settings')}><Icon name="sliders" size={24} /></Tap>
       </div>
       {offline && (
