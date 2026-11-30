@@ -18,25 +18,55 @@ export type Shop = { items: ShopItem[]; customers: Customer[]; index: MatchIndex
 let cache: Shop | null = null
 let loading: Promise<Shop> | null = null
 
-export function invalidateShop() { cache = null }
+let stale = false
+let refreshing: Promise<void> | null = null
+/** Something changed (a bill, stock, a price): the next loadShop() refreshes the shop's own data. The Universe index is NOT rebuilt. */
+export function invalidateShop() { stale = true }
+
+type Boot = { items: ShopItem[]; aliases: Map<string, string[]>; last: Map<string, number>; customers: Customer[]; flavourRows: { family: string; match_id: string; n: number }[]; shopKey: string }
+/** One request for all of the shop's own data (database function shop_bootstrap, migration 0023). */
+async function fetchBoot(): Promise<Boot> {
+  const [r, ses] = await Promise.all([supabase.rpc('shop_bootstrap'), supabase.auth.getSession()])
+  if (r.error || !r.data) throw r.error ?? new Error('shop_bootstrap')
+  const d = r.data as { items: ShopItem[]; aliases: { alias: string; item_id: string }[]; customers: Customer[]; last_prices: { item_id: string; price: number }[]; flavour: { family: string; match_id: string; n: number }[] }
+  const items = (d.items ?? []).map((x) => ({ ...x, price: num(x.price), learned_price: num(x.learned_price), stock: Number(x.stock) })) as ShopItem[]
+  const aliases = new Map<string, string[]>()
+  for (const a of d.aliases ?? []) aliases.set(a.item_id, [...(aliases.get(a.item_id) ?? []), a.alias])
+  const last = new Map<string, number>()
+  for (const x of d.last_prices ?? []) last.set(x.item_id, Number(x.price))
+  return { items, aliases, last, customers: (d.customers ?? []).map((c) => ({ ...c, balance: Number(c.balance) })), flavourRows: d.flavour ?? [], shopKey: ses.data.session?.user.id ?? 'local' }
+}
+
+/** Re-point every matchable at the freshest shop row / last price. Cheap: no re-indexing. */
+function attach(m: ShopMatchable, byCatalog: Map<string, ShopItem>, last: Map<string, number>) {
+  const shop = byCatalog.get(m.id) ?? m.aka?.map((a) => byCatalog.get(a)).find(Boolean)
+  m.shop = shop; m.lastPrice = shop ? last.get(shop.id) : undefined
+}
+
+async function refresh() {
+  const c = cache!
+  const b = await fetchBoot()
+  const byCatalog = new Map(b.items.filter((i) => i.catalog_id).map((i) => [i.catalog_id!, i]))
+  const byShopId = new Map(b.items.map((i) => [i.id, i]))
+  const fresh: ShopMatchable[] = []
+  for (const m of c.byMatchId.values()) {
+    if (m.id.startsWith('shop:')) { const row = byShopId.get(m.id.slice(5)); if (row) { m.shop = row; m.lastPrice = b.last.get(row.id) } } else attach(m, byCatalog, b.last)
+  }
+  for (const s of b.items.filter((i) => !i.catalog_id)) {
+    if (c.byMatchId.has('shop:' + s.id)) continue
+    fresh.push({ id: 'shop:' + s.id, hinglish: s.name, hi: s.name_hi ?? s.name, en: s.name, brand: null, unit: s.unit, loose: s.loose, aliases: b.aliases.get(s.id) ?? [s.name.toLowerCase()], shop: s, lastPrice: b.last.get(s.id) })
+  }
+  if (fresh.length) { extendIndex(c.index, fresh); for (const m of fresh) c.byMatchId.set(m.id, m) }
+  c.items = b.items; c.customers = b.customers
+  c.flavour = mergeHistory(loadHistory(b.shopKey), seedFromCounts(b.flavourRows))
+  stale = false
+}
 
 export async function loadShop(): Promise<Shop> {
-  if (cache) return cache
+  if (cache && !stale) return cache
+  if (cache) { refreshing ??= refresh().catch(() => { /* keep the last good copy; try again next time */ }).finally(() => { refreshing = null }); await refreshing; return cache }
   loading ??= (async () => {
-    const [it, al, cu, lp, fs, ses] = await Promise.all([
-      supabase.from('items').select('id,catalog_id,name,name_hi,unit,loose,price,learned_price,stock,stock_known,hidden_online'),
-      supabase.from('item_aliases').select('alias,item_id'),
-      supabase.from('customer_balances').select('id,name,tag,phone,balance').order('last_at', { ascending: false, nullsFirst: false }),
-      supabase.from('bill_lines').select('item_id,price,bills!inner(created_at,status)').eq('bills.status', 'saved').order('created_at', { referencedTable: 'bills', ascending: false }).limit(500),
-      supabase.from('flavour_sales').select('family,match_id,n'),   // table from migration 0012; missing/denied = just no server seed
-      supabase.auth.getSession(),
-    ])
-    const items = (it.data ?? []).map((x) => ({ ...x, price: num(x.price), learned_price: num(x.learned_price), stock: Number(x.stock) })) as ShopItem[]
-    const last = new Map<string, number>()
-    for (const r of (lp.data ?? []) as { item_id: string | null; price: number }[]) if (r.item_id && !last.has(r.item_id)) last.set(r.item_id, Number(r.price))
-    const aliases = new Map<string, string[]>()
-    for (const a of (al.data ?? []) as { alias: string; item_id: string }[]) aliases.set(a.item_id, [...(aliases.get(a.item_id) ?? []), a.alias])
-
+    const { items, aliases, last, customers, flavourRows, shopKey } = await fetchBoot()
     const byCatalog = new Map(items.filter((i) => i.catalog_id).map((i) => [i.catalog_id!, i]))
     const list: ShopMatchable[] = CATALOG.map((c) => {
       const shop = byCatalog.get(c.id)
@@ -45,11 +75,9 @@ export async function loadShop(): Promise<Shop> {
     for (const s of items.filter((i) => !i.catalog_id)) {
       list.push({ id: 'shop:' + s.id, hinglish: s.name, hi: s.name_hi ?? s.name, en: s.name, brand: null, unit: s.unit, loose: s.loose, aliases: aliases.get(s.id) ?? [s.name.toLowerCase()], shop: s, lastPrice: last.get(s.id) })
     }
-    const customers = ((cu.data ?? []) as Customer[]).map((c) => ({ ...c, balance: Number(c.balance) }))
-    const shopKey = ses.data.session?.user.id ?? 'local'
-    const flavour = mergeHistory(loadHistory(shopKey), seedFromCounts(fs.error ? [] : ((fs.data ?? []) as { family: string; match_id: string; n: number }[])))
+    const flavour = mergeHistory(loadHistory(shopKey), seedFromCounts(flavourRows))
     const index = buildIndex(list), byMatchId = new Map(list.map((m) => [m.id, m]))
-    // The shop opens at once on the catalogue + own items. The Universe (5,000+ items) joins the index in small slices in the
+    // The shop opens at once on the catalogue + own items. The Universe (6,000+ items) joins the index in small slices in the
     // background (never freezes an old phone, never abandoned because it was slow); `uniReady` resolves when it is all in.
     const known = new Set(list.flatMap((m) => [m.hinglish, m.en, m.hi, ...m.aliases].map((a) => fold(a.toLowerCase().trim()))))
     const uniReady = (async () => {
@@ -70,9 +98,10 @@ export async function loadShop(): Promise<Shop> {
       }
     })()
     cache = { items, customers, index, byMatchId, flavour, shopKey, uniReady }
+    stale = false
     loading = null
     return cache
-  })()
+  })().catch((e) => { loading = null; throw e })
   return loading
 }
 const num = (v: unknown) => (v === null || v === undefined ? null : Number(v))

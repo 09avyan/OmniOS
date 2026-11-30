@@ -7,9 +7,11 @@ import { errorFx, successFx } from '../lib/feedback'
 import { askText, HomeBtn, LoadError, Tap, toast, TopBar } from '../components/ui'
 import { canUndo } from '../lib/prefs'
 import { Icon } from '../components/Icon'
+import { PeriodBar, periodOf, rangeInstants, type Period } from '../components/Period'
+import { swr } from '../lib/swr'
 import { billMessage, itemName } from '../components/BillCard'
 
-type BillRow = { id: string; total: number; pay: 'cash' | 'upi' | 'udhaar'; status: string; created_at: string; share_token: string; customers: { id: string; name: string; phone: string | null } | null; order_id?: string | null; bill_lines: { name: string; variant?: string | null; variant_hi?: string | null; qty: number; unit: string; price: number; amount: number; items: { catalog_id: string | null; name_hi: string | null } | null }[]; subtotal: number; discount: number }
+type BillRow = { id: string; total: number; pay: 'cash' | 'upi' | 'udhaar'; status: string; created_at: string; share_token: string; customers: { id: string; name: string; phone: string | null } | null; order_id?: string | null; bill_lines: { returned_qty?: number; name: string; variant?: string | null; variant_hi?: string | null; qty: number; unit: string; price: number; amount: number; items: { catalog_id: string | null; name_hi: string | null } | null }[]; subtotal: number; discount: number }
 const clock = (s: string) => new Date(s).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: false })
 
 const initials = (n: string) => n.trim().slice(0, 2).toUpperCase()
@@ -19,27 +21,45 @@ const ArtBills = () => (
   </svg>
 )
 
-// Bills tab: today's bills. Making a bill is the Bolo bar (or the + for choosing items by hand).
+// Bills tab: bills of any period (today by default). Making a bill is the Bolo bar (or the + for choosing items by hand).
+const PAGE = 40
 export function Bills() {
-  const { t } = useT()
+  const { t, lang } = useT()
+  const [period, setPeriod] = useState<Period>(() => periodOf('today'))
   const [bills, setBills] = useState<BillRow[] | null>(null)
+  const [more, setMore] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
   const [failed, setFailed] = useState(false)
-  const load = () => {
-    setFailed(false); setBills(null)
-    const start = new Date(); start.setHours(0, 0, 0, 0)
-    supabase.from('bills').select('id,total,subtotal,discount,pay,status,created_at,share_token,customers(name),bill_lines(name,qty,unit,price,amount,items(catalog_id,name_hi))')
-      .gte('created_at', start.toISOString()).order('created_at', { ascending: false }).limit(100)
-      .then(({ data, error }) => { if (error) setFailed(true); else setBills((data ?? []) as unknown as BillRow[]) }, () => setFailed(true))
+  const [sum, setSum] = useState<{ sales: number; bills: number } | null>(null)
+  const sel = 'id,total,subtotal,discount,pay,status,created_at,share_token,customers(name),bill_lines(name,qty,returned_qty,unit,price,amount,items(catalog_id,name_hi))'
+  const page = async (from: number) => {
+    const { gte, lt } = rangeInstants(period)
+    const { data, error } = await supabase.from('bills').select(sel).gte('created_at', gte).lt('created_at', lt).order('created_at', { ascending: false }).range(from, from + PAGE - 1)
+    if (error) throw error
+    return (data ?? []) as unknown as BillRow[]
   }
-  useEffect(load, [])
-  const live = (bills ?? []).filter((b) => b.status === 'saved')
-  const total = live.reduce((s, b) => s + Number(b.total), 0)
+  const load = () => {
+    setFailed(false)
+    swr('bills:' + period.from + ':' + period.to, () => page(0), (v) => { setBills(v); setMore(v.length === PAGE) }).catch(() => setFailed(true))
+    // totals come from the database for the whole period (the list below is paged), so the number is always the true one
+    swr('billsum:' + period.from + ':' + period.to, async () => { const { data, error } = await supabase.rpc('day_summary', { p_from: period.from, p_to: period.to }); if (error || !data) throw error; return { sales: +data.sales, bills: +data.bills } }, setSum).catch(() => {})
+  }
+  useEffect(() => { setBills(null); setSum(null); load() }, [period.from, period.to]) // eslint-disable-line react-hooks/exhaustive-deps
+  async function showMore() {
+    if (!bills || loadingMore) return
+    setLoadingMore(true)
+    try { const next = await page(bills.length); setBills([...bills, ...next]); setMore(next.length === PAGE) } catch { toast({ text: t('netDown') }) }
+    setLoadingMore(false)
+  }
+  const multiDay = period.from !== period.to
   const payLabel = (p: BillRow['pay']) => p === 'udhaar' ? t('udhaar') : p === 'upi' ? 'UPI' : 'Cash'
+  const dayLabel = (s: string) => new Date(s).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short' })
   return (
     <main className="screen v2 has-bar">
       <TopBar title={t('tabBill')} right={<Tap className="ib b" aria-label={t('billByPick')} onClick={() => navigate('/bolo?manual=1')}><Icon name="plus" size={24} /></Tap>} />
+      <PeriodBar value={period} onChange={setPeriod} />
       {failed ? <LoadError onRetry={load} />
-        : !bills ? <div className="vstack"><i className="vsk" style={{ height: 24, width: 160 }} /><div className="vc">{[0, 1, 2].map((k) => <div key={k} className="vrow"><i className="vsk" style={{ width: 44, height: 44, borderRadius: 22 }} /><span className="t"><i className="vsk" style={{ width: 140, height: 20 }} /><i className="vsk" style={{ width: 96, height: 18, marginTop: 6 }} /></span></div>)}</div></div>
+        : !bills ? <div className="vstack"><i className="vsk" style={{ height: 24, width: 160 }} /><div className="vc">{[0, 1, 2].map((k) => <div key={k} className="vrow"><i className="vsk" style={{ width: 44, height: 44, borderRadius: 22 }} /><span className="t"><i className="vsk" style={{ width: 140, height: 18 }} /></span></div>)}</div></div>
         : bills.length === 0 ? (
           <div className="vempty">
             <ArtBills />
@@ -49,18 +69,21 @@ export function Bills() {
           </div>
         ) : (
           <>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', margin: '16px 4px 8px' }}>
-              <span className="vlab">{live.length} {t('billsWord')}</span><b className="vfig">{rupees(total)}</b>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', margin: '8px 4px 8px' }}>
+              <span className="vlab">{(sum?.bills ?? bills.filter((b) => b.status === 'saved').length)} {t('billsWord')}</span><b className="vfig">{sum ? rupees(sum.sales) : ''}</b>
             </div>
             <div className="vc">
-              {bills.map((b) => (
-                <Tap key={b.id} className="vrow" style={b.status === 'saved' ? undefined : { opacity: .55 }} onClick={() => navigate('/bill/' + b.id)}>
-                  <span className="vav">{b.customers?.name ? initials(b.customers.name) : '—'}</span>
-                  <span className="t"><b>{b.customers?.name ?? t('walkInShort')}</b><span>{clock(b.created_at)} · {b.status !== 'saved' ? t('removedWord') : payLabel(b.pay)}</span></span>
-                  <span className={`a ${b.pay === 'udhaar' ? 'ud' : ''}`} style={b.status === 'saved' ? undefined : { textDecoration: 'line-through' }}>{rupees(b.total)}</span>
-                </Tap>
-              ))}
+              {bills.map((b) => {
+                const back = b.bill_lines.reduce((a, l) => a + Number(l.returned_qty ?? 0), 0) > 0
+                return (
+                  <Tap key={b.id} className="vrow" style={b.status === 'saved' ? undefined : { opacity: .55 }} onClick={() => navigate('/bill/' + b.id)}>
+                    <span className="vav">{b.customers?.name ? initials(b.customers.name) : '—'}</span>
+                    <span className="t"><b>{b.customers?.name ?? t('walkInShort')}</b><span>{multiDay ? dayLabel(b.created_at) + ' · ' : ''}{clock(b.created_at)} · {b.status !== 'saved' ? t('removedWord') : payLabel(b.pay)}{back ? ' · ' + (lang === 'en' ? 'returns' : 'wapas') : ''}</span></span>
+                    <span className={`a ${b.pay === 'udhaar' ? 'ud' : ''}`} style={b.status === 'saved' ? undefined : { textDecoration: 'line-through' }}>{rupees(b.total)}</span>
+                  </Tap>)
+              })}
             </div>
+            {more && <Tap className="btn outline" style={{ marginTop: 12 }} disabled={loadingMore} onClick={showMore}>{loadingMore ? '…' : lang === 'en' ? 'Show more' : lang === 'hi' ? 'और दिखाओ' : 'Aur dikhao'}</Tap>}
           </>
         )}
     </main>
@@ -72,7 +95,7 @@ export function BillDetail({ id }: { id: string }) {
   const [b, setB] = useState<BillRow | null | undefined>(undefined)
   const [failed, setFailed] = useState(false)
   // variant columns come with migration 0012; until it is applied, fall back to the old column list so bills still open
-  const sel = (v: boolean) => `id,total,subtotal,discount,pay,status,created_at,share_token,order_id,customers(id,name,phone),bill_lines(name,${v ? 'variant,variant_hi,' : ''}qty,unit,price,amount,items(catalog_id,name_hi))`
+  const sel = (v: boolean) => `id,total,subtotal,discount,pay,status,created_at,share_token,order_id,customers(id,name,phone),bill_lines(name,${v ? 'variant,variant_hi,' : ''}qty,returned_qty,unit,price,amount,items(catalog_id,name_hi))`
   const load = () => { setFailed(false); return supabase.from('bills').select(sel(true)).eq('id', id).maybeSingle()
     .then((r) => r.error ? supabase.from('bills').select(sel(false)).eq('id', id).maybeSingle() : r)
     .then(({ data, error }) => { if (error) setFailed(true); else setB(data as unknown as BillRow | null) }, () => setFailed(true)) }
@@ -106,7 +129,8 @@ export function BillDetail({ id }: { id: string }) {
       </div>
       <div className="vc" style={{ marginTop: 12 }}>
         {lines.map((l, i) => (
-          <div key={i} className="vrow" style={{ minHeight: 64 }}><span className="t"><b>{itemName(l, lang)}</b><span>{+Number(l.qty).toFixed(3)} × ₹{+Number(l.price).toFixed(2)}</span></span><span className="a">{rupees(l.amount)}</span></div>
+          <div key={i} className="vrow" style={{ minHeight: 64 }}><span className="t"><b>{itemName(l, lang)}</b><span>{+Number(l.qty).toFixed(3)} × ₹{+Number(l.price).toFixed(2)}{Number(l.returned_qty ?? 0) > 0 ? ` · ${+Number(l.returned_qty).toFixed(3)} ${lang === 'en' ? 'returned' : 'wapas'}` : ''}</span></span>
+            <span className="a">{Number(l.returned_qty ?? 0) > 0 ? <><s style={{ color: 'var(--ink3)', fontWeight: 500, marginRight: 6 }}>{rupees(l.amount)}</s>{rupees(Number(l.amount) - Number(l.returned_qty) * (Number(l.qty) > 0 ? Number(l.amount) / Number(l.qty) : 0))}</> : rupees(l.amount)}</span></div>
         ))}
         {Number(b.discount) > 0 && <div className="vrow" style={{ minHeight: 56 }}><span className="t"><b style={{ fontWeight: 600 }}>{t('discount')}</b></span><span className="a">− {rupees(Number(b.discount))}</span></div>}
         <div className="vrow" style={{ minHeight: 64 }}><span className="t"><b>{t('kulWord')}</b></span><span className="a vfig">{rupees(Number(b.total))}</span></div>

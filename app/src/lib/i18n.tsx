@@ -536,4 +536,8 @@ export const LANGS: { id: Lang; label: string; sub: string }[] = [
   { id: 'en', label: 'English', sub: 'All in English' },
 ]
 
-export const rupees = (n: number) => '₹' + Math.round(n).toLocaleString('en-IN')
+/** Rupees exactly as stored: whole rupees plain, paise shown (₹92.50) — what is displayed always adds up to what is saved. */
+export const rupees = (n: number) => {
+  const r = Math.round((n + Number.EPSILON) * 100) / 100
+  return '₹' + (Number.isInteger(r) ? r.toLocaleString('en-IN') : r.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
+}

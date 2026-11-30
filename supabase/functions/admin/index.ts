@@ -35,6 +35,12 @@ async function callerIsAdmin(req: Request): Promise<boolean> {
   return !!row;
 }
 
+// Read-only data browser for the admin dashboard: table -> column to sort by.
+const BROWSE: Record<string, string> = {
+  stores: "created_at", bills: "created_at", bill_lines: "id", customers: "created_at", items: "name", udhaar_entries: "created_at", orders: "created_at",
+  suppliers: "created_at", supplier_entries: "created_at", stock_moves: "created_at", usage_events: "at", bag_orders: "created_at", bag_requests: "created_at",
+  item_requests: "created_at", feature_interest: "created_at", store_devices: "last_seen", login_alerts: "at",
+};
 const BAG_STATUS = ["new", "confirmed", "packed", "dispatched", "delivered", "cancelled"];
 async function rpc(fn: string, args: Record<string, unknown> = {}) {
   const { data, error } = await db.rpc(fn, args);
@@ -124,6 +130,24 @@ Deno.serve(async (req) => {
     case "shop_detail": return rpc("admin_shop_detail", { p_store: body.store_id });
     case "usage_events": return rpc("admin_usage_summary");
     case "analytics": return rpc("admin_analytics");
+    case "analytics2": return rpc("admin_analytics2");
+    case "table_counts": {
+      const out: Record<string, number | null> = {};
+      await Promise.all(Object.keys(BROWSE).map(async (t) => { const { count } = await db.from(t).select("*", { count: "exact", head: true }); out[t] = count ?? null; }));
+      return json({ counts: out });
+    }
+    case "browse": {
+      const t = String(body.table ?? "");
+      if (!(t in BROWSE)) return fail("Unknown table");
+      const page = Math.max(0, Number(body.page) || 0), size = Math.min(100, Math.max(1, Number(body.size) || 25));
+      let q = db.from(t).select("*", { count: "exact" });
+      if (typeof body.store_id === "string" && body.store_id) q = q.eq(t === "stores" ? "id" : "store_id", body.store_id);
+      const f = (body.filters ?? {}) as Record<string, unknown>;
+      for (const [k, v] of Object.entries(f)) if (/^[a-z_]{1,40}$/.test(k) && v !== "" && v != null) q = q.eq(k, v as string);
+      let r = await q.order(BROWSE[t], { ascending: !!body.asc }).range(page * size, page * size + size - 1);
+      if (r.error) r = await q.range(page * size, page * size + size - 1);
+      return r.error ? fail(r.error.message) : json({ rows: r.data, count: r.count, page, size });
+    }
     case "bag_margin_report": return rpc("admin_bag_margin");
 
     // ---------- branded bags (migration 0014) ----------

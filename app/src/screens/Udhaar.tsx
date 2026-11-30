@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useT, rupees } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
+import { swr } from '../lib/swr'
 import { useStore } from '../lib/store'
 import { navigate } from '../lib/router'
 import { custLabel, invalidateShop } from '../lib/shop'
@@ -23,9 +24,8 @@ export function UdhaarList() {
   const [q, setQ] = useState('')
   const [adding, setAdding] = useState(false)
   const load = () => {
-    setFailed(false); setList(null)
-    supabase.from('customer_balances').select('id,name,tag,phone,share_token,balance,last_at').order('balance', { ascending: false })
-      .then(({ data, error }) => { if (error) setFailed(true); else setList(((data ?? []) as Cust[]).map((c) => ({ ...c, balance: Number(c.balance) }))) }, () => setFailed(true))
+    setFailed(false)
+    swr('udhaar:list', async () => { const { data, error } = await supabase.from('customer_balances').select('id,name,tag,phone,share_token,balance,last_at').order('balance', { ascending: false }); if (error) throw error; return ((data ?? []) as Cust[]).map((c) => ({ ...c, balance: Number(c.balance) })) }, setList).catch(() => setFailed(true))
   }
   useEffect(load, [])
   const owing = (list ?? []).filter((c) => c.balance > 0)

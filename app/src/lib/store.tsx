@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import { deviceKey, deviceLabel } from './auth'
+import { clearCache, setCacheScope } from './swr'
 
 export type Store = { id: string; code: string; name: string; upi_id: string | null; owner_name: string | null; language: 'hi' | 'hinglish' | 'en'; status: string }
 type State = { session: Session | null; store: Store | null; ready: boolean; storeMissing: boolean; reload: () => void }
@@ -11,6 +12,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   // Last known shop: Home can paint at once while the fresh copy loads (a paused / removed shop is still caught right after).
   const cached = (() => { try { return JSON.parse(localStorage.getItem('omni-store') ?? 'null') as Store | null } catch { return null } })()
+  if (cached) setCacheScope(cached.id)
   const [store, setStore] = useState<Store | null>(cached)
   const [ready, setReady] = useState(false)
   const [storeMissing, setMissing] = useState(false)
@@ -18,7 +20,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); if (!data.session) setReady(true) })
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => { setSession(s); if (!s) { setStore(null); setReady(true); try { localStorage.removeItem('omni-store') } catch { /* ignore */ } } })
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => { setSession(s); if (!s) { setStore(null); setReady(true); clearCache(); try { localStorage.removeItem('omni-store') } catch { /* ignore */ } } })
     return () => sub.subscription.unsubscribe()
   }, [])
 
@@ -29,6 +31,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     supabase.from('stores').select('id,code,name,owner_name,language,status,upi_id').maybeSingle().then(({ data }) => {
       if (!live) return
       setStore(data as Store | null); setMissing(!data); setReady(true)
+      if (data) setCacheScope(data.id)
       try { if (data) localStorage.setItem('omni-store', JSON.stringify(data)); else localStorage.removeItem('omni-store') } catch { /* ignore */ }
       if (data) setTimeout(() => logUsage(data.id, 'open'), 3000)   // bookkeeping waits: Home's own data goes first
     })

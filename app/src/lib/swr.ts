@@ -1,0 +1,25 @@
+// Stale-while-revalidate for screen data: show the last copy at once (kept on this phone), fetch quietly, swap in the fresh one.
+// Keyed per shop so another shop's numbers never show. A failed fetch keeps the old copy on screen.
+let scope = 'x'
+/** Which shop's data is on this phone right now (set by the store provider). */
+export const setCacheScope = (id: string) => { scope = id }
+const mem = new Map<string, unknown>()
+const k = (key: string) => 'omni-c:' + scope + ':' + key
+export function readCache<T>(key: string): T | undefined {
+  const mk = scope + ':' + key
+  if (mem.has(mk)) return mem.get(mk) as T
+  try { const v = localStorage.getItem(k(key)); if (v) { const x = JSON.parse(v) as T; mem.set(mk, x); return x } } catch { /* ignore */ }
+  return undefined
+}
+export function writeCache(key: string, v: unknown) {
+  mem.set(scope + ':' + key, v)
+  try { const s = JSON.stringify(v); if (s.length < 400_000) localStorage.setItem(k(key), s) } catch { /* storage full or blocked */ }
+}
+export function clearCache() { mem.clear(); try { for (const key of Object.keys(localStorage)) if (key.startsWith('omni-c:')) localStorage.removeItem(key) } catch { /* ignore */ } }
+/** Paint the cached copy now (if any), then run `fetcher`; the result is cached and handed to `set`. Rejects only if the fetch fails. */
+export async function swr<T>(key: string, fetcher: () => Promise<T>, set: (v: T) => void): Promise<void> {
+  const old = readCache<T>(key)
+  if (old !== undefined) set(old)
+  const fresh = await fetcher()
+  writeCache(key, fresh); set(fresh)
+}

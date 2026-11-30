@@ -8,6 +8,7 @@ import { HomeBtn, LoadError, Tap, TopBar } from '../components/ui'
 import { NumberSheet } from '../components/Pad'
 import { itemName } from '../components/BillCard'
 import { successFx } from '../lib/feedback'
+import { PeriodBar, periodOf, type Period } from '../components/Period'
 
 type Top = { name: string; catalog_id: string | null; name_hi: string | null; qty: number; unit: string; amount: number }
 type Sum = { supplier_due: number | null; suppliers: number; sales: number; cash: number; upi: number; udhaar_given: number; udhaar_collected: number; bills: number; days: number; busy_hour: number | null; top: Top[] }
@@ -40,15 +41,13 @@ const Sk = () => <div className="vc">{[0, 1, 2, 3].map((k) => <div key={k} class
 // Aaj ka hisaab: real numbers only. No profit (Phase 2), supplier dues come with receipts.
 export function Hisaab() {
   const { t, lang } = useT()
-  const [range, setRange] = useState<'today' | 'yday' | 'week' | 'month'>(() => (new URLSearchParams(location.search).get('r') === 'yday' ? 'yday' : 'today'))
-  const [from, to] = range === 'today' ? [day(), day()] : range === 'yday' ? [day(1), day(1)] : range === 'week' ? [day(6), day()] : [day(29), day()]
+  const [period, setPeriod] = useState<Period>(() => periodOf(new URLSearchParams(location.search).get('r') === 'yday' ? 'yday' : 'today'))
+  const { from, to } = period
   const { s, failed, retry } = useSummary(from, to)
   return (
     <main className="screen v2 has-bar">
       <TopBar back="/" title={t('hisaabTitle')} />
-      <div className="vseg" role="group">
-        {(['today', 'yday', 'week', 'month'] as const).map((k) => <button key={k} aria-pressed={range === k} onClick={() => setRange(k)}>{t(k === 'today' ? 'rToday' : k === 'yday' ? 'rYday' : k === 'week' ? 'rWeek' : 'rMonth')}</button>)}
-      </div>
+      <PeriodBar value={period} onChange={setPeriod} />
       {failed ? <LoadError onRetry={retry} /> : !s ? <div className="vstack"><i className="vsk" style={{ height: 120, borderRadius: 18 }} /><Sk /></div> : <>
         <div className="vc vblock">
           <div className="vlab">{t('totalSales')}</div>
@@ -61,6 +60,7 @@ export function Hisaab() {
           <Row label={t('udhaarGiven')} v={s.udhaar_given} ud />
           <Row label={t('udhaarBack')} v={s.udhaar_collected} />
         </div>
+        <p className="vlab" style={{ margin: '8px 4px 0' }}>{rupees(s.cash)} + {rupees(s.upi)} + {rupees(s.udhaar_given)} = <b style={{ color: 'var(--ink)' }}>{rupees(s.cash + s.upi + s.udhaar_given)}</b>{Math.abs(s.cash + s.upi + s.udhaar_given - s.sales) < 0.005 ? '' : ` ≠ ${rupees(s.sales)}`}</p>
         {s.bills > 0 ? <>
           {s.busy_hour != null && <p className="vlab" style={{ margin: '16px 4px 0' }}>{t('busyHour')}: <b style={{ color: 'var(--ink)' }}>{hourLabel(s.busy_hour, lang)}</b></p>}
           <div className="vhead"><span className="vlab">{t('topItems')}</span></div>
@@ -72,7 +72,7 @@ export function Hisaab() {
         </> : <div className="vempty" style={{ paddingTop: 24 }}><p>{t('noBillsRange')}</p></div>}
         {s.suppliers > 0 && <Tap className="vrow vc" style={{ marginTop: 16, minHeight: 64 }} onClick={() => navigate('/suppliers')}><span className="t"><b>{t('supTitle')}</b></span><span className="a">{rupees(+(s.supplier_due ?? 0))}</span><Icon name="chev" size={22} /></Tap>}
       </>}
-      {range === 'today' && !failed && <Tap className="btn primary" style={{ marginTop: 16 }} onClick={() => navigate('/galla')}><Icon name="cash" size={24} />{t('rowGalla')}</Tap>}
+      {period.key === 'today' && !failed && <Tap className="btn primary" style={{ marginTop: 16 }} onClick={() => navigate('/galla')}><Icon name="cash" size={24} />{t('rowGalla')}</Tap>}
     </main>
   )
 }

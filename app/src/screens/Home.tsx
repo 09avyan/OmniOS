@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useT, rupees } from '../lib/i18n'
+import { swr } from '../lib/swr'
 import { supabase } from '../lib/supabase'
 import { useNewOrders } from './Orders'
 import { useStore } from '../lib/store'
@@ -38,11 +39,9 @@ export function Home() {
   const load = useCallback(() => {
     setFailed(false)
     const start = new Date(); start.setHours(0, 0, 0, 0)
-    const ok = (e: unknown) => { if (e) setFailed(true) }
-    supabase.rpc('today_summary').then(({ data, error }) => { ok(error); if (data) setSum({ sales: Number(data.sales), udhaar_given: Number(data.udhaar_given), bills: Number(data.bills), cash: data.cash != null ? Number(data.cash) : undefined, upi: data.upi != null ? Number(data.upi) : undefined }) }, () => setFailed(true))
-    loadShop().then((s) => setOweTotal(s.customers.reduce((a, c) => a + Math.max(0, c.balance), 0)), () => setFailed(true))
-    supabase.from('bills').select('id,total,pay,created_at,customers(name),bill_lines(name)').eq('status', 'saved').gte('created_at', start.toISOString()).order('created_at', { ascending: false }).limit(3)
-      .then(({ data, error }) => { ok(error); setRows((data ?? []) as unknown as Row[]) }, () => setFailed(true))
+    swr('home:sum', async () => { const { data, error } = await supabase.rpc('today_summary'); if (error || !data) throw error; return { sales: Number(data.sales), udhaar_given: Number(data.udhaar_given), bills: Number(data.bills), cash: data.cash != null ? Number(data.cash) : undefined, upi: data.upi != null ? Number(data.upi) : undefined } }, setSum).catch(() => setFailed(true))
+    swr('home:owe', async () => { const s = await loadShop(); return s.customers.reduce((a, c) => a + Math.max(0, c.balance), 0) }, setOweTotal).catch(() => setFailed(true))
+    swr('home:rows', async () => { const { data, error } = await supabase.from('bills').select('id,total,pay,created_at,customers(name),bill_lines(name)').eq('status', 'saved').gte('created_at', start.toISOString()).order('created_at', { ascending: false }).limit(3); if (error) throw error; return (data ?? []) as unknown as Row[] }, setRows).catch(() => setFailed(true))
   }, [])
   useEffect(() => { load() }, [load])
 

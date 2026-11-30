@@ -9,7 +9,7 @@ import { custLabel, invalidateShop, loadShop, type Customer, type Shop, type Sho
 import { parse, parseItems } from '../voice/parse'
 import { tokenize } from '../voice/normalize'
 import { askAi, needsAi } from '../voice/ai'
-import { billLinePayload, buildDraft, draftTotal, lineFrom, lineTotal, linesReady, searchItems, withVariant, type Draft, type Line } from '../voice/draft'
+import { billLinePayload, buildDraft, draftTotal, lineFrom, lineTotal, linesReady, netOf, paise, searchItems, withVariant, type Draft, type Line } from '../voice/draft'
 import { chooseFlavour, recordSales } from '../voice/flavour'
 import { correctionRest, isConfirm } from '../voice/correction'
 import { parse as parseQuestion } from '../lib/assistant'
@@ -235,7 +235,7 @@ function LivePreview({ p, shop }: { p: ReturnType<typeof parse>; shop: Shop }) {
   const { lang, t } = useT()
   if (!p.customer && p.items.length === 0) return null
   const lines = p.items.map((i) => ({ i, l: lineFrom({ ...i, qty: i.qty ?? 1 }, shop) }))
-  const sofar = lines.reduce((a, { l }) => a + lineTotal(l), 0)
+  const sofar = lines.reduce((a, { l }) => a + paise(lineTotal(l)), 0) / 100
   return (
     <div className="vc">
       {p.customer && <div className="vrow" style={{ minHeight: 56 }}><span className="t"><b>{p.customer}</b></span></div>}
@@ -282,7 +282,7 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
   const custPending = isBill && !draft.customerSure
   const reason = draft.lines.length === 0 ? t('sayItems') : custPending ? t('pickCustFirst').replace('{name}', draft.customerName ?? '') : pending ? t('answerFirst') : isBill && draft.lines.some((l) => l.price == null) ? t('priceFirst') : t('fixFirst')
   const prevBal = draft.customer?.balance ?? 0
-  const net = Math.max(0, total - disc)
+  const net = netOf(total, disc)
 
   async function save(pay: Draft['pay'] = draft.pay) {
     if (busy) return
@@ -330,7 +330,7 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
 
   const pickers = (
     <>
-      <NumberSheet open={discOpen} title={t('discount')} initial={disc || null} unit="₹" onClose={() => setDiscOpen(false)} onDone={(n) => setDisc(Math.min(n, total))} />
+      <NumberSheet open={discOpen} title={t('discount')} initial={disc || null} unit="₹" onClose={() => setDiscOpen(false)} onDone={(n) => setDisc(Math.min(Math.round(n * 100) / 100, total))} />
       <CustomerPicker open={custOpen} shop={shop} current={draft.customerName} onClose={() => setCustOpen(false)}
         onPick={(name, c) => { setDraft({ ...draft, customerName: name, customer: c, customerSure: true }); setCustOpen(false) }} />
     </>

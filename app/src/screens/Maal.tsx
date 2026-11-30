@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useT, rupees } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
+import { swr } from '../lib/swr'
 import { navigate } from '../lib/router'
 import { invalidateShop, type ShopItem } from '../lib/shop'
 import { CATALOG } from '../voice/catalog'
@@ -24,8 +25,7 @@ export function Maal() {
   const [open, setOpen] = useState<ShopItem | null>(null)
   const [priceOpen, setPriceOpen] = useState(false)
   const [countOpen, setCountOpen] = useState(false)
-  const load = () => supabase.from('items').select('id,catalog_id,name,name_hi,unit,loose,price,learned_price,stock,stock_known,hidden_online').order('name')
-    .then(({ data, error }) => { if (error) { setFailed(true); return } setFailed(false); setItems(((data ?? []) as ShopItem[]).map((i) => ({ ...i, stock: Number(i.stock), price: i.price == null ? null : Number(i.price), learned_price: i.learned_price == null ? null : Number(i.learned_price) }))) }, () => setFailed(true))
+  const load = () => swr('maal:items', async () => { const { data, error } = await supabase.from('items').select('id,catalog_id,name,name_hi,unit,loose,price,learned_price,stock,stock_known,hidden_online').order('name'); if (error) throw error; return ((data ?? []) as ShopItem[]).map((i) => ({ ...i, stock: Number(i.stock), price: i.price == null ? null : Number(i.price), learned_price: i.learned_price == null ? null : Number(i.learned_price) })) }, (v) => { setFailed(false); setItems(v) }).catch(() => setFailed(true))
   useEffect(() => { load() }, [])
   const nameOf = (i: ShopItem) => { const c = i.catalog_id ? CAT.get(i.catalog_id) : undefined; return lang === 'hi' ? c?.hi ?? i.name_hi ?? i.name : lang === 'en' ? c?.en ?? i.name : i.name }
   const shown = (items ?? []).filter((i) => !q || nameOf(i).toLowerCase().includes(q.toLowerCase()) || i.name.toLowerCase().includes(q.toLowerCase()))
