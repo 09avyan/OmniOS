@@ -28,6 +28,7 @@ const Galla = lazy(() => import('./screens/Hisaab').then((m) => ({ default: m.Ga
 const Bags = lazy(() => import('./screens/Extras').then((m) => ({ default: m.Bags })))
 const Terms = lazy(() => import('./screens/Extras').then((m) => ({ default: m.Terms })))
 const Soon = lazy(() => import('./screens/Extras').then((m) => ({ default: m.Soon })))
+const Plans = lazy(() => import('./screens/Plans').then((m) => ({ default: m.Plans })))
 const Wapas = lazy(() => import('./screens/Wapas').then((m) => ({ default: m.Wapas })))
 const Poochho = lazy(() => import('./screens/Poochho').then((m) => ({ default: m.Poochho })))
 const Receipt = lazy(() => import('./screens/Receipt').then((m) => ({ default: m.Receipt })))
@@ -79,6 +80,7 @@ function Owner({ path }: { path: string }) {
     case '/orders': screen = <Orders />; break
     case '/dukaan': screen = <MyStore />; break
     case '/bags': screen = <Bags />; break
+    case '/plans': screen = <Plans />; break
     case '/soon': screen = <Soon />; break
     case '/receipts': screen = <AllReceipts />; break
     case '/suppliers': screen = <Suppliers />; break

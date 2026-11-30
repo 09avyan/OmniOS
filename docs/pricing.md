@@ -68,3 +68,9 @@ Add-ons: own-brand bags (priced per pack), sponsored items (shops earn 60%).
 - **Where it lives:** a "Plan" item in the **lower navigation** (the dock). Once a shop has bought Premium the item is **hidden** (the shop sees "Paid till <date>" in Settings instead).
 - **How shops pay (first version):** not decided beyond "show all plans as coming soon"; the plan is a manual "paid till" date set in Admin (no gateway) — to confirm before building.
 - **Before building, confirm:** (1) exact copy for each plan card in 3 languages, (2) whether Free limits are enforced yet (1 phone / 30-day history) or only described, (3) the data model (`stores.plan`, `stores.paid_till`) and the Admin screen to set them, (4) what happens at expiry (read-only vs downgrade to Free), (5) the dock gets a 5th slot — v3 dock has 4 tabs + mic; "Plan" would need a place (suggestion: replace nothing, show as a small badge/entry in Settings and Home until bought, OR make the dock 4 tabs + mic and put Plan as a floating pill above Home hero). Owner asked for the lower nav bar: decide the exact spot.
+
+## 9. Final owner answers (30 Nov) — BUILT as coming-soon Plans page
+- Prices: **Dukaan ₹99/month, Dukaan Plus ₹249/month; yearly = 25% off when paid at once** (₹891 / ₹2,241).
+- Pilot offer: first 3 months free, then 50% off for a year.
+- Placement: a "Plan" row on Home (route `/plans`); hidden once Premium is bought (`isPremium()` in `Plans.tsx`, false until paid plans exist).
+- All paid plans "coming soon"; "Mujhe chahiye" saves interest (`want_feature('plan_dukaan'|'plan_plus')`), counted in Admin Demand. No expiry/downgrade logic, no payments.
