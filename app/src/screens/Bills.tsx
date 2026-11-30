@@ -56,21 +56,23 @@ export function Bills() {
   const dayLabel = (s: string) => new Date(s).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short' })
   return (
     <main className="screen v2 has-bar">
-      <TopBar title={t('tabBill')} right={<Tap className="ib b" aria-label={t('billByPick')} onClick={() => navigate('/bolo?manual=1')}><Icon name="plus" size={24} /></Tap>} />
+      <TopBar title={t('tabBill')} right={<Tap className="pl-topbtn" aria-label={t('billByPick')} onClick={() => navigate('/bolo?manual=1')}><Icon name="plus" size={22} />{t('plNew')}</Tap>} />
       <PeriodBar value={period} onChange={setPeriod} />
       {failed ? <LoadError onRetry={load} />
-        : !bills ? <div className="vstack"><i className="vsk" style={{ height: 24, width: 160 }} /><div className="vc">{[0, 1, 2].map((k) => <div key={k} className="vrow"><i className="vsk" style={{ width: 44, height: 44, borderRadius: 22 }} /><span className="t"><i className="vsk" style={{ width: 140, height: 18 }} /></span></div>)}</div></div>
+        : !bills ? <><div className="pl-hero"><i className="vsk" style={{ height: 20, width: 90 }} /><i className="vsk" style={{ height: 48, width: 180, marginTop: 8 }} /></div><div className="vc">{[0, 1, 2, 3].map((k) => <div key={k} className="vrow"><i className="vsk" style={{ width: 44, height: 44, borderRadius: 22 }} /><span className="t"><i className="vsk" style={{ width: 140, height: 20 }} /><i className="vsk" style={{ width: 90, height: 18, marginTop: 6 }} /></span><i className="vsk" style={{ width: 56, height: 20 }} /></div>)}</div></>
         : bills.length === 0 ? (
           <div className="vempty">
             <ArtBills />
             <h2>{t('billsEmptyH')}</h2>
             <p>{t('billsEmptyP')}</p>
             <span className="vsay"><Icon name="mic" size={22} />{t('sayEg')}</span>
+            <Tap className="btn vo pl-one" onClick={() => navigate('/bolo')}><Icon name="mic" size={24} />{t('plMakeBill')}</Tap>
           </div>
         ) : (
           <>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', margin: '8px 4px 8px' }}>
-              <span className="vlab">{(sum?.bills ?? bills.filter((b) => b.status === 'saved').length)} {t('billsWord')}</span><b className="vfig">{sum ? rupees(sum.sales) : ''}</b>
+            <div className="pl-hero">
+              <div className="vlab">{(sum?.bills ?? bills.filter((b) => b.status === 'saved').length)} {t('billsWord')}</div>
+              {sum ? <div className="vbig">{rupees(sum.sales)}</div> : <i className="vsk" style={{ height: 48, width: 180, marginTop: 8 }} />}
             </div>
             <div className="vc">
               {bills.map((b) => {
@@ -117,35 +119,36 @@ export function BillDetail({ id }: { id: string }) {
     if (error) { errorFx(); toast({ text: t('saveFailed') }); return }
     successFx(); invalidateShop(); toast({ text: b!.order_id ? t('orderBackReady') : t('billRemoved'), action: b!.order_id ? { label: t('rowOrders'), run: () => navigate('/orders/' + b!.order_id) } : undefined }); load()
   }
+  const gross = lines.reduce((x, l) => x + l.amount, 0)
+  const retVal = lines.reduce((x, l) => x + (Number(l.returned_qty ?? 0) > 0 && Number(l.qty) > 0 ? Math.round(Number(l.returned_qty) * l.amount / Number(l.qty)) : 0), 0)
+  const disc = Number(b.discount) > 0 ? Math.round(Number(b.discount)) : 0
+  const quiet = [retVal > 0 || disc > 0 ? `${t('plBill')} ${rupees(gross)}` : '', retVal > 0 ? `${t('plWapasWord')} −${rupees(retVal)}` : '', disc > 0 ? `${t('plChhoot')} −${rupees(disc)}` : ''].filter(Boolean).join(' · ')
+  const payLabel = removed ? t('removedWord') : b.pay === 'udhaar' ? t('udhaar') : b.pay === 'upi' ? 'UPI' : 'Cash'
   return (
-    <main className="screen v2 has-foot2">
+    <main className="screen v2 has-bar">
       <TopBar back="/bill" title={`${t('billWord')} #${b.share_token.slice(0, 4).toUpperCase()}`} />
-      <div className="vc" style={{ padding: 20, opacity: removed ? .7 : 1 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-          <div style={{ minWidth: 0 }}><div className="h2">{b.customers?.name ?? t('walkInShort')}</div><div className="vlab">{when}</div></div>
-          <span className={`vchip ${b.pay === 'udhaar' ? 'ud' : ''}`}>{removed ? t('removedWord') : b.pay === 'udhaar' ? t('udhaar') : b.pay === 'upi' ? 'UPI' : 'Cash'}</span>
-        </div>
-        <div className="vbig" style={{ marginTop: 12, textDecoration: removed ? 'line-through' : undefined }}>{rupees(Number(b.total))}</div>
+      <div className="pl-hero" style={{ opacity: removed ? .7 : 1 }}>
+        <div className="vlab">{b.customers?.name ?? t('walkInShort')} · {when}</div>
+        <div className="vbig" style={{ textDecoration: removed ? 'line-through' : undefined }}>{rupees(Number(b.total))}</div>
+        <div className="pl-meta"><span className={`vchip ${b.pay === 'udhaar' ? 'ud' : ''}`}>{payLabel}</span>{quiet && <span className="vlab">{quiet}</span>}</div>
       </div>
-      <div className="vc" style={{ marginTop: 12 }}>
-        {lines.map((l, i) => (
-          <div key={i} className="vrow" style={{ minHeight: 64 }}><span className="t"><b>{itemName(l, lang)}</b><span>{+Number(l.qty).toFixed(3)} × ₹{+Number(l.price).toFixed(2)}{Number(l.returned_qty ?? 0) > 0 ? ` · ${+Number(l.returned_qty).toFixed(3)} ${lang === 'en' ? 'returned' : 'wapas'}` : ''}</span></span>
-            <span className="a">{Number(l.returned_qty ?? 0) > 0 ? <><s style={{ color: 'var(--ink3)', fontWeight: 500, marginRight: 6 }}>{rupees(l.amount)}</s>{rupees(Number(l.amount) - Math.round(Number(l.returned_qty) * (Number(l.qty) > 0 ? Number(l.amount) / Number(l.qty) : 0)))}</> : rupees(l.amount)}</span></div>
-        ))}
-        {Number(b.discount) > 0 && <div className="vrow" style={{ minHeight: 56 }}><span className="t"><b style={{ fontWeight: 600 }}>{t('discount')}</b></span><span className="a">− {rupees(Number(b.discount))}</span></div>}
-        <div className="vrow" style={{ minHeight: 64 }}><span className="t"><b>{t('kulWord')}</b></span><span className="a vfig">{rupees(Number(b.total))}</span></div>
+      <div className="vc">
+        {lines.map((l, i) => {
+          const r = Number(l.returned_qty ?? 0), q = Number(l.qty)
+          const net = r > 0 ? l.amount - Math.round(r * (q > 0 ? l.amount / q : 0)) : l.amount
+          return (
+            <div key={i} className="vrow"><span className="t"><b>{itemName(l, lang)}</b><span>{+q.toFixed(3)} × {rupees(Number(l.price))}{r > 0 ? ` · ${+r.toFixed(3)} ${t('plWapasWord')}` : ''}</span></span>
+              <span className="a">{r > 0 && <s className="pl-was">{rupees(l.amount)}</s>}{rupees(net)}</span></div>)
+        })}
       </div>
-      {b.customers && <Tap className="vrow vc" style={{ marginTop: 12, minHeight: 64 }} onClick={async () => { const p = await askText({ title: t('phoneOpt'), initial: b.customers!.phone ?? '' }) ?? ''; const dg = p.replace(/\D/g, ''); if (!dg) return; const { error } = await supabase.from('customers').update({ phone: dg }).eq('id', b.customers!.id); if (error) { errorFx(); return } successFx(); load() }}>
-        <Icon name="phone" size={22} /><span className="t"><b style={{ fontWeight: 600 }}>{b.customers.phone ?? t('addPhone')}</b></span></Tap>}
-      {!removed && <Tap className="btn outline" style={{ marginTop: 12 }} onClick={() => navigate('/wapas?bill=' + b.id)}><Icon name="undo" size={22} />{lang === 'en' ? 'Return items' : lang === 'hi' ? 'सामान वापस' : 'Saaman wapas'}</Tap>}
-      {!removed && !undoOk && <p className="vlab" style={{ marginTop: 16 }}>{t('undoGone')}</p>}
-      <div className="vfoot flat">
-        {!removed && <a className="btn wa tap" style={{ textDecoration: 'none' }} href={wa} target="_blank" rel="noreferrer"><Icon name="send" size={22} />WhatsApp</a>}
-        <div className="vgrid2">
-          <HomeBtn />
-          {undoOk ? <Tap className="btn outline s" onClick={remove}><Icon name="undo" size={22} />{t('removeBill')}</Tap> : <Tap className="btn outline s" onClick={() => navigate('/bill')}><Icon name="receipt" size={22} />{t('tabBill')}</Tap>}
-        </div>
-      </div>
+      {b.customers && <Tap className="vrow vc pl-phone" onClick={async () => { const p = await askText({ title: t('phoneOpt'), initial: b.customers!.phone ?? '' }) ?? ''; const dg = p.replace(/\D/g, ''); if (!dg) return; const { error } = await supabase.from('customers').update({ phone: dg }).eq('id', b.customers!.id); if (error) { errorFx(); return } successFx(); load() }}>
+        <Icon name="phone" size={22} /><span className="t"><b>{b.customers.phone ?? t('addPhone')}</b></span><Icon name="chev" size={22} /></Tap>}
+      {!removed && (
+        <div className="pl-acts">
+          <a className="btn wa tap" style={{ textDecoration: 'none' }} href={wa} target="_blank" rel="noreferrer"><Icon name="wa" size={22} />WhatsApp</a>
+          <Tap className="btn outline" onClick={() => navigate('/wapas?bill=' + b.id)}><Icon name="undo" size={22} />{lang === 'en' ? 'Return items' : lang === 'hi' ? 'सामान वापस' : 'Saaman wapas'}</Tap>
+          {undoOk ? <Tap className="btn quiet" onClick={remove}><Icon name="x" size={22} />{t('removeBill')}</Tap> : <p className="vlab pl-note">{t('undoGone')}</p>}
+        </div>)}
     </main>
   )
 }

@@ -47,7 +47,7 @@ export function Bags() {
     successFx(); toast({ text: t('bagsCancelDone') }); loadOrders()
   }
   return (
-    <main className="screen v2 has-foot">
+    <main className="screen v2 has-bar pl-pad">
       <TopBar back="/settings" title={t('rowBags')} />
       {failed ? <LoadError onRetry={() => { setProds(null); load() }} /> : <>
         {placed && <div className="vcenter" style={{ margin: '8px 0 16px' }}><span className="vdone"><Icon name="tick" size={44} stroke={3} /></span><h2 className="vfig" style={{ marginTop: 12 }}>{t('bagsPlaced')}</h2></div>}
@@ -81,7 +81,7 @@ export function Bags() {
             </div>))}</div>
         </>}
       </>}
-      {!failed && <div className="vfoot flat">
+      {!failed && <div className="vfoot flat pl-foot">
         {placed && total === 0 ? <HomeBtn className="primary" /> : <>
           <div className="vgrid2" style={{ gridTemplateColumns: 'auto 1fr', alignItems: 'center' }}>
             <div><span className="vlab">{t('total')}</span><b className="vfig" style={{ display: 'block' }}>{rupees(total)}</b></div>

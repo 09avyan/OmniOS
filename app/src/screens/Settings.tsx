@@ -12,7 +12,6 @@ export function Settings() {
   const { t, lang, setLang } = useT()
   const { store, reload } = useStore()
   const [snd, setSnd] = useState(soundEnabled())
-  const [langOpen, setLangOpen] = useState(false)
   const [askOut, setAskOut] = useState(false)
   const [phonesOpen, setPhonesOpen] = useState(false)
   const [look, setLook] = useState<Theme>(theme())
@@ -34,37 +33,46 @@ export function Settings() {
       {alerts.length > 0 && (
         <p className="vnote" role="alert" style={{ marginBottom: 12 }}><b>{lang === 'en' ? `${alerts.length} wrong-PIN lockout(s) this week. Last: ${alerts[0].device ?? 'unknown phone'}. Change your PIN if it was not you.` : lang === 'hi' ? `इस हफ़्ते ${alerts.length} बार गलत PIN से लॉक हुआ। आख़िरी: ${alerts[0].device ?? 'अज्ञात फ़ोन'}। आप नहीं थे तो PIN बदलवाएँ।` : `Is hafte ${alerts.length} baar galat PIN se lock hua. Aakhri: ${alerts[0].device ?? 'anjaan phone'}. Aap nahi the to PIN badalwayein.`}</b></p>
       )}
-      <div className="vstack vset">
+      <div className="vset pl-set">
         <div className="vc"><div className="vrow" style={{ minHeight: 80 }}><Logo size={48} /><span className="t"><b>{store?.name}</b><span>{store?.code}</span></span></div></div>
+
+        <h2 className="pl-sec">{t('plSecShop')}</h2>
         <div className="vc">
-          <R icon="globe" label={t('language')} val={LANGS.find((l) => l.id === lang)?.label} onClick={() => setLangOpen(true)} />
-          <R icon="moon" label={t('themeTitle')} val={look === 'auto' ? t('themeAuto') : look === 'light' ? t('themeLight') : t('themeDark')} onClick={() => { const n: Theme = look === 'auto' ? 'light' : look === 'light' ? 'dark' : 'auto'; setTheme(n); setLook(n) }} />
-          <R icon="qr" label={t('upiId')} val={store?.upi_id ?? t('upiNotSet')} onClick={async () => { const v = (await askText({ title: t('upiAsk'), initial: store?.upi_id ?? '' }) ?? '').trim(); if (!v) return; const { error } = await supabase.from('stores').update({ upi_id: v }).eq('id', store!.id); if (error) { toast({ text: t('upiBad') }); return } toast({ text: t('saved') }); reload() }} />
-          <R icon="sound" label={t('speakAns')} val={spk ? t('on') : t('off')} onClick={() => { setSpeakOn(!spk); setSpk(!spk) }} />
-          <R icon="sound" label={t('sound')} val={snd ? t('on') : t('off')} onClick={() => { setSound(!snd); setSnd(!snd) }} />
           <R icon="store" label={t('myStore')} onClick={() => navigate('/dukaan')} />
+          <R icon="qr" label={t('upiId')} val={store?.upi_id ?? t('upiNotSet')} onClick={async () => { const v = (await askText({ title: t('upiAsk'), initial: store?.upi_id ?? '' }) ?? '').trim(); if (!v) return; const { error } = await supabase.from('stores').update({ upi_id: v }).eq('id', store!.id); if (error) { toast({ text: t('upiBad') }); return } toast({ text: t('saved') }); reload() }} />
         </div>
+
+        <h2 className="pl-sec">{t('language')}</h2>
+        <div className="vseg vseg3" role="group" aria-label={t('language')}>
+          {LANGS.map((l) => <button key={l.id} aria-pressed={lang === l.id} onClick={() => pickLang(l.id)}>{l.label}</button>)}
+        </div>
+        <h2 className="pl-sec">{t('themeTitle')}</h2>
+        <div className="vseg vseg3" role="group" aria-label={t('themeTitle')}>
+          {([['light', t('themeLight')], ['dark', t('themeDark')], ['auto', t('themeAuto')]] as [Theme, string][]).map(([k, l]) => <button key={k} aria-pressed={look === k} onClick={() => { setTheme(k); setLook(k) }}>{l}</button>)}
+        </div>
+
+        <h2 className="pl-sec">{t('plSecVoice')}</h2>
         <div className="vc">
-          <R icon="lock" label={t('phones')} onClick={() => setPhonesOpen(true)} />
+          <Tap className="vrow" role="switch" aria-checked={spk} onClick={() => { setSpeakOn(!spk); setSpk(!spk) }}><Icon name="vol" size={24} /><span className="t"><b>{t('speakAns')}</b></span><span className={`pl-sw ${spk ? 'on' : ''}`}>{spk ? t('on') : t('off')}</span></Tap>
+          <Tap className="vrow" role="switch" aria-checked={snd} onClick={() => { setSound(!snd); setSnd(!snd) }}><Icon name="sound" size={24} /><span className="t"><b>{t('sound')}</b></span><span className={`pl-sw ${snd ? 'on' : ''}`}>{snd ? t('on') : t('off')}</span></Tap>
+        </div>
+
+        <h2 className="pl-sec">{t('plSecPhones')}</h2>
+        <div className="vc"><R icon="lock" label={t('phones')} onClick={() => setPhonesOpen(true)} /></div>
+
+        <h2 className="pl-sec">{t('plSecOrders')}</h2>
+        <div className="vc">
           <R icon="doc" label={t('rowReceipts')} onClick={() => navigate('/receipts')} />
           <R icon="bag" label={t('rowBags')} onClick={() => navigate('/bags')} />
+        </div>
+
+        <h2 className="pl-sec">{t('plSecHelp')}</h2>
+        <div className="vc">
           <R icon="tools" label={t('rowSoon')} onClick={() => navigate('/soon')} />
           <R icon="doc" label={t('terms')} onClick={() => navigate('/terms')} />
         </div>
-        <Tap className="btn outline s" onClick={() => setAskOut(true)}><Icon name="out" size={22} />{t('logout')}</Tap>
+        <Tap className="btn outline" style={{ marginTop: 24 }} onClick={() => setAskOut(true)}><Icon name="out" size={22} />{t('logout')}</Tap>
       </div>
-      <Sheet open={langOpen} onClose={() => setLangOpen(false)}>
-        <h2 className="h2">{t('language')}</h2><div className="gap16" />
-        <div className="stack">
-          {LANGS.map((l) => (
-            <Tap key={l.id} className={`langbtn ${lang === l.id ? 'on' : ''}`} style={{ minHeight: 68 }} onClick={() => { pickLang(l.id); setLangOpen(false) }}>
-              <span>{l.label}</span>{lang === l.id ? <span style={{ color: 'var(--ac)' }}><Icon name="tick" size={26} stroke={3} /></span> : <small>{l.sub}</small>}
-            </Tap>
-          ))}
-        </div>
-        <div className="gap16" />
-        <Tap className="btn quiet" onClick={() => setLangOpen(false)}>{t('ok')}</Tap>
-      </Sheet>
       <Sheet open={phonesOpen} onClose={() => setPhonesOpen(false)}>
         <h2 className="h2">{t('phones')}</h2><div className="gap8" />
         <p className="lab">{t('phonesBody')}</p><div className="gap16" />

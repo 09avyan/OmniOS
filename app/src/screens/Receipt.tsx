@@ -190,17 +190,17 @@ export function Suppliers() {
   return (
     <main className="screen v2 has-bar">
       <TopBar back="/hisaab" title={t('supTitle')} />
-      {failed ? <LoadError onRetry={() => { setList(null); load() }} /> : !list ? <div className="vc">{[0, 1, 2].map((k) => <div key={k} className="vrow"><i className="vsk" style={{ width: 150, height: 22 }} /></div>)}</div>
+      {failed ? <LoadError onRetry={() => { setList(null); load() }} /> : !list ? <div className="vc">{[0, 1, 2, 3].map((k) => <div key={k} className="vrow"><span className="t"><i className="vsk" style={{ width: 150, height: 20 }} /><i className="vsk" style={{ width: 100, height: 18, marginTop: 6 }} /></span><i className="vsk" style={{ width: 56, height: 20 }} /></div>)}</div>
         : !list.length ? <div className="vempty"><h2>{t('supNone')}</h2></div> : (
         <div className="vc">{list.map((s) => (
-          <div key={s.id} className="vrow">
+          <div key={s.id} className="vrow pl-sup">
             <span className="t"><b>{s.name}</b><span>{s.due > 0 ? t('rcDue') : t('supClear')}</span></span>
             <span className={`a ${s.due > 0 ? 'ud' : ''}`}>{rupees(s.due)}</span>
             {s.due > 0 && <Tap className="btn outline s" onClick={() => setPayTo(s)}><Icon name="cash" size={22} />{t('supPay')}</Tap>}
           </div>
         ))}</div>
       )}
-      <Tap className="btn outline" style={{ marginTop: 16 }} onClick={() => navigate('/receipt')}><Icon name="camera" size={24} />{t('rcTitle')}</Tap>
+      {!!list?.length && <Tap className="btn outline" style={{ marginTop: 16 }} onClick={() => navigate('/receipt')}><Icon name="camera" size={24} />{t('rcTitle')}</Tap>}
       <NumberSheet open={!!payTo} title={`${payTo?.name ?? ''} — ${t('supPay')}`} initial={null} onClose={() => setPayTo(null)} onDone={async (n) => {
         const s = payTo!; setPayTo(null)
         const { error } = await supabase.rpc('pay_supplier', { p_supplier: s.id, p_amount: n })
@@ -225,8 +225,8 @@ export function AllReceipts() {
   return (
     <main className="screen v2 has-bar">
       <TopBar back="/settings" title={t('rowReceipts')} />
-      {failed ? <LoadError onRetry={() => { setList(null); load() }} /> : !list ? <div className="vc">{[0, 1, 2].map((k) => <div key={k} className="vrow"><i className="vsk" style={{ width: 150, height: 22 }} /></div>)}</div>
-        : !list.length ? <div className="vempty"><h2>{t('rcNone')}</h2></div> : (
+      {failed ? <LoadError onRetry={() => { setList(null); load() }} /> : !list ? <div className="vc">{[0, 1, 2, 3].map((k) => <div key={k} className="vrow"><span className="t"><i className="vsk" style={{ width: 150, height: 20 }} /><i className="vsk" style={{ width: 100, height: 18, marginTop: 6 }} /></span><i className="vsk" style={{ width: 56, height: 20 }} /></div>)}</div>
+        : !list.length ? <div className="vempty"><h2>{t('rcNone')}</h2><Tap className="btn primary pl-one" onClick={() => navigate('/receipt')}><Icon name="camera" size={24} />{t('rcTitle')}</Tap></div> : (
         <div className="vc">{list.map((r) => (
           <div key={r.id}>
             <button className="vrow" style={{ width: '100%' }} aria-expanded={open === r.id} onClick={() => setOpen(open === r.id ? null : r.id)}>
@@ -243,7 +243,7 @@ export function AllReceipts() {
           </div>
         ))}</div>
       )}
-      <Tap className="btn outline" style={{ marginTop: 16 }} onClick={() => navigate('/receipt')}><Icon name="camera" size={24} />{t('rcTitle')}</Tap>
+      {!!list?.length && <Tap className="btn outline" style={{ marginTop: 16 }} onClick={() => navigate('/receipt')}><Icon name="camera" size={24} />{t('rcTitle')}</Tap>}
     </main>
   )
 }

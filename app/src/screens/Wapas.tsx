@@ -87,7 +87,7 @@ export function Wapas() {
   return (
     <main className="screen v2 has-foot">
       <TopBar back="/bill" title={L('वापसी', 'Wapas', 'Return')} />
-      {failed ? <LoadError onRetry={() => { setBills(null); load() }} /> : !bills ? <div className="vc">{[0, 1, 2].map((k) => <div key={k} className="vrow"><i className="vsk" style={{ width: 150, height: 22 }} /></div>)}</div>
+      {failed ? <LoadError onRetry={() => { setBills(null); load() }} /> : !bills ? <div className="vc">{[0, 1, 2, 3].map((k) => <div key={k} className="vrow"><span className="t"><i className="vsk" style={{ width: 150, height: 20 }} /><i className="vsk" style={{ width: 220, height: 18, marginTop: 6 }} /></span><i className="vsk" style={{ width: 56, height: 20 }} /></div>)}</div>
         : !sel ? (
           <>
             <p className="vlab" style={{ margin: '0 4px 12px' }}>{L('कौन सा बिल?', 'Kaunsa bill?', 'Which bill?')}</p>
@@ -99,10 +99,10 @@ export function Wapas() {
           </>
         ) : (
           <>
-            <div className="vc vblock" style={{ marginBottom: 12 }}>
-              <div className="vlab">{L('यह बिल', 'Yeh bill', 'This bill')}</div>
-              <b style={{ font: '700 22px/30px var(--font)' }}>{sel.customers?.name ?? 'Walk-in'}</b>
-              <div className="vlab">{new Date(sel.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} · {sel.pay === 'udhaar' ? L('उधार', 'Udhaar', 'Udhaar') : sel.pay === 'upi' ? 'UPI' : 'Cash'} · {rupees(sel.total)}</div>
+            <div className="pl-hero">
+              <div className="vlab">{sel.customers?.name ?? 'Walk-in'} · {new Date(sel.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} · {sel.pay === 'udhaar' ? L('उधार', 'Udhaar', 'Udhaar') : sel.pay === 'upi' ? 'UPI' : 'Cash'} · {rupees(sel.total)}</div>
+              <div className="vbig">{rupees(refund)}</div>
+              <div className="vlab">{sel.pay === 'udhaar' ? L('उधार इतना कम होगा', 'Udhaar itna kam hoga', 'The udhaar balance will drop by this') : L('ग्राहक को यह रकम वापस दें', 'Grahak ko yeh paisa wapas do', 'Hand this amount back to the customer')}</div>
             </div>
             <p className="vlab" style={{ margin: '0 4px 8px' }}>{L('जो सामान वापस आया, उसके आगे गिनती चुनें:', 'Jo saaman wapas aaya, uske aage kitna wapas chuno:', 'For each item that came back, choose how much:')}</p>
             <div className="vstack">{sel.bill_lines.map((l) => {
@@ -110,7 +110,7 @@ export function Wapas() {
               return (
                 <div key={l.id} className="vc" style={{ padding: 16, opacity: left <= 0 ? 0.55 : 1, boxShadow: v > 0 ? 'inset 0 0 0 2px var(--ink)' : undefined }}>
                   <b style={{ font: '700 20px/28px var(--font)' }}>{l.name}{l.variant ? ` ${l.variant}` : ''}</b>
-                  <div className="vlab">{L('बिल में', 'Bill mein', 'On the bill')}: {+l.qty.toFixed(3)} {l.unit ?? ''} · ₹{+per.toFixed(2)} {L('प्रति', 'per', 'per')} {l.unit ?? L('पीस', 'piece', 'piece')}{l.returned_qty > 0 ? ` · ${L('पहले वापस', 'pehle wapas', 'already returned')}: ${+l.returned_qty.toFixed(3)}` : ''}</div>
+                  <div className="vlab">{L('बिल में', 'Bill mein', 'On the bill')}: {+l.qty.toFixed(3)} {l.unit ?? ''} · {rupees(per)} {L('प्रति', 'per', 'per')} {l.unit ?? L('पीस', 'piece', 'piece')}{l.returned_qty > 0 ? ` · ${L('पहले वापस', 'pehle wapas', 'already returned')}: ${+l.returned_qty.toFixed(3)}` : ''}</div>
                   {left > 0 ? (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 12, flexWrap: 'wrap' }}>
                       <span className="vlab" style={{ flex: 1, minWidth: 90 }}>{L('अब वापस', 'Ab wapas', 'Returning now')}</span>
@@ -122,15 +122,14 @@ export function Wapas() {
                       <Tap className="btn outline s" style={{ width: 'auto', padding: '0 14px' }} onClick={() => setQty({ ...qty, [l.id]: left })}>{L('सब', 'Sab', 'All')}</Tap>
                     </div>
                   ) : <p className="vlab" style={{ marginTop: 8 }}>{L('यह पूरा वापस हो चुका', 'Yeh poora wapas ho chuka', 'Already fully returned')}</p>}
-                  {v > 0 && <p style={{ marginTop: 8, font: '700 18px/24px var(--font)' }}>{+v.toFixed(3)} × ₹{+per.toFixed(2)} = {rupees(Math.round(v * per))}</p>}
+                  {v > 0 && <p style={{ marginTop: 8, font: '700 18px/24px var(--font)' }}>{+v.toFixed(3)} × {rupees(per)} = {rupees(Math.round(v * per))}</p>}
                 </div>)
             })}</div>
-            <p className="vlab" style={{ margin: '12px 4px 0' }}>{sel.pay === 'udhaar' ? L('उधार इतना कम होगा', 'Udhaar itna kam hoga', 'The udhaar balance will drop by this') : L('ग्राहक को यह रकम वापस देनी होगी', 'Grahak ko yeh paisa wapas dena hoga', 'You hand this back to the customer')}: <b style={{ color: 'var(--ink)' }}>{rupees(refund)}</b></p>
             {!billId && <Tap className="ulink" style={{ marginTop: 12 }} onClick={() => setSel(null)}>{L('दूसरा बिल चुनें', 'Doosra bill chuno', 'Choose another bill')}</Tap>}
           </>
         )}
       {sel && <div className="vfoot"><div className="vgrid2 w"><HomeBtn />
-        <Tap className="btn primary" disabled={refund <= 0 || busy} onClick={save}><Icon name="tick" size={22} stroke={2.6} />{refund > 0 ? `${L('वापस', 'Wapas', 'Return')} ${rupees(refund)}` : L('कितना वापस?', 'Kitna wapas?', 'How much?')}</Tap></div></div>}
+        <Tap className="btn primary" disabled={refund <= 0 || busy} onClick={save}><Icon name="tick" size={22} stroke={2.6} />{refund > 0 ? L('वापस करो', 'Wapas karo', 'Return') : L('कितना वापस?', 'Kitna wapas?', 'How much?')}</Tap></div></div>}
     </main>
   )
 }

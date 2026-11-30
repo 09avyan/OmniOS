@@ -14,7 +14,7 @@ type Cust = { id: string; name: string; tag: string | null; phone: string | null
 type Entry = { id: number; amount: number; kind: string; created_at: string; bill_id: string | null }
 const ago = (s: string | null) => s ? new Date(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : ''
 const initials = (n: string) => n.trim().slice(0, 2).toUpperCase()
-const RowSk = () => <div className="vc">{[0, 1, 2].map((k) => <div key={k} className="vrow"><i className="vsk" style={{ width: 44, height: 44, borderRadius: 22 }} /><span className="t"><i className="vsk" style={{ width: 140, height: 20 }} /><i className="vsk" style={{ width: 90, height: 18, marginTop: 6 }} /></span></div>)}</div>
+const RowSk = () => <div className="vc">{[0, 1, 2, 3].map((k) => <div key={k} className="vrow"><i className="vsk" style={{ width: 44, height: 44, borderRadius: 22 }} /><span className="t"><i className="vsk" style={{ width: 140, height: 20 }} /><i className="vsk" style={{ width: 90, height: 18, marginTop: 6 }} /></span><i className="vsk" style={{ width: 56, height: 20 }} /></div>)}</div>
 
 // Udhaar tab: who owes how much, biggest first.
 export function UdhaarList() {
@@ -33,17 +33,15 @@ export function UdhaarList() {
   const shown = (list ?? []).filter((c) => (q ? c.name.toLowerCase().includes(q.toLowerCase()) : c.balance !== 0))
   return (
     <main className="screen v2 has-bar">
-      <TopBar title={t('tabUdhaar')} right={<Tap className="ib b" aria-label={t('addPerson')} onClick={() => setAdding(true)}><Icon name="plus" size={24} /></Tap>} />
+      <TopBar title={t('tabUdhaar')} right={<Tap className="pl-topbtn" aria-label={t('addPerson')} onClick={() => setAdding(true)}><Icon name="plus" size={22} />{t('plNew')}</Tap>} />
       {failed ? <LoadError onRetry={load} /> : <>
-        <div className="vc vblock">
-          <div className="vlab">{t('udhaarOut')}</div>
-          {list ? <div className="vbig ud">{rupees(total)}</div> : <i className="vsk" style={{ height: 48, width: '55%', marginTop: 8 }} />}
-          {list && <div className="vlab">{owing.length} {t('peopleOwe')}</div>}
+        <div className="pl-hero">
+          <div className="vlab">{t('udhaarOut')}{list ? ` · ${owing.length} ${t('peopleOwe')}` : ''}</div>
+          {list ? <div className="vbig ud">{rupees(total)}</div> : <i className="vsk" style={{ height: 48, width: 200, marginTop: 8 }} />}
         </div>
-        <input className="vin" style={{ marginTop: 12 }} placeholder={t('searchName')} value={q} onChange={(e) => setQ(e.target.value)} />
-        <div style={{ height: 12 }} />
+        <label className="pl-search"><Icon name="search" size={22} /><input placeholder={t('searchName')} value={q} onChange={(e) => setQ(e.target.value)} /></label>
         {!list ? <RowSk />
-          : shown.length === 0 ? <div className="vempty"><h2>{q ? t('noMatch') : t('noUdhaar')}</h2></div>
+          : shown.length === 0 ? <div className="vempty"><h2>{q ? t('noMatch') : t('noUdhaar')}</h2>{!q && <Tap className="btn outline pl-one" onClick={() => setAdding(true)}><Icon name="plus" size={22} />{t('addPerson')}</Tap>}</div>
           : <div className="vc">{shown.map((c) => (
             <Tap key={c.id} className="vrow" onClick={() => navigate('/udhaar/' + c.id)}>
               <span className="vav">{initials(c.name)}</span>
@@ -74,7 +72,7 @@ export function UdhaarCustomer({ id }: { id: string }) {
   }
   useEffect(load, [id]) // eslint-disable-line react-hooks/exhaustive-deps
   if (failed) return <main className="screen v2 has-bar"><TopBar back="/udhaar" /><LoadError onRetry={() => { setC(undefined); load() }} /></main>
-  if (c === undefined) return <main className="screen v2 has-bar"><TopBar back="/udhaar" /><div className="vstack"><i className="vsk" style={{ height: 150 }} /><RowSk /></div></main>
+  if (c === undefined) return <main className="screen v2 has-bar"><TopBar back="/udhaar" /><div className="pl-hero"><i className="vsk" style={{ height: 20, width: 120 }} /><i className="vsk" style={{ height: 48, width: 200, marginTop: 8 }} /></div><RowSk /></main>
   if (!c) return <main className="screen v2 has-bar"><TopBar back="/udhaar" /><div className="vempty"><h2>{t('noMatch')}</h2></div></main>
 
   const link = `${location.origin}/k/${c.share_token}`
@@ -95,32 +93,36 @@ export function UdhaarCustomer({ id }: { id: string }) {
     if (error) { errorFx(); toast({ text: t('saveFailed') }); return }
     successFx(); load()
   }
-  const label: Record<string, string> = { bill: t('udhaarGiven'), payment: t('paySaved'), undo: t('removedWord'), return: t('removedWord') }
+  const label: Record<string, string> = { bill: t('udhaarGiven'), payment: t('paySaved'), undo: t('removedWord'), return: t('plWapasWord') }
+  const day = (x: string) => new Date(x).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short' })
+  const groups: { d: string; list: Entry[] }[] = []
+  for (const e of entries) { const d = day(e.created_at); const g = groups[groups.length - 1]; if (g && g.d === d) g.list.push(e); else groups.push({ d, list: [e] }) }
   return (
-    <main className="screen v2 has-foot">
+    <main className="screen v2 has-bar">
       <TopBar back="/udhaar" title={c.name} />
-      {c.tag && <p className="vlab" style={{ marginTop: -4 }}>{c.tag}</p>}
-      <div className="vc vblock" style={{ marginTop: 12 }}>
-        <div className="vlab">{c.balance >= 0 ? t('balanceNow') : t('advance')}</div>
+      <div className="pl-hero">
+        <div className="vlab">{c.balance >= 0 ? t('balanceNow') : t('advance')}{c.tag ? ` · ${c.tag}` : ''}</div>
         <div className={`vbig ${c.balance > 0 ? 'ud' : ''}`}>{rupees(Math.abs(c.balance))}</div>
       </div>
-      <Tap className="vrow vc" style={{ marginTop: 12, minHeight: 64 }} onClick={() => setPhoneOpen(true)}>
-        <Icon name={c.phone ? 'phone' : 'plus'} size={22} /><span className="t"><b>{c.phone ?? t('addPhone')}</b></span><Icon name="chev" size={22} />
-      </Tap>
-      <div className="vhead"><span className="vlab">{t('history')}</span></div>
-      {entries.length === 0 ? <div className="vempty" style={{ paddingTop: 16 }}><p>{t('noUdhaar')}</p></div> : (
-        <div className="vc">{entries.map((e) => {
-          const given = Number(e.amount) > 0
-          const inner = <><span className="t"><b>{label[e.kind] ?? e.kind}</b><span>{ago(e.created_at)}</span></span><span className={`a ${given ? 'ud' : ''}`}>{given ? '+' : '−'} {rupees(Math.abs(Number(e.amount)))}</span></>
-          return e.bill_id ? <Tap key={e.id} className="vrow" onClick={() => navigate('/bill/' + e.bill_id)}>{inner}</Tap> : <div key={e.id} className="vrow">{inner}</div>
-        })}</div>
-      )}
-      <div className="vfoot flat">
-        <div className={c.balance > 0 ? 'vgrid2' : ''}>
-          <Tap className="btn primary" onClick={() => setPay(true)}><Icon name="cash" size={24} />{t('collect')}</Tap>
-          {c.balance > 0 && <a className="btn wa tap" style={{ textDecoration: 'none' }} href={wa} target="_blank" rel="noreferrer"><Icon name="wa" size={24} />WhatsApp</a>}
-        </div>
+      <div className={c.balance > 0 ? 'pl-acts2' : 'pl-acts'}>
+        <Tap className="btn primary" onClick={() => setPay(true)}><Icon name="cash" size={24} />{t('collect')}</Tap>
+        {c.balance > 0 && <a className="btn wa tap" style={{ textDecoration: 'none' }} href={wa} target="_blank" rel="noreferrer"><Icon name="wa" size={24} />{t('plRemind')}</a>}
       </div>
+      <div className="pl-callrow">
+        <Tap className="vrow vc pl-phone" onClick={() => setPhoneOpen(true)}>
+          <Icon name={c.phone ? 'phone' : 'plus'} size={22} /><span className="t"><b>{c.phone ?? t('addPhone')}</b></span><Icon name="chev" size={22} />
+        </Tap>
+        {c.phone && <a className="btn outline pl-call" href={`tel:${phone}`}><Icon name="phone" size={22} />{t('plCall')}</a>}
+      </div>
+      {entries.length === 0 ? <div className="vempty" style={{ paddingTop: 16 }}><p>{t('noUdhaar')}</p></div> : groups.map((g) => (
+        <section key={g.d}>
+          <div className="pl-grp">{g.d}</div>
+          <div className="vc">{g.list.map((e) => {
+            const given = Number(e.amount) > 0
+            const inner = <><span className="t"><b>{label[e.kind] ?? e.kind}</b><span>{new Date(e.created_at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: false })}</span></span><span className={`a ${given ? 'ud' : ''}`}>{given ? '+' : '−'}{rupees(Math.abs(Number(e.amount)))}</span></>
+            return e.bill_id ? <Tap key={e.id} className="vrow" onClick={() => navigate('/bill/' + e.bill_id)}>{inner}</Tap> : <div key={e.id} className="vrow">{inner}</div>
+          })}</div>
+        </section>))}
       <NumberSheet open={pay} title={`${c.name} — ${t('amount')}`} initial={null} unit="₹" onClose={() => setPay(false)} onDone={collect} />
       <NumberSheet open={phoneOpen} title={t('addPhone')} initial={c.phone ? Number(c.phone) : null} decimals={false} onClose={() => setPhoneOpen(false)} onDone={savePhone} />
     </main>

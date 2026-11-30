@@ -22,13 +22,14 @@ export function Maal() {
   const [items, setItems] = useState<ShopItem[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [q, setQ] = useState('')
+  const [flt, setFlt] = useState<'all' | 'low' | 'out'>('all')
   const [open, setOpen] = useState<ShopItem | null>(null)
   const [priceOpen, setPriceOpen] = useState(false)
   const [countOpen, setCountOpen] = useState(false)
   const load = () => swr('maal:items', async () => { const { data, error } = await supabase.from('items').select('id,catalog_id,name,name_hi,unit,loose,price,learned_price,stock,stock_known,hidden_online').order('name'); if (error) throw error; return ((data ?? []) as ShopItem[]).map((i) => ({ ...i, stock: Number(i.stock), price: i.price == null ? null : Number(i.price), learned_price: i.learned_price == null ? null : Number(i.learned_price) })) }, (v) => { setFailed(false); setItems(v) }).catch(() => setFailed(true))
   useEffect(() => { load() }, [])
   const nameOf = (i: ShopItem) => { const c = i.catalog_id ? CAT.get(i.catalog_id) : undefined; return lang === 'hi' ? c?.hi ?? i.name_hi ?? i.name : lang === 'en' ? c?.en ?? i.name : i.name }
-  const shown = (items ?? []).filter((i) => !q || nameOf(i).toLowerCase().includes(q.toLowerCase()) || i.name.toLowerCase().includes(q.toLowerCase()))
+  const shown = (items ?? []).filter((i) => flt === 'all' || (flt === 'out' ? i.stock_known && i.stock <= 0 : low(i))).filter((i) => !q || nameOf(i).toLowerCase().includes(q.toLowerCase()) || i.name.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => Number(low(b)) - Number(low(a)))
   const lowCount = (items ?? []).filter(low).length
 
@@ -41,29 +42,29 @@ export function Maal() {
   const price = (i: ShopItem) => i.price ?? i.learned_price
   return (
     <main className="screen v2 has-bar">
-      <TopBar title={t('tabMaal')} />
-      <div className="vstack">
-        <Tap className="btn vo" onClick={() => navigate('/bolo?stock=1')}><Icon name="mic" size={26} />{t('stockByVoice')}</Tap>
-        <div className="vgrid2">
-          <Tap className="btn outline s" onClick={() => navigate('/receipt')}><Icon name="camera" size={22} />{t('stockByPhoto')}</Tap>
-          <Tap className="btn outline s" onClick={() => navigate('/bolo?manual=stock')}><Icon name="box" size={22} />{t('stockByPick')}</Tap>
-        </div>
-      </div>
-      <ForecastCard />
+      <TopBar title={t('tabMaal')} right={<Tap className="pl-topbtn" aria-label={t('stockByPick')} onClick={() => navigate('/bolo?manual=stock')}><Icon name="plus" size={22} />{t('plMaalAaya')}</Tap>} />
       {failed ? <LoadError onRetry={() => { setItems(null); load() }} />
-        : !items ? <div className="vc" style={{ marginTop: 16 }}>{[0, 1, 2].map((k) => <div key={k} className="vrow"><span className="t"><i className="vsk" style={{ width: 150, height: 20 }} /><i className="vsk" style={{ width: 80, height: 18, marginTop: 6 }} /></span></div>)}</div>
-        : items.length === 0 ? <div className="vempty"><h2>{t('noItems')}</h2></div>
+        : !items ? <><div className="pl-hero"><i className="vsk" style={{ height: 20, width: 160 }} /><i className="vsk" style={{ height: 40, width: 200, marginTop: 8 }} /></div><i className="vsk" style={{ height: 56, borderRadius: 14 }} /><div className="vc" style={{ marginTop: 12 }}>{[0, 1, 2, 3].map((k) => <div key={k} className="vrow"><span className="t"><i className="vsk" style={{ width: 150, height: 20 }} /><i className="vsk" style={{ width: 80, height: 18, marginTop: 6 }} /></span><i className="vsk" style={{ width: 48, height: 20 }} /></div>)}</div></>
+        : items.length === 0 ? <div className="vempty"><h2>{t('noItems')}</h2><Tap className="btn vo pl-one" onClick={() => navigate('/bolo?stock=1')}><Icon name="mic" size={24} />{t('stockByVoice')}</Tap></div>
         : <>
-          <div className="vhead">
-            <span className="vlab">{items.length} {t('itemsWord')}</span>
-            {lowCount > 0 && <span className="vchip ud">{lowCount} {t('lowStock')}</span>}
+          <div className="pl-hero">
+            <div className="vlab">{items.length} {t('itemsWord')}</div>
+            <div className="pl-n">{lowCount > 0 ? <><span className="ud">{lowCount}</span> {t('lowStock')}</> : t('plAllGood')}</div>
           </div>
-          <input className="vin" placeholder={t('searchItem')} value={q} onChange={(e) => setQ(e.target.value)} />
-          <div className="vc" style={{ marginTop: 12 }}>{shown.map((i) => (
+          <label className="pl-search"><Icon name="search" size={22} /><input placeholder={t('searchItem')} value={q} onChange={(e) => setQ(e.target.value)} /></label>
+          <div className="vseg vseg3" role="group">
+            {([['all', t('plAll')], ['low', t('plLow')], ['out', t('plOut')]] as const).map(([k, l]) => <button key={k} aria-pressed={flt === k} onClick={() => setFlt(k)}>{l}</button>)}
+          </div>
+          {shown.length === 0 ? <div className="vempty" style={{ paddingTop: 24 }}><h2>{t('noMatch')}</h2></div> : <div className="vc">{shown.map((i) => (
             <Tap key={i.id} className="vrow" onClick={() => setOpen(i)}>
-              <span className="t"><b>{nameOf(i)}</b><span>{price(i) != null ? `₹${fmt(price(i)!)}${units[i.unit] ? '/' + units[i.unit] : ''}` : t('noPrice')}</span></span>
+              <span className="t"><b>{nameOf(i)}</b><span>{price(i) != null ? `₹${Math.round(price(i)!)}${units[i.unit] ? '/' + units[i.unit] : ''}` : t('noPrice')}</span></span>
               <span className={`a ${low(i) ? 'ud' : ''}`}>{i.stock_known ? `${fmt(Math.max(0, i.stock))} ${units[i.unit]}` : '—'}</span>
-            </Tap>))}</div>
+            </Tap>))}</div>}
+          <div className="pl-ways">
+            <Tap className="btn vo" onClick={() => navigate('/bolo?stock=1')}><Icon name="mic" size={26} />{t('stockByVoice')}</Tap>
+            <Tap className="btn outline" onClick={() => navigate('/receipt')}><Icon name="camera" size={22} />{t('stockByPhoto')}</Tap>
+          </div>
+          <ForecastCard />
         </>}
 
       <Sheet open={!!open && !priceOpen && !countOpen} onClose={() => setOpen(null)}>

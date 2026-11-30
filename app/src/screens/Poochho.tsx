@@ -156,36 +156,36 @@ export function Poochho() {
   }
 
   return (
-    <main className="screen v2" style={{ paddingBottom: 32 }}>
+    <main className="screen v2 has-bar">
       <TopBar title={t('poochho')} back="/" />
-      <form className="vstack" onSubmit={(e) => { e.preventDefault(); ask(text); setText('') }}>
-        <div className="vc vask" style={{ gap: 8 }}>
-          <input aria-label={t('poochho')} value={text} onChange={(e) => setText(e.target.value)} placeholder={L('यहाँ लिखें…', 'Yahan likho…', 'Type here…')}
-            style={{ flex: 1, minWidth: 0, height: 56, border: 0, background: 'transparent', color: 'inherit', font: '500 18px/24px var(--font)', outline: 0 }} />
-          <Tap type="submit" className="btn primary s" style={{ width: 'auto', padding: '0 16px' }} aria-label="Send"><Icon name="send" size={22} /></Tap>
+      <form onSubmit={(e) => { e.preventDefault(); ask(text); setText('') }}>
+        <div className="pl-ask">
+          <input aria-label={t('poochho')} value={text} onChange={(e) => setText(e.target.value)} placeholder={L('यहाँ लिखें…', 'Yahan likho…', 'Type here…')} />
+          <Tap type="submit" className="pl-send" aria-label="Send"><Icon name="send" size={22} /></Tap>
         </div>
       </form>
-      {heard && <p className="vlab" style={{ margin: '16px 4px 0' }}>“{heard}”</p>}
-      {busy && <div className="vsk" style={{ height: 120, marginTop: 16 }} />}
+      {heard && <div className="pl-q"><span className="vsay" style={{ margin: 0 }}><Icon name="mic" size={22} />{heard}</span></div>}
+      {busy && <div className="vc pl-ans"><i className="vsk" style={{ height: 20, width: 120 }} /><i className="vsk" style={{ height: 48, width: 200, marginTop: 10 }} /><i className="vsk" style={{ height: 20, width: 240, marginTop: 10 }} /></div>}
       {fail && <LoadError onRetry={() => ask(heard)} />}
       {ans && !busy && (
-        <div className="vc" style={{ marginTop: 16, padding: 0, overflow: 'hidden' }} aria-live="polite">
-          <div style={{ padding: '16px 16px 8px' }}>
-          {ans.period && <p className="vlab" style={{ marginBottom: 4 }}>{ans.period}</p>}
-          {ans.empty && <p style={{ font: '700 20px/28px var(--font)' }}>{ans.empty}</p>}
-          {ans.big && <div className="vbig">{ans.big}</div>}
-          {ans.sub && <p className="vlab">{ans.sub}</p>}
+        <div className="vc pl-ans" aria-live="polite">
+          <div className="pl-ans-h">
+            {ans.period && <p className="vlab">{ans.period}</p>}
+            {ans.empty && <p style={{ font: '700 20px/28px var(--font)' }}>{ans.empty}</p>}
+            {ans.big && <div className="vbig">{ans.big}</div>}
+            {ans.sub && <p className="vlab">{ans.sub}</p>}
           </div>
           {ans.rows?.map((r, i) => <div className="vrow" key={i}><span className="t"><b>{r.a}</b></span>{r.b && <span className={`a ${r.ud ? 'ud' : ''}`}>{r.b}</span>}</div>)}
         </div>
       )}
       {miss && <p className="vnote" style={{ marginTop: 16 }}><b>{L('समझ नहीं आया। ऐसे पूछें:', 'Samajh nahi aaya. Aise poochho:', 'Did not get that. Try:')}</b></p>}
-      {(!heard || miss) && !live && (
-        <div className="vstack" style={{ marginTop: 16 }}>
-          {EXAMPLES.slice(0, 6).map((e) => <Tap key={e} className="vrow" onClick={() => ask(e)}><span className="t"><b>{e}</b></span></Tap>)}
-        </div>
+      {(!heard || miss || ans) && !live && (
+        <>
+          <h2 className="pl-sec">{ans ? t('plMoreAsk') : t('plTryAsk')}</h2>
+          <div className="vc">{EXAMPLES.slice(0, 6).map((e) => <Tap key={e} className="vrow pl-eg" onClick={() => ask(e)}><span className="t"><b>“{e}”</b></span></Tap>)}</div>
+        </>
       )}
-      <div className="vgrid2" style={{ marginTop: 24 }}>
+      <div className="vgrid2" style={{ marginTop: 20 }}>
         <Tap className={`btn vo ${live ? 'on' : ''}`} onClick={mic}><Icon name="mic" size={24} />{live ? L('सुन रहा हूँ…', 'Sun raha hoon…', 'Listening…') : t('poochho')}</Tap>
         <HomeBtn />
       </div>
