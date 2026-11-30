@@ -16,6 +16,9 @@ export function Settings() {
   const [askOut, setAskOut] = useState(false)
   const [phonesOpen, setPhonesOpen] = useState(false)
   const [look, setLook] = useState<Theme>(theme())
+  // wrong-PIN lockouts on this shop in the last 7 days (migration 0016): the owner should hear about guessing attempts
+  const [alerts, setAlerts] = useState<{ device: string | null; fails: number; at: string }[]>([])
+  useEffect(() => { supabase.rpc('recent_login_alerts').then(({ data }) => { const w = Date.now() - 7 * 864e5; setAlerts(((data ?? []) as { device: string | null; fails: number; at: string }[]).filter((a) => +new Date(a.at) > w)) }) }, [])
 
   function pickLang(l: typeof lang) {
     setLang(l)
@@ -27,6 +30,9 @@ export function Settings() {
   return (
     <main className="screen v2 has-bar">
       <TopBar back="/" title={t('settings')} />
+      {alerts.length > 0 && (
+        <p className="vnote" role="alert" style={{ marginBottom: 12 }}><b>{lang === 'en' ? `${alerts.length} wrong-PIN lockout(s) this week. Last: ${alerts[0].device ?? 'unknown phone'}. Change your PIN if it was not you.` : lang === 'hi' ? `इस हफ़्ते ${alerts.length} बार गलत PIN से लॉक हुआ। आख़िरी: ${alerts[0].device ?? 'अज्ञात फ़ोन'}। आप नहीं थे तो PIN बदलवाएँ।` : `Is hafte ${alerts.length} baar galat PIN se lock hua. Aakhri: ${alerts[0].device ?? 'anjaan phone'}. Aap nahi the to PIN badalwayein.`}</b></p>
+      )}
       <div className="vstack vset">
         <div className="vc"><div className="vrow" style={{ minHeight: 80 }}><Logo size={48} /><span className="t"><b>{store?.name}</b><span>{store?.code}</span></span></div></div>
         <div className="vc">
