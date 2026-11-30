@@ -34,12 +34,12 @@ const brow=b=>`<a class="row">${av(b[0])}<div class="t"><b>${b[0]}</b><span>${b[
 // 01 Home
 const home=d=>page(`01-home${d?'-dark':''}.html`,'Ghar',`
 <a class="card pad" style="display:block"><div class="lh"><span class="lab">Aaj ki bikri</span><span class="lnk" style="min-height:32px">Hisaab ${I('chevR',20)}</span></div>
-<div class="big" style="margin:4px 0 16px">₹14,218</div>
+<div class="big" style="margin:0 0 12px">₹14,218</div>
 <div style="display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding-top:12px">
 <div><span class="lab">Cash</span><div class="fig">₹6,930</div></div><div style="padding-left:12px;border-left:1px solid var(--line)"><span class="lab">UPI</span><div class="fig">₹5,872</div></div><div style="padding-left:12px;border-left:1px solid var(--line)"><span class="lab">Udhaar</span><div class="fig ud">₹1,416</div></div></div></a>
-<a class="row card" style="background:var(--udsoft);box-shadow:none;min-height:72px">${I('book')}<div class="t"><span class="ud" style="color:var(--ud)">Baaki udhaar · 14 log</span><b class="ud" style="color:var(--ud);font-size:24px;line-height:32px">₹38,560</b></div>${I('chevR')}</a>
-<div class="tiles"><a class="tile ink">${I('receipt',28)}Bill</a><a class="tile">${I('box',28)}Maal aaya</a><a class="tile vo">${I('mic',28)}Poochho</a></div>
-<div><div class="lh"><b>Taaza bills</b><a class="lnk">Sab dekho</a></div><div class="card" style="margin-top:4px">${bills.slice(0,3).map(brow).join('')}</div></div>`,
+<a class="row card" style="background:var(--udsoft);box-shadow:none;min-height:64px;color:var(--ud)">${I('book')}<div class="t"><b>Baaki udhaar</b><span style="color:var(--ud)">14 log</span></div><b class="fig">₹38,560</b>${I('chevR')}</a>
+<div class="tiles"><a class="tile ink" style="height:84px">${I('receipt',28)}Bill</a><a class="tile" style="height:84px">${I('box',28)}Maal aaya</a><a class="tile vo" style="height:84px">${I('mic',28)}Poochho</a></div>
+<div><div class="lh" style="min-height:28px"><b>Taaza bills</b><a class="lnk">Sab dekho</a></div><div class="card" style="margin-top:4px">${bills.slice(0,3).map(x=>brow(x).replace('class="row"','class="row" style="min-height:64px;padding:8px 16px"')).join('')}</div></div>`,
  {dark:d,dockTab:'g',hd:top(`<span style="display:flex;align-items:center;gap:12px">${logo(40)}Sharma Store</span>`,`<a class="ib">${I('sliders')}</a>`)});
 home(0);home(1);
 
@@ -72,13 +72,13 @@ page('04-pay.html','Payment',`
 <div class="sum"><span>Subtotal</span><span>₹425</span></div><div class="sum"><span>Chhoot</span><span>−₹25</span></div>
 <div class="sum tot" style="align-items:flex-end"><span class="t2" style="color:var(--ink)">Total</span><span class="big" style="margin:0">₹400</span></div></div>
 <div class="lab">Paisa kaise mila?</div>
-<div class="tiles"><a class="tile">${I('cash',32)}Cash</a><a class="tile">${I('upi',32)}UPI</a><a class="tile">${I('book',32)}Udhaar</a></div>
+<div class="tiles"><a class="tile" style="height:136px">${I('cash',32)}Cash</a><a class="tile" style="height:136px">${I('upi',32)}UPI</a><a class="tile" style="height:136px">${I('book',32)}Udhaar</a></div>
 <p class="mute" style="font:500 18px/26px var(--font)">Kuch chuna nahi hai. Aap chuno, tab save hoga.</p>`,
  {back:1,foot:`<a class="btn off">${I('lock')}Pehle tareeka chuno</a>`});
 
 // 05 Saved
 page('05-saved.html','Bill ban gaya',`
-<div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:16px;text-align:center"><div class="tick">${I('check')}</div>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center"><div class="tick">${I('check')}</div>
 <div class="h">Bill ban gaya</div><div class="fig">₹400</div><span class="pill ud">Udhaar</span></div>
 <div class="card pad" style="background:var(--udsoft);box-shadow:none"><div class="lab" style="color:var(--ud)">Sharma ji ke khate mein</div><div class="fig" style="color:var(--ud)">Ab baaki ₹2,597</div></div>
 <div class="btns"><a class="btn wa">${I('send')}WhatsApp bhejo</a></div>
@@ -111,7 +111,7 @@ page('08-wapas.html','Wapas lo',`
 <div class="card">
 <div class="item"><b>Cheeni</b><span class="a"></span><span class="pr">2 kg liya</span>${qty('0')}</div>
 <div class="item"><b>Maggi</b><span class="a"></span><span class="pr">1 liya</span>${qty('1')}</div>
-<div class="item"><b>Amul doodh</b><span class="a"></span><span class="pr">1 baaki (1 wapas ho chuka)</span>${qty('0')}</div></div>
+<div class="item"><b>Amul doodh</b><span class="a"></span><span class="pr">1 baaki</span>${qty('0')}</div></div>
 <div class="lab">Paisa kaise lautana hai?</div>
 <div class="tiles"><a class="tile" style="height:88px">${I('cash',28)}Cash</a><a class="tile" style="height:88px">${I('upi',28)}UPI</a><a class="tile" style="height:88px">${I('book',28)}Khata</a></div>`,
  {back:1,foot:`<a class="btn off">${I('lock')}Pehle tareeka chuno</a>`});
@@ -121,14 +121,14 @@ page('09-udhaar.html','Udhaar',`
 <div class="hero"><span class="lab">Baaki udhaar · 14 log</span><div class="big ud">₹38,560</div></div>
 <a class="btn wa sm" style="flex:none">${I('send')}Sabko WhatsApp yaad dilao</a>
 ${chips(['Sab','30+ din','Naye'],0)}
-<div class="card">${[['Gupta ji','62 din purana','₹8,400'],['Pooja Kirana','35 din purana','₹5,320'],['Sharma ji','Aaj liya','₹2,597'],['Verma ji','12 din purana','₹1,150']].map(r=>`<a class="row">${av(r[0])}<div class="t"><b>${r[0]}</b><span>${r[1]}</span></div><div class="a ud">${r[2]}</div></a>`).join('')}</div>`,
+<div class="card">${[['Gupta ji','62 din purana','₹8,400'],['Pooja Kirana','35 din purana','₹5,320'],['Sharma ji','Aaj liya','₹2,597'],['Verma ji','12 din purana','₹1,150'],['Rekha ji','5 din purana','₹640']].map(r=>`<a class="row">${av(r[0])}<div class="t"><b>${r[0]}</b><span>${r[1]}</span></div><div class="a ud">${r[2]}</div></a>`).join('')}</div>`,
  {dockTab:'u',act:`<a class="ib w">${I('search')}Dhoondo</a>`});
 
 // 10 Khata
 page('10-khata.html','Sharma ji',`
 <div class="hero"><span class="lab">Baaki udhaar</span><div class="big ud">₹2,597</div><span class="sub">Phone 98270 12345</span></div>
 <div class="btns"><a class="btn p">${I('plus')}Paisa mila</a><a class="btn wa">${I('send')}Yaad dilao</a></div>
-<div class="card">${[['Udhaar · Bill #1043','30 Nov','+₹400','ud'],['Wapas · doodh','30 Nov','−₹27',''],['Jama · Cash','28 Nov','−₹1,000',''],['Udhaar · Bill #1011','25 Nov','+₹612','ud']].map(r=>`<div class="row"><div class="t"><b>${r[0]}</b><span>${r[1]}</span></div><div class="a ${r[3]}">${r[2]}</div></div>`).join('')}</div>`,
+<div class="card">${[['Udhaar · Bill #1043','30 Nov','+₹400','ud'],['Wapas · doodh','30 Nov','−₹27',''],['Jama · Cash','28 Nov','−₹1,000',''],['Udhaar · Bill #1011','25 Nov','+₹612','ud'],['Jama · UPI','20 Nov','−₹800','']].map(r=>`<div class="row"><div class="t"><b>${r[0]}</b><span>${r[1]}</span></div><div class="a ${r[3]}">${r[2]}</div></div>`).join('')}</div>`,
  {back:1,dockTab:'u'});
 
 // 11 Maal
@@ -136,7 +136,7 @@ page('11-maal.html','Maal',`
 <div class="hero"><span class="lab">212 saaman godown mein</span><div class="big" style="font-size:32px;line-height:40px;letter-spacing:-.025em">6 kam hain</div></div>
 <div class="search">${I('search')}Cheeni, atta, Maggi…</div>
 ${chips(['Sab','Kam hai','Khatam'],0)}
-<div class="card">${[['Cheeni','Kam hai · 5 din chalegi','18 kg',1],['Aashirvaad atta 5 kg','','24',0],['Maggi','','48',0],['Amul doodh','Kam hai','4',1]].map(r=>`<a class="row"><div class="t"><b>${r[0]}</b>${r[1]?`<span class="ud">${r[1]}</span>`:''}</div><div class="a ${r[3]?'ud':''}">${r[2]}</div></a>`).join('')}</div>`,
+<div class="card">${[['Cheeni','Kam hai · 5 din chalegi','18 kg',1],['Aashirvaad atta 5 kg','','24',0],['Maggi','','48',0],['Amul doodh','Kam hai','4',1],['Tata namak','Kam hai','2',1]].map(r=>`<a class="row"><div class="t"><b>${r[0]}</b>${r[1]?`<span class="ud">${r[1]}</span>`:''}</div><div class="a ${r[3]?'ud':''}">${r[2]}</div></a>`).join('')}</div>`,
  {dockTab:'m',act:`<a class="ib w">${I('plus')}Maal aaya</a>`});
 
 // 12 Hisaab
@@ -144,11 +144,13 @@ page('12-hisaab.html','Hisaab',`
 ${chips(['Aaj','Kal','7 din','Mahina','Saal','Tareekh'],2)}
 <div class="hero"><span class="lab">7 din ki bikri · 86 bills</span><div class="big">₹84,260</div></div>
 <div class="card pad" style="display:grid;grid-template-columns:repeat(3,1fr)"><div><span class="lab">Cash</span><div class="fig">₹41k</div></div><div style="padding-left:12px;border-left:1px solid var(--line)"><span class="lab">UPI</span><div class="fig">₹33k</div></div><div style="padding-left:12px;border-left:1px solid var(--line)"><span class="lab">Udhaar</span><div class="fig ud">₹9.8k</div></div></div>
-<div class="bars">${[['Bu',60],['Gu',82],['Shu',70],['Sha',100],['Ra',55],['So',74],['Ma',92]].map((b,i)=>`<div><i${i==6?' class="on"':''} style="height:${b[1]}%"></i><span>${b[0]}</span></div>`).join('')}</div>`,
+<div class="bars" style="height:96px">${[['Bu',60],['Gu',82],['Shu',70],['Sha',100],['Ra',55],['So',74],['Ma',92]].map((b,i)=>`<div><i${i==6?' class="on"':''} style="height:${b[1]}%"></i><span>${b[0]}</span></div>`).join('')}</div>
+<div class="lh"><b>Sabse zyada bika</b></div>
+<div class="card">${[['Cheeni','140 kg','₹6,440'],['Amul doodh','210 packet','₹5,670'],['Maggi','320 packet','₹4,480']].map(r=>`<div class="row" style="min-height:64px;padding:8px 16px"><div class="t"><b>${r[0]}</b><span>${r[1]}</span></div><div class="a">${r[2]}</div></div>`).join('')}</div>`,
  {back:1,dockTab:'g'});
 
 // 13 Orders
-const oc=(n,s,a,t,btn)=>`<div class="card pad" style="display:flex;flex-direction:column;gap:8px"><div class="lh" style="min-height:28px"><b class="t2">${n}</b><b class="t2">${a}</b></div><span class="mute">${s}</span><span class="lab">${t}</span><a class="btn p sm" style="flex:none">${I('check')}${btn}</a></div>`;
+const oc=(n,s,a,t,btn)=>`<div class="card pad" style="display:flex;flex-direction:column;gap:4px;padding:12px 16px"><div class="lh" style="min-height:28px"><b class="t2">${n}</b><b class="t2">${a}</b></div><span class="mute">${s}</span><span class="lab">${t}</span><a class="btn p sm" style="flex:none">${I('check')}${btn}</a></div>`;
 page('13-orders.html','Online orders',`
 <div class="chips"><a class="chip on">Naye <em>3</em></a><a class="chip">Taiyaar <em>1</em></a><a class="chip">Ho gaye <em>12</em></a></div>
 ${oc('Neha Joshi','Cheeni 2 kg, Maggi × 4, doodh × 2','₹298','Delivery · 5 min pehle','Maal taiyaar hai')}
