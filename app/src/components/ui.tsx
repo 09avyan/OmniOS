@@ -61,24 +61,25 @@ const TABS: { id: TabId; icon: string; key: 'tabHome' | 'tabBill' | 'tabMaal' | 
   { id: 'maal', icon: 'box', key: 'tabMaal', path: '/maal' },
 ]
 
-// Bottom of every main screen: the one teal Bolo bar (same place everywhere) over four tabs.
+// Bottom of every main screen (v3 "one dock"): Ghar · Bills · [raised Bolo mic] · Udhaar · Maal. Nothing else is stacked above it.
 export function BottomBar({ active, flow = false, micLabel, listening = false, onMic }: {
   active?: TabId; flow?: boolean; micLabel?: string; listening?: boolean; onMic: () => void
 }) {
   const { t } = useT()
   if (flow) return <FlowBar mic={{ listening, micLabel, onMic }} />
   const tab = (x: (typeof TABS)[number]) => (
-    <Tap key={x.id} className={`tab ${active === x.id ? 'on' : ''}`} onClick={() => navigate(x.path, true)} aria-current={active === x.id ? 'page' : undefined}>
+    <Tap key={x.id} className={`dk-tab ${active === x.id ? 'on' : ''}`} onClick={() => navigate(x.path, true)} aria-current={active === x.id ? 'page' : undefined}>
       <Icon name={x.icon} size={24} />{t(x.key)}
     </Tap>
   )
   return (
-    <>
-      <Tap className={`bolo ${listening ? 'listening' : ''}`} onClick={onMic} aria-label={micLabel ?? t('mic')}>
-        <b>{micLabel ?? t('mic')}</b><span>{t('boloSub')}</span><i><Icon name="mic" size={26} /></i>
+    <nav className="dock" aria-label="tabs">
+      {tab(TABS[0])}{tab(TABS[1])}
+      <Tap className={`dk-mic ${listening ? 'listening' : ''}`} onClick={onMic} aria-label={micLabel ?? t('mic')}>
+        <i><Icon name="mic" size={30} /></i><span>{micLabel ?? t('mic')}</span>
       </Tap>
-      <nav className="band" aria-label="tabs">{TABS.map(tab)}</nav>
-    </>
+      {tab(TABS[2])}{tab(TABS[3])}
+    </nav>
   )
 }
 

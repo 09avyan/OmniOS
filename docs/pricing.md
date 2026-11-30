@@ -61,3 +61,10 @@ Add-ons: own-brand bags (priced per pack), sponsored items (shops earn 60%).
 3. Do you want to collect payment online (UPI AutoPay) or manually ("paid till" date in admin)?
 4. Name for plans (Free / Dukaan / Dukaan Plus) OK?
 5. Should pilot shops get a founder discount for life?
+
+## 8. Owner decisions (30 Nov) and the plan for the Plans page — NOT BUILT YET (plan first)
+- **Plans shown:** Free / Dukaan / Dukaan Plus, **all marked "Jaldi aa raha hai" (coming soon)** — no payment is taken yet. Prices shown as in section 2 (₹199/mo or ₹1,799/yr; ₹499/mo) pending final owner sign-off.
+- **Pilot offer:** first 3 months free, then 50% off for a year (shown as "Pilot shops").
+- **Where it lives:** a "Plan" item in the **lower navigation** (the dock). Once a shop has bought Premium the item is **hidden** (the shop sees "Paid till <date>" in Settings instead).
+- **How shops pay (first version):** not decided beyond "show all plans as coming soon"; the plan is a manual "paid till" date set in Admin (no gateway) — to confirm before building.
+- **Before building, confirm:** (1) exact copy for each plan card in 3 languages, (2) whether Free limits are enforced yet (1 phone / 30-day history) or only described, (3) the data model (`stores.plan`, `stores.paid_till`) and the Admin screen to set them, (4) what happens at expiry (read-only vs downgrade to Free), (5) the dock gets a 5th slot — v3 dock has 4 tabs + mic; "Plan" would need a place (suggestion: replace nothing, show as a small badge/entry in Settings and Home until bought, OR make the dock 4 tabs + mic and put Plan as a floating pill above Home hero). Owner asked for the lower nav bar: decide the exact spot.
