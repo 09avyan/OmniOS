@@ -167,7 +167,6 @@ The chosen flavour and size are saved on the bill line and shown on the e-bill a
 | `supabase/functions/` | Server functions (login, admin, AI helper) |
 | `supabase/seed/universe.json` | The Universe product list |
 | `design/` | Design versions and screenshots |
-| `.context/`, `TASKS.md`, `DECISIONS.md` | Project memory, task list and decisions |
 
 ---
 

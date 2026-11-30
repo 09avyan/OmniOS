@@ -4,7 +4,7 @@ A voice-first app that runs a kirana (neighbourhood grocery) store. The owner sp
 
 - **Live:** omnidukaan.vercel.app · admin at `/admin` · customer bills at `/b/<code>`
 - **Try it:** shop code `TEST`, PIN `000000` (Chrome on Android for voice)
-- **Status / next steps:** [docs/HANDOFF.md](docs/HANDOFF.md) · see [TASKS.md](TASKS.md) · brief: [PROJECT.md](PROJECT.md) · plan: [PLAN.md](PLAN.md) · decisions: [DECISIONS.md](DECISIONS.md) · look: [DESIGN.md](DESIGN.md)
+- **Docs:** brief [PROJECT.md](PROJECT.md) · plan [PLAN.md](PLAN.md) · decisions [DECISIONS.md](DECISIONS.md) · pricing [docs/pricing.md](docs/pricing.md) · backend [docs/backend.md](docs/backend.md)
 
 ## What works today
 - Language choice (Hindi / Hinglish / English), shop code + 6-digit PIN login (5 wrong tries → that phone locked 10 minutes), list of logged-in phones with log-out.
@@ -18,7 +18,7 @@ A voice-first app that runs a kirana (neighbourhood grocery) store. The owner sp
 - TEST shop has the top 150 kirana items (brands, loose, flavours) and mock data — real shops never get mock data.
 
 ## Design status
-- v2 look + logo A (Voice "O") live on every screen (merchant, customer, admin). References: `design/v2/`, `design/app-v2/`, `design/logo/`. from the live site.
+- v2 look + logo A (Voice "O") live on every screen (merchant, customer, admin). Logo files: `design/logo/`. from the live site.
 
 ## How it is built
 | Part | Where |
@@ -29,15 +29,9 @@ A voice-first app that runs a kirana (neighbourhood grocery) store. The owner sp
 | Database tables + money functions (Supabase) | `supabase/migrations/` |
 | Server functions (admin, Gemini helper) | `supabase/functions/` |
 | Item catalogue (232 items) + Universe (5,750 items) | `supabase/seed/` |
-| Code map | `graphify-out/GRAPH_REPORT.md` |
-
-## Project memory (`.context/`)
-Compressed memory so each session reads little: `.context/INDEX.md` has one line per topic; full detail is in the topic files next to it.
-**Keep it current:** update TASKS.md as you work (mark 🔄 when starting, ✅ when seen working, add new owner asks at once). After every chunk of work, update the matching INDEX line, the topic file, and add one line to `.context/log.md` (newest first). New topic → new file + INDEX row.
 
 ## For developers
 ```bash
 cd app && npm ci && npm run dev    # local app
 npm test                           # voice tests
-graphify update app/src --force    # refresh the code map (graphify 0.9.118); copy app/src/graphify-out/* to graphify-out/
 ```

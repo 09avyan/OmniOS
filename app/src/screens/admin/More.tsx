@@ -60,6 +60,24 @@ function MarginReport() {
 }
 
 type Req = { bag_requests: { id: string; store_id: string; qty: number; status: string; created_at: string }[]; item_requests: { id: string; name: string; customer_name: string | null; phone: string | null; status: string; created_at: string }[]; feature_interest: Record<string, number> }
+const FEAT: Record<string, string> = {
+  plan_dukaan: 'Plan: Dukaan (₹99/mo)', plan_plus: 'Plan: Dukaan Plus (₹249/mo)',
+  'ai-udhaar': 'AI udhaar collection', 'ai-orders': 'AI customer orders', 'ai-promo': 'AI promo ideas', 'khata-photo': 'Khata photo import', offline: 'Offline mode',
+  loan: 'Loans', profit: 'Profit tracking', dailywa: 'Daily WhatsApp summary', scan: 'Barcode scan', gst: 'GST invoice', reorder: 'Auto re-order', expense: 'Expenses',
+  staff: 'Staff logins', ear: 'Better voice (Sarvam)', group: 'Group buying', delivery: 'Delivery', 'cust-credit': 'Customer credit', trends: 'Nearby trends',
+}
+type Vote = { feature: string; store_id: string; created_at: string }
+function Interest({ counts, code }: { counts: Record<string, number>; code: (id: string) => string }) {
+  const v = useLoad<Vote[]>(async () => { const { data } = await adb.from('feature_interest').select('feature,store_id,created_at'); return (data ?? []) as Vote[] })
+  const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]), max = Math.max(1, ...rows.map((r) => r[1]))
+  const who = (f: string) => (v.data ?? []).filter((x) => x.feature === f)
+  const plans = rows.filter(([f]) => f.startsWith('plan_')), total = rows.reduce((n, r) => n + r[1], 0)
+  return <section className="ad-card ad-flush"><h2 className="ad-pad">"I want this" votes <small>{total} votes · {plans.reduce((n, r) => n + r[1], 0)} for paid plans</small></h2>
+    {rows.length === 0 ? <p className="ad-empty">No votes yet.</p> : rows.map(([f, n]) => <div key={f} className="ad-row" style={{ flexWrap: 'wrap' }}>
+      <span className="g">{FEAT[f] ?? f}<small>{who(f).map((x) => code(x.store_id)).join(', ')}</small>
+        <i style={{ display: 'block', height: 6, borderRadius: 3, marginTop: 6, width: Math.round((n / max) * 100) + '%', background: f.startsWith('plan_') ? 'var(--ac, #0a7)' : 'currentColor', opacity: 0.35 }} /></span>
+      <b className="n">{n} shop{n > 1 ? 's' : ''}</b></div>)}</section>
+}
 export function Demand({ act }: { act: Act }) {
   const r = useLoad<Req>(() => call('requests'))
   const codes = useLoad<{ stores: { id: string; code: string }[] }>(() => call('list_stores'))
@@ -72,8 +90,7 @@ export function Demand({ act }: { act: Act }) {
         {x.status !== 'done' && x.status !== 'cancelled' && <><button className="ad-b" onClick={() => setBag(x.id, 'done')}>Delivered</button><button className="ad-b dng" onClick={() => setBag(x.id, 'cancelled')}>Cancel</button></>}</div>)}</section>
     <section className="ad-card ad-flush"><h2 className="ad-pad">Item requests</h2>
       {d.item_requests.length === 0 ? <p className="ad-empty">None.</p> : d.item_requests.map((x) => <div key={x.id} className="ad-row"><span className="g">{x.name}<small>{[x.customer_name, x.phone].filter(Boolean).join(' · ')} · {dd(x.created_at)}</small></span><span className="ad-st">{x.status}</span></div>)}</section>
-    <section className="ad-card ad-flush"><h2 className="ad-pad">"I want this" votes</h2>
-      {Object.keys(d.feature_interest).length === 0 ? <p className="ad-empty">No votes yet.</p> : Object.entries(d.feature_interest).sort((a, b) => b[1] - a[1]).map(([f, n]) => <div key={f} className="ad-row"><span className="g">{f}</span><b className="n">{n} shop{n > 1 ? 's' : ''}</b></div>)}</section>
+    <Interest counts={d.feature_interest} code={code} />
   </>}</Load>
 }
 

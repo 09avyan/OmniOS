@@ -40,7 +40,7 @@ export function Plans() {
     const { error } = await supabase.rpc('want_feature', { p_feature: id })
     if (error) { setWant(prev); toast({ text: t('offline') }) } else toast({ text: t('soonNoted') })
   }
-  const price = (mo: number) => (yearly ? Math.round(mo * 12 * 0.75) : mo)
+  const price = (mo: number) => (yearly ? Math.round((mo * 12 * 0.75 + 1) / 100) * 100 - 1 : mo) // 891→899, 2241→2199
   return (
     <main className="screen v2 has-bar">
       <TopBar back="/" title={L('Plan', 'प्लान', 'Plans')} />

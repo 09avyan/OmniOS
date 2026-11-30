@@ -1,6 +1,6 @@
 # PLAN.md — OmniOS Dukaan: idea, phases and plan (updated 30 Nov 2026)
 
-One file for the whole idea. Details live in: PROJECT.md (original brief), DECISIONS.md, ONLINE_STORE.md, REVENUE.md, DESIGN.md, docs/OmniOS-Dukaan-Overview.md, docs/backend.md, docs/assistant-plan.md, docs/HANDOFF.md (next steps), TASKS.md (live checklist).
+One file for the whole idea. Details live in: PROJECT.md (original brief), DECISIONS.md, ONLINE_STORE.md, REVENUE.md, DESIGN.md, docs/OmniOS-Dukaan-Overview.md, docs/backend.md, docs/assistant-plan.md.
 
 ## 1. The idea
 **OmniOS Dukaan is a voice-first app that runs an Indian kirana (neighbourhood grocery) store.** The owner speaks an order the way they would to a customer — "Sharma ji, do kilo cheeni, ek Maggi, aadha kilo toor dal" — and the app makes the bill, drops stock, updates the customer's udhaar khata, takes payment (Cash / UPI / Udhaar) and sends an e-bill on WhatsApp. Photo of a supplier receipt adds stock. The owner can also ask questions by voice ("aaj kitni cheeni biki?").
@@ -57,7 +57,7 @@ One file for the whole idea. Details live in: PROJECT.md (original brief), DECIS
 | Server functions | `login` (6-digit PIN, per-device lockout, shop lock), `admin` (reports, bags, CSV, analytics), `understand` (Gemini fallback) |
 | Voice | Browser Web Speech → rules parser (normalise, numbers, units, matcher over catalogue + Universe, flavour engine) → AI only if rules find nothing (2.5 s cap) |
 | Quality | 340+ automated tests; backend smoke-tested against the live TEST shop; iOS 15 compatible build |
-Repo: github.com/09avyan/OmniOS (`main` only). See docs/backend.md and docs/HANDOFF.md.
+Repo: github.com/09avyan/OmniOS (`main` only). See docs/backend.md.
 
 ## 7. Design
 - **Chosen design: "v2"** (logo A, the Voice "O"): light/dark tokens, hairline lists, one big number per screen, ink buttons, teal for voice only, amber-brown for udhaar. References: `design/v2/`, `design/app-v2/`, `design/logo/`. Implemented on merchant, customer and admin screens (admin has its own dark mode).
@@ -90,5 +90,3 @@ Khatabook/OkCredit (digital ledgers, no full-voice billing), Vyapar/myBillBook (
 ## 12. Open decisions / owner-only items
 Returns by voice timing (after submission), real item photos plan, sponsored-items pricing, subscription price, public shop phone (kept private), admin password, deleting stale remote branches on GitHub.
 
-## 13. How we work
-Owner cannot read code: reports are plain words (BUILT / LIVE / SEEN WORKING / NOT TESTED / KNOWN ISSUES / NEXT). Push straight to `main`. Keep TASKS.md, `.context/` and docs/HANDOFF.md current after each chunk of work. Verify with `cd app && npx tsc -b && npx vitest run && npx vite build`.
