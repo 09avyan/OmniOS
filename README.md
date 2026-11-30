@@ -35,3 +35,9 @@ A voice-first app that runs a kirana (neighbourhood grocery) store. The owner sp
 cd app && npm ci && npm run dev    # local app
 npm test                           # voice tests
 ```
+
+## Run with Docker
+```bash
+docker compose up --build   # then open http://localhost:3000
+```
+No keys needed. Demo shop: code `TEST`, PIN `000000`. Optional settings: copy `.env.example` to `.env`.
