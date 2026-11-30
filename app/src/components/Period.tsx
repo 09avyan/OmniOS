@@ -30,8 +30,8 @@ export function PeriodBar({ value, onChange }: { value: Period; onChange: (p: Pe
   const today = back(0)
   return (
     <div style={{ marginBottom: 12 }}>
-      <div className="vseg" role="group" style={{ overflowX: 'auto', flexWrap: 'nowrap' }}>
-        {chips.map(([k, label]) => <button key={k} aria-pressed={value.key === k} style={{ flex: 'none' }} onClick={() => { if (k === 'custom') { setOpen(true); onChange(periodOf('custom', value)) } else { setOpen(false); onChange(periodOf(k)) } }}>{label}</button>)}
+      <div className="vseg vseg3" role="group">
+        {chips.map(([k, label]) => <button key={k} aria-pressed={value.key === k} onClick={() => { if (k === 'custom') { setOpen(true); onChange(periodOf('custom', value)) } else { setOpen(false); onChange(periodOf(k)) } }}>{label}</button>)}
       </div>
       {open && value.key === 'custom' && (
         <div className="vgrid2" style={{ marginTop: 12 }}>

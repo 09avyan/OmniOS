@@ -1,0 +1,63 @@
+# Pricing plan (draft, 30 Nov 2026) — to be confirmed by the owner
+
+Status: a plan, not live. Nothing in the app charges money yet. The "feedback" below is a **simulation of 3 very different merchants** (our best guess of how they think), not real customers — treat it as a hypothesis to test in the first pilots.
+
+## 1. What each shop costs us (so price never loses money)
+| Cost | Rough amount | Note |
+|---|---|---|
+| Supabase + Vercel | ₹0 now (free tiers); a Pro DB ≈ ₹2,000/month later shared by all shops | per shop ≈ ₹20–40 at 50+ shops [guessing] |
+| Gemini (receipt photos, rare text help) | ≈ ₹0 on free tier | may need paid key at scale |
+| Sarvam speech (optional "better ear") | ₹0.45/min → 10 min/day ≈ ₹135/month | only if we enable it per shop |
+| WhatsApp | ₹0 (shop sends links itself) | |
+| Bags | sold at margin 26–40% | separate income, not part of the plan fee |
+So a shop with the normal (browser) voice costs us about ₹30–50/month; a shop on Sarvam voice about ₹170–200/month.
+
+## 2. Plans we tested
+| Plan | Price | What is in it |
+|---|---|---|
+| **Free** | ₹0 | Voice billing, udhaar khata, stock, e-bill on WhatsApp, Poochho questions, 1 phone, last 30 days of history |
+| **Dukaan** | ₹199/month (₹1,799/year) | Everything in Free + full history & any-period Hisaab, receipts photo → stock, online store + QR, returns, 3 phones, daily WhatsApp summary (when built) |
+| **Dukaan Plus** | ₹499/month (₹4,499/year) | Everything in Dukaan + better voice (Sarvam), GST invoices, staff logins, distributor ordering, priority help |
+Add-ons: own-brand bags (priced per pack), sponsored items (shops earn 60%).
+
+## 3. Three very different merchants (simulated reactions)
+**A. Sharma ji — corner kirana, 55, ~₹5,000/day, low-tech, udhaar-heavy.**
+- Free: "Yeh to bahut accha, paisa nahi dena?" — values udhaar book + speaking the bill. Will not pay before he sees it save him time for a month.
+- ₹199: "Mahine ke 199? Roz ka ₹6.5." — hesitates; would pay if a **daily WhatsApp summary / udhaar reminder** recovers even ₹1,000 of old udhaar. Prefers paying **yearly in cash to the person who installed it**, not an online mandate.
+- ₹499: no.
+- Verdict: stays Free; converts to ₹199 only after a visible win (udhaar recovered). Price sensitivity high, trust > features.
+
+**B. Gupta — busy mini-mart, 38, ~₹25,000/day, 2 helpers, UPI + udhaar, uses a phone all day.**
+- Free: loves it, but 1 phone and 30-day history will bite within a week (helpers need to bill; he wants last-quarter hisaab).
+- ₹199: "Fine, that's one pack of biscuits a day" — accepts at once if 3 phones, full history, returns and online store are included.
+- ₹499: asks "what do I get extra?" — only if **staff logins + udhaar reminders + stock re-order** are real. Might take it yearly with a discount.
+- Verdict: the target customer for ₹199; upsell to ₹499 later.
+
+**C. Jain — big store / mini-supermarket, 45, ~₹80,000/day, wants GST, cashier at counter.**
+- Free/₹199: "I need GST invoice, barcode and printer first." Would not use voice-only billing at the counter without barcode.
+- ₹499: would pay ₹499 happily, even ₹999+, **if GST invoices, barcode scanning, staff roles and distributor ordering exist**. Compares with Vyapar/myBillBook-style desktop billing.
+- Verdict: a different product (POS edition). Today's app does not fit him yet; do not price for him until GST + barcode are built. Revisit at "POS for bigger stores" in REVENUE.md.
+
+## 4. What the loop tells us
+1. Free must be genuinely useful (voice billing + udhaar) — it is the growth engine; shops like Sharma ji are the base and the word-of-mouth.
+2. The money is in the **middle shop (B)**: ₹199/month with 3 phones, full history, receipts, online store, returns.
+3. ₹499 only makes sense once GST, staff logins and distributor ordering are built; until then do not sell it.
+4. Sharma-type shops pay **yearly and offline** (cash/UPI to the installer) — so we need a "paid till <date>" switch in admin, not online subscriptions.
+5. Win-first rule: nobody pays before a visible gain; start the 30-day paid trial **after** the first 100 bills or first udhaar recovered.
+
+## 5. Recommended launch (for pilots)
+- Everyone **Free** during pilots (limit: 1 phone, 30-day history shown; data kept).
+- Introduce **Dukaan ₹199/month or ₹1,799/year** after 30 days of use for shops with ≥ 10 bills/day; first 3 months half price for pilot shops.
+- Keep **Plus** hidden until GST + staff logins + distributor ordering exist.
+- Bags: sold per pack as already priced; revenue is separate from plans.
+
+## 6. Numbers to sanity-check (assumptions)
+- 100 shops: 60 Free, 35 Dukaan, 5 Plus → ≈ ₹6,965 + ₹2,495 = **₹9,460/month** (~₹1.1 lakh/year) before costs; cost ≈ ₹4,000–6,000/month. Bags add margin. This is small until shop count grows; the real scale lever is distributor/brand income (REVENUE.md).
+- Break-even per paid shop is immediate (cost ≈ ₹30–50 vs ₹199).
+
+## 7. Questions for the owner (answer when we build the pricing page)
+1. Are ₹199/month and ₹1,799/year right, or do you prefer a lower first price (₹99)?
+2. Free limits: keep "1 phone + 30-day history", or make Free fully unlimited and charge only for extras?
+3. Do you want to collect payment online (UPI AutoPay) or manually ("paid till" date in admin)?
+4. Name for plans (Free / Dukaan / Dukaan Plus) OK?
+5. Should pilot shops get a founder discount for life?
