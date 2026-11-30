@@ -6,7 +6,7 @@ import { setSound, soundEnabled } from '../lib/feedback'
 import { askText, Sheet, Tap, toast, TopBar } from '../components/ui'
 import { Icon, Logo } from '../components/Icon'
 import { navigate } from '../lib/router'
-import { setTheme, theme, type Theme } from '../lib/prefs'
+import { setSpeakOn, setTheme, speakOn, theme, type Theme } from '../lib/prefs'
 
 export function Settings() {
   const { t, lang, setLang } = useT()
@@ -16,6 +16,7 @@ export function Settings() {
   const [askOut, setAskOut] = useState(false)
   const [phonesOpen, setPhonesOpen] = useState(false)
   const [look, setLook] = useState<Theme>(theme())
+  const [spk, setSpk] = useState(speakOn())
   // wrong-PIN lockouts on this shop in the last 7 days (migration 0016): the owner should hear about guessing attempts
   const [alerts, setAlerts] = useState<{ device: string | null; fails: number; at: string }[]>([])
   useEffect(() => { supabase.rpc('recent_login_alerts').then(({ data }) => { const w = Date.now() - 7 * 864e5; setAlerts(((data ?? []) as { device: string | null; fails: number; at: string }[]).filter((a) => +new Date(a.at) > w)) }) }, [])
@@ -39,6 +40,7 @@ export function Settings() {
           <R icon="globe" label={t('language')} val={LANGS.find((l) => l.id === lang)?.label} onClick={() => setLangOpen(true)} />
           <R icon="moon" label={t('themeTitle')} val={look === 'auto' ? t('themeAuto') : look === 'light' ? t('themeLight') : t('themeDark')} onClick={() => { const n: Theme = look === 'auto' ? 'light' : look === 'light' ? 'dark' : 'auto'; setTheme(n); setLook(n) }} />
           <R icon="qr" label={t('upiId')} val={store?.upi_id ?? t('upiNotSet')} onClick={async () => { const v = (await askText({ title: t('upiAsk'), initial: store?.upi_id ?? '' }) ?? '').trim(); if (!v) return; const { error } = await supabase.from('stores').update({ upi_id: v }).eq('id', store!.id); if (error) { toast({ text: t('upiBad') }); return } toast({ text: t('saved') }); reload() }} />
+          <R icon="sound" label={t('speakAns')} val={spk ? t('on') : t('off')} onClick={() => { setSpeakOn(!spk); setSpk(!spk) }} />
           <R icon="sound" label={t('sound')} val={snd ? t('on') : t('off')} onClick={() => { setSound(!snd); setSnd(!snd) }} />
           <R icon="store" label={t('myStore')} onClick={() => navigate('/dukaan')} />
         </div>

@@ -9,14 +9,17 @@
 > Owner decisions: logo = **A (Voice "O")**; PIN = 6 digits (TEST = 000000); keep Gemini; Q&A brain = rules first, Gemini when needed.
 
 
-## STATUS 27 Nov (end of day): backend live, v2 everywhere, Poochho, bags (shop+admin), admin dark mode, Universe 5,500, repo cleaned. Remaining list + Codex advice: `docs/HANDOFF.md`.
+## STATUS 30 Nov — prototype submitted-ready (all on `main`, auto-deployed to omnidukaan.vercel.app)
+✅ Backend 0001–0020 live (bags, lockout, idempotent bills, assistant RPCs, admin reports/analytics, device_key, receipt items) · ✅ v2 look + logo A on merchant, customer and admin (dark mode) · ✅ Poochho (rules, no Gemini) · ✅ own-brand bags shop + admin margins · ✅ Universe 5,750 · ✅ voice: corrections replace rejected line, fewer questions, faster end-of-speech · ✅ iOS 15 fix · ✅ All receipts, 14-section T&C, Settings wrong-PIN alert, speak-answers switch, Ghar after receipt.
 
-## BUILD PLAN — owner deadline Sunday 29 Nov (limit-saving mode: owner has ~70% of one 5h window left until Monday; be careful, efficient)
-Owner asks (27 Nov): apply v2 UI + logo A everywhere (incl. customer online store, same style, minimal, not AI-looking); +500 items (→5,500); repo clean-up/organise (non-critical deletes OK, ask for critical); all pending features; own branded carry bags (3 types: compostable, cloth, paper; priced slightly below market; admin sees everything); ask-anything assistant WITHOUT Gemini; all fixes; admin dark mode; Home button at end of every flow; optimise; final: Codex handoff + model/effort advice.
-- 🔄 Wave 1 (running): A = v2 core merchant flow + logo + fixes (home btn, offline queue, double-save key, retry, 30-min undo, stock<0 note, running total) · F = Universe 5,500 · E = backend files DONE (migrations 0014–0018 + login/admin functions, NOT applied).
-- ⏳ **DECISION PENDING (ask owner once, one question):** apply backend 0014–0018 + deploy login/admin functions to LIVE Supabase? (owner said "be very careful"; classifier blocked delegating it, so lead applies it himself step by step after verifying live tables). Until applied, app features that call new RPCs (bags, assistant lookups, admin reports) must degrade gracefully.
-- ⏳ Wave 2: other merchant pages in v2 (Udhaar, Maal, Hisaab, Orders, Extras/Bags shop, Receipt, Briefing…) · customer pages (e-bill, khata, online store, order) · admin dashboard + dark mode + bag admin · assistant "Poochho" (rules engine, no Gemini) · repo clean-up/organise.
-- ⏳ Last: update context/docs, docs/HANDOFF.md for Codex (model/effort advice), final deploy check.
+### REMAINING (priority order — details in docs/HANDOFF.md)
+1. ⏳ Real-phone test of voice billing, bag order → admin, iPhone 6s; read `usage_events` kind `voice_save` for real failures.
+2. ⏳ Returns by voice ("wapas …") updating the original bill.
+3. ⏳ Move old styles (`df7-pages.css`, NumberSheet) to v2; then delete df7-pages.css.
+4. ⏳ Ask owner: bring back Home Briefing/QR/Yaad rows? · public store phone for call button (needs `phone` in `store_public`, privacy call).
+5. ⏳ Verify flavour learning reverses on undo · edge-case checklist (offline mid-save, wrong customer) · Maal tab search-first.
+6. ⏳ Owner-only: change admin password before real pilots; delete stale remote branches in GitHub (proxy blocks it here); real item photos plan; sponsored-items pricing; khata photo import (Phase 2).
+(Older sections below are history; items marked ⏳ there that are not listed above are superseded or Phase 2.)
 
 Status: ✅ done · 🔄 in progress · ⏳ pending. One line each. Updated on every commit chunk.
 Deadline: live by **Thu 3 Dec 2026**. Live app: omnidukaan.vercel.app (also builds on omnios-dukaan).

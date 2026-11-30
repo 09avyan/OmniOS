@@ -277,6 +277,7 @@ const S = {
 
   // settings
   language: { hinglish: 'Bhasha', hi: 'भाषा', en: 'Language' },
+  speakAns: { hinglish: 'Jawab bolkar sunao', hi: 'जवाब बोलकर सुनाओ', en: 'Read answers aloud' },
   sound: { hinglish: 'Button dabane ki awaaz', hi: 'बटन दबाने की आवाज़', en: 'Sound when you tap' },
   on: { hinglish: 'Chalu', hi: 'चालू', en: 'On' },
   off: { hinglish: 'Band', hi: 'बंद', en: 'Off' },

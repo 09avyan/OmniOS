@@ -5,7 +5,7 @@ import { loadShop, invalidateShop, type Shop, type ShopMatchable } from '../lib/
 import { isSure, matchName } from '../voice/match'
 import { searchItems } from '../voice/draft'
 import { navigate } from '../lib/router'
-import { askText, LoadError, Sheet, Tap, toast, TopBar } from '../components/ui'
+import { askText, HomeBtn, LoadError, Sheet, Tap, toast, TopBar } from '../components/ui'
 import { NumberSheet } from '../components/Pad'
 import { Icon } from '../components/Icon'
 import { successFx, errorFx } from '../lib/feedback'
@@ -37,7 +37,7 @@ async function shrink(file: File): Promise<string> {
 export function Receipt() {
   const { t, lang } = useT()
   const [shop, setShop] = useState<Shop | null>(null)
-  const [phase, setPhase] = useState<'pick' | 'reading' | 'review'>('pick')
+  const [phase, setPhase] = useState<'pick' | 'reading' | 'review' | 'done'>('pick')
   const [photo, setPhoto] = useState<string | null>(null)
   const [aiFailed, setAiFailed] = useState(false)
   const [lines, setLines] = useState<RLine[]>([])
@@ -90,9 +90,16 @@ export function Receipt() {
     const { error } = await supabase.rpc('save_receipt', { p })
     setBusy(false)
     if (error) { errorFx(); toast({ text: t('saveFailed') }); return }
-    successFx(); invalidateShop(); toast({ text: t('rcSaved') }); navigate('/maal', true)
+    successFx(); invalidateShop(); setPhase('done')
   }
 
+  if (phase === 'done') return (
+    <main className="screen v2 has-foot">
+      <TopBar title={t('rcSaved')} />
+      <div className="vempty"><Icon name="tick" size={56} stroke={2.6} /><h2>{t('rcSaved')}</h2></div>
+      <div className="vfoot"><div className="vgrid2"><Tap className="btn outline" onClick={() => navigate('/receipts', true)}><Icon name="doc" size={22} />{t('rowReceipts')}</Tap><HomeBtn className="primary" /></div></div>
+    </main>
+  )
   if (phase === 'pick') return (
     <main className="screen v2 has-foot">
       <TopBar back="/maal" title={t('rcTitle')} />
