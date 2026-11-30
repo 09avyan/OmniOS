@@ -138,11 +138,14 @@ export function matchName(phrase: string, idx: MatchIndex, limit = 6): Candidate
 export function isSure(phrase: string, cands: Candidate[], idx: MatchIndex): boolean {
   if (cands.length === 0) return false
   // the same product line in other sizes ("Tata Salt 1kg" / "Tata Salt 500g", "Pepsi 750ml" / "Pepsi Rs 10") is no competition: the pack is picked by the flavour engine, "badlo" is one tap away
-  const lineOf = (m: Matchable) => m.hinglish.toLowerCase().split(/\s+/).filter((w) => !/^\d|^rs$|^\(/.test(w)).slice(0, 2).join(' ')
+  const lineOf = (m: Matchable) => m.hinglish.toLowerCase().split(/\s+/).filter((w) => !/^\d|^rs$|^\(/.test(w)).slice(0, 3).join(' ')
   const line = (c: Candidate) => lineOf(c.item)
   const a = cands[0]
   // a runner-up that is just another flavour/size of the same product is no competition
-  const same = (c: Candidate) => (c.item.family ?? c.item.id) === (a.item.family ?? a.item.id) || line(c) === line(a)
+  // "Cheeni" / "Cheeni Medium Grain", "Parle-G" / "Parle-G Chhota": the longer name only adds a size / grade word -> same product
+  const VARIANT = new Set(['chhota', 'chota', 'bada', 'medium', 'grain', 'regular', 'small', 'large', 'pouch', 'pack', 'loose', 'classic', 'original', 'saada', 'sada', 'normal', 'big', 'mini', 'jumbo', 'family', 'fresh', 'white', 'plain', 'special'])
+  const extendsOnly = (x: string, y: string) => x.startsWith(y + ' ') && x.slice(y.length + 1).split(' ').every((w) => VARIANT.has(w))
+  const same = (c: Candidate) => (c.item.family ?? c.item.id) === (a.item.family ?? a.item.id) || line(c) === line(a) || extendsOnly(lineOf(c.item), lineOf(a.item)) || extendsOnly(lineOf(a.item), lineOf(c.item))
   const b = cands.find((c) => !same(c))
   if (a.score < 0.85) return false
   if (b && b.score >= a.score - 0.12) return false
