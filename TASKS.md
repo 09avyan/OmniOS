@@ -16,7 +16,7 @@
 1. ⏳ Real-phone test of voice billing, bag order → admin, iPhone 6s; read `usage_events` kind `voice_save` for real failures.
 2. ⏳ Returns by voice ("wapas …") updating the original bill.
 3. ⏳ Move old styles (`df7-pages.css`, NumberSheet) to v2; then delete df7-pages.css.
-4. ⏳ Ask owner: bring back Home Briefing/QR/Yaad rows? · public store phone for call button (needs `phone` in `store_public`, privacy call).
+4. ✅ Owner decided (30 Nov): Home stays clean; store phone stays private.
 5. ⏳ Verify flavour learning reverses on undo · edge-case checklist (offline mid-save, wrong customer) · Maal tab search-first.
 6. ⏳ Owner-only: change admin password before real pilots; delete stale remote branches in GitHub (proxy blocks it here); real item photos plan; sponsored-items pricing; khata photo import (Phase 2).
 (Older sections below are history; items marked ⏳ there that are not listed above are superseded or Phase 2.)
