@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase'
 import { useStore } from '../lib/store'
 import { navigate } from '../lib/router'
 import { errorFx, successFx } from '../lib/feedback'
-import { askText, HomeBtn, LoadError, Tap, toast, TopBar } from '../components/ui'
+import { HomeBtn, LoadError, Sheet, Tap, toast, TopBar } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { itemName } from '../components/BillCard'
 
@@ -13,7 +13,6 @@ type OLine = { id: string; item_id: string | null; name: string; unit: string; q
 type Order = { id: string; token: string; customer_name: string; phone: string; status: string; reason: string | null; created_at: string; order_lines: OLine[] }
 type Req = { id: string; item_id: string; name: string; customer_name: string; phone: string; status: string; created_at: string }
 const time = (s: string) => new Date(s).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
-const sum = (o: Order) => o.order_lines.filter((l) => l.available).reduce((s, l) => s + l.qty * l.price, 0)
 const wa = (phone: string, msg: string) => `https://wa.me/${phone.length === 10 ? '91' + phone : phone}?text=${encodeURIComponent(msg)}`
 
 // New-order chime (no audio file needed). Played by useNewOrders when the count of new orders grows.
@@ -33,9 +32,15 @@ export function useNewOrders() {
   return n
 }
 
-const r2 = (x: number) => Math.round(x * 100) / 100
+const whole = (x: number) => Math.round(x)
+const money = (x: number) => rupees(whole(x))
+const lineTot = (l: OLine) => whole(l.qty * l.price)
+const sumW = (o: Order) => o.order_lines.filter((l) => l.available).reduce((s, l) => s + lineTot(l), 0)
+const initials = (n: string) => (n.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('') || '?').toUpperCase()
+const lname = (l: OLine, lang: Parameters<typeof itemName>[1]) => itemName({ ...l, amount: 0, catalog_id: l.items?.catalog_id, name_hi: l.items?.name_hi }, lang)
 const Sk = () => <div className="od-list">{[0, 1, 2].map((k) => <div key={k} className="od-card"><i className="vsk" style={{ width: 160, height: 22 }} /><i className="vsk" style={{ width: '80%', height: 18, marginTop: 10 }} /><i className="vsk" style={{ width: '100%', height: 56, marginTop: 14, borderRadius: 14 }} /></div>)}</div>
 const STAGE: Record<string, number> = { new: 0, accepted: 1, packing: 2, ready: 3, billing: 4, done: 4 }
+const REASONS = ['odRs1', 'odRs2', 'odRs3', 'odRs4'] as const
 
 /** Moves an order one step forward; shared by the list card and the detail footer. Returns true when saved. */
 async function advance(o: Order, status: string, storeName: string | undefined, t: (k: never) => string, reason?: string) {
@@ -46,16 +51,34 @@ async function advance(o: Order, status: string, storeName: string | undefined, 
   return true
 }
 
-function useAgo() {
+function useAgo(full = false) {
   const { t } = useT()
   return (s: string) => {
     const m = Math.max(0, Math.round((Date.now() - new Date(s).getTime()) / 60000))
     if (m < 1) return t('odNow')
     if (m < 60) return `${m} ${t('odMin')}`
     if (m < 24 * 60) return `${Math.floor(m / 60)} ${t('odHr')}`
-    return time(s)
+    return full ? time(s) : new Date(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
   }
 }
+
+/** Reject sheet: tap one reason, then confirm. Nothing is pre-selected. */
+function RejectSheet({ open, onClose, onConfirm }: { open: boolean; onClose: () => void; onConfirm: (reason: string) => void }) {
+  const { t } = useT()
+  const [pick, setPick] = useState('')
+  useEffect(() => { if (open) setPick('') }, [open])
+  return (
+    <Sheet open={open} onClose={onClose}>
+      <h2 className="h2">{t('odRejectTitle')}</h2>
+      <div className="od-rs">{REASONS.map((k) => <Tap key={k} className="od-rc" aria-pressed={pick === k} onClick={() => setPick(k)}>{pick === k && <Icon name="tick" size={22} stroke={3} />}{t(k)}</Tap>)}</div>
+      <Tap className="btn primary" disabled={!pick} onClick={() => onConfirm(t(pick as 'odRs1'))}><Icon name="x" size={22} stroke={3} />{t('reject')}</Tap>
+      <div className="gap8" />
+      <Tap className="btn quiet" onClick={onClose}>{t('back')}</Tap>
+    </Sheet>
+  )
+}
+
+const BAR: Record<string, string> = { new: 'new', accepted: 'act', packing: 'act', ready: 'ok', billing: 'ok', done: 'ok', cancelled: 'off', rejected: 'off' }
 
 export function Orders() {
   const { t, lang } = useT()
@@ -67,6 +90,8 @@ export function Orders() {
   const [failed, setFailed] = useState(false)
   const [reqs, setReqs] = useState<Req[]>([])
   const [busy, setBusy] = useState('')
+  const [q, setQ] = useState('')
+  const [rej, setRej] = useState<Order | null>(null)
   const load = () => {
     supabase.from('orders').select('id,token,customer_name,phone,status,reason,created_at,order_lines(id,item_id,name,unit,qty,price,available,items(catalog_id,name_hi))').order('created_at', { ascending: false }).limit(100)
       .then(({ data, error }) => { if (error) setFailed(true); else { setFailed(false); setOrders((data ?? []) as unknown as Order[]) } }, () => setFailed(true))
@@ -75,10 +100,11 @@ export function Orders() {
   }
   useEffect(() => { load(); const i = setInterval(load, 20000); return () => clearInterval(i) }, [])
   const groups = { new: ['new'], active: ['accepted', 'packing', 'ready', 'billing'], done: ['done', 'cancelled', 'rejected'] }
-  const shown = (orders ?? []).filter((o) => groups[tab].includes(o.status))
+  const qq = q.trim().toLowerCase()
+  const inTab = (o: Order) => groups[tab].includes(o.status)
+  const shown = (orders ?? []).filter(inTab).filter((o) => !qq || o.customer_name.toLowerCase().includes(qq) || o.phone.includes(qq))
   const count = (k: 'new' | 'active' | 'done') => (orders ?? []).filter((o) => groups[k].includes(o.status)).length
-  const totalShown = r2(shown.filter((o) => o.status !== 'cancelled' && o.status !== 'rejected').reduce((s, o) => s + sum(o), 0))
-  // requests grouped by item: how many people want it, and who
+  const totalShown = shown.filter((o) => o.status !== 'cancelled' && o.status !== 'rejected').reduce((s, o) => s + sumW(o), 0)
   const byItem = Object.values(reqs.reduce<Record<string, { item_id: string; name: string; status: string; people: Req[] }>>((a, r) => {
     (a[r.item_id] ??= { item_id: r.item_id, name: r.name, status: r.status, people: [] }).people.push(r); return a }, {}))
   async function reqStatus(item: string, status: string, people: Req[], name: string) {
@@ -96,8 +122,8 @@ export function Orders() {
   const primary = (o: Order) => o.status === 'new' ? { label: t('accept'), icon: 'tick', run: () => go(o, 'accepted') }
     : o.status === 'accepted' ? { label: t('odPackStart'), icon: 'box', run: () => go(o, 'packing') }
     : o.status === 'packing' ? { label: t('odPacked'), icon: 'tick', run: () => go(o, 'ready') }
-    : (o.status === 'ready' || o.status === 'billing') ? { label: t('makeBill'), icon: 'bill', run: () => navigate('/bolo?order=' + o.id) } : null
-  const empty = tab === 'new' ? t('odE1') : tab === 'active' ? t('odE2') : t('odE3')
+    : (o.status === 'ready' || o.status === 'billing') ? { label: t('odBillShort'), icon: 'bill', run: () => navigate('/bolo?order=' + o.id) } : null
+  const empty = qq ? t('odNoFind') : tab === 'new' ? t('odE1') : tab === 'active' ? t('odE2') : t('odE3')
   const label = tab === 'new' ? t('odNaye') : tab === 'active' ? t('odChal') : t('odHo')
   return (
     <main className="screen v2 has-bar">
@@ -106,6 +132,8 @@ export function Orders() {
         {(['new', 'active', 'done'] as const).map((k) => <button key={k} aria-pressed={tab === k && !showReq} onClick={() => { setTab(k); setShowReq(false) }}>
           <b>{orders ? count(k) : '–'}</b><span>{t(k === 'new' ? 'ordNew' : k === 'active' ? 'ordActive' : 'ordDone')}</span></button>)}
       </div>
+      {!showReq && <label className="od-find"><Icon name="search" size={22} /><input type="search" inputMode="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('odFind')} aria-label={t('odFind')} />
+        {q && <Tap className="od-clr" aria-label={t('back')} onClick={() => setQ('')}><Icon name="x" size={22} /></Tap>}</label>}
       {byItem.length > 0 && <Tap className="od-req" aria-pressed={showReq} onClick={() => setShowReq(!showReq)}><Icon name="truck" size={22} />{t('odReqBtn')} · {byItem.length}</Tap>}
       {showReq ? <div className="vstack">{byItem.map((g) => (
         <div key={g.item_id} className="vc vblock">
@@ -120,23 +148,25 @@ export function Orders() {
       : !orders ? <Sk />
       : shown.length === 0 ? <div className="vempty"><h2>{empty}</h2><div style={{ marginTop: 24, width: '100%' }}><HomeBtn /></div></div>
       : <>
-        <p className="od-sum"><b>{shown.length} {label}</b>{totalShown > 0 && <> · {rupees(totalShown)}</>}</p>
+        <p className="od-sum"><b>{shown.length} {label}</b>{totalShown > 0 && <> · {money(totalShown)}</>}</p>
         <div className="od-list">{shown.map((o) => {
           const lines = o.order_lines
-          const names = lines.slice(0, 2).map((l) => itemName({ ...l, amount: 0, catalog_id: l.items?.catalog_id, name_hi: l.items?.name_hi }, lang)).join(', ')
+          const names = lines.slice(0, 2).map((l) => lname(l, lang)).join(', ')
           const more = lines.length - 2
           const p = primary(o)
           const open = () => navigate('/orders/' + o.id)
+          const dead = o.status === 'cancelled' || o.status === 'rejected'
           return (
-            <article key={o.id} className="od-card">
+            <article key={o.id} className={`od-card b-${BAR[o.status] ?? 'act'}`}>
               <Tap className="od-main" onClick={open}>
-                <span className="od-top"><b>{o.customer_name}</b><span className={`vchip ${o.status === 'ready' || o.status === 'done' ? 'ok' : ''}`}>{t(('st_' + o.status) as 'st_new')}</span></span>
-                <span className="od-sub">{o.phone ? `••${o.phone.slice(-4)} · ` : ''}{ago(o.created_at)}</span>
+                <i className="od-av" aria-hidden>{initials(o.customer_name)}</i>
+                <span className="od-who"><b>{o.customer_name}</b><span>{o.phone ? `••${o.phone.slice(-4)} · ` : ''}{ago(o.created_at)}</span></span>
                 <span className="od-items">{names}{more > 0 ? ` +${more}` : ''}</span>
-                <span className="od-amt">{rupees(sum(o))}</span>
+                <span className="od-ft"><span className={`od-amt ${dead ? 'dead' : ''}`}>{money(sumW(o))}</span>
+                  {o.status !== 'new' && <span className={`vchip ${o.status === 'ready' || o.status === 'done' ? 'ok' : ''}`}>{t(('st_' + o.status) as 'st_new')}</span>}</span>
               </Tap>
               <div className={p ? 'od-acts' : 'od-acts one'}>
-                {o.status === 'new' && <Tap className="btn outline s" disabled={busy === o.id} onClick={async () => { const r = await askText({ title: t('rejectWhy') }); if (r !== null) go(o, 'rejected', r) }}><Icon name="x" size={22} />{t('reject')}</Tap>}
+                {o.status === 'new' && <Tap className="btn outline s" disabled={busy === o.id} onClick={() => setRej(o)}><Icon name="x" size={22} />{t('reject')}</Tap>}
                 {o.status !== 'new' && p && <Tap className="btn outline s" onClick={open}><Icon name="chev" size={22} />{t('odDetails')}</Tap>}
                 {p && <Tap className="btn primary s" disabled={busy === o.id} onClick={p.run}><Icon name={p.icon} size={22} stroke={3} />{p.label}</Tap>}
                 {!p && <Tap className="btn outline s" onClick={open}><Icon name="chev" size={22} />{t('odDetails')}</Tap>}
@@ -144,6 +174,7 @@ export function Orders() {
             </article>)
         })}</div>
       </>}
+      <RejectSheet open={!!rej} onClose={() => setRej(null)} onConfirm={(r) => { const o = rej!; setRej(null); go(o, 'rejected', r) }} />
     </main>
   )
 }
@@ -151,11 +182,12 @@ export function Orders() {
 export function OrderDetail({ id }: { id: string }) {
   const { t, lang } = useT()
   const { store } = useStore()
-  const ago = useAgo()
+  const ago = useAgo(true)
   const [o, setO] = useState<Order | null | undefined>(undefined)
   const [failed, setFailed] = useState(false)
   const [packed, setPacked] = useState<Set<string>>(new Set())
   const [busy, setBusy] = useState(false)
+  const [rej, setRej] = useState(false)
   const load = () => { setFailed(false); return supabase.from('orders').select('id,token,customer_name,phone,status,reason,created_at,order_lines(id,item_id,name,unit,qty,price,available,items(catalog_id,name_hi))').eq('id', id).maybeSingle()
     .then(({ data, error }) => { if (error) setFailed(true); else setO(data as unknown as Order | null) }, () => setFailed(true)) }
   useEffect(() => { load() }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -167,54 +199,75 @@ export function OrderDetail({ id }: { id: string }) {
   }
   async function toggle(l: OLine) { const { error } = await supabase.rpc('order_line_available', { p_line: l.id, p_available: !l.available }); if (error) { errorFx(); return } load() }
   const canEdit = ['new', 'accepted', 'packing'].includes(o.status)
+  const canPack = ['accepted', 'packing'].includes(o.status)
   const live = !['cancelled', 'rejected'].includes(o.status)
-  const gross = r2(o.order_lines.reduce((s, l) => s + l.qty * l.price, 0))
-  const final = r2(sum(o))
-  const removed = r2(gross - final)
+  const gross = o.order_lines.reduce((s, l) => s + lineTot(l), 0)
+  const final = sumW(o)
+  const removed = gross - final
   const stage = STAGE[o.status] ?? 0
   const stages = ['odStage1', 'odStage2', 'odStage3', 'odStage4', 'odStage5'] as const
   const tel = o.phone.replace(/\D/g, '')
+  const avail = o.order_lines.filter((l) => l.available)
+  const nPacked = avail.filter((l) => packed.has(l.id)).length
   const togglePack = (l: OLine) => setPacked((s) => { const n = new Set(s); n.has(l.id) ? n.delete(l.id) : n.add(l.id); return n })
   return (
-    <main className="screen v2 has-foot2">
-      <TopBar back="/orders" title={o.customer_name} />
-      <p className="vlab" style={{ marginTop: -4 }}>{ago(o.created_at)}</p>
-      {live ? <ol className="od-tl" aria-label="status">{stages.map((k, i) => (
-        <li key={k} className={i < stage ? 'on' : i === stage ? 'now' : ''}><i>{i <= stage && <Icon name="tick" size={18} stroke={3} />}</i><span>{t(k)}</span></li>))}</ol>
-        : <div className="vc vblock"><span className="vchip">{t(('st_' + o.status) as 'st_new')}</span>{o.reason && <p className="vlab" style={{ marginTop: 8 }}>{t('odWhy')}: {o.reason}</p>}</div>}
+    <main className="screen v2 has-bar">
+      <TopBar back="/orders" title={t('odOrder')} right={live ? undefined : <span className="vchip">{t(('st_' + o.status) as 'st_new')}</span>} />
 
-      <div className="od-cust vc">
-        <span className="t"><b>{o.customer_name}</b><span>{o.phone}</span></span>
-        <a className="ib b" aria-label={t('odCall')} href={`tel:${tel}`}><Icon name="phone" size={24} /></a>
-        <a className="ib b od-wa" aria-label="WhatsApp" href={wa(o.phone, `${store?.name}: ${o.customer_name} ji, `)} target="_blank" rel="noreferrer"><Icon name="wa" size={24} /></a>
-      </div>
+      <section className="od-sec">
+        <h3 className="od-h">{t('odGrahak')}</h3>
+        <div className="od-cust vc">
+          <i className="od-av big" aria-hidden>{initials(o.customer_name)}</i>
+          <span className="t"><b>{o.customer_name}</b><span>{o.phone}</span><span className="ago">{ago(o.created_at)}</span></span>
+        </div>
+        <div className="vgrid2">
+          <a className="btn outline s od-call" href={`tel:${tel}`}><Icon name="phone" size={22} />{t('odCall')}</a>
+          <a className="btn outline s od-call wa" href={wa(o.phone, `${store?.name}: ${o.customer_name} ji, `)} target="_blank" rel="noreferrer"><Icon name="wa" size={22} />WhatsApp</a>
+        </div>
+      </section>
 
-      {canEdit && o.status !== 'new' && <p className="vlab od-hint">{t('odTapPack')}</p>}
-      <div className="vc">
-        {o.order_lines.map((l) => {
-          const ok = packed.has(l.id) && l.available
-          return (
-            <div key={l.id} className={`od-line ${l.available ? '' : 'off'}`}>
-              <Tap className="od-chk" disabled={!canEdit || !l.available || o.status === 'new'} aria-pressed={ok} aria-label={itemName({ ...l, amount: 0, catalog_id: l.items?.catalog_id, name_hi: l.items?.name_hi }, lang)} onClick={() => togglePack(l)}>
-                <i>{(ok || (!canEdit && l.available)) && <Icon name="tick" size={20} stroke={3} />}</i>
-                <span className="t"><b>{itemName({ ...l, amount: 0, catalog_id: l.items?.catalog_id, name_hi: l.items?.name_hi }, lang)} × {+l.qty}</b><span>{l.available ? rupees(r2(l.qty * l.price)) : t('notAvail')}</span></span>
-              </Tap>
-              {canEdit && <Tap className="od-no" aria-pressed={!l.available} onClick={() => toggle(l)}><Icon name={l.available ? 'x' : 'undo'} size={20} />{l.available ? t('notAvail') : t('available')}</Tap>}
-            </div>)
-        })}
-      </div>
+      {!live && o.reason && <section className="od-sec"><h3 className="od-h">{t('odWhy')}</h3><div className="vc vblock"><b style={{ font: '700 20px/28px var(--font)' }}>{o.reason}</b></div></section>}
+      <section className="od-sec">
+        <h3 className="od-h">{t('odSaaman')} · {o.order_lines.length}{canPack && avail.length > 0 && <span className="od-prog">{nPacked}/{avail.length} {t('odPackedN')}</span>}</h3>
+        {canPack && <p className="vlab od-hint">{t('odTapPack')}</p>}
+        <div className="vc">
+          {o.order_lines.map((l) => {
+            const ok = packed.has(l.id) && l.available
+            const tick = ok || (!canEdit && l.available)
+            return (
+              <div key={l.id} className={`od-line ${l.available ? '' : 'off'}`}>
+                <Tap className="od-chk" disabled={!canPack || !l.available} aria-pressed={ok} aria-label={lname(l, lang)} onClick={() => togglePack(l)}>
+                  <i className={tick ? 'on' : ''}>{tick && <Icon name="tick" size={22} stroke={3} />}</i>
+                  <span className="t"><b>{lname(l, lang)}</b>
+                    <span>{+l.qty} {l.unit} × {money(l.price)}</span>
+                    <em>{l.available ? money(lineTot(l)) : t('notAvail')}</em></span>
+                </Tap>
+                {canEdit && <Tap className="od-no" aria-pressed={!l.available} onClick={() => toggle(l)}><Icon name={l.available ? 'x' : 'undo'} size={20} />{l.available ? t('notAvail') : t('odBack')}</Tap>}
+              </div>)
+          })}
+        </div>
+      </section>
 
-      <div className="vc od-tot">
-        {removed > 0 && <><div><span>{t('odItemsTotal')}</span><span>{rupees(gross)}</span></div>
-          <div><span>{t('odRemoved')}</span><span>−{rupees(removed)}</span></div></>}
-        <div className="f"><span>{t('total')}</span><b>{rupees(final)}</b></div>
-      </div>
+      <section className="od-sec">
+        <h3 className="od-h">{t('total')}</h3>
+        <div className="vc od-tot">
+          {removed > 0 && <><div><span>{t('odItemsTotal')}</span><span>{money(gross)}</span></div>
+            <div><span>{t('odRemoved')}</span><span>−{money(removed)}</span></div></>}
+          <div className="f"><span>{avail.length} {t('odCheez')}</span><b>{money(final)}</b></div>
+        </div>
+      </section>
+
+      {live && <section className="od-sec">
+        <h3 className="od-h">{t('odTime')}</h3>
+        <ol className="od-tl" aria-label="status">{stages.map((k, i) => (
+          <li key={k} className={i < stage ? 'on' : i === stage ? 'now' : ''}><i>{i <= stage && <Icon name="tick" size={18} stroke={3} />}</i><span>{t(k)}</span></li>))}</ol>
+      </section>}
 
       {(o.status === 'accepted' || o.status === 'packing') && <Tap className="btn outline s od-bill" onClick={() => navigate('/bolo?order=' + o.id)}><Icon name="bill" size={22} />{t('odBillNow')}</Tap>}
 
-      <div className="vfoot flat">
+      <div className="od-foot">
         {o.status === 'new' && <div className="vgrid2 w">
-          <Tap className="btn outline s" disabled={busy} onClick={async () => { const r = await askText({ title: t('rejectWhy') }); if (r !== null) go('rejected', r) }}><Icon name="x" size={22} />{t('reject')}</Tap>
+          <Tap className="btn outline s" disabled={busy} onClick={() => setRej(true)}><Icon name="x" size={22} />{t('reject')}</Tap>
           <Tap className="btn primary s" disabled={busy} onClick={() => go('accepted')}><Icon name="tick" size={22} stroke={3} />{t('accept')}</Tap>
         </div>}
         {o.status === 'accepted' && <Tap className="btn primary" disabled={busy} onClick={() => go('packing')}><Icon name="box" size={22} />{t('odPackStart')}</Tap>}
@@ -222,6 +275,7 @@ export function OrderDetail({ id }: { id: string }) {
         {(o.status === 'ready' || o.status === 'billing') && <Tap className="btn primary" onClick={() => navigate('/bolo?order=' + o.id)}><Icon name="bill" size={22} />{t('makeBill')}</Tap>}
         {['done', 'cancelled', 'rejected'].includes(o.status) && <HomeBtn className="primary" />}
       </div>
+      <RejectSheet open={rej} onClose={() => setRej(false)} onConfirm={(r) => { setRej(false); go('rejected', r) }} />
     </main>
   )
 }

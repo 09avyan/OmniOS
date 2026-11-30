@@ -26,10 +26,11 @@ function useOnline() {
 
 // Home: today's number, who owes you, Poochho, latest bills. Nothing else.
 export function Home() {
-  const { t } = useT()
+  const { t, lang } = useT()
   const { store } = useStore()
   const [sum, setSum] = useState<Sum | null>(null)
   const [oweTotal, setOweTotal] = useState<number | null>(null)
+  const [oweN, setOweN] = useState(0)
   const [rows, setRows] = useState<Row[] | null>(null)
   const [failed, setFailed] = useState(false)
   const queued = useQueued()
@@ -40,7 +41,7 @@ export function Home() {
     setFailed(false)
     const start = new Date(); start.setHours(0, 0, 0, 0)
     swr('home:sum', async () => { const { data, error } = await supabase.rpc('today_summary'); if (error || !data) throw error; return { sales: Number(data.sales), udhaar_given: Number(data.udhaar_given), bills: Number(data.bills), cash: data.cash != null ? Number(data.cash) : undefined, upi: data.upi != null ? Number(data.upi) : undefined } }, setSum).catch(() => setFailed(true))
-    swr('home:owe', async () => { const s = await loadShop(); return s.customers.reduce((a, c) => a + Math.max(0, c.balance), 0) }, setOweTotal).catch(() => setFailed(true))
+    swr('home:owe', async () => { const s = await loadShop(); return { t: s.customers.reduce((a, c) => a + Math.max(0, c.balance), 0), n: s.customers.filter((c) => c.balance > 0).length } }, (v) => { setOweTotal(v.t); setOweN(v.n) }).catch(() => setFailed(true))
     swr('home:rows', async () => { const { data, error } = await supabase.from('bills').select('id,total,pay,created_at,customers(name),bill_lines(name)').eq('status', 'saved').gte('created_at', start.toISOString()).order('created_at', { ascending: false }).limit(3); if (error) throw error; return (data ?? []) as unknown as Row[] }, setRows).catch(() => setFailed(true))
   }, [])
   useEffect(() => { load() }, [load])
@@ -69,10 +70,11 @@ export function Home() {
       )}
       {failed && !sum ? <LoadError onRetry={retry} /> : loading ? <HomeSkeleton /> : (
         <div className="vstack">
-          <div className="vc" style={{ padding: 20 }}>
+          {/* 1. today, once: tap the card for the full Hisaab */}
+          <Tap className="vc" style={{ textAlign: 'left', padding: 20, display: 'block' }} onClick={() => navigate('/hisaab')}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span className="vlab">{t('todaySales')}</span>
-              <span className="vchip">{sum!.bills} {t('billsWord')}</span>
+              <span className="vlab">{t('todaySales')} · {sum!.bills} {t('billsWord')}</span>
+              <span className="ulink vlab" style={{ color: 'var(--ink)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>{t('hisaabTitle')}<Icon name="chev" size={18} /></span>
             </div>
             <div className="vbig" style={{ margin: '8px 0 16px' }}>{rupees(sum!.sales)}</div>
             <div className="vsplit">
@@ -80,17 +82,25 @@ export function Home() {
               <div><div className="vlab">UPI</div><b>{rupees(sum!.upi ?? 0)}</b></div>
               <div><div className="vlab">{t('udhaar')}</div><b className="ud">{rupees(sum!.udhaar_given)}</b></div>
             </div>
+          </Tap>
+          {/* 2. who owes you */}
+          <Tap className="vnote" style={{ textAlign: 'left', width: '100%', minHeight: 72 }} onClick={() => navigate('/udhaar')}>
+            <Icon name="book" size={24} />
+            <b style={{ flex: 1 }}>{t('baakiUdhaar')}<span style={{ display: 'block', fontWeight: 500, fontSize: 16 }}>{oweN} {lang === 'en' ? 'people' : lang === 'hi' ? 'लोग' : 'log'}</span></b>
+            <span className="vfig">{rupees(oweTotal ?? 0)}</span><Icon name="chev" size={22} />
+          </Tap>
+          {/* 3. the three things you do all day */}
+          <div className="vgrid3">
+            <Tap className="btn primary vq" onClick={() => navigate('/bolo')}><Icon name="receipt" size={26} /><span>{lang === 'en' ? 'Bill' : lang === 'hi' ? 'बिल' : 'Bill'}</span></Tap>
+            <Tap className="btn outline vq" onClick={() => navigate('/bolo?stock=1')}><Icon name="box" size={26} /><span>{lang === 'en' ? 'Stock in' : lang === 'hi' ? 'माल आया' : 'Maal aaya'}</span></Tap>
+            <Tap className="btn outline vq" onClick={() => navigate('/poochho')}><span style={{ color: 'var(--vt)', lineHeight: 0 }}><Icon name="mic" size={26} /></span><span>{t('poochho')}</span></Tap>
           </div>
-          <div className="vgrid2">
-            <Tap className="vc" style={{ textAlign: 'left', padding: 16, display: 'grid', gap: 8, alignContent: 'start' }} onClick={() => navigate('/udhaar')}>
-              <span className="ud" style={{ lineHeight: 0 }}><Icon name="book" size={24} /></span>
-              <div><div className="vlab">{t('baakiUdhaar')}</div><div className="vfig ud">{rupees(oweTotal ?? 0)}</div></div>
-            </Tap>
-            <Tap className="vc" style={{ textAlign: 'left', padding: 16, display: 'grid', gap: 8, alignContent: 'start' }} onClick={() => navigate('/orders')}>
-              <span style={{ lineHeight: 0 }}><Icon name="bag" size={24} /></span>
-              <div><div className="vlab">{t('rowOrders')}</div><div className="vfig">{t('newOrdersN').replace('{n}', String(newOrders))}</div></div>
-            </Tap>
-          </div>
+          {/* 4. online orders, only loud when there is something new */}
+          <Tap className="vrow vc" style={{ minHeight: 64 }} onClick={() => navigate('/orders')}>
+            <Icon name="bag" size={24} /><span className="t"><b>{t('rowOrders')}</b></span>
+            {newOrders > 0 ? <span className="vchip" style={{ background: 'var(--ink)', color: 'var(--on-ac)' }}>{t('newOrdersN').replace('{n}', String(newOrders))}</span> : <Icon name="chev" size={22} />}
+          </Tap>
+          {/* 5. latest bills */}
           {rows && rows.length > 0 && (
             <div className="vc">
               <div className="vrow" style={{ minHeight: 56, padding: '8px 16px' }}>
@@ -105,10 +115,6 @@ export function Home() {
               ))}
             </div>
           )}
-          <div className="vc vset">
-            <Tap className="vrow" onClick={() => navigate('/hisaab')}><Icon name="chart" size={24} /><span className="t"><b>{t('fullHisaab')}</b></span><Icon name="chev" size={22} /></Tap>
-            <Tap className="vrow" onClick={() => navigate('/galla')}><Icon name="cash" size={24} /><span className="t"><b>{t('rowGalla')}</b></span><Icon name="chev" size={22} /></Tap>
-          </div>
         </div>
       )}
     </main>

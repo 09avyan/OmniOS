@@ -130,7 +130,7 @@ export function BillDetail({ id }: { id: string }) {
       <div className="vc" style={{ marginTop: 12 }}>
         {lines.map((l, i) => (
           <div key={i} className="vrow" style={{ minHeight: 64 }}><span className="t"><b>{itemName(l, lang)}</b><span>{+Number(l.qty).toFixed(3)} × ₹{+Number(l.price).toFixed(2)}{Number(l.returned_qty ?? 0) > 0 ? ` · ${+Number(l.returned_qty).toFixed(3)} ${lang === 'en' ? 'returned' : 'wapas'}` : ''}</span></span>
-            <span className="a">{Number(l.returned_qty ?? 0) > 0 ? <><s style={{ color: 'var(--ink3)', fontWeight: 500, marginRight: 6 }}>{rupees(l.amount)}</s>{rupees(Number(l.amount) - Number(l.returned_qty) * (Number(l.qty) > 0 ? Number(l.amount) / Number(l.qty) : 0))}</> : rupees(l.amount)}</span></div>
+            <span className="a">{Number(l.returned_qty ?? 0) > 0 ? <><s style={{ color: 'var(--ink3)', fontWeight: 500, marginRight: 6 }}>{rupees(l.amount)}</s>{rupees(Number(l.amount) - Math.round(Number(l.returned_qty) * (Number(l.qty) > 0 ? Number(l.amount) / Number(l.qty) : 0)))}</> : rupees(l.amount)}</span></div>
         ))}
         {Number(b.discount) > 0 && <div className="vrow" style={{ minHeight: 56 }}><span className="t"><b style={{ fontWeight: 600 }}>{t('discount')}</b></span><span className="a">− {rupees(Number(b.discount))}</span></div>}
         <div className="vrow" style={{ minHeight: 64 }}><span className="t"><b>{t('kulWord')}</b></span><span className="a vfig">{rupees(Number(b.total))}</span></div>

@@ -98,12 +98,11 @@ export function searchItems(q: string, shop: Shop, limit = 6): ShopMatchable[] {
   return toMatchables(matchName(q, shop.index, limit), shop)
 }
 
-export const lineTotal = (l: Line) => (l.qty != null && l.price != null ? Math.round(l.qty * l.price * 100) / 100 : 0)
-/** Money is added in whole paise, never in floating rupees (0.1 + 0.2 must be 0.3). */
-export const paise = (x: number) => Math.round((x + Number.EPSILON) * 100)
-export const draftTotal = (d: Draft) => d.lines.reduce((s, l) => s + paise(lineTotal(l)), 0) / 100
-/** Amount to pay after a discount, never below zero, in exact paise. */
-export const netOf = (total: number, discount: number) => Math.max(0, paise(total) - paise(discount)) / 100
+/** A bill line is a whole rupee (rounded half up; the database rounds the same way), so a bill always adds up exactly. */
+export const lineTotal = (l: Line) => (l.qty != null && l.price != null ? Math.round(+(l.qty * l.price).toFixed(6)) : 0)
+export const draftTotal = (d: Draft) => d.lines.reduce((s, l) => s + lineTotal(l), 0)
+/** Amount to pay after a discount (whole rupees), never below zero. */
+export const netOf = (total: number, discount: number) => Math.max(0, Math.round(total) - Math.round(discount))
 /** Everything answered? (items first, money second — DESIGN.md rule 16) */
 export const linesReady = (d: Draft) => d.lines.length > 0 && d.lines.every((l) => l.sure && l.match && l.qty != null && l.qty > 0 && l.price != null)
 

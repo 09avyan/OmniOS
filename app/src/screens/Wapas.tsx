@@ -61,7 +61,7 @@ export function Wapas() {
     setQty(init); setSel(b)
   }
   const step = (l: BLine) => (l.unit === 'kg' || l.unit === 'l' ? 0.25 : 1)
-  const refund = sel ? sel.bill_lines.reduce((a, l) => a + (qty[l.id] ?? 0) * (l.qty > 0 ? l.amount / l.qty : 0), 0) : 0
+  const refund = sel ? sel.bill_lines.reduce((a, l) => a + Math.round((qty[l.id] ?? 0) * (l.qty > 0 ? l.amount / l.qty : 0)), 0) : 0
 
   async function save() {
     if (!sel || busy || refund <= 0) return
@@ -122,10 +122,10 @@ export function Wapas() {
                       <Tap className="btn outline s" style={{ width: 'auto', padding: '0 14px' }} onClick={() => setQty({ ...qty, [l.id]: left })}>{L('सब', 'Sab', 'All')}</Tap>
                     </div>
                   ) : <p className="vlab" style={{ marginTop: 8 }}>{L('यह पूरा वापस हो चुका', 'Yeh poora wapas ho chuka', 'Already fully returned')}</p>}
-                  {v > 0 && <p style={{ marginTop: 8, font: '700 18px/24px var(--font)' }}>{+v.toFixed(3)} × ₹{+per.toFixed(2)} = {rupees(Math.round(v * per * 100) / 100)}</p>}
+                  {v > 0 && <p style={{ marginTop: 8, font: '700 18px/24px var(--font)' }}>{+v.toFixed(3)} × ₹{+per.toFixed(2)} = {rupees(Math.round(v * per))}</p>}
                 </div>)
             })}</div>
-            <p className="vlab" style={{ margin: '12px 4px 0' }}>{sel.pay === 'udhaar' ? L('उधार इतना कम होगा', 'Udhaar itna kam hoga', 'The udhaar balance will drop by this') : L('ग्राहक को यह रकम वापस देनी होगी', 'Grahak ko yeh paisa wapas dena hoga', 'You hand this back to the customer')}: <b style={{ color: 'var(--ink)' }}>{rupees(Math.round(refund * 100) / 100)}</b></p>
+            <p className="vlab" style={{ margin: '12px 4px 0' }}>{sel.pay === 'udhaar' ? L('उधार इतना कम होगा', 'Udhaar itna kam hoga', 'The udhaar balance will drop by this') : L('ग्राहक को यह रकम वापस देनी होगी', 'Grahak ko yeh paisa wapas dena hoga', 'You hand this back to the customer')}: <b style={{ color: 'var(--ink)' }}>{rupees(refund)}</b></p>
             {!billId && <Tap className="ulink" style={{ marginTop: 12 }} onClick={() => setSel(null)}>{L('दूसरा बिल चुनें', 'Doosra bill chuno', 'Choose another bill')}</Tap>}
           </>
         )}

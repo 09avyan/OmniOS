@@ -564,6 +564,51 @@ const S = {
   odBillNow: { hinglish: 'Grahak aa gaya? Bill banao', hi: 'ग्राहक आ गया? बिल बनाओ', en: 'Customer here? Make bill' },
   odReqBtn: { hinglish: 'Maange gaye maal', hi: 'माँगा गया माल', en: 'Requested items' },
   odBackOrders: { hinglish: 'Orders', hi: 'ऑर्डर', en: 'Orders' },
+  odRs1: { hinglish: 'Dukaan band hai', hi: 'दुकान बंद है', en: 'Shop is closed' },
+  odRs2: { hinglish: 'Saaman khatam', hi: 'सामान खत्म', en: 'Out of stock' },
+  odRs3: { hinglish: 'Abhi time nahi', hi: 'अभी समय नहीं', en: 'No time right now' },
+  odRs4: { hinglish: 'Bahut door hai', hi: 'बहुत दूर है', en: 'Too far away' },
+  odRejectTitle: { hinglish: 'Mana kyon kar rahe ho?', hi: 'मना क्यों कर रहे हो?', en: 'Why reject?' },
+  odNoFind: { hinglish: 'Koi order nahi mila.', hi: 'कोई ऑर्डर नहीं मिला।', en: 'No order found.' },
+  odFind: { hinglish: 'Naam ya phone ke last 4 ank', hi: 'नाम या फ़ोन के आख़िरी 4 अंक', en: 'Name or last 4 digits' },
+  odOrder: { hinglish: 'Order', hi: 'ऑर्डर', en: 'Order' },
+  odGrahak: { hinglish: 'Grahak', hi: 'ग्राहक', en: 'Customer' },
+  odTime: { hinglish: 'Order ki halat', hi: 'ऑर्डर की हालत', en: 'Order progress' },
+  odSaaman: { hinglish: 'Saaman', hi: 'सामान', en: 'Items' },
+  odPackedN: { hinglish: 'pack', hi: 'पैक', en: 'packed' },
+  odBack: { hinglish: 'Wapas hai', hi: 'वापस है', en: 'Back in stock' },
+  odCheez: { hinglish: 'cheezein', hi: 'चीज़ें', en: 'items' },
+  odBillShort: { hinglish: 'Bill banao', hi: 'बिल बनाओ', en: 'Make bill' },
+  hsVsN: { hinglish: 'pichle {n} din se', hi: 'पिछले {n} दिन से', en: 'vs previous {n} days' },
+  hsVs1: { hinglish: 'pichle din se', hi: 'पिछले दिन से', en: 'vs the day before' },
+  hsChartD: { hinglish: 'Roz ki bikri', hi: 'रोज़ की बिक्री', en: 'Sales by day' },
+  hsChartW: { hinglish: 'Hafte ki bikri', hi: 'हफ़्ते की बिक्री', en: 'Sales by week' },
+  hsChartM: { hinglish: 'Mahine ki bikri', hi: 'महीने की बिक्री', en: 'Sales by month' },
+  hsTapBar: { hinglish: 'Din dekhne ke liye bar dabao', hi: 'दिन देखने के लिए बार दबाओ', en: 'Tap a bar to see the day' },
+  hsMax: { hinglish: 'sabse zyada', hi: 'सबसे ज़्यादा', en: 'highest' },
+  hsSplit: { hinglish: 'Paisa kaise aaya', hi: 'पैसा कैसे आया', en: 'How the money came' },
+  hsNetUp: { hinglish: 'Udhaar {x} badha', hi: 'उधार {x} बढ़ा', en: 'Udhaar grew by {x}' },
+  hsNetDown: { hinglish: 'Udhaar {x} ghata', hi: 'उधार {x} घटा', en: 'Udhaar fell by {x}' },
+  hsSeeAll: { hinglish: 'Pura dekho', hi: 'पूरा देखो', en: 'See all time' },
+  hsEmptyH: { hinglish: 'Koi bill nahi', hi: 'कोई बिल नहीं', en: 'No bills' },
+  hsNoData: { hinglish: 'Chart nahi aaya', hi: 'चार्ट नहीं आया', en: 'Chart did not load' },
+  hsGExpect: { hinglish: 'Should be in the drawer', hi: 'Should be in the drawer', en: 'Should be in the drawer' },
+  hsGCash: { hinglish: 'Cash bills today', hi: 'Cash bills today', en: 'Cash bills today' },
+  hsGUd: { hinglish: 'Udhaar collected, paid in cash', hi: 'Udhaar collected, paid in cash', en: 'Udhaar collected, paid in cash' },
+  hsGUdQ: { hinglish: 'Udhaar of {x} was collected today. How was it paid?', hi: 'Udhaar of {x} was collected today. How was it paid?', en: 'Udhaar of {x} was collected today. How was it paid?' },
+  hsGInCash: { hinglish: 'In cash', hi: 'In cash', en: 'In cash' },
+  hsGInUpi: { hinglish: 'By UPI', hi: 'By UPI', en: 'By UPI' },
+  hsGPickFirst: { hinglish: 'Choose how the udhaar was paid, then count.', hi: 'Choose how the udhaar was paid, then count.', en: 'Choose how the udhaar was paid, then count.' },
+  hsGCounted: { hinglish: 'Counted in drawer', hi: 'Counted in drawer', en: 'Counted in drawer' },
+  hsGType: { hinglish: 'Type', hi: 'Type', en: 'Type' },
+  hsGSay: { hinglish: 'Say it', hi: 'Say it', en: 'Say it' },
+  hsGListen: { hinglish: 'Listening…', hi: 'Listening…', en: 'Listening…' },
+  hsGMicFail: { hinglish: 'Could not hear a number. Please type it.', hi: 'Could not hear a number. Please type it.', en: 'Could not hear a number. Please type it.' },
+  hsGShort: { hinglish: 'Short by {x}', hi: 'Short by {x}', en: 'Short by {x}' },
+  hsGShortWhy: { hinglish: 'A cash bill may be missing, or change went out.', hi: 'A cash bill may be missing, or change went out.', en: 'A cash bill may be missing, or change went out.' },
+  hsGExtra: { hinglish: 'Extra by {x}', hi: 'Extra by {x}', en: 'Extra by {x}' },
+  hsGExtraWhy: { hinglish: 'A bill may be counted twice, or the morning float is in the drawer.', hi: 'A bill may be counted twice, or the morning float is in the drawer.', en: 'A bill may be counted twice, or the morning float is in the drawer.' },
+  hsGAgain: { hinglish: 'Count again', hi: 'Count again', en: 'Count again' },
 } satisfies Record<string, Entry>
 
 export type Key = keyof typeof S
@@ -593,8 +638,5 @@ export const LANGS: { id: Lang; label: string; sub: string }[] = [
   { id: 'en', label: 'English', sub: 'All in English' },
 ]
 
-/** Rupees exactly as stored: whole rupees plain, paise shown (₹92.50) — what is displayed always adds up to what is saved. */
-export const rupees = (n: number) => {
-  const r = Math.round((n + Number.EPSILON) * 100) / 100
-  return '₹' + (Number.isInteger(r) ? r.toLocaleString('en-IN') : r.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
-}
+/** Money is shown in whole rupees, never with decimals (owner rule, 30 Nov). Bills are stored in whole rupees too, so shown = saved. */
+export const rupees = (n: number) => '₹' + Math.round(+n.toFixed(6)).toLocaleString('en-IN')
