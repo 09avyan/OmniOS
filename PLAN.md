@@ -33,6 +33,7 @@ One file for the whole idea. Details live in: PROJECT.md (original brief), DECIS
 ## 5. Phases
 ### Phase 1 — Store app (LIVE, omnidukaan.vercel.app)
 **Shop app:** voice billing (hi-IN/en-IN browser speech, n-best + best-guess picker, phonetic + fuzzy matching, number words, units, names), review card, pay (Cash/UPI QR with amount/Udhaar), WhatsApp e-bill, undo; offline bill queue with idempotent save; udhaar ledger + payments + reminders; stock in by voice or by receipt photo (Gemini) with supplier dues; all-receipts list; Hisaab (day/week/month, Cash/UPI/Udhaar split); galla (cash drawer) check; 3-item stock count and forecast; Bills tab, bill detail; online orders (accept → pack → ready → bill); **Poochho** (ask-anything, rules-based, no AI call: sales, top/slow items, low stock, stock of an item, **"aaj kitni cheeni biki"**, customer balance, top debtors, history, supplier dues, last price, galla, bill count, busiest hour, udhaar collected, bill search, online orders); settings (language, theme, UPI ID, sound, speak answers, phones logged in with log-out, bag shop, T&C, wrong-PIN alert).
+**Returns (wapas):** by voice or from the bill; stock back, total and udhaar adjusted.
 **Customer side:** e-bill (letterhead, lines with flavour/size, status), khata page with UPI, per-shop online store (pickup only, requests "Mangwao"), order tracking.
 **Admin:** overview, shops + detail, create/pause/delete/reset PIN, bag products (price/cost/margin), bag orders board, demand (requests, feature interest), usage, analytics (daily/weekly/monthly active, adoption funnel, pay mix, busiest hours, feature use, top items), CSV export.
 **Own-brand carry bags:** compostable (pack of 100 ₹229), paper (pack of 50 ₹249), non-woven cloth (pack of 10 ₹149); priced just under market (paper ~₹5.7/bag, non-woven ~₹15/bag, compostable ₹1–7/bag); margins ~26% / 36% / 40% before delivery and GST (costs are estimates — verify with suppliers).
@@ -40,7 +41,6 @@ One file for the whole idea. Details live in: PROJECT.md (original brief), DECIS
 
 ### Phase 2 — Smart assistant (Coming soon screens + interest counters)
 - AI agents: udhaar collection following the owner's rules, customer orders, promo suggestions; each task autopilot or approve-first.
-- Returns by voice ("Sharma ji ne cheeni wapas ki") updating the original bill (decision 6; **next after submission**).
 - Khata (paper ledger) photo import (OCR); fuller offline mode.
 - Profit tracking (needs buying prices on items); mini-NBFC loans from the store ledger via licensed partners (referral commission).
 - Premium insights: best sellers, dead stock, margin tips.

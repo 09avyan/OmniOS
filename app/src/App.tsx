@@ -28,6 +28,7 @@ const Galla = lazy(() => import('./screens/Hisaab').then((m) => ({ default: m.Ga
 const Bags = lazy(() => import('./screens/Extras').then((m) => ({ default: m.Bags })))
 const Terms = lazy(() => import('./screens/Extras').then((m) => ({ default: m.Terms })))
 const Soon = lazy(() => import('./screens/Extras').then((m) => ({ default: m.Soon })))
+const Wapas = lazy(() => import('./screens/Wapas').then((m) => ({ default: m.Wapas })))
 const Poochho = lazy(() => import('./screens/Poochho').then((m) => ({ default: m.Poochho })))
 const Receipt = lazy(() => import('./screens/Receipt').then((m) => ({ default: m.Receipt })))
 const Suppliers = lazy(() => import('./screens/Receipt').then((m) => ({ default: m.Suppliers })))
@@ -63,6 +64,7 @@ function Owner({ path }: { path: string }) {
 
   if (path === '/bolo') return <Suspense fallback={wait}><Voice key={location.search} /></Suspense>
   if (path === '/receipt') return <Suspense fallback={wait}><Receipt /></Suspense>
+  if (path === '/wapas') return <Suspense fallback={wait}><Wapas /></Suspense>
   if (path === '/poochho') return <Suspense fallback={wait}><Poochho /></Suspense>
   const tab = path === '/' ? 'home' : path.startsWith('/bill') ? 'bill' : path.startsWith('/maal') ? 'maal' : path.startsWith('/udhaar') ? 'udhaar' : undefined
   let screen

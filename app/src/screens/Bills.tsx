@@ -113,6 +113,7 @@ export function BillDetail({ id }: { id: string }) {
       </div>
       {b.customers && <Tap className="vrow vc" style={{ marginTop: 12, minHeight: 64 }} onClick={async () => { const p = await askText({ title: t('phoneOpt'), initial: b.customers!.phone ?? '' }) ?? ''; const dg = p.replace(/\D/g, ''); if (!dg) return; const { error } = await supabase.from('customers').update({ phone: dg }).eq('id', b.customers!.id); if (error) { errorFx(); return } successFx(); load() }}>
         <Icon name="phone" size={22} /><span className="t"><b style={{ fontWeight: 600 }}>{b.customers.phone ?? t('addPhone')}</b></span></Tap>}
+      {!removed && <Tap className="btn outline" style={{ marginTop: 12 }} onClick={() => navigate('/wapas?bill=' + b.id)}><Icon name="undo" size={22} />{lang === 'en' ? 'Return items' : lang === 'hi' ? 'सामान वापस' : 'Saaman wapas'}</Tap>}
       {!removed && !undoOk && <p className="vlab" style={{ marginTop: 16 }}>{t('undoGone')}</p>}
       <div className="vfoot flat">
         {!removed && <a className="btn wa tap" style={{ textDecoration: 'none' }} href={wa} target="_blank" rel="noreferrer"><Icon name="send" size={22} />WhatsApp</a>}

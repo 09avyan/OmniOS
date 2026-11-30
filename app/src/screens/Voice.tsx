@@ -136,6 +136,8 @@ export function Voice() {
       }
       setDraft({ ...cur, lines }); setStage('review'); return
     }
+    // "Sharma ji ne cheeni wapas ki": a return, not a bill
+    if (/\b(wapas|vapas|wapis|return)\b|वापस|लौटा/i.test(text) && !new URLSearchParams(location.search).get('stock')) { navigate('/wapas?q=' + encodeURIComponent(text), true); return }
     let p = parse(text, s.index, s.customers.map((c) => c.name))
     // opened from the Maal tab: whatever is said is stock coming in
     if (new URLSearchParams(location.search).get('stock') && (p.intent === 'bill' || p.intent === 'unknown') && p.items.length) p = { ...p, intent: 'stock_in', customer: null, customerSure: true }

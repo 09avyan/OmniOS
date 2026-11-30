@@ -14,7 +14,7 @@
 
 ### REMAINING (priority order — details in docs/HANDOFF.md)
 1. ⏳ Real-phone test of voice billing, bag order → admin, iPhone 6s; read `usage_events` kind `voice_save` for real failures.
-2. ⏳ Returns by voice ("wapas …") updating the original bill.
+2. ✅ Returns by voice ("wapas …") built 30 Nov: /wapas screen, `return_items` (0022), voice routing, "Saaman wapas" on bill detail — real-phone test pending.
 3. ⏳ Move old styles (`df7-pages.css`, NumberSheet) to v2; then delete df7-pages.css.
 4. ✅ Owner decided (30 Nov): Home stays clean; store phone stays private.
 5. ⏳ Verify flavour learning reverses on undo · edge-case checklist (offline mid-save, wrong customer) · Maal tab search-first.
