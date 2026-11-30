@@ -155,7 +155,7 @@ export function Poochho() {
   }
 
   return (
-    <main className="screen v2 has-foot">
+    <main className="screen v2" style={{ paddingBottom: 32 }}>
       <TopBar title={t('poochho')} back="/" />
       <form className="vstack" onSubmit={(e) => { e.preventDefault(); ask(text); setText('') }}>
         <div className="vc vask" style={{ gap: 8 }}>
@@ -183,10 +183,10 @@ export function Poochho() {
           {EXAMPLES.slice(0, 6).map((e) => <Tap key={e} className="vrow" onClick={() => ask(e)}><span className="t"><b>{e}</b></span></Tap>)}
         </div>
       )}
-      <div className="vfoot"><div className="vgrid2">
+      <div className="vgrid2" style={{ marginTop: 24 }}>
         <Tap className={`btn vo ${live ? 'on' : ''}`} onClick={mic}><Icon name="mic" size={24} />{live ? L('सुन रहा हूँ…', 'Sun raha hoon…', 'Listening…') : t('poochho')}</Tap>
         <HomeBtn />
-      </div></div>
+      </div>
     </main>
   )
 }
