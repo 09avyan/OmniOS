@@ -1,13 +1,12 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { Icon } from '../components/Icon'
 import { successFx, errorFx } from '../lib/feedback'
 import { adb, call, ago, useLoad } from './admin/core'
-import { Overview, Shops, ShopDrawer, type Shop } from './admin/Parts'
-import { Logs } from './admin/Logs'
-import { Data } from './admin/Data'
-import { Analytics } from './admin/Analytics'
-import { Bags, Demand, Export, CreateStore } from './admin/More'
+import type { Shop } from './admin/Parts'
+import { lazy } from 'react'
+import { GROUPS, MODULES, byId } from './admin/registry'
+import { Planned } from './admin/Planned'
 
 const KEY = 'omni-admin-theme'
 type Mode = 'light' | 'dark'
@@ -79,14 +78,11 @@ function AdminLogin({ mode, toggle }: { mode: Mode; toggle: () => void }) {
   )
 }
 
-type View = 'overview' | 'shops' | 'bags' | 'demand' | 'analytics' | 'logs' | 'data' | 'export' | 'create'
-const NAV: { id: View; icon: string; label: string; sec?: string }[] = [
-  { id: 'overview', icon: 'chart', label: 'Overview' }, { id: 'shops', icon: 'home', label: 'Shops' }, { id: 'bags', icon: 'bag', label: 'Bags' }, { id: 'demand', icon: 'cart', label: 'Demand' },
-  { id: 'analytics', icon: 'spark', label: 'Analytics', sec: 'Insights' }, { id: 'logs', icon: 'book', label: 'Logs' }, { id: 'data', icon: 'book', label: 'Data' }, { id: 'export', icon: 'doc', label: 'Export' },
-]
+const ShopDrawer = lazy(() => import('./admin/Parts').then((m) => ({ default: m.ShopDrawer })))
+const fromHash = () => { const id = location.hash.replace(/^#\/?/, ''); return byId(id) ? id : 'overview' }
 
 function Dashboard({ mode, toggle }: { mode: Mode; toggle: () => void }) {
-  const [view, setView] = useState<View>('overview')
+  const [view, setView] = useState<string>(fromHash)
   const [open, setOpen] = useState<string | null>(null)
   const [q, setQ] = useState('')
   const [msg, setMsg] = useState<{ t: string; bad: boolean } | null>(null)
@@ -101,13 +97,14 @@ function Dashboard({ mode, toggle }: { mode: Mode; toggle: () => void }) {
     try { await fn(); successFx(); setMsg({ t: done, bad: false }); refresh() } catch (e) { errorFx(); setMsg({ t: (e as Error).message, bad: true }) }
   }
   useEffect(() => { if (msg && !msg.bad) { const t = setTimeout(() => setMsg(null), 6000); return () => clearTimeout(t) } }, [msg])
-  const go = (v: string) => { setView(v as View); setOpen(null) }
-  const title = view === 'create' ? 'New shop' : NAV.find((n) => n.id === view)?.label
+  const go = (v: string) => { setView(v); setOpen(null); try { history.replaceState(null, '', '#/' + v) } catch { /* ignore */ } }
+  const mod = byId(view) ?? MODULES[0]
+  const title = mod.label
   return (
     <div className="ad-shell">
       <nav className="ad-side" aria-label="Admin sections">
         <div className="ad-brand">OmniOS Admin</div>
-        {NAV.map((n) => <div key={n.id} className="ad-navw">{n.sec && <div className="ad-sec">{n.sec}</div>}<button className={`ad-nav ${view === n.id ? 'on' : ''}`} aria-current={view === n.id ? 'page' : undefined} onClick={() => go(n.id)}><Icon name={n.icon} size={20} /><span>{n.label}</span></button></div>)}
+        {GROUPS.map((g) => <div key={g} className="ad-navw"><div className="ad-sec">{g}</div>{MODULES.filter((m) => m.group === g && !m.hidden).map((m) => <button key={m.id} className={`ad-nav ${view === m.id ? 'on' : ''}`} aria-current={view === m.id ? 'page' : undefined} onClick={() => go(m.id)}><Icon name={m.icon} size={20} />{m.label}{m.phase > 1 && <i className="ad-soon">soon</i>}</button>)}</div>)}
       </nav>
       <main className="ad-main">
         <div className="ad-bar">
@@ -120,18 +117,12 @@ function Dashboard({ mode, toggle }: { mode: Mode; toggle: () => void }) {
         </div>
         {msg && <div className={msg.bad ? 'ad-fail' : 'ad-ok'} role="status">{msg.t}</div>}
         <div className="ad-page">
-          {view === 'overview' && <Overview key={rev} open={setOpen} go={go} sh={sh} />}
-          {view === 'shops' && <Shops open={setOpen} q={q} setQ={setQ} create={() => go('create')} sh={sh} />}
-          {view === 'create' && <CreateStore act={act} onDone={() => go('shops')} />}
-          {view === 'bags' && <Bags key={rev} act={act} />}
-          {view === 'demand' && <Demand key={rev} act={act} />}
-          {view === 'analytics' && <Analytics key={rev} />}
-          {view === 'logs' && <Logs shops={sh.data ?? []} bump={rev} />}
-          {view === 'data' && <Data shops={sh.data ?? []} bump={rev} />}
-          {view === 'export' && <Export act={act} />}
+          <Suspense fallback={<p className="ad-empty">Loading…</p>}>
+            {mod.planned ? <Planned m={mod} /> : mod.render?.({ shops: sh.data ?? [], rev, act, open: setOpen, go, q, setQ, sh })}
+          </Suspense>
         </div>
       </main>
-      {open && <ShopDrawer id={open} close={() => setOpen(null)} act={async (f, d) => { await act(f, d) }} />}
+      {open && <Suspense fallback={null}><ShopDrawer id={open} close={() => setOpen(null)} act={async (f, d) => { await act(f, d) }} /></Suspense>}
     </div>
   )
 }
