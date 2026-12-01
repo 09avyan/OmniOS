@@ -4,6 +4,7 @@ import { Icon } from '../components/Icon'
 import { successFx, errorFx } from '../lib/feedback'
 import { adb, call, ago, useLoad } from './admin/core'
 import { Overview, Shops, ShopDrawer, type Shop } from './admin/Parts'
+import { Logs } from './admin/Logs'
 import { Data } from './admin/Data'
 import { Analytics } from './admin/Analytics'
 import { Bags, Demand, Export, CreateStore } from './admin/More'
@@ -78,10 +79,10 @@ function AdminLogin({ mode, toggle }: { mode: Mode; toggle: () => void }) {
   )
 }
 
-type View = 'overview' | 'shops' | 'bags' | 'demand' | 'analytics' | 'data' | 'export' | 'create'
+type View = 'overview' | 'shops' | 'bags' | 'demand' | 'analytics' | 'logs' | 'data' | 'export' | 'create'
 const NAV: { id: View; icon: string; label: string; sec?: string }[] = [
   { id: 'overview', icon: 'chart', label: 'Overview' }, { id: 'shops', icon: 'home', label: 'Shops' }, { id: 'bags', icon: 'bag', label: 'Bags' }, { id: 'demand', icon: 'cart', label: 'Demand' },
-  { id: 'analytics', icon: 'spark', label: 'Analytics', sec: 'Insights' }, { id: 'data', icon: 'book', label: 'Data' }, { id: 'export', icon: 'doc', label: 'Export' },
+  { id: 'analytics', icon: 'spark', label: 'Analytics', sec: 'Insights' }, { id: 'logs', icon: 'book', label: 'Logs' }, { id: 'data', icon: 'book', label: 'Data' }, { id: 'export', icon: 'doc', label: 'Export' },
 ]
 
 function Dashboard({ mode, toggle }: { mode: Mode; toggle: () => void }) {
@@ -125,6 +126,7 @@ function Dashboard({ mode, toggle }: { mode: Mode; toggle: () => void }) {
           {view === 'bags' && <Bags key={rev} act={act} />}
           {view === 'demand' && <Demand key={rev} act={act} />}
           {view === 'analytics' && <Analytics key={rev} />}
+          {view === 'logs' && <Logs shops={sh.data ?? []} bump={rev} />}
           {view === 'data' && <Data shops={sh.data ?? []} bump={rev} />}
           {view === 'export' && <Export act={act} />}
         </div>
