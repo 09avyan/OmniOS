@@ -37,7 +37,7 @@ One file for the whole idea. Details live in: PROJECT.md (original brief), DECIS
 **Customer side:** e-bill (letterhead, lines with flavour/size, status), khata page with UPI, per-shop online store (pickup only, requests "Mangwao"), order tracking.
 **Admin:** overview, shops + detail, create/pause/delete/reset PIN, bag products (price/cost/margin), bag orders board, demand (requests, feature interest), usage, analytics (daily/weekly/monthly active, adoption funnel, pay mix, busiest hours, feature use, top items), CSV export.
 **Own-brand carry bags:** compostable (pack of 100 ₹229), paper (pack of 50 ₹249), non-woven cloth (pack of 10 ₹149); priced just under market (paper ~₹5.7/bag, non-woven ~₹15/bag, compostable ₹1–7/bag); margins ~26% / 36% / 40% before delivery and GST (costs are estimates — verify with suppliers).
-**Universe:** 5,750 built-in Indian kirana products (Hindi/Hinglish/English names, spoken aliases, pack sizes and flavours; names only — every shop keeps its own prices, learned after 3 bills at the same price).
+**Universe:** 7,750 built-in Indian kirana products (Hindi/Hinglish/English names, spoken aliases, pack sizes and flavours; names only — every shop keeps its own prices, learned after 3 bills at the same price).
 
 ### Phase 2 — Smart assistant (Coming soon screens + interest counters)
 - AI agents: udhaar collection following the owner's rules, customer orders, promo suggestions; each task autopilot or approve-first.
