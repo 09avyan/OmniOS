@@ -53,7 +53,8 @@ function Owner({ path }: { path: string }) {
   const { session, store, ready, storeMissing } = useStore()
   const [langChosen, setLangChosen] = useState(!!savedLang())
   // warm the billing screen while the owner looks at Home, so the Bolo tap opens instantly
-  useEffect(() => { if (session) { const f = () => { import('./screens/Voice') }; const id = setTimeout(f, 1500); return () => clearTimeout(id) } }, [!!session])
+  useEffect(() => { if (session) { const f = () => { import('./screens/Voice') }; const g = () => { if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return; void import('./screens/Bills'); void import('./screens/Hisaab'); void import('./screens/Udhaar'); void import('./screens/Maal'); void import('./screens/Orders'); void import('./screens/Poochho') }
+    const id = setTimeout(f, 1500), id2 = setTimeout(g, 5000); return () => { clearTimeout(id); clearTimeout(id2) } } }, [!!session])
 
   if (!langChosen) return <Language onDone={() => setLangChosen(true)} />
   if (!ready) return <main className="screen"><div style={{ height: 80 }} /><div className="skel" style={{ width: '60%' }} /><div className="gap16" /><div className="skel" style={{ height: 160 }} /></main>
