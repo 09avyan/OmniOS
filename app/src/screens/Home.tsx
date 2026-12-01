@@ -42,10 +42,12 @@ export function Home() {
     setFailed(false)
     const start = new Date(); start.setHours(0, 0, 0, 0)
     swr('home:sum', async () => { const { data, error } = await supabase.rpc('today_summary'); if (error || !data) throw error; return { sales: Number(data.sales), udhaar_given: Number(data.udhaar_given), bills: Number(data.bills), cash: data.cash != null ? Number(data.cash) : undefined, upi: data.upi != null ? Number(data.upi) : undefined } }, setSum).catch(() => setFailed(true))
-    swr('home:owe', async () => { const s = await loadShop(); return { t: s.customers.reduce((a, c) => a + Math.max(0, c.balance), 0), n: s.customers.filter((c) => c.balance > 0).length } }, (v) => { setOweTotal(v.t); setOweN(v.n) }).catch(() => setFailed(true))
+    swr('home:owe', async () => { const { data, error } = await supabase.from('customer_balances').select('balance').gt('balance', 0); if (error) throw error; const rows = data ?? []; return { t: rows.reduce((a, c) => a + Number(c.balance), 0), n: rows.length } }, (v) => { setOweTotal(v.t); setOweN(v.n) }).catch(() => setFailed(true))
     swr('home:rows', async () => { const { data, error } = await supabase.from('bills').select('id,total,pay,created_at,customers(name),bill_lines(name)').eq('status', 'saved').gte('created_at', start.toISOString()).order('created_at', { ascending: false }).limit(3); if (error) throw error; return (data ?? []) as unknown as Row[] }, setRows).catch(() => setFailed(true))
   }, [])
   useEffect(() => { load() }, [load])
+  // warm the shop + Universe after the first paint so the first bill opens fast (Home itself no longer waits for them)
+  useEffect(() => { const id = setTimeout(() => { void loadShop().catch(() => {}) }, 1200); return () => clearTimeout(id) }, [])
 
   const loading = !failed && (!sum || oweTotal == null || !rows)
   const offline = !online || queued > 0
