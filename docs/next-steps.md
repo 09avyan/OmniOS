@@ -19,3 +19,18 @@ Find pilot shops; admin password; lawyer review; logo choice; decide if/when to 
 
 ## Open question for the owner
 After the review, is the goal a competition result, real pilots, or both? Both is possible but pilots come first if the app is to survive real use.
+
+## Upgrade ideas (all added 1 Dec; do after pilots unless noted)
+- [ ] **Error log**: record crashes and failed saves from the shop's phone into the Logs tab (a shop that hits a bug otherwise just stops using the app).
+- [ ] **Offline saving** of payments, returns and stock-in, with a "will sync" banner (app shell already works offline).
+- [ ] **"Needs attention" list in admin**: shops with no bills for 3 days, many fixed voice lines, or failed saves.
+- [ ] **Daily WhatsApp summary** to the owner: today's sales and who owes money.
+- [ ] **Voice accuracy review**: weekly read of the "heard vs saved" log; fix top mistakes; add real mishearings as aliases.
+- [ ] **Real prices check**: compare pilot shops' prices with the catalogue; update.
+- [ ] **Interest follow-up**: contact shops that tapped "Mujhe chahiye" on Plans.
+- [ ] **Better speech (Sarvam)**: only if pilots show Chrome recognition is the weak point (owner not trying it now).
+- [ ] **Paid plans**: real payments and the Premium switch (Plans page is "coming soon" today).
+- [ ] **GST invoices, staff logins, distributor ordering** (Plus plan): only if shops ask.
+- [ ] **Move old styles** (`df7-pages.css`, NumberSheet) to the v2 look; audit screens for repeated text.
+- [ ] **Show returns on the e-bill**; admin card for login alerts.
+- [ ] **Owner-only**: find pilot shops; lawyer review of Terms; logo choice; change admin password (kept as is for now).
