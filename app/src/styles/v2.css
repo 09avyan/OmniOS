@@ -342,7 +342,7 @@ button.vrow:active{background:var(--press)}
 .vit>.a{font:700 20px/28px var(--font);text-align:right;font-variant-numeric:tabular-nums}
 .vit>span{color:var(--ink2);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .vit>.vqty{justify-self:end}
-.vit.q{background:color-mix(in srgb,var(--vsoft) 64%,var(--s))}
+.vit.q{background:var(--vsoft);background:color-mix(in srgb,var(--vsoft) 64%,var(--s))}
 .vit .ask{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 .vit .ask b{flex:1;font:700 20px/24px var(--font);min-width:96px}
 .vit .ask .btn{width:auto;padding:0 16px}

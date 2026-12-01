@@ -10,6 +10,20 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
     <link rel="manifest" href="/manifest.webmanifest?v=3" />
     <link rel="preconnect" href="https://msqmuvqhbxyrhogbhtta.supabase.co" crossorigin />
+    <script>
+      // Boot watchdog (plain old JS on purpose): if the app has not drawn anything in 8 s, show why instead of a blank page.
+      (function () {
+        var errs = []
+        function add(m) { try { errs.push(String(m).slice(0, 200)) } catch (e) {} }
+        window.addEventListener('error', function (e) { add((e.message || 'error') + ' ' + (e.filename || '').split('/').pop() + ':' + (e.lineno || '')) })
+        window.addEventListener('unhandledrejection', function (e) { add('promise: ' + (e.reason && (e.reason.message || e.reason))) })
+        setTimeout(function () {
+          var r = document.getElementById('root')
+          if (!r || r.children.length) return
+          r.innerHTML = '<div style="font:18px/26px -apple-system,sans-serif;padding:24px;color:#111"><b>App nahi khul paya.</b><br/>Please screenshot bhej dijiye.<br/><br/><button onclick="location.reload()" style="font-size:18px;padding:14px 20px">Dobara kholo</button><pre style="white-space:pre-wrap;font-size:13px;color:#555;margin-top:16px">' + (errs.join('\n') || 'no error captured (script may not have run)').replace(/</g, '&lt;') + '\n' + navigator.userAgent + '</pre></div>'
+        }, 8000)
+      })()
+    </script>
     <title>OmniOS Dukaan</title>
   </head>
   <body>
