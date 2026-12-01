@@ -28,7 +28,7 @@ A voice-first app that runs a kirana (neighbourhood grocery) store. The owner sp
 | Screens | `app/src/screens/` |
 | Database tables + money functions (Supabase) | `supabase/migrations/` |
 | Server functions (admin, Gemini helper) | `supabase/functions/` |
-| Item catalogue (232 items) + Universe (7,750 items) | `supabase/seed/` |
+| Item catalogue (232 items) + Universe (7,871 items) | `supabase/seed/` |
 
 ## For developers
 ```bash
