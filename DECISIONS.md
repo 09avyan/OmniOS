@@ -3,7 +3,7 @@
 | # | Decision | Answer |
 |---|---|---|
 | 1 | Build order | One work section at a time; each live, tested, reported before the next |
-| 2 | Skills | Keep the skills already in `.claude/skills`; nothing more to import |
+| 2 | Skills | (16 Dec 2026, owner) All 22 skills imported from the `09avyan/Skills` repo (commit f000c20) into `.claude/skills`, replacing the earlier set. Refresh: delete `.claude/skills` and re-run that repo's `import.sh`. |
 | 3 | App name | OmniOS Dukaan |
 | 4 | Tabs | Ghar · Bill · Maal · Udhaar (Home, Bill, Stock, Udhaar). Labels follow chosen language. Mic above tabs on every screen |
 | 4b | Languages | Hindi (Devanagari), Hinglish (Roman), English. Picked at first launch, changeable in Settings |
