@@ -35,12 +35,11 @@ const Receipt = lazy(() => import('./screens/Receipt').then((m) => ({ default: m
 const Suppliers = lazy(() => import('./screens/Receipt').then((m) => ({ default: m.Suppliers })))
 const AllReceipts = lazy(() => import('./screens/Receipt').then((m) => ({ default: m.AllReceipts })))
 const StockCheck = lazy(() => import('./screens/Briefing').then((m) => ({ default: m.StockCheck })))
-const V2Mockups = lazy(() => import('./screens/v2/Mockups').then((m) => ({ default: m.Mockups })))
+const HomeV2 = lazy(() => import('./screens/v2/Home').then((m) => ({ default: m.HomeV2 })))
 
 export default function App() {
   const path = usePath()
   const wait = <main className="screen" />
-  if (path === '/v2' || path.startsWith('/v2/')) return <Suspense fallback={wait}><V2Mockups /></Suspense>
   if (path.startsWith('/admin')) return <Suspense fallback={wait}><Admin /><ToastHost /></Suspense>
   if (path.startsWith('/b/')) return <Suspense fallback={wait}><BillPage token={path.slice(3)} /></Suspense>
   if (path.startsWith('/k/')) return <BalancePage token={path.slice(3)} />
@@ -66,6 +65,7 @@ function Owner({ path }: { path: string }) {
       <Tap className="btn quiet" onClick={() => supabase.auth.signOut()}>{t('logout')}</Tap></main>
   )
 
+  if (path === '/v2') return <Suspense fallback={wait}><HomeV2 /></Suspense>
   if (path === '/bolo') return <Suspense fallback={wait}><Voice key={location.search} /></Suspense>
   if (path === '/receipt') return <Suspense fallback={wait}><Receipt /></Suspense>
   if (path === '/wapas') return <Suspense fallback={wait}><Wapas /></Suspense>

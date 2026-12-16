@@ -15,6 +15,7 @@
     "@fontsource/baloo-2": "^5.3.0",
     "@fontsource/hanken-grotesk": "^5.3.0",
     "@fontsource/hind": "^5.3.0",
+    "@fontsource/martel-sans": "^5.3.1",
     "@fontsource/mukta": "^5.3.0",
     "@supabase/supabase-js": "^2.119.2",
     "qrcode": "^1.5.4",

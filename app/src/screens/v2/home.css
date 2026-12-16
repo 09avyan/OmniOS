@@ -1,0 +1,151 @@
+/* v2 Home (SPEC-v2-home.md). Scoped to .nh; light only (bright shop counter, sunlight).
+   Palette dealt from the taste library ("Bone, green, chocolate"), not picked by taste:
+   bone ground, chocolate ink, green shell. Each part of the shop keeps one colour:
+   money/bills green, udhaar amber-brown (never red), maal blue. */
+.nh{
+  --bg:#E5E1D8; --card:#FFFFFF; --soft:#F3F0EA; --line:#E7E1D7;
+  --ink:#2A1D17; --mute:#66564C;
+  --gr:#3F6A35; --gr-d:#33572B; --gr-soft:#E3EDDD;
+  --ud:#8A4B12; --ud-soft:#F7E8D6; --ud-on-gr:#F7D9A9;
+  --ml:#2D5B78; --ml-soft:#E0EAF1;
+  --wa:#1FA855; --wa-ink:#137A3C;
+  --dock:78px;
+  min-height:100dvh; background:var(--bg); color:var(--ink);
+  font-family:'Martel Sans',system-ui,sans-serif; font-size:18px; line-height:1.4;
+  font-variant-numeric:lining-nums tabular-nums;
+  -webkit-tap-highlight-color:transparent; overscroll-behavior:none;
+}
+.nh ::selection{background:var(--gr-soft);color:var(--ink)}
+:where(.nh) :where(button,a){font:inherit;color:inherit;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:where(.nh) :where(button){background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
+:where(.nh) :focus-visible{outline:3px solid var(--ml);outline-offset:2px;border-radius:12px}
+.nh-head :focus-visible{outline-color:#fff}
+:where(.nh) :where(h1,h2,h3,p){margin:0}
+
+/* ---------- green header ---------- */
+.nh-head{background:var(--gr);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 16px}
+.nh-head>*,.nh-body{max-width:560px;margin-left:auto;margin-right:auto}
+.nh-top{display:flex;align-items:center;gap:8px}
+.nh-date{flex:1;min-width:0;font-weight:600;opacity:.92}
+.nh-hb{display:inline-flex;align-items:center;gap:6px;min-height:56px;padding:0 12px;border-radius:14px;background:rgba(255,255,255,.14);font-weight:700;white-space:nowrap}
+.nh-name{font-size:30px;line-height:1.25;font-weight:800;margin:8px 0 6px;overflow-wrap:anywhere}
+.nh-today{display:block}
+.nh-sales{display:flex;flex-direction:column;width:100%;padding:4px 0 2px;border-radius:14px}
+.nh-lab{font-weight:600;opacity:.92}
+.nh-big{font-size:52px;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+.nh-sub{opacity:.92}
+.nh-split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.nh-split>span{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.13);min-width:0}
+.nh-sl{display:inline-flex;align-items:center;gap:6px;font-weight:600;opacity:.92;white-space:nowrap}
+.nh-split b{font-size:20px;font-weight:800;white-space:nowrap}
+.nh-split b.long{font-size:17px}
+.nh-split-ud b{color:var(--ud-on-gr)}
+.nh-week{display:block;width:100%;margin-top:12px;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.16)}
+.nh-week-empty{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px}
+.nh-week-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.nh-week-head span{font-weight:800}
+.nh-bars{display:flex;gap:8px;margin-top:10px}
+.nh-bar{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.nh-bar-well{height:64px;width:100%;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid rgba(255,255,255,.35)}
+.nh-bar i{display:block;width:72%;max-width:30px;border-radius:6px 6px 2px 2px;background:rgba(255,255,255,.55)}
+.nh-bar.zero i{background:rgba(255,255,255,.28)}
+.nh-bar.today i{background:#fff}
+.nh-bar small{font-size:18px;line-height:1.3;opacity:.85;white-space:nowrap}
+.nh-bar.today small{opacity:1;font-weight:800}
+.nh-week-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;margin-top:8px}
+.nh-go{display:inline-flex;align-items:center;gap:2px;font-weight:800;white-space:nowrap}
+.nh-fail{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:8px 0}
+.nh-retry{display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:0 16px;border-radius:14px;background:#fff;color:var(--gr-d);font-weight:800}
+
+/* ---------- body ---------- */
+.nh-body{padding:0 12px calc(var(--dock) + env(safe-area-inset-bottom,0px) + 28px)}
+.nh-card{background:var(--card);border-radius:20px;padding:16px;margin-top:14px;box-shadow:0 1px 2px rgba(42,29,23,.06),0 8px 20px -12px rgba(42,29,23,.22)}
+.nh-h{font-size:22px;line-height:1.3;font-weight:800}
+/* each part of the shop is marked by a tinted title strip in its colour */
+.nh-ch{display:flex;align-items:center;gap:10px;margin:-16px -16px 0;padding:14px 16px;border-radius:20px 20px 0 0;background:var(--soft)}
+.nh-ch .nh-h{flex:1;min-width:0}
+.nh-ch.ud{background:var(--ud-soft);color:var(--ud)}
+.nh-ch.ml{background:var(--ml-soft);color:var(--ml)}
+.nh-ch.gr{background:var(--gr-soft);color:var(--gr-d)}
+.nh-ch .nh-h,.nh-ch .nh-total{color:var(--ink)}
+.nh-ch.ud .nh-total{color:var(--ud)}
+.nh-ch+.nh-line{margin-top:12px}
+.nh-ch+.nh-h3{margin-top:14px}
+.nh-total{font-size:24px;font-weight:800;white-space:nowrap}
+.nh-total.ud,.nh-amt.ud{color:var(--ud)}
+.nh-tile{flex:none;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:13px;background:var(--soft);color:var(--ink)}
+.nh-tile.sm{width:40px;height:40px;border-radius:11px}
+.nh-tile.ml{background:var(--ml-soft);color:var(--ml)}
+.nh-tile.gr{background:var(--gr-soft);color:var(--gr)}
+.nh-tile.or{background:rgba(255,255,255,.16);color:#fff}
+.nh-line{color:var(--mute);margin-top:6px}
+.nh-h3{font-size:18px;line-height:1.35;font-weight:700;color:var(--ink);margin:18px 0 0}
+.nh-row{display:flex;align-items:center;gap:12px;min-height:66px;border-top:1px solid var(--line)}
+.nh-h3+.nh-row,.nh-ch+.nh-row{border-top:0}
+.nh-row-in{display:flex;align-items:center;gap:12px;flex:1;min-width:0;width:100%;min-height:66px;padding:8px 0}
+.nh-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.nh-t b{font-size:19px;line-height:1.35;font-weight:700;overflow-wrap:anywhere}
+.nh-t>span{color:var(--mute);overflow-wrap:anywhere}
+.nh-t>span .nh-clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.nh-debt{flex-wrap:wrap;gap:0 12px;padding-bottom:10px}
+.nh-debt .nh-row-in{flex:1 1 160px}
+.nh-amt{font-size:19px}
+.nh-clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.nh-debt{flex-wrap:wrap;gap:0 12px;padding-bottom:10px}
+.nh-debt .nh-row-in{flex:1 1 160px}
+.nh-amt{font-size:20px;font-weight:800;white-space:nowrap}
+.nh-amt-col{display:flex;flex-direction:column;align-items:flex-end}
+.nh-amt-col small{font-size:17px;color:var(--mute)}
+.nh-wa{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:56px;padding:0 12px;border:2px solid var(--wa);border-radius:14px;color:var(--wa-ink);font-weight:700;text-decoration:none;white-space:nowrap}
+.nh-chip{flex:none;font-size:17px;font-weight:700;padding:3px 12px;border-radius:999px;white-space:nowrap}
+.nh-chip.out{background:var(--ink);color:#fff}
+.nh-chip.lowc{background:var(--ml-soft);color:var(--ml)}
+.nh-calm{color:var(--mute);margin:10px 0 2px}
+.nh-more{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:56px;margin-top:6px;border-top:1px solid var(--line);font-weight:800;color:var(--gr-d)}
+.nh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.nh-act{display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 12px;border-radius:14px;background:var(--soft);font-weight:700;line-height:1.3}
+.nh-act svg{flex:none}
+.nh-act.main{background:var(--gr);color:#fff}
+.nh-orders{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;margin-top:14px;padding:12px 16px;border-radius:18px;background:var(--ink);color:#fff}
+.nh-orders .nh-t span{color:rgba(255,255,255,.82)}
+.nh-note{display:flex;align-items:flex-start;gap:10px;margin-top:14px;padding:12px 14px;border-radius:16px;background:#FBEBD2;color:#5A3A10}
+.nh-note svg{flex:none;margin-top:2px}
+
+/* press feedback on pointer-down; hover only where a mouse can hover */
+.nh .tap{transition:transform .1s ease-out,background-color .1s}
+.nh .tap:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){
+  .nh-act:not(.main):hover{background:#ECE7DE}
+  .nh-act.main:hover,.nh-retry:hover{filter:brightness(1.06)}
+  .nh-row-in:hover .nh-t b,.nh-more:hover{text-decoration:underline;text-underline-offset:4px}
+}
+
+/* ---------- loading ---------- */
+.nh-sk{display:block;border-radius:12px;background:#ECE7DF;animation:nh-pulse 1.2s ease-in-out infinite alternate}
+.nh-sk.g{background:rgba(255,255,255,.2)}
+@keyframes nh-pulse{to{opacity:.55}}
+
+/* ---------- dock: 4 tabs + mic ---------- */
+.nh-dock{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;
+  min-height:var(--dock);padding:0 4px env(safe-area-inset-bottom,0px);background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 18px -12px rgba(42,29,23,.3)}
+.nh-tab,.nh-mic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:72px;font-weight:600;color:var(--mute);text-align:center;white-space:nowrap}
+.nh-tab.on{color:var(--gr-d);font-weight:800}
+.nh-mic{color:var(--gr-d);font-weight:800;justify-content:flex-end;padding-bottom:6px}
+.nh-mic i{display:inline-flex;align-items:center;justify-content:center;width:66px;height:66px;margin-top:-26px;border-radius:50%;background:var(--gr);color:#fff;box-shadow:0 6px 14px -4px rgba(63,106,53,.55);border:4px solid var(--card)}
+
+@media (prefers-reduced-motion:reduce){
+  .nh-sk{animation:none}
+  .nh .tap{transition:none}
+  .nh .tap:active{transform:none}
+}
+/* narrow phones (320-374px): money never wraps mid-number, words never break mid-word */
+@media (max-width:374px){
+  .nh-name{font-size:26px}
+  .nh-big{font-size:46px}
+  .nh-hb{padding:0 10px}
+  .nh-split{grid-template-columns:minmax(0,1fr);gap:0;padding:2px 12px;border-radius:14px;background:rgba(255,255,255,.13)}
+  .nh-split>span{flex-direction:row;justify-content:space-between;align-items:center;padding:8px 0;border-radius:0;background:none}
+  .nh-split>span+span{border-top:1px solid rgba(255,255,255,.18)}
+  .nh-split b.long{font-size:20px}
+  .nh-act{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}
+}
