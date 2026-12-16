@@ -97,3 +97,8 @@ Owner (16 Dec): payments stay "coming soon"; no real shops use the app yet. So t
 - **When paid time ends:** 7-day grace with a banner, then back to Free limits. **Data is never locked or deleted**: udhaar records are the owner's money.
 - **How it is stored (when built):** `stores.plan` (free/dukaan/plus), `stores.paid_till` (date), and a `plan_events` log (who changed it, when, how much was paid). Admin sets them by hand. The Home "Plan" row hides while `paid_till` is in the future (`isPremium()`).
 - **How shops pay (first version):** cash or UPI to the person who set them up, then a "paid till" date in admin (section 4, point 4). No payment company until about 30 paying shops make AutoPay worth its ~2% fee and KYC.
+
+### 10.4 Owner answers (16 Dec)
+- Plus stays listed as is (₹249, "coming soon", all four features named).
+- Free limits: not enforced during pilots; decided from pilot data. Pilot shops are told on day 1, in writing, that limits may come later.
+- Payments: stay "coming soon". The 10.3 rules are proposals until a real shop has used the app.
