@@ -74,3 +74,26 @@ Add-ons: own-brand bags (priced per pack), sponsored items (shops earn 60%).
 - Pilot offer: first 3 months free, then 50% off for a year.
 - Placement: a "Plan" row on Home (route `/plans`); hidden once Premium is bought (`isPremium()` in `Plans.tsx`, false until paid plans exist).
 - All paid plans "coming soon"; "Mujhe chahiye" saves interest (`want_feature('plan_dukaan'|'plan_plus')`), counted in Admin Demand. No expiry/downgrade logic, no payments.
+
+## 10. Subscription details: plan for when payments switch on (16 Dec 2026) — NOT BUILT
+Owner (16 Dec): payments stay "coming soon"; no real shops use the app yet. So this section fixes the rules now, so turning payments on later is a small build, not a new debate.
+
+### 10.1 What is real today (checked in the code)
+| Plan | Promised on the Plans page | Exists today? |
+|---|---|---|
+| Free | Voice billing, udhaar, stock, e-bill, Poochho | Yes |
+| Free | "1 phone, last 30 days" | **Not enforced** (any number of phones, full history) |
+| Dukaan ₹99 | Full history, any-period hisaab, receipt photo, online store, returns, 3 phones | Yes, all of it (and free to everyone today) |
+| Plus ₹249 | Better voice (Sarvam), GST invoice, staff logins, distributor ordering | **None of the four exist** |
+
+### 10.2 The weakest points (advisor view)
+1. **Prices come from 3 simulated merchants, not real shops** [certain]. Detail beyond this section has little value until about 5 shops have used the app for 2+ weeks.
+2. **Free limits that aren't enforced become a "take-away" later** [likely]. If pilot shops get 3 phones and full history free, switching on "1 phone, 30 days" will feel like losing something, which is worse than never having it. Decide limits from pilot data **before** the free pilot period ends, and tell pilot shops in writing on day 1.
+3. **Plus at ₹249 lists four features that don't exist** [certain]. "Coming soon" is honest, but a price next to unbuilt features invites interest taps that don't mean real demand.
+
+### 10.3 Rules proposed (to confirm)
+- **When payments switch on (gate):** at least 5 shops use the app on 20+ of 30 days, at a median of 10+ bills a day, and at least 3 have tapped "Mujhe chahiye". Until then, everything stays free.
+- **Pilot offer clock:** "first 3 months free" starts at the shop's **first saved bill**, not the day the code was made.
+- **When paid time ends:** 7-day grace with a banner, then back to Free limits. **Data is never locked or deleted**: udhaar records are the owner's money.
+- **How it is stored (when built):** `stores.plan` (free/dukaan/plus), `stores.paid_till` (date), and a `plan_events` log (who changed it, when, how much was paid). Admin sets them by hand. The Home "Plan" row hides while `paid_till` is in the future (`isPremium()`).
+- **How shops pay (first version):** cash or UPI to the person who set them up, then a "paid till" date in admin (section 4, point 4). No payment company until about 30 paying shops make AutoPay worth its ~2% fee and KYC.
