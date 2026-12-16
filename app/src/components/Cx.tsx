@@ -40,5 +40,5 @@ export function CxError({ lang, onRetry }: { lang: L3; onRetry: () => void }) {
 }
 
 export function CxBrand() {
-  return <div className="cx-brand"><Icon name="store" size={20} />OmniOS Dukaan</div>
+  return <div className="cx-brand"><Icon name="store" size={20} />Digi Udyog</div>
 }

@@ -29,4 +29,4 @@ Counter in a busy shop; interruptions; poor or patchy 4G; low-end Android; sunli
 - Owner tests: every screen must score ≥ 9/10 for ease and calm with simulated owners.
 
 ## Brand Commitments
-- Name: OmniOS Dukaan. Voice: warm, plain, respectful Hinglish ("Ho gaya", "Peeche", "Bolo"). Udhaar is not an error (never red for it).
+- Name: Digi Udyog (renamed from OmniOS Dukaan, 16 Dec 2026, owner). Voice: warm, plain, respectful Hinglish ("Ho gaya", "Peeche", "Bolo"). Udhaar is not an error (never red for it).

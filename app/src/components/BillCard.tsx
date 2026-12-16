@@ -57,7 +57,7 @@ export function BillCard({ b, lang, brand = true, letterhead = true }: { b: Bill
       <div className="cx-kv"><span>{L.to}</span><b>{b.customer ?? L.walkIn}</b></div>
       {Number(b.discount) > 0 && <><div className="cx-kv"><span>{L.sub}</span><b>{rupees(b.subtotal)}</b></div><div className="cx-kv"><span>{L.disc}</span><b>− {rupees(b.discount)}</b></div></>}
       <div className="cx-kv tot"><span>{L.total}</span><b>{rupees(b.total)}</b></div>
-      {brand && <div className="cx-brand"><Icon name="store" size={20} />{L.made('OmniOS Dukaan')}</div>}
+      {brand && <div className="cx-brand"><Icon name="store" size={20} />{L.made('Digi Udyog')}</div>}
     </article>
   )
 }

@@ -63,7 +63,7 @@ function AdminLogin({ mode, toggle }: { mode: Mode; toggle: () => void }) {
   return (
     <main className="ad-center">
       <form className="ad-card ad-login" onSubmit={(e) => { e.preventDefault(); if (email && pw && !busy) submit() }}>
-        <h1>OmniOS Admin</h1>
+        <h1>Digi Udyog Admin</h1>
         <p className="ad-meta">{m === 'login' ? 'Log in with your admin email.' : 'First-time setup: needs the setup code you saved in Supabase.'}</p>
         <label>Email<input className="ad-in" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <label>Password{m === 'setup' && ' (10+ characters)'}<input className="ad-in" type="password" autoComplete={m === 'setup' ? 'new-password' : 'current-password'} value={pw} onChange={(e) => setPw(e.target.value)} /></label>
@@ -103,7 +103,7 @@ function Dashboard({ mode, toggle }: { mode: Mode; toggle: () => void }) {
   return (
     <div className="ad-shell">
       <nav className="ad-side" aria-label="Admin sections">
-        <div className="ad-brand">OmniOS Admin</div>
+        <div className="ad-brand">Digi Udyog Admin</div>
         {GROUPS.map((g) => <div key={g} className="ad-navw"><div className="ad-sec">{g}</div>{MODULES.filter((m) => m.group === g && !m.hidden).map((m) => <button key={m.id} className={`ad-nav ${view === m.id ? 'on' : ''}`} aria-current={view === m.id ? 'page' : undefined} onClick={() => go(m.id)}><Icon name={m.icon} size={20} />{m.label}{m.phase > 1 && <i className="ad-soon">soon</i>}</button>)}</div>)}
       </nav>
       <main className="ad-main">
