@@ -17,9 +17,9 @@ beforeAll(async () => {
 })
 
 describe('universe data', () => {
-  it('has exactly 7871 distinct top-level items; variants are not counted', () => {
-    expect(src.items).toHaveLength(7871)
-    expect(new Set(src.items.map((i) => i.id)).size).toBe(7871)
+  it('has exactly 11455 distinct top-level items; variants are not counted', () => {
+    expect(src.items).toHaveLength(11455)
+    expect(new Set(src.items.map((i) => i.id)).size).toBe(11455)
     expect(src.items.reduce((n, i) => n + (i.variants?.length ?? 0), 0)).toBeGreaterThan(11000)
   })
   it('no two variants of one item share a name', () => {
@@ -279,9 +279,9 @@ describe('universe data', () => {
       if (it.variants?.length) expect(it.variants.filter((v) => v.default), it.id).toHaveLength(1)
     }
   })
-  it('the new v15 items (after the first 6750) are clean: real products, one default, Devanagari, 2-4 mis-heard spellings, no duplicates, no clashes, no chatter', () => {
-    const N = src.items.length - 6750
-    const fresh = src.items.slice(6750)
+  it('the v15 items (6751-7871) are clean: real products, one default, Devanagari, 2-4 mis-heard spellings, no duplicates, no clashes, no chatter', () => {
+    const N = 7871 - 6750
+    const fresh = src.items.slice(6750, 7871)
     expect(fresh).toHaveLength(N)
     expect(new Set(fresh.map((i) => i.id)).size).toBe(N)
     expect(fresh.filter((i) => i.variants?.length).length).toBeGreaterThan(N * 0.6)
@@ -313,6 +313,43 @@ describe('universe data', () => {
       }
       const vk = (it.variants ?? []).map((v) => norm(v.hinglish)); expect(new Set(vk).size, it.id).toBe(vk.length)
       for (const v of it.variants ?? []) { expect(v.hi.replace(/\b[A-Z]\d{1,3}\b|W\d+|XL\+?|XXL|NB|A4|N95|3D|B22|E27|\d+W|\d+V/g, ''), `${it.id}/${v.id}`).not.toMatch(/[A-Za-z]/); expect(v.hinglish.length).toBeGreaterThan(0); expect(v.id, it.id).toBe(slug(v.hinglish)) }
+      if (it.variants?.length) expect(it.variants.filter((v) => v.default), it.id).toHaveLength(1)
+    }
+  })
+  it('the v16 bulk items (after the first 7871) are clean: real products, Devanagari, at most 4 mis-heard spellings, no duplicates, no clashes, no sound-alikes, no chatter', () => {
+    const fresh = src.items.slice(7871)
+    expect(fresh.length).toBeGreaterThan(3000)
+    expect(new Set(fresh.map((i) => i.id)).size).toBe(fresh.length)
+    expect(new Set(fresh.map((i) => i.category)).size).toBeGreaterThanOrEqual(25)
+    // most new items carry spoken mis-spellings; the rest are matched by name only (their suggested spellings clashed with older names)
+    expect(fresh.filter((i) => i.aliases.length >= 2).length).toBeGreaterThan(fresh.length * 0.75)
+    const old = src.items.slice(0, 7871)
+    const oldNames = new Set(old.flatMap((i) => [i.hinglish, i.en, i.id.replace(/-/g, ' ')].map(norm)))
+    const oldAlias = new Set(old.flatMap((i) => i.aliases.map(norm)))
+    const oldVariant = new Set(old.flatMap((i) => (i.variants ?? []).map((v) => norm(v.hinglish))))
+    const nameOwner = new Map<string, Set<string>>(), phonOwner = new Map<string, Set<string>>()
+    for (const it of src.items) for (const n of [it.hinglish, it.en]) { for (const [m, k] of [[nameOwner, norm(n)], [phonOwner, phonKey(n)]] as const) { if (!k) continue; (m.get(k) ?? m.set(k, new Set()).get(k)!).add(it.id) } }
+    const seenName = new Map<string, string>(), seenAlias = new Map<string, string>()
+    const chatter = new Set(['good', 'day', 'kal', 'yaar', 'paisa', 'ji', 'hua', 'bhai', 'kya', 'total', 'bolo', 'hello', 'minute', 'morning', 'sir', 'thank', 'you', 'ok', 'aaj', 'mera', 'ab', 'ye', 'wo'])
+    const notForKirana = /gutkha|pan masala|tobacco|cigarette|\bbidi\b|\bbeer\b|whisky|vodka|\brum\b|sharab|cough syrup|\btablets?\b|\bcapsules?\b/i
+    for (const it of fresh) {
+      expect(it.hi, it.id).toMatch(/[ऀ-ॿ]/); expect(it.hi, it.id).not.toMatch(/[A-Za-z]/)
+      expect(notForKirana.test(it.en + ' ' + it.hinglish), it.id).toBe(false)
+      expect(it.aliases.length, it.id).toBeLessThanOrEqual(4)
+      const nk = norm(it.hinglish)
+      expect(oldNames.has(nk) || oldNames.has(norm(it.en)), `${it.id} duplicates an older item`).toBe(false)
+      expect(oldVariant.has(nk) || oldAlias.has(nk), `${it.id} clashes with an older variant name or alias`).toBe(false)
+      expect(seenName.get(nk) ?? it.id, `${it.id} duplicates ${seenName.get(nk)}`).toBe(it.id); seenName.set(nk, it.id)
+      for (const a of it.aliases) {
+        const k = norm(a)
+        expect(k.length, `${it.id}: ${a} is too short`).toBeGreaterThanOrEqual(4)
+        expect(chatter.has(a.toLowerCase()), `${it.id}: ${a} is chatter`).toBe(false)
+        expect(oldAlias.has(k) || oldNames.has(k), `${it.id}: ${a} reuses an older name/alias`).toBe(false)
+        expect(seenAlias.get(k) ?? it.id, `${it.id}: ${a} is shared with ${seenAlias.get(k)}`).toBe(it.id); seenAlias.set(k, it.id)
+        const o = nameOwner.get(k); expect(o && [...o].some((x) => x !== it.id), `${it.id}: ${a} is another item's name`).toBeFalsy()
+        const p = phonOwner.get(phonKey(a)); expect(p && [...p].some((x) => x !== it.id), `${it.id}: ${a} sounds like another item's name`).toBeFalsy()
+      }
+      for (const v of it.variants ?? []) { expect(v.hi.replace(/\b[A-Z]\d{1,3}\b|W\d+|XL\+?|XXL|NB|A4|N95|3D|B22|E27|\d+W|\d+V/g, ''), `${it.id}/${v.id}`).not.toMatch(/[A-Za-z]/); expect(v.id, it.id).toBe(slug(v.hinglish)) }
       if (it.variants?.length) expect(it.variants.filter((v) => v.default), it.id).toHaveLength(1)
     }
   })
@@ -481,11 +518,11 @@ describe('packed universe file', () => {
   // the file leaves out aliases that read the same as the item's own names (see dedupe in scripts/build-universe.mjs)
   const keep = (names: string[], aliases: string[]) => { const seen = new Set(names.map(norm)); return aliases.filter((a) => { const k = norm(a); if (!k || seen.has(k)) return false; seen.add(k); return true }) }
   it('is the version-12 format, small, and says how many items it holds', () => {
-    expect(pointer.v).toBe(15); expect(file.v).toBe(15); expect(file.p).toBe(2)
-    expect(pointer.items).toBe(7871); expect(file.i).toHaveLength(7871)
+    expect(pointer.v).toBe(16); expect(file.v).toBe(16); expect(file.p).toBe(2)
+    expect(pointer.items).toBe(11455); expect(file.i).toHaveLength(11455)
     expect(pointer.variants).toBe(src.items.reduce((n, i) => n + (i.variants?.length ?? 0), 0))
-    // phones download it once: stay well under the old format (290 KB gzipped at 5,000 items); budget 220 KB at 5,500, 290 KB at 7,871
-    expect(gzipSync(raw).length).toBeLessThan(290 * 1024)
+    // phones download it once: stay well under the old format (290 KB gzipped at 5,000 items); budget 220 KB at 5,500, 290 KB at 7,871, 400 KB at ~11,000 (v16 bulk add)
+    expect(gzipSync(raw).length).toBeLessThan(400 * 1024)
   })
   it('unpacks to exactly what universe.json says: every item, variant, alias, flag and Hindi name', () => {
     const d = unpackUniverse(file)
