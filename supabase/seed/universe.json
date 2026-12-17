@@ -1,6 +1,6 @@
 {
- "about": "OmniOS Universe v14: 6,750 items genuinely sold in Indian kirana / supermarts / regional markets / pharmacy-lite / stationery / hardware-lite / pooja / baby / pet. Pack sizes and flavours are variants (one default per item = the most common Indian size + flavour); no flavour is ever dropped (v7 restored every v5 flavour removed in v6). Used by voice + receipt matching. Old pack-size items merged into variants keep their ids as variant `legacy`. Merges with catalog.json. v8: +1,000 items, spoken / mis-heard spellings (aliases) for every item. v9: +500 items (items 2501-3000), each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v10: +1,500 items (items 3001-4500): regional staples, loose produce / grains / dals / spices, regional sweets and namkeen, supermart ranges, personal / home / baby / pet / pooja / stationery / OTC, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v11: +500 items (items 4501-5000): supermart / pharmacy-lite / personal care / home / baby / pet ranges and regional staples, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v12: +500 items (items 5001-5500): regional foods by state, loose spices / rice / millets / dals by variety, hardware / electrical-lite, kitchenware, school and office stationery, toys-lite, festival items (diya, rangoli, rakhi, toran), medical OTC, fresh dairy / paneer / curd types, bakery, juices / water brands and ice-cream brands, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v13: +250 items (items 5501-5750): Indore / Gujarat / Maharashtra / Rajasthan regional snacks and mixes, spices and loose masalas, dry fruits and seeds, packaged dairy and drinks, ready-to-eat, atta / rice / dal varieties, ghee and oils, spreads and sauces, pickles, OTC health, baby, pet, pooja / festival, stationery, cleaning, household and personal care, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v14: audited (near-duplicate spellings merged into one item with the old id kept as a variant legacy id, chatter / one-letter-style and shared aliases removed, sabun / soap and tel / oil / doodh / chini / aata spoken forms added) and +1,040 items (items 5711-6750): packaged dairy and drinks by brand, tea / coffee / health drinks, masala and spice ranges, oils, loose staples and dals, dry fruits, regional snacks and sweets (Indore / MP, Gujarat, Maharashtra, Rajasthan, South, East), biscuits, bakery and baking, frozen, sauces and pasta, ready-to-eat, pickles, chocolates, personal care, OTC health, cleaning, household / hardware-lite, stationery, pooja / festival, baby and pet, each with 2-4 spoken / mis-heard spellings and one default variant. v15: +~1,000 items (items 6751+): regional snacks, bakery, noodles, spices, masalas, pickles, dry fruit, personal care, health, baby, pet, cleaning, pooja, drinks, tea-coffee, dairy, frozen, veg, fruit, stationery, hardware-lite and supermart ranges, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v16: +3584 items after the first 7,871 (regional brands, hardware, kitchenware, cosmetics, ayurvedic OTC, packaged foods, stationery, sweets, pooja, pet, baby), each checked against every existing name, alias and sound-alike; total 11,455. v17: +215 items after the first 11,455 (regional brands, hardware, kitchenware, cosmetics, ayurvedic OTC, packaged foods, stationery, sweets, pooja, pet, baby), each checked against every existing name, alias and sound-alike; total 11,670.",
- "version": 17,
+ "about": "OmniOS Universe v14: 6,750 items genuinely sold in Indian kirana / supermarts / regional markets / pharmacy-lite / stationery / hardware-lite / pooja / baby / pet. Pack sizes and flavours are variants (one default per item = the most common Indian size + flavour); no flavour is ever dropped (v7 restored every v5 flavour removed in v6). Used by voice + receipt matching. Old pack-size items merged into variants keep their ids as variant `legacy`. Merges with catalog.json. v8: +1,000 items, spoken / mis-heard spellings (aliases) for every item. v9: +500 items (items 2501-3000), each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v10: +1,500 items (items 3001-4500): regional staples, loose produce / grains / dals / spices, regional sweets and namkeen, supermart ranges, personal / home / baby / pet / pooja / stationery / OTC, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v11: +500 items (items 4501-5000): supermart / pharmacy-lite / personal care / home / baby / pet ranges and regional staples, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v12: +500 items (items 5001-5500): regional foods by state, loose spices / rice / millets / dals by variety, hardware / electrical-lite, kitchenware, school and office stationery, toys-lite, festival items (diya, rangoli, rakhi, toran), medical OTC, fresh dairy / paneer / curd types, bakery, juices / water brands and ice-cream brands, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v13: +250 items (items 5501-5750): Indore / Gujarat / Maharashtra / Rajasthan regional snacks and mixes, spices and loose masalas, dry fruits and seeds, packaged dairy and drinks, ready-to-eat, atta / rice / dal varieties, ghee and oils, spreads and sauces, pickles, OTC health, baby, pet, pooja / festival, stationery, cleaning, household and personal care, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v14: audited (near-duplicate spellings merged into one item with the old id kept as a variant legacy id, chatter / one-letter-style and shared aliases removed, sabun / soap and tel / oil / doodh / chini / aata spoken forms added) and +1,040 items (items 5711-6750): packaged dairy and drinks by brand, tea / coffee / health drinks, masala and spice ranges, oils, loose staples and dals, dry fruits, regional snacks and sweets (Indore / MP, Gujarat, Maharashtra, Rajasthan, South, East), biscuits, bakery and baking, frozen, sauces and pasta, ready-to-eat, pickles, chocolates, personal care, OTC health, cleaning, household / hardware-lite, stationery, pooja / festival, baby and pet, each with 2-4 spoken / mis-heard spellings and one default variant. v15: +~1,000 items (items 6751+): regional snacks, bakery, noodles, spices, masalas, pickles, dry fruit, personal care, health, baby, pet, cleaning, pooja, drinks, tea-coffee, dairy, frozen, veg, fruit, stationery, hardware-lite and supermart ranges, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v16: +3584 items after the first 7,871 (regional brands, hardware, kitchenware, cosmetics, ayurvedic OTC, packaged foods, stationery, sweets, pooja, pet, baby), each checked against every existing name, alias and sound-alike; total 11,455. v17: +215 items after the first 11,455 (regional brands, hardware, kitchenware, cosmetics, ayurvedic OTC, packaged foods, stationery, sweets, pooja, pet, baby), each checked against every existing name, alias and sound-alike; total 11,670. v18: +99 items after the first 11,670 (regional brands, hardware, kitchenware, cosmetics, ayurvedic OTC, packaged foods, stationery, sweets, pooja, pet, baby), each checked against every existing name, alias and sound-alike; total 11,769.",
+ "version": 18,
  "items": [
   {
    "id": "sugar",
@@ -312152,6 +312152,3006 @@
      "hinglish": "200g",
      "hi": "200 ग्राम",
      "en": "200g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "pantene-hair-fall-shampoo",
+   "hinglish": "Pantene hair fall shampoo",
+   "hi": "पैंटीन हेयर फॉल शैम्पू",
+   "en": "Pantene Pro-V Hair Fall Control Shampoo",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Pantene",
+   "aliases": [
+    "panteen hair fall shampoo",
+    "pantene shampoo hair fall"
+   ],
+   "variants": [
+    {
+     "id": "180ml",
+     "hinglish": "180ml",
+     "hi": "180 मिली",
+     "en": "180ml",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "340ml",
+     "hinglish": "340ml",
+     "hi": "340 मिली",
+     "en": "340ml",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "head-and-shoulders-cool-menthol",
+   "hinglish": "Head and shoulders cool menthol",
+   "hi": "हेड एंड शोल्डर्स कूल मेंथॉल शैम्पू",
+   "en": "Head & Shoulders Cool Menthol Shampoo",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Head & Shoulders",
+   "aliases": [
+    "head shoulders cool menthol",
+    "h&s cool menthol shampoo",
+    "head and shoulder menthol"
+   ],
+   "variants": [
+    {
+     "id": "180ml",
+     "hinglish": "180ml",
+     "hi": "180 मिली",
+     "en": "180ml",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "340ml",
+     "hinglish": "340ml",
+     "hi": "340 मिली",
+     "en": "340ml",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "garnier-fructis-hair-fall-shampoo",
+   "hinglish": "Garnier fructis hair fall shampoo",
+   "hi": "गार्नियर फ्रक्टिस हेयर फॉल शैम्पू",
+   "en": "Garnier Fructis Hair Fall Shampoo",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Garnier",
+   "aliases": [
+    "garnier hair fall shampoo",
+    "garnier fructis hairfall"
+   ],
+   "variants": [
+    {
+     "id": "180ml",
+     "hinglish": "180ml",
+     "hi": "180 मिली",
+     "en": "180ml",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "340ml",
+     "hinglish": "340ml",
+     "hi": "340 मिली",
+     "en": "340ml",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "garnier-men-power-white-face-wash",
+   "hinglish": "Garnier men power white face wash",
+   "hi": "गार्नियर मेन पावर व्हाइट फेस वॉश",
+   "en": "Garnier Men Power White Face Wash",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Garnier",
+   "aliases": [
+    "garnier power white",
+    "garnier men white face wash",
+    "garnier men facewash white"
+   ],
+   "variants": [
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "50g",
+     "hinglish": "50g",
+     "hi": "50 ग्राम",
+     "en": "50g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "ponds-white-beauty-face-wash",
+   "hinglish": "Ponds white beauty face wash",
+   "hi": "पॉन्ड्स व्हाइट ब्यूटी फेस वॉश",
+   "en": "Pond's White Beauty Face Wash",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Pond's",
+   "aliases": [
+    "ponds white beauty",
+    "ponds white face wash"
+   ],
+   "variants": [
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "50g",
+     "hinglish": "50g",
+     "hi": "50 ग्राम",
+     "en": "50g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "colgate-total",
+   "hinglish": "Colgate total",
+   "hi": "कोलगेट टोटल टूथपेस्ट",
+   "en": "Colgate Total Toothpaste",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Colgate",
+   "aliases": [
+    "colgate total paste"
+   ],
+   "variants": [
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "150g",
+     "hinglish": "150g",
+     "hi": "150 ग्राम",
+     "en": "150g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "close-up-ever-fresh-gel",
+   "hinglish": "Close up ever fresh gel",
+   "hi": "क्लोज-अप एवर फ्रेश जेल टूथपेस्ट",
+   "en": "Close-Up Ever Fresh Gel Toothpaste",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Close-Up",
+   "aliases": [
+    "close up gel",
+    "closeup ever fresh"
+   ],
+   "variants": [
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "150g",
+     "hinglish": "150g",
+     "hi": "150 ग्राम",
+     "en": "150g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "vicco-turmeric-toothpaste",
+   "hinglish": "Vicco turmeric toothpaste",
+   "hi": "विको टर्मरिक आयुर्वेदिक टूथपेस्ट",
+   "en": "Vicco Turmeric Ayurvedic Toothpaste",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Vicco",
+   "aliases": [
+    "vicco haldi paste",
+    "vicco turmeric paste"
+   ],
+   "variants": [
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "150g",
+     "hinglish": "150g",
+     "hi": "150 ग्राम",
+     "en": "150g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "nivea-men-dark-spot-face-wash",
+   "hinglish": "Nivea men dark spot face wash",
+   "hi": "निविया मेन डार्क स्पॉट फेस वॉश",
+   "en": "Nivea Men Dark Spot Face Wash",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Nivea",
+   "aliases": [
+    "nivea dark spot face wash",
+    "nivea men dark spot",
+    "nivia dark spot face wash"
+   ],
+   "variants": [
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "50g",
+     "hinglish": "50g",
+     "hi": "50 ग्राम",
+     "en": "50g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "fogg-xpressio-deo",
+   "hinglish": "Fogg xpressio deo",
+   "hi": "फॉग एक्सप्रेसियो डिओ",
+   "en": "Fogg Scent Xpressio Deodorant",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Fogg",
+   "aliases": [
+    "fog xpressio",
+    "fogg xpresso deo",
+    "fogg express deo"
+   ],
+   "variants": [
+    {
+     "id": "150ml",
+     "hinglish": "150ml",
+     "hi": "150 मिली",
+     "en": "150ml",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "120ml",
+     "hinglish": "120ml",
+     "hi": "120 मिली",
+     "en": "120ml",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "santoor-sandal-turmeric-soap",
+   "hinglish": "Santoor sandal turmeric soap",
+   "hi": "संतूर चंदन और हल्दी साबुन",
+   "en": "Santoor Sandal & Turmeric Soap",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Santoor",
+   "aliases": [
+    "santoor haldi chandan soap",
+    "santur sandal soap",
+    "santoor sandal soap"
+   ],
+   "variants": [
+    {
+     "id": "75g",
+     "hinglish": "75g",
+     "hi": "75 ग्राम",
+     "en": "75g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "125g",
+     "hinglish": "125g",
+     "hi": "125 ग्राम",
+     "en": "125g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "vivel-aloe-vera-soap",
+   "hinglish": "Vivel aloe vera soap",
+   "hi": "विवेल एलोवेरा साबुन",
+   "en": "Vivel Aloe Vera Soap",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Vivel",
+   "aliases": [],
+   "variants": [
+    {
+     "id": "75g",
+     "hinglish": "75g",
+     "hi": "75 ग्राम",
+     "en": "75g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "125g",
+     "hinglish": "125g",
+     "hi": "125 ग्राम",
+     "en": "125g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "indulekha-shampoo",
+   "hinglish": "Indulekha shampoo",
+   "hi": "इंदुलेखा शैम्पू",
+   "en": "Indulekha Shampoo",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Indulekha",
+   "aliases": [
+    "indulekha sampoo",
+    "indulekha shampu",
+    "indulekha hair shampoo"
+   ],
+   "variants": [
+    {
+     "id": "100ml",
+     "hinglish": "100ml",
+     "hi": "100 मिली",
+     "en": "100ml",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "200ml",
+     "hinglish": "200ml",
+     "hi": "200 मिली",
+     "en": "200ml",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "nua-pads",
+   "hinglish": "Nua pads",
+   "hi": "नुआ सैनिटरी पैड",
+   "en": "Nua Sanitary Pads",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Nua",
+   "aliases": [
+    "nua sanitary pad",
+    "nua napkin",
+    "nua sanitary napkin"
+   ],
+   "variants": [
+    {
+     "id": "8-pcs",
+     "hinglish": "8 pcs",
+     "hi": "8 पीस",
+     "en": "8 pcs",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "10-pcs",
+     "hinglish": "10 pcs",
+     "hi": "10 पीस",
+     "en": "10 pcs",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "pee-safe-cup",
+   "hinglish": "Pee safe cup",
+   "hi": "पी सेफ मेंस्ट्रुअल कप",
+   "en": "Pee Safe Menstrual Cup",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Pee Safe",
+   "aliases": [
+    "pee safe mensturation cup"
+   ],
+   "variants": [
+    {
+     "id": "small",
+     "hinglish": "Small",
+     "hi": "छोटा",
+     "en": "Small",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "large",
+     "hinglish": "Large",
+     "hi": "बड़ा",
+     "en": "Large",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "himalaya-baby-wipes",
+   "hinglish": "Himalaya baby wipes",
+   "hi": "हिमालया बेबी वाइप्स",
+   "en": "Himalaya Baby Wipes",
+   "category": "baby",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Himalaya",
+   "aliases": [
+    "himalaya wipes",
+    "himalya baby wipes",
+    "himalaya baby wipe"
+   ],
+   "variants": [
+    {
+     "id": "72-pcs",
+     "hinglish": "72 pcs",
+     "hi": "72 पीस",
+     "en": "72 pcs",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "40-pcs",
+     "hinglish": "40 pcs",
+     "hi": "40 पीस",
+     "en": "40 pcs",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "sebamed-baby-lotion",
+   "hinglish": "Sebamed baby lotion",
+   "hi": "सेबामेड बेबी लोशन",
+   "en": "Sebamed Baby Lotion",
+   "category": "baby",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Sebamed",
+   "aliases": [
+    "sebamed lotion",
+    "sebamid baby lotion"
+   ],
+   "variants": [
+    {
+     "id": "200ml",
+     "hinglish": "200ml",
+     "hi": "200 मिली",
+     "en": "200ml",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "100ml",
+     "hinglish": "100ml",
+     "hi": "100 मिली",
+     "en": "100ml",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "cerelac-rice-banana",
+   "hinglish": "Cerelac rice banana",
+   "hi": "सेरेलैक चावल केला",
+   "en": "Cerelac Rice Banana",
+   "category": "baby",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Nestle",
+   "aliases": [
+    "cerelac banana rice",
+    "cerelac kela chawal"
+   ],
+   "variants": [
+    {
+     "id": "300g",
+     "hinglish": "300g",
+     "hi": "300 ग्राम",
+     "en": "300g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "bref-toilet-cleaner",
+   "hinglish": "Bref toilet cleaner",
+   "hi": "ब्रेफ टॉयलेट क्लीनर",
+   "en": "Bref Power Active Toilet Cleaner",
+   "category": "cleaning",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Bref",
+   "aliases": [
+    "bref cleaner",
+    "bref toilet",
+    "bref toilet clean"
+   ],
+   "variants": [
+    {
+     "id": "500ml",
+     "hinglish": "500ml",
+     "hi": "500 मिली",
+     "en": "500ml",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "200ml",
+     "hinglish": "200ml",
+     "hi": "200 मिली",
+     "en": "200ml",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "tide-plus-detergent-powder",
+   "hinglish": "Tide plus detergent powder",
+   "hi": "टाइड प्लस डिटर्जेंट पाउडर",
+   "en": "Tide Plus Detergent Powder",
+   "category": "cleaning",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Tide",
+   "aliases": [
+    "tide plus powder",
+    "tide powder",
+    "tide detergent plus"
+   ],
+   "variants": [
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "2kg",
+     "hinglish": "2kg",
+     "hi": "2 किलो",
+     "en": "2kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "rin-supreme-powder",
+   "hinglish": "Rin supreme powder",
+   "hi": "रिन सुप्रीम डिटर्जेंट पाउडर",
+   "en": "Rin Supreme Detergent Powder",
+   "category": "cleaning",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Rin",
+   "aliases": [
+    "rin supreme",
+    "rin powder supreme",
+    "rin supremo powder"
+   ],
+   "variants": [
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "ambi-pur-air-freshener",
+   "hinglish": "Ambi pur air freshener",
+   "hi": "एम्बी पर एयर फ्रेशनर",
+   "en": "Ambi Pur Air Freshener Spray",
+   "category": "cleaning",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Ambi Pur",
+   "aliases": [],
+   "variants": [
+    {
+     "id": "275ml",
+     "hinglish": "275ml",
+     "hi": "275 मिली",
+     "en": "275ml",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "130ml",
+     "hinglish": "130ml",
+     "hi": "130 मिली",
+     "en": "130ml",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "all-out-mat",
+   "hinglish": "All out mat",
+   "hi": "ऑल आउट मैट",
+   "en": "All Out Mat",
+   "category": "cleaning",
+   "unit": "pc",
+   "loose": false,
+   "brand": "All Out",
+   "aliases": [
+    "all out mats",
+    "all out machine mat"
+   ],
+   "variants": [
+    {
+     "id": "10-pcs",
+     "hinglish": "10 pcs",
+     "hi": "10 पीस",
+     "en": "10 pcs",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "20-pcs",
+     "hinglish": "20 pcs",
+     "hi": "20 पीस",
+     "en": "20 pcs",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "ujala-fabric-conditioner",
+   "hinglish": "Ujala fabric conditioner",
+   "hi": "उजाला फैब्रिक कंडीशनर",
+   "en": "Ujala Fabric Conditioner",
+   "category": "cleaning",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Ujala",
+   "aliases": [
+    "ujala conditioner",
+    "ujala fabric softener",
+    "ujala kapde conditioner"
+   ],
+   "variants": [
+    {
+     "id": "200ml",
+     "hinglish": "200ml",
+     "hi": "200 मिली",
+     "en": "200ml",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500ml",
+     "hinglish": "500ml",
+     "hi": "500 मिली",
+     "en": "500ml",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "patanjali-tooth-powder",
+   "hinglish": "Patanjali tooth powder",
+   "hi": "पतंजलि टूथ पाउडर",
+   "en": "Patanjali Tooth Powder",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Patanjali",
+   "aliases": [
+    "patanjali danth powder",
+    "patanjali dant powder",
+    "patanjali tooth paudar"
+   ],
+   "variants": [
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "patanjali-gulab-jal",
+   "hinglish": "Patanjali gulab jal",
+   "hi": "पतंजलि गुलाब जल",
+   "en": "Patanjali Gulab Jal",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Patanjali",
+   "aliases": [
+    "patanjali rose water"
+   ],
+   "variants": [
+    {
+     "id": "120ml",
+     "hinglish": "120ml",
+     "hi": "120 मिली",
+     "en": "120ml",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "250ml",
+     "hinglish": "250ml",
+     "hi": "250 मिली",
+     "en": "250ml",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "patanjali-kesh-kanti-tel",
+   "hinglish": "Patanjali kesh kanti tel",
+   "hi": "पतंजलि केश कांति तेल",
+   "en": "Patanjali Kesh Kanti Hair Oil",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Patanjali",
+   "aliases": [
+    "patanjali kesh kanti oil",
+    "patanjali kesh kanti tail"
+   ],
+   "variants": [
+    {
+     "id": "200ml",
+     "hinglish": "200ml",
+     "hi": "200 मिली",
+     "en": "200ml",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "100ml",
+     "hinglish": "100ml",
+     "hi": "100 मिली",
+     "en": "100ml",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "himalaya-aloe-vera-gel",
+   "hinglish": "Himalaya aloe vera gel",
+   "hi": "हिमालया एलोवेरा जेल",
+   "en": "Himalaya Aloe Vera Gel",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Himalaya",
+   "aliases": [
+    "himalya aloe vera gel",
+    "himalaya aloe gel"
+   ],
+   "variants": [
+    {
+     "id": "150ml",
+     "hinglish": "150ml",
+     "hi": "150 मिली",
+     "en": "150ml",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "300ml",
+     "hinglish": "300ml",
+     "hi": "300 मिली",
+     "en": "300ml",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "pedigree-puppy-food",
+   "hinglish": "Pedigree puppy food",
+   "hi": "पेडिग्री पपी डॉग फूड",
+   "en": "Pedigree Puppy Dog Food",
+   "category": "pet",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Pedigree",
+   "aliases": [
+    "pedigri puppy food"
+   ],
+   "variants": [
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "3kg",
+     "hinglish": "3kg",
+     "hi": "3 किलो",
+     "en": "3kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "drools-puppy-food",
+   "hinglish": "Drools puppy food",
+   "hi": "ड्रूल्स पपी फूड",
+   "en": "Drools Puppy Food",
+   "category": "pet",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Drools",
+   "aliases": [
+    "drool puppy food"
+   ],
+   "variants": [
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "3kg",
+     "hinglish": "3kg",
+     "hi": "3 किलो",
+     "en": "3kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "whiskas-dry-cat-food",
+   "hinglish": "Whiskas dry cat food",
+   "hi": "व्हिस्कास ड्राई कैट फूड",
+   "en": "Whiskas Dry Cat Food",
+   "category": "pet",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Whiskas",
+   "aliases": [
+    "whiskas dry food",
+    "whiskas cat khana",
+    "whiskas kitten dry food"
+   ],
+   "variants": [
+    {
+     "id": "1.2kg",
+     "hinglish": "1.2kg",
+     "hi": "1.2 किलो",
+     "en": "1.2kg",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "480g",
+     "hinglish": "480g",
+     "hi": "480 ग्राम",
+     "en": "480g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "medimix-herbal-soap",
+   "hinglish": "Medimix herbal soap",
+   "hi": "मेडिमिक्स हर्बल साबुन",
+   "en": "Medimix Herbal Soap",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Medimix",
+   "aliases": [
+    "medimix soap herbal",
+    "medimix herbel soap",
+    "medimix herbal sabun"
+   ],
+   "variants": [
+    {
+     "id": "75g",
+     "hinglish": "75g",
+     "hi": "75 ग्राम",
+     "en": "75g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "125g",
+     "hinglish": "125g",
+     "hi": "125 ग्राम",
+     "en": "125g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "dettol-body-wash",
+   "hinglish": "Dettol body wash",
+   "hi": "डेटॉल बॉडी वॉश",
+   "en": "Dettol Body Wash",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Dettol",
+   "aliases": [
+    "dettol body wash liquid"
+   ],
+   "variants": [
+    {
+     "id": "250ml",
+     "hinglish": "250ml",
+     "hi": "250 मिली",
+     "en": "250ml",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "100ml",
+     "hinglish": "100ml",
+     "hi": "100 मिली",
+     "en": "100ml",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "rexona-men-deo",
+   "hinglish": "Rexona men deo",
+   "hi": "रेक्सोना मेन डिओ",
+   "en": "Rexona Men Deodorant Spray",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Rexona",
+   "aliases": [
+    "rexona deo men",
+    "rexona men deodorant",
+    "reksona men deo"
+   ],
+   "variants": [
+    {
+     "id": "150ml",
+     "hinglish": "150ml",
+     "hi": "150 मिली",
+     "en": "150ml",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "120ml",
+     "hinglish": "120ml",
+     "hi": "120 मिली",
+     "en": "120ml",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "lux-body-wash",
+   "hinglish": "Lux body wash",
+   "hi": "लक्स बॉडी वॉश",
+   "en": "Lux Body Wash",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Lux",
+   "aliases": [
+    "lux shower gel",
+    "lux body wash liquid"
+   ],
+   "variants": [
+    {
+     "id": "250ml",
+     "hinglish": "250ml",
+     "hi": "250 मिली",
+     "en": "250ml",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "100ml",
+     "hinglish": "100ml",
+     "hi": "100 मिली",
+     "en": "100ml",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "lifebuoy-body-wash",
+   "hinglish": "Lifebuoy body wash",
+   "hi": "लाइफबॉय बॉडी वॉश",
+   "en": "Lifebuoy Body Wash",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Lifebuoy",
+   "aliases": [
+    "lifebuoy shower gel"
+   ],
+   "variants": [
+    {
+     "id": "250ml",
+     "hinglish": "250ml",
+     "hi": "250 मिली",
+     "en": "250ml",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "100ml",
+     "hinglish": "100ml",
+     "hi": "100 मिली",
+     "en": "100ml",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "wow-vitamin-c-face-wash",
+   "hinglish": "WOW vitamin c face wash",
+   "hi": "डब्ल्यूओडब्ल्यू विटामिन सी फेस वॉश",
+   "en": "WOW Vitamin C Face Wash",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "WOW Skin Science",
+   "aliases": [
+    "wow face wash",
+    "wow vitamin face wash",
+    "wow c face wash"
+   ],
+   "variants": [
+    {
+     "id": "100ml",
+     "hinglish": "100ml",
+     "hi": "100 मिली",
+     "en": "100ml",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "50ml",
+     "hinglish": "50ml",
+     "hi": "50 मिली",
+     "en": "50ml",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "wow-onion-hair-oil",
+   "hinglish": "WOW onion hair oil",
+   "hi": "डब्ल्यूओडब्ल्यू अनियन हेयर ऑयल",
+   "en": "WOW Onion Hair Oil",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "WOW Skin Science",
+   "aliases": [
+    "wow onion oil",
+    "wow pyaz tel",
+    "wow hair oil"
+   ],
+   "variants": [
+    {
+     "id": "200ml",
+     "hinglish": "200ml",
+     "hi": "200 मिली",
+     "en": "200ml",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "100ml",
+     "hinglish": "100ml",
+     "hi": "100 मिली",
+     "en": "100ml",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "stanley-hand-saw",
+   "hinglish": "Stanley hand saw",
+   "hi": "स्टैनली हैंड सॉ",
+   "en": "Stanley hand saw",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Stanley",
+   "aliases": [
+    "stanley haath aara",
+    "stanley saw",
+    "stanley hand sau"
+   ]
+  },
+  {
+   "id": "taparia-pipe-wrench",
+   "hinglish": "Taparia pipe wrench",
+   "hi": "तपारिया पाइप रिंच",
+   "en": "Taparia pipe wrench",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Taparia",
+   "aliases": [
+    "taparia pipe spanner",
+    "taparia pipe rench",
+    "pipe wrench taparia"
+   ]
+  },
+  {
+   "id": "taparia-hacksaw",
+   "hinglish": "Taparia hacksaw",
+   "hi": "तपारिया हैकसॉ",
+   "en": "Taparia hacksaw",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Taparia",
+   "aliases": [
+    "taparia haksaw",
+    "taparia aara"
+   ]
+  },
+  {
+   "id": "eveready-torch",
+   "hinglish": "Eveready torch",
+   "hi": "एवेरेडी टॉर्च",
+   "en": "Eveready torch",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Eveready",
+   "aliases": [
+    "eveready tarch",
+    "eveready torc"
+   ]
+  },
+  {
+   "id": "philips-torch",
+   "hinglish": "Philips torch",
+   "hi": "फिलिप्स टॉर्च",
+   "en": "Philips torch",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Philips",
+   "aliases": [
+    "philips tarch",
+    "philips light torch",
+    "philips torc"
+   ]
+  },
+  {
+   "id": "camlin-oil-pastel",
+   "hinglish": "Camlin oil pastel",
+   "hi": "कैमलिन ऑयल पेस्टल",
+   "en": "Camlin oil pastel",
+   "category": "stationery",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Camlin",
+   "aliases": [
+    "camlin oil pastal"
+   ],
+   "variants": [
+    {
+     "id": "12-pcs",
+     "hinglish": "12 pcs",
+     "hi": "12 पीस",
+     "en": "12 pcs",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "24-pcs",
+     "hinglish": "24 pcs",
+     "hi": "24 पीस",
+     "en": "24 pcs",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "flair-writo",
+   "hinglish": "Flair Writo",
+   "hi": "फ्लेयर राइटो",
+   "en": "Flair Writo pen",
+   "category": "stationery",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Flair",
+   "aliases": [
+    "flair ritto",
+    "flair writo ball pen"
+   ]
+  },
+  {
+   "id": "shiv-parivar-photo",
+   "hinglish": "Shiv parivar photo",
+   "hi": "शिव परिवार फोटो",
+   "en": "Shiv Parivar photo",
+   "category": "pooja",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "shiv parivar frame",
+    "shiv parivar tasveer"
+   ]
+  },
+  {
+   "id": "pigeon-bartan-set",
+   "hinglish": "Pigeon bartan set",
+   "hi": "पिजन बर्तन सेट",
+   "en": "Pigeon cookware set",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Pigeon",
+   "aliases": [
+    "pigeon cookware",
+    "pigeon bartan",
+    "pigion cookware set"
+   ]
+  },
+  {
+   "id": "vinod-bartan",
+   "hinglish": "Vinod bartan",
+   "hi": "विनोद बर्तन",
+   "en": "Vinod cookware",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Vinod",
+   "aliases": [
+    "vinod cookware set",
+    "vinod kadhai",
+    "vinod bartan set"
+   ]
+  },
+  {
+   "id": "cooker-safety-valve",
+   "hinglish": "Cooker safety valve",
+   "hi": "कुकर सेफ्टी वाल्व",
+   "en": "Cooker safety valve",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "cooker safty valve",
+    "kuker safety valve"
+   ]
+  },
+  {
+   "id": "cello-tiffin",
+   "hinglish": "Cello tiffin",
+   "hi": "सेलो टिफिन",
+   "en": "Cello tiffin",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Cello",
+   "aliases": [
+    "cello tiffin box",
+    "cello tiffin dabba"
+   ]
+  },
+  {
+   "id": "bachon-ki-kursi",
+   "hinglish": "Bachon ki kursi",
+   "hi": "बच्चों की कुर्सी",
+   "en": "Plastic kids chair",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "bachon ki kursi plastic",
+    "kids plastic chair"
+   ]
+  },
+  {
+   "id": "plastic-table",
+   "hinglish": "Plastic table",
+   "hi": "प्लास्टिक टेबल",
+   "en": "Plastic table",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "plastik table",
+    "plastic tebal",
+    "plastic mez"
+   ]
+  },
+  {
+   "id": "plastic-chatai",
+   "hinglish": "Plastic chatai",
+   "hi": "प्लास्टिक चटाई",
+   "en": "Plastic chatai mat",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "plastik chatai",
+    "plastic chatayi",
+    "chatai plastic"
+   ]
+  },
+  {
+   "id": "fidget-spinner",
+   "hinglish": "Fidget spinner",
+   "hi": "फिजेट स्पिनर",
+   "en": "Fidget spinner",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "fidjet spinner",
+    "fidget spinar",
+    "spinner toy"
+   ]
+  },
+  {
+   "id": "slate-pencil",
+   "hinglish": "Slate pencil",
+   "hi": "स्लेट पेंसिल",
+   "en": "Slate pencil",
+   "category": "stationery",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "slate pensil",
+    "slate pencil kids",
+    "chalk slate"
+   ]
+  },
+  {
+   "id": "lakdi-ki-gaadi",
+   "hinglish": "Lakdi ki gaadi",
+   "hi": "लकड़ी की गाड़ी",
+   "en": "Wooden train toy",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "lakdi gaadi toy",
+    "wooden train"
+   ]
+  },
+  {
+   "id": "navneet-long-book",
+   "hinglish": "Navneet long book",
+   "hi": "नवनीत लॉन्ग बुक",
+   "en": "Navneet Long Book",
+   "category": "stationery",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Navneet",
+   "aliases": [
+    "navneet long notebook",
+    "navneet long kapi",
+    "navnit long book"
+   ]
+  },
+  {
+   "id": "sundaram-long-book",
+   "hinglish": "Sundaram long book",
+   "hi": "सुंदरम लॉन्ग बुक",
+   "en": "Sundaram Long Book",
+   "category": "stationery",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Sundaram",
+   "aliases": [
+    "sundaram long notebook",
+    "sundram long book",
+    "sundaram lamba copy"
+   ]
+  },
+  {
+   "id": "steel-gamla",
+   "hinglish": "Steel gamla",
+   "hi": "स्टील गमला",
+   "en": "Steel gamla",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "steel gamla jug",
+    "steel gamla lota",
+    "stil gamla"
+   ]
+  },
+  {
+   "id": "bhagwa-anar",
+   "hinglish": "Bhagwa anar",
+   "hi": "भगवा अनार",
+   "en": "Bhagwa Pomegranate",
+   "category": "fruit",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "bhagva anar",
+    "bhagwa anaar fal"
+   ],
+   "variants": [
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "2kg",
+     "hinglish": "2kg",
+     "hi": "2 किलो",
+     "en": "2kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "lal-amrood",
+   "hinglish": "Lal amrood",
+   "hi": "लाल अमरूद",
+   "en": "Lal Amrood (Red Guava)",
+   "category": "fruit",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "lal amrud",
+    "lal amrood fal"
+   ],
+   "variants": [
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "2kg",
+     "hinglish": "2kg",
+     "hi": "2 किलो",
+     "en": "2kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "mitha-nimbu",
+   "hinglish": "Mitha nimbu",
+   "hi": "मीठा नींबू",
+   "en": "Mitha Nimbu (Sweet Lemon)",
+   "category": "fruit",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "meetha nimbu",
+    "mitha nibu",
+    "mitha limbu"
+   ],
+   "variants": [
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "2kg",
+     "hinglish": "2kg",
+     "hi": "2 किलो",
+     "en": "2kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "kagzi-nimbu",
+   "hinglish": "Kagzi nimbu",
+   "hi": "कागजी नींबू",
+   "en": "Kagzi Nimbu (Kagzi Lime)",
+   "category": "fruit",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "kagzi nibu",
+    "kaghzi nimbu",
+    "kagzi lime"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "malgova-aam",
+   "hinglish": "Malgova aam",
+   "hi": "मालगोवा आम",
+   "en": "Malgova Mango",
+   "category": "fruit",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "malgova aam fal"
+   ],
+   "variants": [
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "2kg",
+     "hinglish": "2kg",
+     "hi": "2 किलो",
+     "en": "2kg",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "5kg",
+     "hinglish": "5kg",
+     "hi": "5 किलो",
+     "en": "5kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "raspuri-aam",
+   "hinglish": "Raspuri aam",
+   "hi": "रसपुरी आम",
+   "en": "Raspuri Mango",
+   "category": "fruit",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "rasapuri aam"
+   ],
+   "variants": [
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "2kg",
+     "hinglish": "2kg",
+     "hi": "2 किलो",
+     "en": "2kg",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "5kg",
+     "hinglish": "5kg",
+     "hi": "5 किलो",
+     "en": "5kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "mallika-aam",
+   "hinglish": "Mallika aam",
+   "hi": "मल्लिका आम",
+   "en": "Mallika Mango",
+   "category": "fruit",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [],
+   "variants": [
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "2kg",
+     "hinglish": "2kg",
+     "hi": "2 किलो",
+     "en": "2kg",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "5kg",
+     "hinglish": "5kg",
+     "hi": "5 किलो",
+     "en": "5kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "imam-pasand-aam",
+   "hinglish": "Imam pasand aam",
+   "hi": "इमाम पसंद आम",
+   "en": "Imam Pasand Mango",
+   "category": "fruit",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [],
+   "variants": [
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "2kg",
+     "hinglish": "2kg",
+     "hi": "2 किलो",
+     "en": "2kg",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "5kg",
+     "hinglish": "5kg",
+     "hi": "5 किलो",
+     "en": "5kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "gola-aam",
+   "hinglish": "Gola aam",
+   "hi": "गोला आम",
+   "en": "Gola Mango",
+   "category": "fruit",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "gola aam fal"
+   ],
+   "variants": [
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "2kg",
+     "hinglish": "2kg",
+     "hi": "2 किलो",
+     "en": "2kg",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "5kg",
+     "hinglish": "5kg",
+     "hi": "5 किलो",
+     "en": "5kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "robusta-kela",
+   "hinglish": "Robusta kela",
+   "hi": "रोबस्टा केला",
+   "en": "Robusta Banana (Robusta Kela)",
+   "category": "fruit",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "robusta kela fal",
+    "robusta banana",
+    "robusta kele"
+   ],
+   "variants": [
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "2kg",
+     "hinglish": "2kg",
+     "hi": "2 किलो",
+     "en": "2kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "karpooravalli-kela",
+   "hinglish": "Karpooravalli kela",
+   "hi": "कर्पूरवल्ली केला",
+   "en": "Karpooravalli Banana",
+   "category": "fruit",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "karpuravalli kela"
+   ],
+   "variants": [
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "2kg",
+     "hinglish": "2kg",
+     "hi": "2 किलो",
+     "en": "2kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "mysore-kela",
+   "hinglish": "Mysore kela",
+   "hi": "मैसूर केला",
+   "en": "Mysore Banana",
+   "category": "fruit",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "mysur kela",
+    "mysore kele"
+   ],
+   "variants": [
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": true
+    }
+   ]
+  },
+  {
+   "id": "kullu-seb",
+   "hinglish": "Kullu seb",
+   "hi": "कुल्लू सेब",
+   "en": "Kullu Apple",
+   "category": "fruit",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "kullu seb fal"
+   ],
+   "variants": [
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "2kg",
+     "hinglish": "2kg",
+     "hi": "2 किलो",
+     "en": "2kg",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "5kg",
+     "hinglish": "5kg",
+     "hi": "5 किलो",
+     "en": "5kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "gala-seb",
+   "hinglish": "Gala seb",
+   "hi": "गाला सेब",
+   "en": "Gala Apple",
+   "category": "fruit",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "gala sev",
+    "gala seb fal"
+   ],
+   "variants": [
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "2kg",
+     "hinglish": "2kg",
+     "hi": "2 किलो",
+     "en": "2kg",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "5kg",
+     "hinglish": "5kg",
+     "hi": "5 किलो",
+     "en": "5kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "granny-smith-seb",
+   "hinglish": "Granny smith seb",
+   "hi": "ग्रैनी स्मिथ सेब",
+   "en": "Granny Smith Apple",
+   "category": "fruit",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "granny smith sev",
+    "granni smith seb"
+   ],
+   "variants": [
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "2kg",
+     "hinglish": "2kg",
+     "hi": "2 किलो",
+     "en": "2kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "ambrosia-seb",
+   "hinglish": "Ambrosia seb",
+   "hi": "एम्ब्रोसिया सेब",
+   "en": "Ambrosia Apple",
+   "category": "fruit",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "ambrosia sev",
+    "ambrosia seb fal"
+   ],
+   "variants": [
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "2kg",
+     "hinglish": "2kg",
+     "hi": "2 किलो",
+     "en": "2kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "kashmiri-nashpati",
+   "hinglish": "Kashmiri nashpati",
+   "hi": "कश्मीरी नाशपाती",
+   "en": "Kashmiri Nashpati (Pear)",
+   "category": "fruit",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "kashmiri pear"
+   ],
+   "variants": [
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "2kg",
+     "hinglish": "2kg",
+     "hi": "2 किलो",
+     "en": "2kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "coorg-santra",
+   "hinglish": "Coorg santra",
+   "hi": "कूर्ग संतरा",
+   "en": "Coorg Orange (Coorg Santra)",
+   "category": "fruit",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "coorg orange",
+    "coorg santara",
+    "kurg santra"
+   ],
+   "variants": [
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "2kg",
+     "hinglish": "2kg",
+     "hi": "2 किलो",
+     "en": "2kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "darjeeling-santra",
+   "hinglish": "Darjeeling santra",
+   "hi": "दार्जिलिंग संतरा",
+   "en": "Darjeeling Orange (Darjeeling Santra)",
+   "category": "fruit",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "darjeeling orange",
+    "darjiling santra",
+    "darjeeling santara"
+   ],
+   "variants": [
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "2kg",
+     "hinglish": "2kg",
+     "hi": "2 किलो",
+     "en": "2kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "baingan-lamba",
+   "hinglish": "Baingan lamba",
+   "hi": "बैंगन लंबा",
+   "en": "Baingan Lamba (Long Brinjal)",
+   "category": "veg",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "baingan lambi",
+    "baingan lamba sabzi"
+   ],
+   "variants": [
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "bullet-mirch",
+   "hinglish": "Bullet mirch",
+   "hi": "बुलेट मिर्च",
+   "en": "Bullet Chilli (Bullet Mirch)",
+   "category": "veg",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "bullet mirchi",
+    "bullet mirch hari",
+    "bullet mirchi hari"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "chinese-cabbage",
+   "hinglish": "Chinese cabbage",
+   "hi": "चाइनीज़ पत्ता गोभी",
+   "en": "Chinese Cabbage",
+   "category": "veg",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "chinese cabbej",
+    "chinese patta gobhi",
+    "chinese cabbages"
+   ],
+   "variants": [
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "knol-khol",
+   "hinglish": "Knol khol",
+   "hi": "नोल खोल",
+   "en": "Knol Khol (Kohlrabi)",
+   "category": "veg",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "knol kol",
+    "nol khol"
+   ],
+   "variants": [
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "lal-bhindi",
+   "hinglish": "Lal bhindi",
+   "hi": "लाल भिंडी",
+   "en": "Lal Bhindi (Red Okra)",
+   "category": "veg",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "lal bhindee",
+    "red bhindi"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "gomti-chakra",
+   "hinglish": "Gomti chakra",
+   "hi": "गोमती चक्र",
+   "en": "Gomti Chakra (Dwarka Shell Disc)",
+   "category": "pooja",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "gomti chakr",
+    "gomati chakra",
+    "gomti chakar"
+   ],
+   "variants": [
+    {
+     "id": "11-pcs",
+     "hinglish": "11 pcs",
+     "hi": "11 पीस",
+     "en": "11 pcs",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "21-pcs",
+     "hinglish": "21 pcs",
+     "hi": "21 पीस",
+     "en": "21 pcs",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "108-pcs",
+     "hinglish": "108 pcs",
+     "hi": "108 पीस",
+     "en": "108 pcs",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "puja-ki-chowki",
+   "hinglish": "Puja ki chowki",
+   "hi": "पूजा की चौकी",
+   "en": "Puja Ki Chowki (Pooja Wooden Stool)",
+   "category": "pooja",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "pooja ki chowki"
+   ],
+   "variants": [
+    {
+     "id": "small",
+     "hinglish": "Small",
+     "hi": "छोटी",
+     "en": "Small",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "medium",
+     "hinglish": "Medium",
+     "hi": "मध्यम",
+     "en": "Medium",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "large",
+     "hinglish": "Large",
+     "hi": "बड़ी",
+     "en": "Large",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "sambrani-dhoop",
+   "hinglish": "Sambrani dhoop",
+   "hi": "सांब्रानी धूप",
+   "en": "Sambrani Dhoop (Benzoin Resin Dhoop)",
+   "category": "pooja",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "sambrani dhup",
+    "sambrani dhoop cup"
+   ],
+   "variants": [
+    {
+     "id": "50g",
+     "hinglish": "50g",
+     "hi": "50 ग्राम",
+     "en": "50g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "kewra",
+   "hinglish": "Kewra",
+   "hi": "केवड़ा",
+   "en": "Kewra Water (Kewda Water)",
+   "category": "spices",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "kewda"
+   ],
+   "variants": [
+    {
+     "id": "100ml",
+     "hinglish": "100ml",
+     "hi": "100 मिली",
+     "en": "100ml",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "200ml",
+     "hinglish": "200ml",
+     "hi": "200 मिली",
+     "en": "200ml",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "500ml",
+     "hinglish": "500ml",
+     "hi": "500 मिली",
+     "en": "500ml",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "mahaleb",
+   "hinglish": "Mahaleb",
+   "hi": "महलब",
+   "en": "Mahaleb (Chero Seeds)",
+   "category": "spices",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "mahlab",
+    "mahalab",
+    "chero seeds"
+   ],
+   "variants": [
+    {
+     "id": "50g",
+     "hinglish": "50g",
+     "hi": "50 ग्राम",
+     "en": "50g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "bhuna-jeera",
+   "hinglish": "Bhuna jeera",
+   "hi": "भुना जीरा",
+   "en": "Bhuna Jeera Powder (Roasted Cumin Powder)",
+   "category": "spices",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "bhuna jeera powder",
+    "bhuna zeera",
+    "bhoona jeera"
+   ],
+   "variants": [
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "kashmiri-garam-masala",
+   "hinglish": "Kashmiri garam masala",
+   "hi": "कश्मीरी गरम मसाला",
+   "en": "Kashmiri Garam Masala",
+   "category": "spices",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "kashmiri garam masla",
+    "kashmiri gram masala"
+   ],
+   "variants": [
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "til-podi",
+   "hinglish": "Til podi",
+   "hi": "तिल पोडी",
+   "en": "Sesame Podi (Ellu Podi)",
+   "category": "spices",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "til podee",
+    "sesame podi"
+   ],
+   "variants": [
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "karivepaku-podi",
+   "hinglish": "Karivepaku podi",
+   "hi": "करिवेपाकु पोडी",
+   "en": "Karivepaku Podi (Curry Leaf Powder)",
+   "category": "spices",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "karivepaku powder",
+    "karivepaku podi powder",
+    "karivepaku"
+   ],
+   "variants": [
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "peanut-podi",
+   "hinglish": "Peanut podi",
+   "hi": "पीनट पोडी",
+   "en": "Peanut Podi (Verkadalai Podi)",
+   "category": "spices",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "groundnut podi",
+    "verkadalai podi",
+    "peanut powder podi"
+   ],
+   "variants": [
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "ragda-masala",
+   "hinglish": "Ragda masala",
+   "hi": "रगड़ा मसाला",
+   "en": "Ragda Masala",
+   "category": "spices",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "ragda masala powder",
+    "ragada masala",
+    "ragra masala"
+   ],
+   "variants": [
+    {
+     "id": "50g",
+     "hinglish": "50g",
+     "hi": "50 ग्राम",
+     "en": "50g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "jada-poha",
+   "hinglish": "Jada poha",
+   "hi": "जाड़ा पोहा",
+   "en": "Jada Poha (Thick Flattened Rice)",
+   "category": "staples",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "jada pohe",
+    "jada poha loose"
+   ],
+   "variants": [
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "5kg",
+     "hinglish": "5kg",
+     "hi": "5 किलो",
+     "en": "5kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "kanda-poha-mix",
+   "hinglish": "Kanda poha mix",
+   "hi": "कांदा पोहा मिक्स",
+   "en": "Kanda Poha Mix",
+   "category": "ready-food",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "kanda poha masala",
+    "kanda pohe mix"
+   ],
+   "variants": [
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "400g",
+     "hinglish": "400g",
+     "hi": "400 ग्राम",
+     "en": "400g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "makhana-masala",
+   "hinglish": "Makhana masala",
+   "hi": "मखाना मसाला",
+   "en": "Makhana Masala (Spiced Fox Nuts)",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "makhana masala snack",
+    "makhana masala roast",
+    "makhana masala packet"
+   ],
+   "variants": [
+    {
+     "id": "50g",
+     "hinglish": "50g",
+     "hi": "50 ग्राम",
+     "en": "50g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "rava-dhokla-mix",
+   "hinglish": "Rava dhokla mix",
+   "hi": "रवा ढोकला मिक्स",
+   "en": "Rava Dhokla Mix",
+   "category": "ready-food",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "rava dhokla",
+    "suji dhokla mix",
+    "rawa dhokla mix"
+   ],
+   "variants": [
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "chandrakala",
+   "hinglish": "Chandrakala",
+   "hi": "चंद्रकला",
+   "en": "Chandrakala Sweet",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "chandrakala mithai"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
      "aliases": [],
      "default": true
     },

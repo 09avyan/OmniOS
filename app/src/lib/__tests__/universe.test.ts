@@ -17,9 +17,9 @@ beforeAll(async () => {
 })
 
 describe('universe data', () => {
-  it('has exactly 11670 distinct top-level items; variants are not counted', () => {
-    expect(src.items).toHaveLength(11670)
-    expect(new Set(src.items.map((i) => i.id)).size).toBe(11670)
+  it('has exactly 11769 distinct top-level items; variants are not counted', () => {
+    expect(src.items).toHaveLength(11769)
+    expect(new Set(src.items.map((i) => i.id)).size).toBe(11769)
     expect(src.items.reduce((n, i) => n + (i.variants?.length ?? 0), 0)).toBeGreaterThan(11000)
   })
   it('no two variants of one item share a name', () => {
@@ -518,8 +518,8 @@ describe('packed universe file', () => {
   // the file leaves out aliases that read the same as the item's own names (see dedupe in scripts/build-universe.mjs)
   const keep = (names: string[], aliases: string[]) => { const seen = new Set(names.map(norm)); return aliases.filter((a) => { const k = norm(a); if (!k || seen.has(k)) return false; seen.add(k); return true }) }
   it('is the version-12 format, small, and says how many items it holds', () => {
-    expect(pointer.v).toBe(17); expect(file.v).toBe(17); expect(file.p).toBe(2)
-    expect(pointer.items).toBe(11670); expect(file.i).toHaveLength(11670)
+    expect(pointer.v).toBe(18); expect(file.v).toBe(18); expect(file.p).toBe(2)
+    expect(pointer.items).toBe(11769); expect(file.i).toHaveLength(11769)
     expect(pointer.variants).toBe(src.items.reduce((n, i) => n + (i.variants?.length ?? 0), 0))
     // phones download it once: stay well under the old format (290 KB gzipped at 5,000 items); budget 220 KB at 5,500, 290 KB at 7,871, 400 KB at ~11,000 (v16 bulk add)
     expect(gzipSync(raw).length).toBeLessThan(400 * 1024)
