@@ -65,15 +65,15 @@ function Owner({ path }: { path: string }) {
       <Tap className="btn quiet" onClick={() => supabase.auth.signOut()}>{t('logout')}</Tap></main>
   )
 
-  if (path === '/v2') return <Suspense fallback={wait}><HomeV2 /></Suspense>
+  if (path === '/' || path === '/v2') return <Suspense fallback={wait}><HomeV2 /></Suspense>
   if (path === '/bolo') return <Suspense fallback={wait}><Voice key={location.search} /></Suspense>
   if (path === '/receipt') return <Suspense fallback={wait}><Receipt /></Suspense>
   if (path === '/wapas') return <Suspense fallback={wait}><Wapas /></Suspense>
   if (path === '/poochho') return <Suspense fallback={wait}><Poochho /></Suspense>
-  const tab = path === '/' ? 'home' : path.startsWith('/bill') ? 'bill' : path.startsWith('/maal') ? 'maal' : path.startsWith('/udhaar') ? 'udhaar' : undefined
+  const tab = path === '/v1' ? 'home' : path.startsWith('/bill') ? 'bill' : path.startsWith('/maal') ? 'maal' : path.startsWith('/udhaar') ? 'udhaar' : undefined
   let screen
   switch (path) {
-    case '/': screen = <Home />; break
+    case '/v1': screen = <Home />; break // the previous Home, kept but no longer the default
     case '/settings': screen = <Settings />; break
     case '/bill': screen = <Bills />; break
     case '/maal': screen = <Maal />; break

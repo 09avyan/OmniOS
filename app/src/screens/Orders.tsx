@@ -4,7 +4,7 @@ import { useT, rupees } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
 import { useStore } from '../lib/store'
 import { navigate } from '../lib/router'
-import { errorFx, successFx } from '../lib/feedback'
+import { errorFx, notifyFx, successFx } from '../lib/feedback'
 import { HomeBtn, LoadError, Sheet, Tap, toast, TopBar } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { itemName } from '../components/BillCard'
@@ -16,7 +16,7 @@ const time = (s: string) => new Date(s).toLocaleString('en-IN', { day: 'numeric'
 const wa = (phone: string, msg: string) => `https://wa.me/${phone.length === 10 ? '91' + phone : phone}?text=${encodeURIComponent(msg)}`
 
 // New-order chime (no audio file needed). Played by useNewOrders when the count of new orders grows.
-function chime() { try { const c = new AudioContext(); [660, 880, 990].forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0.08, c.currentTime + i * 0.15); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + i * 0.15 + 0.3); o.connect(g).connect(c.destination); o.start(c.currentTime + i * 0.15); o.stop(c.currentTime + i * 0.15 + 0.3) }) } catch { /* no audio */ } }
+const chime = notifyFx
 let lastNew = -1
 /** Count of new orders, polled every 20 s while the app is open; plays a chime when it goes up. */
 export function useNewOrders() {

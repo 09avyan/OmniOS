@@ -423,7 +423,7 @@ function Dock({ L, t }: { L: Say; t: T }) {
   )
   return (
     <nav className="nh-dock" aria-label={L('Neeche ke button', 'नीचे के बटन', 'Main tabs')}>
-      {tab('/v2', 'home', t('tabHome'), true)}
+      {tab('/', 'home', t('tabHome'), true)}
       {tab('/bill', 'bill', t('tabBill'))}
       <Tap className="nh-mic" onClick={() => navigate('/bolo')}><i><Icon name="mic" size={30} stroke={2.2} /></i>{t('mic')}</Tap>
       {tab('/udhaar', 'book', t('tabUdhaar'))}
