@@ -1,6 +1,6 @@
 {
- "about": "OmniOS Universe v14: 6,750 items genuinely sold in Indian kirana / supermarts / regional markets / pharmacy-lite / stationery / hardware-lite / pooja / baby / pet. Pack sizes and flavours are variants (one default per item = the most common Indian size + flavour); no flavour is ever dropped (v7 restored every v5 flavour removed in v6). Used by voice + receipt matching. Old pack-size items merged into variants keep their ids as variant `legacy`. Merges with catalog.json. v8: +1,000 items, spoken / mis-heard spellings (aliases) for every item. v9: +500 items (items 2501-3000), each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v10: +1,500 items (items 3001-4500): regional staples, loose produce / grains / dals / spices, regional sweets and namkeen, supermart ranges, personal / home / baby / pet / pooja / stationery / OTC, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v11: +500 items (items 4501-5000): supermart / pharmacy-lite / personal care / home / baby / pet ranges and regional staples, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v12: +500 items (items 5001-5500): regional foods by state, loose spices / rice / millets / dals by variety, hardware / electrical-lite, kitchenware, school and office stationery, toys-lite, festival items (diya, rangoli, rakhi, toran), medical OTC, fresh dairy / paneer / curd types, bakery, juices / water brands and ice-cream brands, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v13: +250 items (items 5501-5750): Indore / Gujarat / Maharashtra / Rajasthan regional snacks and mixes, spices and loose masalas, dry fruits and seeds, packaged dairy and drinks, ready-to-eat, atta / rice / dal varieties, ghee and oils, spreads and sauces, pickles, OTC health, baby, pet, pooja / festival, stationery, cleaning, household and personal care, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v14: audited (near-duplicate spellings merged into one item with the old id kept as a variant legacy id, chatter / one-letter-style and shared aliases removed, sabun / soap and tel / oil / doodh / chini / aata spoken forms added) and +1,040 items (items 5711-6750): packaged dairy and drinks by brand, tea / coffee / health drinks, masala and spice ranges, oils, loose staples and dals, dry fruits, regional snacks and sweets (Indore / MP, Gujarat, Maharashtra, Rajasthan, South, East), biscuits, bakery and baking, frozen, sauces and pasta, ready-to-eat, pickles, chocolates, personal care, OTC health, cleaning, household / hardware-lite, stationery, pooja / festival, baby and pet, each with 2-4 spoken / mis-heard spellings and one default variant. v15: +~1,000 items (items 6751+): regional snacks, bakery, noodles, spices, masalas, pickles, dry fruit, personal care, health, baby, pet, cleaning, pooja, drinks, tea-coffee, dairy, frozen, veg, fruit, stationery, hardware-lite and supermart ranges, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v16: +3584 items after the first 7,871 (regional brands, hardware, kitchenware, cosmetics, ayurvedic OTC, packaged foods, stationery, sweets, pooja, pet, baby), each checked against every existing name, alias and sound-alike; total 11,455. v17: +215 items after the first 11,455 (regional brands, hardware, kitchenware, cosmetics, ayurvedic OTC, packaged foods, stationery, sweets, pooja, pet, baby), each checked against every existing name, alias and sound-alike; total 11,670. v18: +99 items after the first 11,670 (regional brands, hardware, kitchenware, cosmetics, ayurvedic OTC, packaged foods, stationery, sweets, pooja, pet, baby), each checked against every existing name, alias and sound-alike; total 11,769. v19: +66 items after the first 11,769 (regional brands, hardware, kitchenware, cosmetics, ayurvedic OTC, packaged foods, stationery, sweets, pooja, pet, baby), each checked against every existing name, alias and sound-alike; total 11,835. v20: +941 items after the first 11,835 (regional brands, hardware, kitchenware, cosmetics, ayurvedic OTC, packaged foods, stationery, sweets, pooja, pet, baby), each checked against every existing name, alias and sound-alike; total 12,776.",
- "version": 20,
+ "about": "OmniOS Universe v14: 6,750 items genuinely sold in Indian kirana / supermarts / regional markets / pharmacy-lite / stationery / hardware-lite / pooja / baby / pet. Pack sizes and flavours are variants (one default per item = the most common Indian size + flavour); no flavour is ever dropped (v7 restored every v5 flavour removed in v6). Used by voice + receipt matching. Old pack-size items merged into variants keep their ids as variant `legacy`. Merges with catalog.json. v8: +1,000 items, spoken / mis-heard spellings (aliases) for every item. v9: +500 items (items 2501-3000), each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v10: +1,500 items (items 3001-4500): regional staples, loose produce / grains / dals / spices, regional sweets and namkeen, supermart ranges, personal / home / baby / pet / pooja / stationery / OTC, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v11: +500 items (items 4501-5000): supermart / pharmacy-lite / personal care / home / baby / pet ranges and regional staples, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v12: +500 items (items 5001-5500): regional foods by state, loose spices / rice / millets / dals by variety, hardware / electrical-lite, kitchenware, school and office stationery, toys-lite, festival items (diya, rangoli, rakhi, toran), medical OTC, fresh dairy / paneer / curd types, bakery, juices / water brands and ice-cream brands, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v13: +250 items (items 5501-5750): Indore / Gujarat / Maharashtra / Rajasthan regional snacks and mixes, spices and loose masalas, dry fruits and seeds, packaged dairy and drinks, ready-to-eat, atta / rice / dal varieties, ghee and oils, spreads and sauces, pickles, OTC health, baby, pet, pooja / festival, stationery, cleaning, household and personal care, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v14: audited (near-duplicate spellings merged into one item with the old id kept as a variant legacy id, chatter / one-letter-style and shared aliases removed, sabun / soap and tel / oil / doodh / chini / aata spoken forms added) and +1,040 items (items 5711-6750): packaged dairy and drinks by brand, tea / coffee / health drinks, masala and spice ranges, oils, loose staples and dals, dry fruits, regional snacks and sweets (Indore / MP, Gujarat, Maharashtra, Rajasthan, South, East), biscuits, bakery and baking, frozen, sauces and pasta, ready-to-eat, pickles, chocolates, personal care, OTC health, cleaning, household / hardware-lite, stationery, pooja / festival, baby and pet, each with 2-4 spoken / mis-heard spellings and one default variant. v15: +~1,000 items (items 6751+): regional snacks, bakery, noodles, spices, masalas, pickles, dry fruit, personal care, health, baby, pet, cleaning, pooja, drinks, tea-coffee, dairy, frozen, veg, fruit, stationery, hardware-lite and supermart ranges, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v16: +3584 items after the first 7,871 (regional brands, hardware, kitchenware, cosmetics, ayurvedic OTC, packaged foods, stationery, sweets, pooja, pet, baby), each checked against every existing name, alias and sound-alike; total 11,455. v17: +215 items after the first 11,455 (regional brands, hardware, kitchenware, cosmetics, ayurvedic OTC, packaged foods, stationery, sweets, pooja, pet, baby), each checked against every existing name, alias and sound-alike; total 11,670. v18: +99 items after the first 11,670 (regional brands, hardware, kitchenware, cosmetics, ayurvedic OTC, packaged foods, stationery, sweets, pooja, pet, baby), each checked against every existing name, alias and sound-alike; total 11,769. v19: +66 items after the first 11,769 (regional brands, hardware, kitchenware, cosmetics, ayurvedic OTC, packaged foods, stationery, sweets, pooja, pet, baby), each checked against every existing name, alias and sound-alike; total 11,835. v20: +941 items after the first 11,835 (regional brands, hardware, kitchenware, cosmetics, ayurvedic OTC, packaged foods, stationery, sweets, pooja, pet, baby), each checked against every existing name, alias and sound-alike; total 12,776. v21: +69 items after the first 12,776 (regional brands, hardware, kitchenware, cosmetics, ayurvedic OTC, packaged foods, stationery, sweets, pooja, pet, baby), each checked against every existing name, alias and sound-alike; total 12,845.",
+ "version": 21,
  "items": [
   {
    "id": "sugar",
@@ -333298,6 +333298,1331 @@
     "nail sticker",
     "nail art stickers",
     "nail decals"
+   ]
+  },
+  {
+   "id": "veg-manchurian-frozen",
+   "hinglish": "Veg manchurian frozen",
+   "hi": "वेज मंचूरियन",
+   "en": "Veg Manchurian",
+   "category": "frozen",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "veg manchuriyan",
+    "manchurian veg"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "chicken-manchurian-frozen",
+   "hinglish": "Chicken manchurian frozen",
+   "hi": "चिकन मंचूरियन",
+   "en": "Chicken Manchurian",
+   "category": "frozen",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "chicken manchuriyan",
+    "chikken manchurian",
+    "manchurian chicken"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "chilli-paneer-frozen",
+   "hinglish": "Chilli paneer frozen",
+   "hi": "चिली पनीर",
+   "en": "Chilli Paneer",
+   "category": "frozen",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "chilli panir",
+    "chilly paneer"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "chilli-chicken-frozen",
+   "hinglish": "Chilli chicken frozen",
+   "hi": "चिली चिकन",
+   "en": "Chilli Chicken",
+   "category": "frozen",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "chilli chikken",
+    "chilly chicken"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "chicken-biryani-frozen",
+   "hinglish": "Chicken biryani frozen",
+   "hi": "चिकन बिरयानी फ्रोज़न",
+   "en": "Frozen Chicken Biryani",
+   "category": "frozen",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "chikken biryani",
+    "biryani chicken frozen"
+   ],
+   "variants": [
+    {
+     "id": "300g",
+     "hinglish": "300g",
+     "hi": "300 ग्राम",
+     "en": "300g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "veg-biryani-frozen",
+   "hinglish": "Veg biryani frozen",
+   "hi": "वेज बिरयानी फ्रोज़न",
+   "en": "Frozen Veg Biryani",
+   "category": "frozen",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "vegetable biryani frozen",
+    "biryani veg frozen"
+   ],
+   "variants": [
+    {
+     "id": "300g",
+     "hinglish": "300g",
+     "hi": "300 ग्राम",
+     "en": "300g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "veg-kathi-roll",
+   "hinglish": "Veg kathi roll",
+   "hi": "वेज कठी रोल",
+   "en": "Veg Kathi Roll",
+   "category": "ready-food",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "veg kathi rolls",
+    "kathi roll veg"
+   ]
+  },
+  {
+   "id": "paneer-kathi-roll",
+   "hinglish": "Paneer kathi roll",
+   "hi": "पनीर कठी रोल",
+   "en": "Paneer Kathi Roll",
+   "category": "ready-food",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "panir kathi roll",
+    "paneer kathi rolls",
+    "kathi roll paneer"
+   ]
+  },
+  {
+   "id": "egg-kathi-roll",
+   "hinglish": "Egg kathi roll",
+   "hi": "एग कठी रोल",
+   "en": "Egg Kathi Roll",
+   "category": "ready-food",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "anda kathi roll",
+    "egg kathi rolls",
+    "kathi roll egg"
+   ]
+  },
+  {
+   "id": "chicken-kathi-roll",
+   "hinglish": "Chicken kathi roll",
+   "hi": "चिकन कठी रोल",
+   "en": "Chicken Kathi Roll",
+   "category": "ready-food",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "chikken kathi roll",
+    "chicken kathi rolls",
+    "kathi roll chicken"
+   ]
+  },
+  {
+   "id": "paneer-roll",
+   "hinglish": "Paneer roll",
+   "hi": "पनीर रोल",
+   "en": "Paneer Roll",
+   "category": "ready-food",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "panir roll",
+    "paneer rolls"
+   ]
+  },
+  {
+   "id": "jam-bun",
+   "hinglish": "Jam bun",
+   "hi": "जैम बन",
+   "en": "Jam Bun",
+   "category": "bakery",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "jam buns",
+    "jam bann",
+    "jam bun bakery"
+   ]
+  },
+  {
+   "id": "chilli-cheese-bun",
+   "hinglish": "Chilli cheese bun",
+   "hi": "चिली चीज़ बन",
+   "en": "Chilli Cheese Bun",
+   "category": "bakery",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "chilli chees bun",
+    "cheese chilli bun"
+   ]
+  },
+  {
+   "id": "pizza-bun",
+   "hinglish": "Pizza bun",
+   "hi": "पिज़्ज़ा बन",
+   "en": "Pizza Bun",
+   "category": "bakery",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "pizza bann",
+    "pizza buns",
+    "pizza bun bakery"
+   ]
+  },
+  {
+   "id": "egg-bun",
+   "hinglish": "Egg bun",
+   "hi": "एग बन",
+   "en": "Egg Bun",
+   "category": "bakery",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "anda bun",
+    "egg buns",
+    "egg bann"
+   ]
+  },
+  {
+   "id": "chocolate-bun",
+   "hinglish": "Chocolate bun",
+   "hi": "चॉकलेट बन",
+   "en": "Chocolate Bun",
+   "category": "bakery",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "choclate bun",
+    "chocolate buns",
+    "chocolate bann"
+   ]
+  },
+  {
+   "id": "butter-bun",
+   "hinglish": "Butter bun",
+   "hi": "बटर बन",
+   "en": "Butter Bun",
+   "category": "bakery",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "makhan bun",
+    "butter buns"
+   ]
+  },
+  {
+   "id": "coconut-patties",
+   "hinglish": "Coconut patties",
+   "hi": "नारियल पैटीज़",
+   "en": "Coconut Patties",
+   "category": "bakery",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "coconut patty",
+    "khopra patties",
+    "coconut pattis"
+   ]
+  },
+  {
+   "id": "amul-basundi",
+   "hinglish": "Amul basundi",
+   "hi": "अमूल बासुंदी",
+   "en": "Amul Basundi",
+   "category": "dairy",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Amul",
+   "aliases": [
+    "amul basundhi",
+    "amool basundi",
+    "basundi amul"
+   ],
+   "variants": [
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": true
+    }
+   ]
+  },
+  {
+   "id": "gouda-cheese",
+   "hinglish": "Gouda cheese",
+   "hi": "गौडा चीज़",
+   "en": "Gouda Cheese",
+   "category": "dairy",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "gouda chees",
+    "gouda cheez",
+    "gauda cheese"
+   ],
+   "variants": [
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "400g",
+     "hinglish": "400g",
+     "hi": "400 ग्राम",
+     "en": "400g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "brie-cheese",
+   "hinglish": "Brie cheese",
+   "hi": "ब्री चीज़",
+   "en": "Brie Cheese",
+   "category": "dairy",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "bree cheese",
+    "brie chees",
+    "brie cheez"
+   ],
+   "variants": [
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "frozen-aam-chunks",
+   "hinglish": "Frozen aam chunks",
+   "hi": "फ्रोज़न आम चंक्स",
+   "en": "Frozen Mango Chunks",
+   "category": "fruit",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "frozen aam",
+    "mango chunks frozen"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "frozen-pineapple-chunks",
+   "hinglish": "Frozen pineapple chunks",
+   "hi": "फ्रोज़न पाइनएप्पल चंक्स",
+   "en": "Frozen Pineapple Chunks",
+   "category": "fruit",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "frozen pinapple chunks",
+    "pineapple chunks frozen",
+    "frozen ananas"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "frozen-mixed-berries",
+   "hinglish": "Frozen mixed berries",
+   "hi": "फ्रोज़न मिक्स्ड बेरीज़",
+   "en": "Frozen Mixed Berries",
+   "category": "fruit",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "frozen mix berries",
+    "mixed berries frozen",
+    "frozen berries mix"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "frozen-blueberries",
+   "hinglish": "Frozen blueberries",
+   "hi": "फ्रोज़न ब्लूबेरी",
+   "en": "Frozen Blueberries",
+   "category": "fruit",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "frozen blueberry",
+    "blueberries frozen"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "grapefruit",
+   "hinglish": "Grapefruit",
+   "hi": "ग्रेपफ्रूट",
+   "en": "Grapefruit",
+   "category": "fruit",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "grapefrut",
+    "chakotra red"
+   ]
+  },
+  {
+   "id": "butterhead-lettuce",
+   "hinglish": "Butterhead lettuce",
+   "hi": "बटरहेड लेट्यूस",
+   "en": "Butterhead Lettuce",
+   "category": "veg",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "butterhead lettus"
+   ]
+  },
+  {
+   "id": "parsley-curly",
+   "hinglish": "Parsley curly",
+   "hi": "कर्ली पार्सली",
+   "en": "Curly Parsley",
+   "category": "veg",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "parsley kurly",
+    "parsley curl"
+   ]
+  },
+  {
+   "id": "idli-dosa-batter-ready",
+   "hinglish": "Idli dosa batter ready",
+   "hi": "इडली डोसा बैटर रेडी",
+   "en": "Ready Idli Dosa Batter",
+   "category": "ready-food",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "idli batter ready"
+   ],
+   "variants": [
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "hot-cross-buns",
+   "hinglish": "Hot cross buns",
+   "hi": "हॉट क्रॉस बन्स",
+   "en": "Hot Cross Buns",
+   "category": "bakery",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "hot cross bun",
+    "hot cross bons",
+    "hot cross buns pack"
+   ],
+   "variants": [
+    {
+     "id": "4-pcs",
+     "hinglish": "4 pcs",
+     "hi": "4 पीस",
+     "en": "4 pcs",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "6-pcs",
+     "hinglish": "6 pcs",
+     "hi": "6 पीस",
+     "en": "6 pcs",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "baby-gajar",
+   "hinglish": "Baby gajar",
+   "hi": "बेबी गाजर",
+   "en": "Baby Carrots",
+   "category": "veg",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "baby carrot"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "pillar-candle",
+   "hinglish": "Pillar candle",
+   "hi": "पिलर कैंडल",
+   "en": "Pillar Candle",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "pillar candles",
+    "pillar mombatti",
+    "pillar candle white"
+   ]
+  },
+  {
+   "id": "taper-candle",
+   "hinglish": "Taper candle",
+   "hi": "टेपर कैंडल",
+   "en": "Taper Candle",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "taper candles",
+    "dinner candle",
+    "taper mombatti"
+   ],
+   "variants": [
+    {
+     "id": "6-pcs",
+     "hinglish": "6 pcs",
+     "hi": "6 पीस",
+     "en": "6 pcs",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "12-pcs",
+     "hinglish": "12 pcs",
+     "hi": "12 पीस",
+     "en": "12 pcs",
+     "aliases": [],
+     "default": true
+    }
+   ]
+  },
+  {
+   "id": "floating-candle",
+   "hinglish": "Floating candle",
+   "hi": "फ्लोटिंग कैंडल",
+   "en": "Floating Candle",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "floating candles",
+    "water candle",
+    "float candle"
+   ]
+  },
+  {
+   "id": "candle-wick",
+   "hinglish": "Candle wick",
+   "hi": "कैंडल विक",
+   "en": "Candle Wick Roll",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "candle wicks",
+    "wick roll",
+    "candle batti"
+   ]
+  },
+  {
+   "id": "votive-candle",
+   "hinglish": "Votive candle",
+   "hi": "वोटिव कैंडल",
+   "en": "Votive Candle",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "votive candles",
+    "votive mombatti",
+    "glass votive candle"
+   ]
+  },
+  {
+   "id": "gel-candle",
+   "hinglish": "Gel candle",
+   "hi": "जेल कैंडल",
+   "en": "Gel Candle",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "gel candles",
+    "gel mombatti",
+    "gel wax candle"
+   ]
+  },
+  {
+   "id": "candle-wax",
+   "hinglish": "Candle wax",
+   "hi": "कैंडल वैक्स",
+   "en": "Candle Wax Block",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "paraffin wax candle",
+    "wax for candle"
+   ]
+  },
+  {
+   "id": "sandal-dhoop",
+   "hinglish": "Sandal dhoop",
+   "hi": "चंदन धूप",
+   "en": "Sandal Dhoop Sticks",
+   "category": "pooja",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "sandalwood dhoop",
+    "sandal dhoop batti"
+   ]
+  },
+  {
+   "id": "nail-remover-pads",
+   "hinglish": "Nail remover pads",
+   "hi": "नेल पॉलिश रिमूवर पैड",
+   "en": "Nail Polish Remover Pads",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "nail polish pads",
+    "nail polish remover wipes",
+    "nail remover pad"
+   ]
+  },
+  {
+   "id": "makeup-remover-pads",
+   "hinglish": "Makeup remover pads",
+   "hi": "मेकअप रिमूवर पैड",
+   "en": "Makeup Remover Pads",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "makeup remover pad",
+    "makeup remover cotton pads",
+    "makeup pads"
+   ]
+  },
+  {
+   "id": "eyeliner-pencil",
+   "hinglish": "Eyeliner pencil",
+   "hi": "आईलाइनर पेंसिल",
+   "en": "Eyeliner Pencil",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "kajal eyeliner pencil",
+    "eyeliner pen pencil"
+   ]
+  },
+  {
+   "id": "manicure-set",
+   "hinglish": "Manicure set",
+   "hi": "मैनीक्योर सेट",
+   "en": "Manicure Set",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "manicure kit",
+    "nail care kit",
+    "manicure kit nail"
+   ]
+  },
+  {
+   "id": "pedicure-kit",
+   "hinglish": "Pedicure kit",
+   "hi": "पेडीक्योर किट",
+   "en": "Pedicure Kit",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "pedicure set",
+    "foot care kit",
+    "pedicure set kit"
+   ]
+  },
+  {
+   "id": "beard-brush",
+   "hinglish": "Beard brush",
+   "hi": "दाढ़ी ब्रश",
+   "en": "Beard Brush",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "beard brush boar",
+    "beard brush wooden",
+    "dadhi brush"
+   ]
+  },
+  {
+   "id": "beard-trimmer",
+   "hinglish": "Beard trimmer",
+   "hi": "बियर्ड ट्रिमर",
+   "en": "Beard Trimmer",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "beard trimmer machine",
+    "dadhi trimmer",
+    "beard trimmer for men"
+   ]
+  },
+  {
+   "id": "sandwich-bags",
+   "hinglish": "Sandwich bags",
+   "hi": "सैंडविच बैग",
+   "en": "Sandwich Bags",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "sandwich bag",
+    "sandwich pouch",
+    "sandwich zip bag"
+   ],
+   "variants": [
+    {
+     "id": "10-pcs",
+     "hinglish": "10 pcs",
+     "hi": "10 पीस",
+     "en": "10 pcs",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "25-pcs",
+     "hinglish": "25 pcs",
+     "hi": "25 पीस",
+     "en": "25 pcs",
+     "aliases": [],
+     "default": true
+    }
+   ]
+  },
+  {
+   "id": "facial-tissue-box",
+   "hinglish": "Facial tissue box",
+   "hi": "फेशियल टिश्यू बॉक्स",
+   "en": "Facial Tissue Box",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "facial tissues",
+    "face tissue box",
+    "soft tissue box"
+   ]
+  },
+  {
+   "id": "johnson-s-cotton-wool",
+   "hinglish": "Johnson's cotton wool",
+   "hi": "जॉनसन्स कॉटन वूल",
+   "en": "Johnson's Cotton Wool",
+   "category": "health",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Johnson's",
+   "aliases": [
+    "johnson cotton"
+   ]
+  },
+  {
+   "id": "wahl-clipper",
+   "hinglish": "Wahl clipper",
+   "hi": "वाल क्लिपर",
+   "en": "Wahl Hair Clipper",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Wahl",
+   "aliases": [
+    "wahl trimmer",
+    "wal clipper"
+   ]
+  },
+  {
+   "id": "insight-nail-paint",
+   "hinglish": "Insight nail paint",
+   "hi": "इनसाइट नेल पेंट",
+   "en": "Insight Nail Enamel",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Insight",
+   "aliases": [
+    "insight nail polish",
+    "insight nail colour"
+   ]
+  },
+  {
+   "id": "maybelline-sky-high-mascara",
+   "hinglish": "Maybelline Sky High mascara",
+   "hi": "मेबेलिन स्काई हाई मस्कारा",
+   "en": "Maybelline Sky High Mascara",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Maybelline",
+   "aliases": [
+    "maybelline sky high",
+    "sky high mascara"
+   ]
+  },
+  {
+   "id": "maybelline-dream-matte-mousse",
+   "hinglish": "Maybelline Dream Matte mousse",
+   "hi": "मेबेलिन ड्रीम मैट मूस",
+   "en": "Maybelline Dream Matte Mousse Foundation",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Maybelline",
+   "aliases": [
+    "maybelline dream matte",
+    "maybeline dream matte foundation",
+    "dream matte mousse"
+   ]
+  },
+  {
+   "id": "lakme-eyebrow-pencil",
+   "hinglish": "Lakme eyebrow pencil",
+   "hi": "लैक्मे आईब्रो पेंसिल",
+   "en": "Lakme Eyebrow Pencil",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Lakme",
+   "aliases": [
+    "lakme eyebrow",
+    "lakme brow pencil"
+   ]
+  },
+  {
+   "id": "lakme-9-to-5-primer",
+   "hinglish": "Lakme 9 to 5 primer",
+   "hi": "लैक्मे 9 टू 5 प्राइमर",
+   "en": "Lakme 9 to 5 Primer",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Lakme",
+   "aliases": [
+    "lakme primer",
+    "lakme nine to five primer",
+    "lakme 9 5 primer"
+   ]
+  },
+  {
+   "id": "himalaya-eye-makeup-remover",
+   "hinglish": "Himalaya eye makeup remover",
+   "hi": "हिमालय आई मेकअप रिमूवर",
+   "en": "Himalaya Gentle Eye Makeup Remover",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Himalaya",
+   "aliases": [
+    "himalaya eye remover",
+    "himalaya gentle eye remover",
+    "himalaya makeup remover"
+   ]
+  },
+  {
+   "id": "tupperware-modular-mates",
+   "hinglish": "Tupperware modular mates",
+   "hi": "टपरवेयर मॉड्यूलर मेट्स",
+   "en": "Tupperware Modular Mates",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Tupperware",
+   "aliases": [
+    "tupperware modular",
+    "modular mates tupperware",
+    "tupperware mates"
+   ]
+  },
+  {
+   "id": "layer-r-shot-deodorant",
+   "hinglish": "Layer'r Shot deodorant",
+   "hi": "लेयर्र शॉट डिओडोरेंट",
+   "en": "Layer'r Shot Deodorant",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Layer'r",
+   "aliases": [
+    "layerr shot deo"
+   ]
+  },
+  {
+   "id": "knee-brace",
+   "hinglish": "Knee brace",
+   "hi": "नी ब्रेस",
+   "en": "Knee Brace",
+   "category": "health",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "knee brace support",
+    "knee support brace",
+    "ghutna brace"
+   ]
+  },
+  {
+   "id": "bigen-hair-colour",
+   "hinglish": "Bigen hair colour",
+   "hi": "बिगेन हेयर कलर",
+   "en": "Bigen Hair Colour",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Bigen",
+   "aliases": [
+    "bigen hair dye",
+    "bigen colour",
+    "bigen hair color"
+   ]
+  },
+  {
+   "id": "hair-colour-brush",
+   "hinglish": "Hair colour brush",
+   "hi": "हेयर कलर ब्रश",
+   "en": "Hair Colour Brush",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "hair dye brush",
+    "colour brush for hair",
+    "hair colour applicator brush"
+   ]
+  },
+  {
+   "id": "gillette-fusion5-razor",
+   "hinglish": "Gillette Fusion5 razor",
+   "hi": "जिलेट फ्यूज़न5 रेज़र",
+   "en": "Gillette Fusion5 Razor",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": "Gillette",
+   "aliases": [
+    "fusion 5 razor",
+    "gillette fusion five"
+   ]
+  },
+  {
+   "id": "eyebrow-razor",
+   "hinglish": "Eyebrow razor",
+   "hi": "आईब्रो रेज़र",
+   "en": "Eyebrow Razor",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "eyebrow shaver",
+    "brow razor",
+    "eyebrow trimmer razor"
+   ]
+  },
+  {
+   "id": "makeup-brush-set",
+   "hinglish": "Makeup brush set",
+   "hi": "मेकअप ब्रश सेट",
+   "en": "Makeup Brush Set",
+   "category": "personal-care",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "makeup brushes set",
+    "makeup brush kit",
+    "cosmetic brush set"
+   ]
+  },
+  {
+   "id": "tea-infuser",
+   "hinglish": "Tea infuser",
+   "hi": "टी इन्फ्यूज़र",
+   "en": "Tea Infuser",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "tea infuser ball",
+    "tea leaf infuser",
+    "chai infuser"
+   ]
+  },
+  {
+   "id": "ghee-strainer",
+   "hinglish": "Ghee strainer",
+   "hi": "घी छन्नी",
+   "en": "Ghee Strainer",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "ghee chhanni",
+    "ghee filter steel",
+    "ghee chhalni"
+   ]
+  },
+  {
+   "id": "idli-mould",
+   "hinglish": "Idli mould",
+   "hi": "इडली मोल्ड",
+   "en": "Idli Mould",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "idli mold",
+    "idli stand plate"
+   ]
+  },
+  {
+   "id": "steel-tea-strainer",
+   "hinglish": "Steel tea strainer",
+   "hi": "स्टील चाय छन्नी",
+   "en": "Steel Tea Strainer",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "steel chai chhanni",
+    "tea strainer steel",
+    "chai chhanni steel"
+   ]
+  },
+  {
+   "id": "vacuum-flask",
+   "hinglish": "Vacuum flask",
+   "hi": "वैक्यूम फ्लास्क",
+   "en": "Vacuum Flask",
+   "category": "household",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "vacuum bottle"
    ]
   }
  ]
