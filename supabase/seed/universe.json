@@ -1,6 +1,6 @@
 {
- "about": "OmniOS Universe v14: 6,750 items genuinely sold in Indian kirana / supermarts / regional markets / pharmacy-lite / stationery / hardware-lite / pooja / baby / pet. Pack sizes and flavours are variants (one default per item = the most common Indian size + flavour); no flavour is ever dropped (v7 restored every v5 flavour removed in v6). Used by voice + receipt matching. Old pack-size items merged into variants keep their ids as variant `legacy`. Merges with catalog.json. v8: +1,000 items, spoken / mis-heard spellings (aliases) for every item. v9: +500 items (items 2501-3000), each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v10: +1,500 items (items 3001-4500): regional staples, loose produce / grains / dals / spices, regional sweets and namkeen, supermart ranges, personal / home / baby / pet / pooja / stationery / OTC, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v11: +500 items (items 4501-5000): supermart / pharmacy-lite / personal care / home / baby / pet ranges and regional staples, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v12: +500 items (items 5001-5500): regional foods by state, loose spices / rice / millets / dals by variety, hardware / electrical-lite, kitchenware, school and office stationery, toys-lite, festival items (diya, rangoli, rakhi, toran), medical OTC, fresh dairy / paneer / curd types, bakery, juices / water brands and ice-cream brands, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v13: +250 items (items 5501-5750): Indore / Gujarat / Maharashtra / Rajasthan regional snacks and mixes, spices and loose masalas, dry fruits and seeds, packaged dairy and drinks, ready-to-eat, atta / rice / dal varieties, ghee and oils, spreads and sauces, pickles, OTC health, baby, pet, pooja / festival, stationery, cleaning, household and personal care, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v14: audited (near-duplicate spellings merged into one item with the old id kept as a variant legacy id, chatter / one-letter-style and shared aliases removed, sabun / soap and tel / oil / doodh / chini / aata spoken forms added) and +1,040 items (items 5711-6750): packaged dairy and drinks by brand, tea / coffee / health drinks, masala and spice ranges, oils, loose staples and dals, dry fruits, regional snacks and sweets (Indore / MP, Gujarat, Maharashtra, Rajasthan, South, East), biscuits, bakery and baking, frozen, sauces and pasta, ready-to-eat, pickles, chocolates, personal care, OTC health, cleaning, household / hardware-lite, stationery, pooja / festival, baby and pet, each with 2-4 spoken / mis-heard spellings and one default variant. v15: +~1,000 items (items 6751+): regional snacks, bakery, noodles, spices, masalas, pickles, dry fruit, personal care, health, baby, pet, cleaning, pooja, drinks, tea-coffee, dairy, frozen, veg, fruit, stationery, hardware-lite and supermart ranges, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v16: +3584 items after the first 7,871 (regional brands, hardware, kitchenware, cosmetics, ayurvedic OTC, packaged foods, stationery, sweets, pooja, pet, baby), each checked against every existing name, alias and sound-alike; total 11,455. v17: +215 items after the first 11,455 (regional brands, hardware, kitchenware, cosmetics, ayurvedic OTC, packaged foods, stationery, sweets, pooja, pet, baby), each checked against every existing name, alias and sound-alike; total 11,670. v18: +99 items after the first 11,670 (regional brands, hardware, kitchenware, cosmetics, ayurvedic OTC, packaged foods, stationery, sweets, pooja, pet, baby), each checked against every existing name, alias and sound-alike; total 11,769.",
- "version": 18,
+ "about": "OmniOS Universe v14: 6,750 items genuinely sold in Indian kirana / supermarts / regional markets / pharmacy-lite / stationery / hardware-lite / pooja / baby / pet. Pack sizes and flavours are variants (one default per item = the most common Indian size + flavour); no flavour is ever dropped (v7 restored every v5 flavour removed in v6). Used by voice + receipt matching. Old pack-size items merged into variants keep their ids as variant `legacy`. Merges with catalog.json. v8: +1,000 items, spoken / mis-heard spellings (aliases) for every item. v9: +500 items (items 2501-3000), each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v10: +1,500 items (items 3001-4500): regional staples, loose produce / grains / dals / spices, regional sweets and namkeen, supermart ranges, personal / home / baby / pet / pooja / stationery / OTC, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v11: +500 items (items 4501-5000): supermart / pharmacy-lite / personal care / home / baby / pet ranges and regional staples, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v12: +500 items (items 5001-5500): regional foods by state, loose spices / rice / millets / dals by variety, hardware / electrical-lite, kitchenware, school and office stationery, toys-lite, festival items (diya, rangoli, rakhi, toran), medical OTC, fresh dairy / paneer / curd types, bakery, juices / water brands and ice-cream brands, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v13: +250 items (items 5501-5750): Indore / Gujarat / Maharashtra / Rajasthan regional snacks and mixes, spices and loose masalas, dry fruits and seeds, packaged dairy and drinks, ready-to-eat, atta / rice / dal varieties, ghee and oils, spreads and sauces, pickles, OTC health, baby, pet, pooja / festival, stationery, cleaning, household and personal care, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v14: audited (near-duplicate spellings merged into one item with the old id kept as a variant legacy id, chatter / one-letter-style and shared aliases removed, sabun / soap and tel / oil / doodh / chini / aata spoken forms added) and +1,040 items (items 5711-6750): packaged dairy and drinks by brand, tea / coffee / health drinks, masala and spice ranges, oils, loose staples and dals, dry fruits, regional snacks and sweets (Indore / MP, Gujarat, Maharashtra, Rajasthan, South, East), biscuits, bakery and baking, frozen, sauces and pasta, ready-to-eat, pickles, chocolates, personal care, OTC health, cleaning, household / hardware-lite, stationery, pooja / festival, baby and pet, each with 2-4 spoken / mis-heard spellings and one default variant. v15: +~1,000 items (items 6751+): regional snacks, bakery, noodles, spices, masalas, pickles, dry fruit, personal care, health, baby, pet, cleaning, pooja, drinks, tea-coffee, dairy, frozen, veg, fruit, stationery, hardware-lite and supermart ranges, each with 2-4 spoken / mis-heard spellings and real flavour/size variants. v16: +3584 items after the first 7,871 (regional brands, hardware, kitchenware, cosmetics, ayurvedic OTC, packaged foods, stationery, sweets, pooja, pet, baby), each checked against every existing name, alias and sound-alike; total 11,455. v17: +215 items after the first 11,455 (regional brands, hardware, kitchenware, cosmetics, ayurvedic OTC, packaged foods, stationery, sweets, pooja, pet, baby), each checked against every existing name, alias and sound-alike; total 11,670. v18: +99 items after the first 11,670 (regional brands, hardware, kitchenware, cosmetics, ayurvedic OTC, packaged foods, stationery, sweets, pooja, pet, baby), each checked against every existing name, alias and sound-alike; total 11,769. v19: +66 items after the first 11,769 (regional brands, hardware, kitchenware, cosmetics, ayurvedic OTC, packaged foods, stationery, sweets, pooja, pet, baby), each checked against every existing name, alias and sound-alike; total 11,835.",
+ "version": 19,
  "items": [
   {
    "id": "sugar",
@@ -315160,6 +315160,2317 @@
      "hinglish": "500g",
      "hi": "500 ग्राम",
      "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "afghani-kishmish",
+   "hinglish": "Afghani kishmish",
+   "hi": "अफगानी किशमिश",
+   "en": "Afghani Kishmish (Afghan Raisins)",
+   "category": "dry-fruit",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "afghani kismis",
+    "afghani kishmis",
+    "afgani kishmish"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "chile-akhrot",
+   "hinglish": "Chile akhrot",
+   "hi": "चिली अखरोट",
+   "en": "Chile Walnut (Chilean Walnut Kernels)",
+   "category": "dry-fruit",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "chilli akhrot",
+    "chile walnut"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "wayanad-elaichi",
+   "hinglish": "Wayanad elaichi",
+   "hi": "वायनाड इलायची",
+   "en": "Wayanad Cardamom",
+   "category": "spices",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "wayanad ilaichi",
+    "wayanad elachi",
+    "waynad elaichi"
+   ],
+   "variants": [
+    {
+     "id": "50g",
+     "hinglish": "50g",
+     "hi": "50 ग्राम",
+     "en": "50g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "idukki-elaichi",
+   "hinglish": "Idukki elaichi",
+   "hi": "इडुक्की इलायची",
+   "en": "Idukki Cardamom",
+   "category": "spices",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "idukki ilaichi",
+    "idukki elachi"
+   ],
+   "variants": [
+    {
+     "id": "50g",
+     "hinglish": "50g",
+     "hi": "50 ग्राम",
+     "en": "50g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "malabar-kali-mirch",
+   "hinglish": "Malabar kali mirch",
+   "hi": "मलाबार काली मिर्च",
+   "en": "Malabar Black Pepper",
+   "category": "spices",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "malabar pepper",
+    "malabar mirch"
+   ],
+   "variants": [
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "tellicherry-kali-mirch",
+   "hinglish": "Tellicherry kali mirch",
+   "hi": "टेलीचेरी काली मिर्च",
+   "en": "Tellicherry Pepper (Garbled)",
+   "category": "spices",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "tellicherry pepper",
+    "tellicherry mirch"
+   ],
+   "variants": [
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "coorg-kali-mirch",
+   "hinglish": "Coorg kali mirch",
+   "hi": "कूर्ग काली मिर्च",
+   "en": "Coorg Black Pepper",
+   "category": "spices",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "coorg pepper",
+    "kurg kali mirch",
+    "coorg mirch"
+   ],
+   "variants": [
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "moong-ladoo",
+   "hinglish": "Moong ladoo",
+   "hi": "मूंग लड्डू",
+   "en": "Moong Ladoo",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "moong laddu",
+    "mung ladoo"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "nariyal-laddoo",
+   "hinglish": "Nariyal laddoo",
+   "hi": "नारियल लड्डू",
+   "en": "Coconut Laddoo (Nariyal Laddoo)",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "nariyal laddu",
+    "coconut laddoo"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "kesar-pista-roll",
+   "hinglish": "Kesar pista roll",
+   "hi": "केसर पिस्ता रोल",
+   "en": "Kesar Pista Roll",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "kesar pista rolls",
+    "kesar pista roll sweet"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "chakkuli",
+   "hinglish": "Chakkuli",
+   "hi": "चक्कुली",
+   "en": "Chakkuli Murukku",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [],
+   "variants": [
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "400g",
+     "hinglish": "400g",
+     "hi": "400 ग्राम",
+     "en": "400g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "nei-appam",
+   "hinglish": "Nei appam",
+   "hi": "नेय अप्पम",
+   "en": "Nei Appam (Ghee Appam)",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "nei appam sweet",
+    "ney appam",
+    "ghee appam"
+   ],
+   "variants": [
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "400g",
+     "hinglish": "400g",
+     "hi": "400 ग्राम",
+     "en": "400g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "arisi-murukku",
+   "hinglish": "Arisi murukku",
+   "hi": "अरिसी मुरुक्कु",
+   "en": "Arisi Murukku (Rice Murukku)",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "arisi murkku",
+    "rice murukku"
+   ],
+   "variants": [
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "400g",
+     "hinglish": "400g",
+     "hi": "400 ग्राम",
+     "en": "400g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "sitabhog",
+   "hinglish": "Sitabhog",
+   "hi": "सीताभोग",
+   "en": "Sitabhog",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "sitabhog sweet",
+    "sitabhog rasgulla"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "chhena-gaja",
+   "hinglish": "Chhena gaja",
+   "hi": "छेना गजा",
+   "en": "Chhena Gaja (Odisha Sweet)",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "chhena gaza"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "chandrapuli",
+   "hinglish": "Chandrapuli",
+   "hi": "चंद्रपुली",
+   "en": "Chandrapuli (Bengal Sweet)",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "chandrapuli sweet",
+    "chandrapooli"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "mihidana",
+   "hinglish": "Mihidana",
+   "hi": "मिहिदाना",
+   "en": "Mihidana (Bengal Sweet)",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "mihidana sweet",
+    "mihidana sweets"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "kacha-gola",
+   "hinglish": "Kacha gola",
+   "hi": "कच्चा गोला",
+   "en": "Kacha Gola (Bengal Sweet)",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "kacha gola sweet"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "pantua",
+   "hinglish": "Pantua",
+   "hi": "पांतुआ",
+   "en": "Pantua (Bengal Sweet)",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "pantua sweet",
+    "panthua"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "sakkarai-pongal-mix",
+   "hinglish": "Sakkarai pongal mix",
+   "hi": "सक्करई पोंगल मिक्स",
+   "en": "Sakkarai Pongal Mix",
+   "category": "ready-food",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "sakkarai pongal",
+    "sakkarai pongal powder",
+    "sweet pongal mix"
+   ],
+   "variants": [
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "dehradun-basmati-chawal",
+   "hinglish": "Dehradun basmati chawal",
+   "hi": "देहरादून बासमती चावल",
+   "en": "Dehradun Basmati Rice",
+   "category": "staples",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "dehradun basmati",
+    "dehradoon basmati"
+   ],
+   "variants": [
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "5kg",
+     "hinglish": "5kg",
+     "hi": "5 किलो",
+     "en": "5kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "pusa-basmati-chawal",
+   "hinglish": "Pusa basmati chawal",
+   "hi": "पूसा बासमती चावल",
+   "en": "Pusa Basmati Rice",
+   "category": "staples",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "pusa basmati"
+   ],
+   "variants": [
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "5kg",
+     "hinglish": "5kg",
+     "hi": "5 किलो",
+     "en": "5kg",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "10kg",
+     "hinglish": "10kg",
+     "hi": "10 किलो",
+     "en": "10kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "chilka-masoor-dal",
+   "hinglish": "Chilka masoor dal",
+   "hi": "छिलका मसूर दाल",
+   "en": "Chilka Masoor Dal (Split Red Lentils with Skin)",
+   "category": "dal",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "chilka masoor",
+    "chilka masur dal"
+   ],
+   "variants": [
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "peeli-moong-dal",
+   "hinglish": "Peeli moong dal",
+   "hi": "पीली मूंग दाल",
+   "en": "Peeli Moong Dal (Yellow Split Moong)",
+   "category": "dal",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "pili moong dal",
+    "peeli mung dal",
+    "yellow moong dal"
+   ],
+   "variants": [
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "bura-sugar",
+   "hinglish": "Bura sugar",
+   "hi": "बूरा चीनी",
+   "en": "Bura Sugar (Coarse Sugar)",
+   "category": "sugar-salt",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "boora sugar",
+    "bura cheeni",
+    "bura chini"
+   ],
+   "variants": [
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "kolhapuri-gul",
+   "hinglish": "Kolhapuri gul",
+   "hi": "कोल्हापुरी गूळ",
+   "en": "Kolhapuri Gul (Kolhapuri Jaggery)",
+   "category": "sugar-salt",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [],
+   "variants": [
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "kardi-tel",
+   "hinglish": "Kardi tel",
+   "hi": "करडी तेल",
+   "en": "Kardi Oil (Safflower Oil)",
+   "category": "oil-ghee",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "kardai tel",
+    "kardi oil",
+    "kardi tel kachi ghani"
+   ],
+   "variants": [
+    {
+     "id": "500ml",
+     "hinglish": "500ml",
+     "hi": "500 मिली",
+     "en": "500ml",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "1l",
+     "hinglish": "1l",
+     "hi": "1 लीटर",
+     "en": "1l",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "5l",
+     "hinglish": "5l",
+     "hi": "5 लीटर",
+     "en": "5l",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "nagpur-chivda",
+   "hinglish": "Nagpur chivda",
+   "hi": "नागपुर चिवड़ा",
+   "en": "Nagpur Chivda",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "nagpuri chivda",
+    "nagpur chiwda",
+    "nagpur chivda namkeen"
+   ],
+   "variants": [
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "400g",
+     "hinglish": "400g",
+     "hi": "400 ग्राम",
+     "en": "400g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "ghavne",
+   "hinglish": "Ghavne",
+   "hi": "घावणे",
+   "en": "Ghavne (Maharashtrian Sweet Mathri)",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "ghavan",
+    "ghavne sweet",
+    "ghavane"
+   ],
+   "variants": [
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "400g",
+     "hinglish": "400g",
+     "hi": "400 ग्राम",
+     "en": "400g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "chirote",
+   "hinglish": "Chirote",
+   "hi": "चिरोटे",
+   "en": "Chirote (Maharashtrian Sweet)",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "chirota",
+    "chirote sweet",
+    "chiroti"
+   ],
+   "variants": [
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "400g",
+     "hinglish": "400g",
+     "hi": "400 ग्राम",
+     "en": "400g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "bharwa-mirch-achar",
+   "hinglish": "Bharwa mirch achar",
+   "hi": "भरवां मिर्च अचार",
+   "en": "Bharwa Mirch Achar (Stuffed Chilli Pickle)",
+   "category": "pickles",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "bharwa mirch",
+    "bharwa mirchi achar",
+    "bharva mirch achar"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "methi-keri-achar",
+   "hinglish": "Methi keri achar",
+   "hi": "मेथी केरी अचार",
+   "en": "Methi Keri Achar (Gujarati Methi Mango Pickle)",
+   "category": "pickles",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "methi keri",
+    "methi keri pickle",
+    "methi kairi achar"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "imli-ka-achar",
+   "hinglish": "Imli ka achar",
+   "hi": "इमली का अचार",
+   "en": "Imli Achar (Tamarind Pickle)",
+   "category": "pickles",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "imli achar",
+    "imli pickle"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "kachri-achar",
+   "hinglish": "Kachri achar",
+   "hi": "कचरी अचार",
+   "en": "Kachri Achar (Kachri Pickle)",
+   "category": "pickles",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "kachri pickle",
+    "kachri ka achar",
+    "kachari achar"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "dahi-wali-mirch",
+   "hinglish": "Dahi wali mirch",
+   "hi": "दही वाली मिर्च",
+   "en": "Dahi Mirchi (Dahi Wali Mirch)",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "dahi mirchi",
+    "dahi wale mirch",
+    "dahi mirch namkeen"
+   ],
+   "variants": [
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "400g",
+     "hinglish": "400g",
+     "hi": "400 ग्राम",
+     "en": "400g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "sabudana-vada-mix",
+   "hinglish": "Sabudana vada mix",
+   "hi": "साबूदाना वड़ा मिक्स",
+   "en": "Sabudana Vada Mix",
+   "category": "ready-food",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "sabudana vada",
+    "sabudana vada powder",
+    "sabudana wada mix"
+   ],
+   "variants": [
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "400g",
+     "hinglish": "400g",
+     "hi": "400 ग्राम",
+     "en": "400g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "dal-dhokli-masala",
+   "hinglish": "Dal dhokli masala",
+   "hi": "दाल ढोकली मसाला",
+   "en": "Dal Dhokli Masala",
+   "category": "spices",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "dal dhokli masala powder",
+    "dal dhokli",
+    "dal dhokli masla"
+   ],
+   "variants": [
+    {
+     "id": "50g",
+     "hinglish": "50g",
+     "hi": "50 ग्राम",
+     "en": "50g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "kashmiri-lal-mirch-sabut",
+   "hinglish": "Kashmiri lal mirch sabut",
+   "hi": "कश्मीरी लाल मिर्च साबुत",
+   "en": "Kashmiri Lal Mirch (Whole Dried Chillies)",
+   "category": "spices",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "kashmiri sabut mirch",
+    "kashmiri sabut lal mirch",
+    "kashmiri mirch sabut"
+   ],
+   "variants": [
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "chatpata-namak",
+   "hinglish": "Chatpata namak",
+   "hi": "चटपटा नमक",
+   "en": "Chatpata Namak",
+   "category": "spices",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "chatpata namak powder",
+    "chatpata namak masala"
+   ],
+   "variants": [
+    {
+     "id": "50g",
+     "hinglish": "50g",
+     "hi": "50 ग्राम",
+     "en": "50g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "jeera-namak",
+   "hinglish": "Jeera namak",
+   "hi": "जीरा नमक",
+   "en": "Jeera Namak (Cumin Salt)",
+   "category": "spices",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "jeera namak powder",
+    "jira namak",
+    "zeera namak"
+   ],
+   "variants": [
+    {
+     "id": "50g",
+     "hinglish": "50g",
+     "hi": "50 ग्राम",
+     "en": "50g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "jal-jeera-mix",
+   "hinglish": "Jal jeera mix",
+   "hi": "जल जीरा मिक्स",
+   "en": "Jal Jeera Mix",
+   "category": "drinks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [],
+   "variants": [
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "gajar-murabba",
+   "hinglish": "Gajar murabba",
+   "hi": "गाजर मुरब्बा",
+   "en": "Gajar Murabba (Carrot Preserve)",
+   "category": "spreads",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "gajar murabbah",
+    "gajar murabba sweet"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "adrak-murabba",
+   "hinglish": "Adrak murabba",
+   "hi": "अदरक मुरब्बा",
+   "en": "Adrak Murabba (Ginger Preserve)",
+   "category": "spreads",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "adrak murabbah",
+    "adrak murabba sweet",
+    "adrak murrba"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "aam-panna-mix",
+   "hinglish": "Aam panna mix",
+   "hi": "आम पन्ना मिक्स",
+   "en": "Aam Panna Mix",
+   "category": "drinks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "kairi panna mix",
+    "aam panna powder"
+   ],
+   "variants": [
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "jamun-sharbat",
+   "hinglish": "Jamun sharbat",
+   "hi": "जामुन शरबत",
+   "en": "Jamun Sharbat",
+   "category": "drinks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "jamun sharbet",
+    "jamun syrup",
+    "jamun sherbat"
+   ],
+   "variants": [
+    {
+     "id": "750ml",
+     "hinglish": "750ml",
+     "hi": "750 मिली",
+     "en": "750ml",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "1l",
+     "hinglish": "1l",
+     "hi": "1 लीटर",
+     "en": "1l",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "1.8l",
+     "hinglish": "1.8l",
+     "hi": "1.8 लीटर",
+     "en": "1.8l",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "phalsa-sharbat",
+   "hinglish": "Phalsa sharbat",
+   "hi": "फालसा शरबत",
+   "en": "Phalsa Sharbat",
+   "category": "drinks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "phalsa sharbet",
+    "falsa sharbat",
+    "phalsa syrup"
+   ],
+   "variants": [
+    {
+     "id": "750ml",
+     "hinglish": "750ml",
+     "hi": "750 मिली",
+     "en": "750ml",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "1l",
+     "hinglish": "1l",
+     "hi": "1 लीटर",
+     "en": "1l",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "1.8l",
+     "hinglish": "1.8l",
+     "hi": "1.8 लीटर",
+     "en": "1.8l",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "khus-sharbat",
+   "hinglish": "Khus sharbat",
+   "hi": "खस शरबत",
+   "en": "Khus Sharbat",
+   "category": "drinks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "khus sharbet",
+    "khus syrup",
+    "khus sherbat"
+   ],
+   "variants": [
+    {
+     "id": "750ml",
+     "hinglish": "750ml",
+     "hi": "750 मिली",
+     "en": "750ml",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "1l",
+     "hinglish": "1l",
+     "hi": "1 लीटर",
+     "en": "1l",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "1.8l",
+     "hinglish": "1.8l",
+     "hi": "1.8 लीटर",
+     "en": "1.8l",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "moth-namkeen",
+   "hinglish": "Moth namkeen",
+   "hi": "मोठ नमकीन",
+   "en": "Moth Namkeen",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "moth namkin",
+    "moth namkeen packet",
+    "math namkeen"
+   ],
+   "variants": [
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "400g",
+     "hinglish": "400g",
+     "hi": "400 ग्राम",
+     "en": "400g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "chana-dal-namkeen",
+   "hinglish": "Chana dal namkeen",
+   "hi": "चना दाल नमकीन",
+   "en": "Chana Dal Namkeen",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "chana dal namkin"
+   ],
+   "variants": [
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "400g",
+     "hinglish": "400g",
+     "hi": "400 ग्राम",
+     "en": "400g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "bilimbi",
+   "hinglish": "Bilimbi",
+   "hi": "बिलिम्बी",
+   "en": "Bilimbi (Kamranga)",
+   "category": "fruit",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "kamranga",
+    "bilimbi fal"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "passion-fruit",
+   "hinglish": "Passion fruit",
+   "hi": "पैशन फ्रूट",
+   "en": "Passion Fruit",
+   "category": "fruit",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "passion phal",
+    "passion fruit fresh"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "imli-taza",
+   "hinglish": "Imli taza",
+   "hi": "इमली ताज़ा",
+   "en": "Imli Taza (Fresh Tamarind)",
+   "category": "veg",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "fresh imli",
+    "imli hari"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "1kg",
+     "hinglish": "1kg",
+     "hi": "1 किलो",
+     "en": "1kg",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "arugula",
+   "hinglish": "Arugula",
+   "hi": "अरुगुला",
+   "en": "Arugula (Rocket Leaves)",
+   "category": "veg",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "rocket leaves",
+    "arugula patta",
+    "arugula salad"
+   ],
+   "variants": [
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "parsley",
+   "hinglish": "Parsley",
+   "hi": "पार्सले",
+   "en": "Parsley (Fresh Herb)",
+   "category": "veg",
+   "unit": "kg",
+   "loose": true,
+   "brand": null,
+   "aliases": [
+    "parsley patta",
+    "parsley leaves",
+    "parsley herb"
+   ],
+   "variants": [
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": false
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "pakoda-mix",
+   "hinglish": "Pakoda mix",
+   "hi": "पकोड़ा मिक्स",
+   "en": "Pakoda Mix",
+   "category": "ready-food",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "pakora mix",
+    "pakoda powder",
+    "pakode mix"
+   ],
+   "variants": [
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "naan-mix",
+   "hinglish": "Naan mix",
+   "hi": "नान मिक्स",
+   "en": "Naan Mix",
+   "category": "ready-food",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "naan powder",
+    "naan mix packet"
+   ],
+   "variants": [
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "kaju-pista-roll",
+   "hinglish": "Kaju pista roll",
+   "hi": "काजू पिस्ता रोल",
+   "en": "Kaju Pista Roll",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "kaju pista rolls",
+    "kaju pista roll sweet"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "khichu",
+   "hinglish": "Khichu",
+   "hi": "खिचू",
+   "en": "Khichu (Gujarati Rice Flour Snack)",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "khichu namkeen",
+    "khichu snack",
+    "khichu gujarati"
+   ],
+   "variants": [
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "400g",
+     "hinglish": "400g",
+     "hi": "400 ग्राम",
+     "en": "400g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "boondi-namkeen",
+   "hinglish": "Boondi namkeen",
+   "hi": "बूंदी नमकीन",
+   "en": "Boondi Namkeen",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "boondi namkin",
+    "bundi namkeen",
+    "boondi namkeen packet"
+   ],
+   "variants": [
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "400g",
+     "hinglish": "400g",
+     "hi": "400 ग्राम",
+     "en": "400g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "kokum-amsul",
+   "hinglish": "Kokum amsul",
+   "hi": "कोकम आमसूल",
+   "en": "Kokum Amsul (Kokum Concentrate)",
+   "category": "pickles",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "kokam amsul",
+    "kokum amsool"
+   ],
+   "variants": [
+    {
+     "id": "250ml",
+     "hinglish": "250ml",
+     "hi": "250 मिली",
+     "en": "250ml",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500ml",
+     "hinglish": "500ml",
+     "hi": "500 मिली",
+     "en": "500ml",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "ragi-chakli",
+   "hinglish": "Ragi chakli",
+   "hi": "रागी चकली",
+   "en": "Ragi Chakli",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "ragi chakali",
+    "nachni chakli",
+    "ragi chakri"
+   ],
+   "variants": [
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "400g",
+     "hinglish": "400g",
+     "hi": "400 ग्राम",
+     "en": "400g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "rajgira-chikki",
+   "hinglish": "Rajgira chikki",
+   "hi": "राजगिरा चिक्की",
+   "en": "Rajgira Chikki",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "rajgeera chikki",
+    "rajgira chikki bar"
+   ],
+   "variants": [
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "rewari",
+   "hinglish": "Rewari",
+   "hi": "रेवड़ी",
+   "en": "Rewari (Sesame Jaggery Rewari)",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "rewadi"
+   ],
+   "variants": [
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "400g",
+     "hinglish": "400g",
+     "hi": "400 ग्राम",
+     "en": "400g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "til-ke-laddu",
+   "hinglish": "Til ke laddu",
+   "hi": "तिल के लड्डू",
+   "en": "Til Ke Laddu (Sesame Laddoo)",
+   "category": "snacks",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "til ke ladoo"
+   ],
+   "variants": [
+    {
+     "id": "250g",
+     "hinglish": "250g",
+     "hi": "250 ग्राम",
+     "en": "250g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "500g",
+     "hinglish": "500g",
+     "hi": "500 ग्राम",
+     "en": "500g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "kanda-lasan-masala",
+   "hinglish": "Kanda lasan masala",
+   "hi": "कांदा लसूण मसाला",
+   "en": "Kanda Lasan Masala",
+   "category": "spices",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "kanda lasan masala powder",
+    "kanda lehsun masala"
+   ],
+   "variants": [
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "200g",
+     "hinglish": "200g",
+     "hi": "200 ग्राम",
+     "en": "200g",
+     "aliases": [],
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "dal-fry-masala",
+   "hinglish": "Dal fry masala",
+   "hi": "दाल फ्राई मसाला",
+   "en": "Dal Fry Masala",
+   "category": "spices",
+   "unit": "pc",
+   "loose": false,
+   "brand": null,
+   "aliases": [
+    "dal fry masala powder",
+    "dal fry masla"
+   ],
+   "variants": [
+    {
+     "id": "50g",
+     "hinglish": "50g",
+     "hi": "50 ग्राम",
+     "en": "50g",
+     "aliases": [],
+     "default": true
+    },
+    {
+     "id": "100g",
+     "hinglish": "100g",
+     "hi": "100 ग्राम",
+     "en": "100g",
      "aliases": [],
      "default": false
     }
