@@ -26,7 +26,7 @@ export function PeriodBar({ value, onChange }: { value: Period; onChange: (p: Pe
   const { lang } = useT()
   const L = (hi: string, hl: string, en: string) => (lang === 'hi' ? hi : lang === 'en' ? en : hl)
   const [open, setOpen] = useState(value.key === 'custom')
-  const chips: [PeriodKey, string][] = [['today', L('आज', 'Aaj', 'Today')], ['yday', L('कल', 'Kal', 'Yesterday')], ['week', L('7 दिन', '7 din', '7 days')], ['month', L('30 दिन', '30 din', '30 days')], ['all', L('पूरा', 'Pura', 'All time')], ['custom', L('तारीख़ चुनें', 'Date chuno', 'Pick dates')]]
+  const chips: [PeriodKey, string][] = [['today', L('आज', 'Aaj', 'Today')], ['yday', L('कल', 'Kal', 'Yesterday')], ['week', L('7 दिन', '7 din', '7 days')], ['month', L('30 दिन', '30 din', '30 days')], ['all', L('पूरा', 'Pura', 'All time')], ['custom', L('तारीख़ चुनें', 'Date chunein', 'Pick dates')]]
   const today = back(0)
   return (
     <div style={{ marginBottom: 12 }}>

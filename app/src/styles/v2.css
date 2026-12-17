@@ -1023,3 +1023,29 @@ button.vrow:active{background:var(--press)}
 .pl-sup{flex-wrap:wrap}
 .pl-sup .btn.s{width:100%!important;flex-basis:100%;margin-bottom:4px}
 .adm .ad-soon{margin-left:auto;font:600 12px/16px var(--font);font-style:normal;color:var(--ink3);border:1px solid var(--line);border-radius:8px;padding:1px 6px}
+
+/* ---- UI audit, 17 Dec 2026 -------------------------------------------------------------
+   1. The title bar and each list's search/filter stay on screen while the list scrolls
+      (before: on Maal, Udhaar and Orders the search scrolled away with the items).
+   2. A hairline appears under the stuck part only once the page has scrolled (html[data-scrolled], set in main.tsx).
+   3. Segmented "Mahina / Saal" toggle never showed which was picked (now aria-pressed, like every other toggle).
+   4. On/off rows look like real switches. 5. Out-of-stock reads "Khatam", not "0 pkt". */
+.screen.v2>.vtop{position:sticky;top:0;z-index:20;background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax -1px)}
+.vstick{position:sticky;top:64px;z-index:19;background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax -1px);padding-top:4px;margin-bottom:4px}
+.vstick>:last-child{margin-bottom:12px}
+html[data-scrolled] .screen.v2>.vtop:not(:has(~ .vstick)),html[data-scrolled] .vstick{box-shadow:0 0 0 100vmax var(--bg),0 1px 0 100vmax var(--line)}
+html[data-scrolled] .screen.v2>.vtop:not(:has(~ .vstick)){clip-path:inset(0 -100vmax -1px)}
+.od-sum{position:static}
+.od-card.b-new{box-shadow:inset 0 0 0 1.5px var(--line2)}
+.pl-sw{display:inline-flex;align-items:center;gap:8px;min-width:0;padding:0;background:none;color:var(--ink2)}
+.pl-sw::before{content:"";order:2;width:52px;height:32px;border-radius:16px;background:var(--line2);box-shadow:inset 0 0 0 1.5px var(--line2);flex:none;transition:background .15s}
+.pl-sw::after{content:"";position:absolute;right:calc(16px + 52px - 30px);width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:right .15s}
+.pl-sw.on{background:none;color:var(--ink)}
+.pl-sw.on::before{background:var(--ok);box-shadow:none}
+.pl-sw.on::after{right:18px}
+.vrow .a .vchip.out{font:700 18px/24px var(--font);padding:4px 12px;background:var(--s2);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line2)}
+@media (prefers-reduced-motion:reduce){.pl-sw::before,.pl-sw::after{transition:none}}
+/* 6. Action bars above the tab bar sat behind the raised mic (it rises ~28px above the 72px bar): lift them clear. */
+.vfoot.pl-foot{bottom:calc(100px + var(--safe-b))}
+.pl-pad{padding-bottom:calc(100px + 150px + var(--safe-b))}
+.od-foot{bottom:calc(100px + var(--safe-b))}

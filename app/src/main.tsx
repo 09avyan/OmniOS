@@ -15,6 +15,13 @@ import { startQueueSync } from './lib/offlineQueue'
 
 applyTheme()
 startQueueSync()
+// A hairline under the sticky title/search shows only once the page has scrolled (CSS: html[data-scrolled]).
+{
+  let on = false
+  const mark = () => { const s = window.scrollY > 4; if (s !== on) { on = s; document.documentElement.toggleAttribute('data-scrolled', s) } }
+  window.addEventListener('scroll', mark, { passive: true })
+  window.addEventListener('popstate', () => requestAnimationFrame(mark))
+}
 // Service worker only where it is safe: old iPhones (iOS < 16, e.g. the 6s) get none, and any worker they already have is removed.
 const iosOld = (() => { const m = /iP(?:hone|od|ad).*? OS (\d+)_/.exec(navigator.userAgent); return !!m && +m[1] < 16 })()
 if ('serviceWorker' in navigator) {

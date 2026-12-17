@@ -160,7 +160,7 @@ export function Poochho() {
       <TopBar title={t('poochho')} back="/" />
       <form onSubmit={(e) => { e.preventDefault(); ask(text); setText('') }}>
         <div className="pl-ask">
-          <input aria-label={t('poochho')} value={text} onChange={(e) => setText(e.target.value)} placeholder={L('यहाँ लिखें…', 'Yahan likho…', 'Type here…')} />
+          <input aria-label={t('poochho')} value={text} onChange={(e) => setText(e.target.value)} placeholder={L('यहाँ लिखें…', 'Yahan likhein…', 'Type here…')} />
           <Tap type="submit" className="pl-send" aria-label="Send"><Icon name="send" size={22} /></Tap>
         </div>
       </form>

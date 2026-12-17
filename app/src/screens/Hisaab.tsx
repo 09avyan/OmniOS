@@ -291,7 +291,7 @@ export function Galla() {
         </div>
       )}
       <div style={{ marginTop: 16 }} />
-      <HomeBtn className="primary" />
+      <HomeBtn />
       <NumberSheet open={pad} title={t('gallaAsk')} initial={said} decimals={false} zero onClose={() => setPad(false)} onDone={(n) => { setSaid(Math.round(n)); setPad(false); log(Math.round(n), 'type') }} />
     </main>
   )

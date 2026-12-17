@@ -128,12 +128,12 @@ export function Orders() {
   return (
     <main className="screen v2 has-bar">
       <TopBar back="/" title={t('rowOrders')} right={<Tap className="ib b" aria-label={t('myStore')} onClick={() => navigate('/dukaan')}><Icon name="store" size={24} /></Tap>} />
-      <div className="od-tabs" role="group">
+      <div className="vstick"><div className="od-tabs" role="group">
         {(['new', 'active', 'done'] as const).map((k) => <button key={k} aria-pressed={tab === k && !showReq} onClick={() => { setTab(k); setShowReq(false) }}>
           <b>{orders ? count(k) : '–'}</b><span>{t(k === 'new' ? 'ordNew' : k === 'active' ? 'ordActive' : 'ordDone')}</span></button>)}
       </div>
       {!showReq && <label className="od-find"><Icon name="search" size={22} /><input type="search" inputMode="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('odFind')} aria-label={t('odFind')} />
-        {q && <Tap className="od-clr" aria-label={t('back')} onClick={() => setQ('')}><Icon name="x" size={22} /></Tap>}</label>}
+        {q && <Tap className="od-clr" aria-label={t('back')} onClick={() => setQ('')}><Icon name="x" size={22} /></Tap>}</label>}</div>
       {byItem.length > 0 && <Tap className="od-req" aria-pressed={showReq} onClick={() => setShowReq(!showReq)}><Icon name="truck" size={22} />{t('odReqBtn')} · {byItem.length}</Tap>}
       {showReq ? <div className="vstack">{byItem.map((g) => (
         <div key={g.item_id} className="vc vblock">

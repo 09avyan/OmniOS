@@ -51,14 +51,16 @@ export function Maal() {
             <div className="vlab">{items.length} {t('itemsWord')}</div>
             <div className="pl-n">{lowCount > 0 ? <><span className="ud">{lowCount}</span> {t('lowStock')}</> : t('plAllGood')}</div>
           </div>
-          <label className="pl-search"><Icon name="search" size={22} /><input placeholder={t('searchItem')} value={q} onChange={(e) => setQ(e.target.value)} /></label>
-          <div className="vseg vseg3" role="group">
-            {([['all', t('plAll')], ['low', t('plLow')], ['out', t('plOut')]] as const).map(([k, l]) => <button key={k} aria-pressed={flt === k} onClick={() => setFlt(k)}>{l}</button>)}
+          <div className="vstick">
+            <label className="pl-search"><Icon name="search" size={22} /><input type="search" enterKeyHint="search" placeholder={t('searchItem')} aria-label={t('searchItem')} value={q} onChange={(e) => setQ(e.target.value)} />{q && <Tap className="od-clr" aria-label={t('back')} onClick={() => setQ('')}><Icon name="x" size={22} /></Tap>}</label>
+            <div className="vseg vseg3" role="group">
+              {([['all', t('plAll')], ['low', t('plLow')], ['out', t('plOut')]] as const).map(([k, l]) => <button key={k} aria-pressed={flt === k} onClick={() => setFlt(k)}>{l}</button>)}
+            </div>
           </div>
           {shown.length === 0 ? <div className="vempty" style={{ paddingTop: 24 }}><h2>{t('noMatch')}</h2></div> : <div className="vc">{shown.map((i) => (
             <Tap key={i.id} className="vrow" onClick={() => setOpen(i)}>
               <span className="t"><b>{nameOf(i)}</b><span>{price(i) != null ? `₹${Math.round(price(i)!)}${units[i.unit] ? '/' + units[i.unit] : ''}` : t('noPrice')}</span></span>
-              <span className={`a ${low(i) ? 'ud' : ''}`}>{i.stock_known ? `${fmt(Math.max(0, i.stock))} ${units[i.unit]}` : '—'}</span>
+              <span className={`a ${low(i) ? 'ud' : ''}`}>{!i.stock_known ? '—' : i.stock <= 0 ? <span className="vchip out">{t('plOut')}</span> : `${fmt(i.stock)} ${units[i.unit]}`}</span>
             </Tap>))}</div>}
           <div className="pl-ways">
             <Tap className="btn vo" onClick={() => navigate('/bolo?stock=1')}><Icon name="mic" size={26} />{t('stockByVoice')}</Tap>

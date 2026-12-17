@@ -30,6 +30,8 @@ export function Bags() {
   }
   useEffect(load, [])
   const when = (iso: string) => new Date(iso).toLocaleDateString(lang === 'en' ? 'en-IN' : 'hi-IN', { day: 'numeric', month: 'short' })
+  /** the size is often already in the name ("Paper bag M"): then it is not added again */
+  const hasWord = (name: string, w: string) => name.toLowerCase().split(/[\s,·]+/).includes(w.toLowerCase())
   const nm = (p: { name: string; name_hi?: string | null }) => plain(lang === 'hi' ? p.name_hi || p.name : p.name)
   const total = (prods ?? []).reduce((s, p) => s + (qty[p.id] ?? 0) * p.price, 0)
   const step = (id: string, d: number) => { setPlaced(false); setQty((q) => ({ ...q, [id]: Math.max(0, Math.min(99, (q[id] ?? 0) + d)) })) }
@@ -54,7 +56,7 @@ export function Bags() {
         <p className="vlab" style={{ margin: '0 4px 12px' }}>{t('bagsBrand')}</p>
         {!prods ? <RowSk /> : <div className="vc">{prods.map((p) => (
           <div key={p.id} className="vpick">
-            <span className="n">{nm(p)}{p.size ? ` · ${p.size}` : ''}</span>
+            <span className="n">{nm(p)}{p.size && !hasWord(nm(p), p.size) ? ` · ${p.size}` : ''}</span>
             <span className="vchip">{p.pack_qty} {t('bagsWord')}</span>
             <span className="p"><b className="vfig" style={{ color: 'var(--ink)' }}>{rupees(p.price)}</b> {t('bagsPer')}</span>
             <div className="vqty" style={{ gridColumn: '1/-1', justifySelf: 'start' }}>

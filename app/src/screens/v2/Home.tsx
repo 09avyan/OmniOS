@@ -158,8 +158,8 @@ export function HomeV2() {
           <div className="nh-note" role="status">
             <Icon name="cloudOff" size={26} />
             <span>
-              {!online && L('Net nahi hai. Bill phir bhi banenge, net aate hi jud jayenge.', 'नेट नहीं है। बिल फिर भी बनेंगे, नेट आते ही जुड़ जाएँगे।', 'No internet. Bills still save and sync when it is back.')}
-              {queued > 0 && <b>{' '}{L(`${queued} bill judna baaki.`, `${queued} बिल जुड़ने बाकी।`, `${queued} ${queued === 1 ? 'bill' : 'bills'} waiting to sync.`)}</b>}
+              {!online && L('Net nahi hai. Bill phir bhi banenge, net aate hi jud jayenge.', 'नेट नहीं है। बिल फिर भी बनेंगे, नेट आते ही जुड़ जाएँगे।', 'No internet. Bills still save and sync when it is back.')}
+              {queued > 0 && <b>{' '}{L(`${queued} bill judna baaki.`, `${queued} बिल जुड़ने बाकी।`, `${queued} ${queued === 1 ? 'bill' : 'bills'} waiting to sync.`)}</b>}
             </span>
           </div>
         )}
@@ -167,7 +167,7 @@ export function HomeV2() {
         {newOrders > 0 && (
           <Tap className="nh-orders" onClick={() => navigate('/orders')}>
             <i className="nh-tile or"><Icon name="bag" size={26} /></i>
-            <span className="nh-t"><b>{L(newOrders === 1 ? `1 naya online order` : `${newOrders} naye online order`, newOrders === 1 ? '1 नया ऑनलाइन ऑर्डर' : `${newOrders} नए ऑनलाइन ऑर्डर`, `${newOrders} new online ${newOrders === 1 ? 'order' : 'orders'}`)}</b><span>{L('Dekho aur pack karo', 'देखो और पैक करो', 'Open and pack')}</span></span>
+            <span className="nh-t"><b>{L(newOrders === 1 ? `1 naya online order` : `${newOrders} naye online order`, newOrders === 1 ? '1 नया ऑनलाइन ऑर्डर' : `${newOrders} नए ऑनलाइन ऑर्डर`, `${newOrders} new online ${newOrders === 1 ? 'order' : 'orders'}`)}</b><span>{L('Dekhein aur pack karein', 'देखें और पैक करें', 'Open and pack')}</span></span>
             <Icon name="chev" size={24} />
           </Tap>
         )}
@@ -190,7 +190,7 @@ function Today({ L, lang, sum, yday, series, now, onRetry }: { L: Say; lang: Lan
   if (sum === null) return (
     <div className="nh-fail">
       <span>{L('Aaj ka hisaab nahi khula.', 'आज का हिसाब नहीं खुला।', "Today's numbers did not load.")}</span>
-      <Tap className="nh-retry" onClick={onRetry}><Icon name="undo" size={22} />{L('Phir se kholo', 'फिर से खोलो', 'Try again')}</Tap>
+      <Tap className="nh-retry" onClick={onRetry}><Icon name="undo" size={22} />{L('Phir se kholein', 'फिर से खोलें', 'Try again')}</Tap>
     </div>
   )
   if (!sum) return <div className="nh-today" aria-busy="true"><i className="nh-sk g" style={{ width: 150, height: 24 }} /><i className="nh-sk g" style={{ width: 210, height: 56, marginTop: 10 }} /><i className="nh-sk g" style={{ height: 78, marginTop: 18 }} /></div>
@@ -230,7 +230,7 @@ function Week({ L, lang, series, now, todaySales }: { L: Say; lang: Lang; series
     </Tap>
   )
   return (
-    <Tap className="nh-week" onClick={() => navigate('/hisaab')} aria-label={L('Pichhle 7 din ki bikri. Poora hisaab kholo', 'पिछले 7 दिन की बिक्री। पूरा हिसाब खोलो', 'Sales for the last 7 days. Open full hisaab')}>
+    <Tap className="nh-week" onClick={() => navigate('/hisaab')} aria-label={L('Pichhle 7 din ki bikri. Poora hisaab kholein', 'पिछले 7 दिन की बिक्री। पूरा हिसाब खोलें', 'Sales for the last 7 days. Open full hisaab')}>
       <span className="nh-week-head">
         <b>{L('Pichhle 7 din', 'पिछले 7 दिन', 'Last 7 days')}</b>
         <span>{rupees(w.total)}</span>
@@ -255,12 +255,12 @@ function Week({ L, lang, series, now, todaySales }: { L: Say; lang: Lang; series
 
 function Actions({ L }: { L: Say }) {
   const a: [string, string, string, boolean?][] = [
-    ['/bolo', 'mic', L('Bill banao', 'बिल बनाओ', 'Make a bill'), true],
+    ['/bolo', 'mic', L('Bill banayein', 'बिल बनाएँ', 'Make a bill'), true],
     ['/bolo?stock=1', 'truck', L('Maal aaya', 'माल आया', 'Stock came in')],
     ['/receipt', 'camera', L('Parchi ki photo', 'पर्ची की फ़ोटो', 'Photo of a parchi')],
     ['/wapas', 'undo', L('Saaman wapas', 'सामान वापस', 'Item returned')],
-    ['/galla', 'cash', L('Galla gino', 'गल्ला गिनो', 'Count the galla')],
-    ['/poochho', 'search', L('Kuch poochho', 'कुछ पूछो', 'Ask a question')],
+    ['/galla', 'cash', L('Galla ginein', 'गल्ला गिनें', 'Count the galla')],
+    ['/poochho', 'search', L('Kuch poochhein', 'कुछ पूछें', 'Ask a question')],
   ]
   return (
     <section className="nh-card" aria-labelledby="nh-do">
@@ -287,7 +287,7 @@ function CardHead({ icon, tone, title, right, id }: { icon: string; tone: string
 const Sk = ({ n = 3 }: { n?: number }) => <div aria-busy="true">{Array.from({ length: n }, (_, i) => <i key={i} className="nh-sk" style={{ height: 56, marginTop: 12 }} />)}</div>
 
 function Fail({ L }: { L: Say }) {
-  return <p className="nh-calm">{L('Yeh hissa nahi khula. Net dekh kar Home dobara kholo.', 'यह हिस्सा नहीं खुला। नेट देखकर होम दोबारा खोलो।', 'This part did not load. Check the internet and open Home again.')}</p>
+  return <p className="nh-calm">{L('Yeh hissa nahi khula. Net dekh kar Home dobara kholein.', 'यह हिस्सा नहीं खुला। नेट देखकर होम दोबारा खोलें।', 'This part did not load. Check the internet and open Home again.')}</p>
 }
 
 function Udhaar({ L, brief, owing, givenToday, collectedToday, waMsg }: { L: Say; brief: Slot<Brief>; owing: Slot<number>; givenToday: number; collectedToday: number; waMsg: string }) {
@@ -312,7 +312,7 @@ function Udhaar({ L, brief, owing, givenToday, collectedToday, waMsg }: { L: Say
                   : L(' baaki', ' बाकी', ' due')}</span>
               </span>
             </Tap>
-            <a className="nh-wa tap" href={waLink(d, waMsg)} target="_blank" rel="noreferrer"><Icon name="wa" size={22} />{L('Yaad dilao', 'याद दिलाओ', 'Remind')}</a>
+            <a className="nh-wa tap" href={waLink(d, waMsg)} target="_blank" rel="noreferrer"><Icon name="wa" size={22} />{L('Yaad dilayein', 'याद दिलाएँ', 'Remind')}</a>
           </div>
         ))}
         {list.length === 0 && <p className="nh-calm">{L('Abhi kisi se paisa lena baaki nahi.', 'अभी किसी से पैसा लेना बाकी नहीं।', 'Nobody owes you right now.')}</p>}
@@ -350,7 +350,7 @@ function Maal({ L, lang, low, brief, sups }: { L: Say; lang: Lang; low: Slot<Low
             <i className={'nh-tile sm ' + (check.length ? 'ml' : 'gr')}><Icon name="tick" size={22} /></i>
             <span className="nh-t">
               {check.length
-                ? <><b>{L(`Aaj ke ${check.length} saaman gino`, `आज के ${check.length} सामान गिनो`, `Count today's ${check.length} ${check.length === 1 ? 'item' : 'items'}`)}</b><span className="nh-clamp">{check.map((c) => (lang === 'hi' && c.name_hi) || c.name).join(', ')}</span></>
+                ? <><b>{L(`Aaj ke ${check.length} saaman ginein`, `आज के ${check.length} सामान गिनें`, `Count today's ${check.length} ${check.length === 1 ? 'item' : 'items'}`)}</b><span className="nh-clamp">{check.map((c) => (lang === 'hi' && c.name_hi) || c.name).join(', ')}</span></>
                 : <><b>{L('Aaj ki ginti ho gayi', 'आज की गिनती हो गई', "Today's count is done")}</b><span>{L('Kal naye saaman milenge', 'कल नए सामान मिलेंगे', 'New items tomorrow')}</span></>}
             </span>
             <Icon name="chev" size={22} />
@@ -365,7 +365,7 @@ function Maal({ L, lang, low, brief, sups }: { L: Say; lang: Lang; low: Slot<Low
         )}
         {low && low.length === 0 && !check.length && supDue === 0 && <p className="nh-calm">{L('Sab maal theek hai.', 'सब माल ठीक है।', 'All stock looks fine.')}</p>}
       </>}
-      <Tap className="nh-more" onClick={() => navigate('/maal')}>{L('Saara maal dekho', 'सारा माल देखो', 'See all stock')}<Icon name="chev" size={22} /></Tap>
+      <Tap className="nh-more" onClick={() => navigate('/maal')}>{L('Saara maal dekhein', 'सारा माल देखें', 'See all stock')}<Icon name="chev" size={22} /></Tap>
     </section>
   )
 }
@@ -377,7 +377,7 @@ function Bills({ L, t, rows, count }: { L: Say; t: T; rows: Slot<Row[]>; count: 
       <CardHead id="nh-bills" icon="bill" tone="gr" title={L('Aaj ke bill', 'आज के बिल', "Today's bills")}
         right={count != null ? <span className="nh-total">{num(count)}</span> : undefined} />
       {rows === undefined ? <Sk /> : rows === null ? <Fail L={L} />
-        : rows.length === 0 ? <p className="nh-calm">{L('Aaj abhi koi bill nahi bana. Neeche Bolo dabao aur saaman bolo.', 'आज अभी कोई बिल नहीं बना। नीचे बोलो दबाओ और सामान बोलो।', 'No bills yet today. Press Speak below and say the items.')}</p>
+        : rows.length === 0 ? <p className="nh-calm">{L('Aaj abhi koi bill nahi bana. Neeche Bolo dabayein aur saaman bolein.', 'आज अभी कोई बिल नहीं बना। नीचे बोलो दबाएँ और सामान बोलें।', 'No bills yet today. Press Speak below and say the items.')}</p>
         : rows.map((b) => {
           const names = b.bill_lines.map((l) => l.name)
           const items = names.slice(0, 2).join(', ') + (names.length > 2 ? L(` +${names.length - 2} aur`, ` +${names.length - 2} और`, ` +${names.length - 2} more`) : '')
@@ -400,7 +400,7 @@ function More({ L, t }: { L: Say; t: T }) {
     ['/dukaan', 'store', t('myStore')],
     ['/suppliers', 'truck', L('Supplier', 'सप्लायर', 'Suppliers')],
     ['/receipts', 'receipt', t('rowReceipts')],
-    ['/bags', 'cart', L('Thaile mangao', 'थैले मंगाओ', 'Order bags')],
+    ['/bags', 'cart', L('Thaile mangayein', 'थैले मँगाएँ', 'Order bags')],
     ['/plans', 'doc', L('Plan', 'प्लान', 'Plans')],
     ['/settings', 'gear', t('settings')],
   ]

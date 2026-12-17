@@ -13,7 +13,8 @@ import { Icon } from '../components/Icon'
 type Cust = { id: string; name: string; tag: string | null; phone: string | null; share_token: string; balance: number; last_at: string | null }
 type Entry = { id: number; amount: number; kind: string; created_at: string; bill_id: string | null }
 const ago = (s: string | null) => s ? new Date(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : ''
-const initials = (n: string) => n.trim().slice(0, 2).toUpperCase()
+/** one letter, like the order cards ("Pandey ji" and "Pappu" both used to read "PA") */
+const initials = (n: string) => (Array.from(n.trim())[0] ?? '•').toUpperCase()
 const RowSk = () => <div className="vc">{[0, 1, 2, 3].map((k) => <div key={k} className="vrow"><i className="vsk" style={{ width: 44, height: 44, borderRadius: 22 }} /><span className="t"><i className="vsk" style={{ width: 140, height: 20 }} /><i className="vsk" style={{ width: 90, height: 18, marginTop: 6 }} /></span><i className="vsk" style={{ width: 56, height: 20 }} /></div>)}</div>
 
 // Udhaar tab: who owes how much, biggest first.
@@ -39,7 +40,7 @@ export function UdhaarList() {
           <div className="vlab">{t('udhaarOut')}{list ? ` · ${owing.length} ${t('peopleOwe')}` : ''}</div>
           {list ? <div className="vbig ud">{rupees(total)}</div> : <i className="vsk" style={{ height: 48, width: 200, marginTop: 8 }} />}
         </div>
-        <label className="pl-search"><Icon name="search" size={22} /><input placeholder={t('searchName')} value={q} onChange={(e) => setQ(e.target.value)} /></label>
+        <div className="vstick"><label className="pl-search"><Icon name="search" size={22} /><input type="search" enterKeyHint="search" placeholder={t('searchName')} aria-label={t('searchName')} value={q} onChange={(e) => setQ(e.target.value)} />{q && <Tap className="od-clr" aria-label={t('back')} onClick={() => setQ('')}><Icon name="x" size={22} /></Tap>}</label></div>
         {!list ? <RowSk />
           : shown.length === 0 ? <div className="vempty"><h2>{q ? t('noMatch') : t('noUdhaar')}</h2>{!q && <Tap className="btn outline pl-one" onClick={() => setAdding(true)}><Icon name="plus" size={22} />{t('addPerson')}</Tap>}</div>
           : <div className="vc">{shown.map((c) => (

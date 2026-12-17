@@ -85,7 +85,7 @@ export function Bills() {
                   </Tap>)
               })}
             </div>
-            {more && <Tap className="btn outline" style={{ marginTop: 12 }} disabled={loadingMore} onClick={showMore}>{loadingMore ? '…' : lang === 'en' ? 'Show more' : lang === 'hi' ? 'और दिखाओ' : 'Aur dikhao'}</Tap>}
+            {more && <Tap className="btn outline" style={{ marginTop: 12 }} disabled={loadingMore} onClick={showMore}>{loadingMore ? '…' : lang === 'en' ? 'Show more' : lang === 'hi' ? 'और दिखाएँ' : 'Aur dikhayein'}</Tap>}
           </>
         )}
     </main>

@@ -49,8 +49,8 @@ export function Plans() {
         <p style={{ color: 'var(--ink2)', marginTop: 4 }}>{L('Phir 1 saal tak aadha daam.', 'फिर 1 साल तक आधा दाम।', 'Then half price for a year.')}</p>
       </div>
       <div className="vseg vseg3" style={{ gridTemplateColumns: '1fr 1fr' }}>
-        <Tap className={'vseg-b' + (!yearly ? ' on' : '')} onClick={() => setYearly(false)}>{L('Mahina', 'महीना', 'Monthly')}</Tap>
-        <Tap className={'vseg-b' + (yearly ? ' on' : '')} onClick={() => setYearly(true)}>{L('Saal (25% kam)', 'साल (25% कम)', 'Yearly (25% off)')}</Tap>
+        <Tap aria-pressed={!yearly} onClick={() => setYearly(false)}>{L('Mahina', 'महीना', 'Monthly')}</Tap>
+        <Tap aria-pressed={yearly} onClick={() => setYearly(true)}>{L('Saal (25% kam)', 'साल (25% कम)', 'Yearly (25% off)')}</Tap>
       </div>
       <div className="vstack">
         {PLANS.map((p) => (

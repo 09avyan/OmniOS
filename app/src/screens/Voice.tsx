@@ -750,7 +750,7 @@ function SavedView({ saved, onUndo }: { saved: Saved; onUndo: () => void }) {
         <div className="fl-r fl-r2">
           <HomeBtn className="primary" />
           {/* the second button depends on what was just saved (a new bill is one tap away on the Bolo bar anyway) */}
-          {saved.kind === 'bill' ? <Tap className="btn outline" onClick={() => navigate(saved.billId ? '/bill/' + saved.billId : '/bill', true)}><Icon name="receipt" size={22} />{lang === 'en' ? 'See bill' : lang === 'hi' ? 'बिल देखें' : 'Bill dekho'}</Tap>
+          {saved.kind === 'bill' ? <Tap className="btn outline" onClick={() => navigate(saved.billId ? '/bill/' + saved.billId : '/bill', true)}><Icon name="receipt" size={22} />{lang === 'en' ? 'See bill' : lang === 'hi' ? 'बिल देखें' : 'Bill dekhein'}</Tap>
             : saved.kind === 'stock' ? <Tap className="btn outline" onClick={() => navigate('/maal', true)}><Icon name="box" size={22} />{t('tabMaal')}</Tap>
             : <Tap className="btn outline" onClick={() => navigate('/udhaar', true)}><Icon name="book" size={22} />{t('tabUdhaar')}</Tap>}
         </div>
