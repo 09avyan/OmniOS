@@ -1,7 +1,7 @@
 // Speed + offline shell. Hashed files (/assets, /universe/u.<hash>.json) never change, so they are cache-first.
 // Pages and the tiny universe pointer are network-first (always fresh when online, last copy when offline).
 // Supabase and other sites are never touched.
-const V = 'omni-v1'
+const V = 'omni-v2'
 self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.add('/index.html')).catch(() => {}).then(() => self.skipWaiting())))
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())))
 const immutable = (p) => p.startsWith('/assets/') || /^\/universe\/u\.[0-9a-f]+\.json$/.test(p)

@@ -53,9 +53,7 @@ export function Icon({ name, size = 24, stroke = 1.8, color }: { name: keyof typ
   )
 }
 
-/** Logo A: ink tile, white ring, teal wave bars (design/v2/logo). Tile follows the theme (--logo-tile). */
+/** The DigiDukaan mark (shop awning + D). Same picture as the favicon. */
 export function Logo({ size = 36 }: { size?: number }) {
-  return size <= 24
-    ? <svg width={size} height={size} viewBox="0 0 96 96" style={{ flex: 'none' }} aria-hidden="true"><rect width="96" height="96" rx="22" fill="var(--logo-tile,#141517)" /><circle cx="48" cy="48" r="25" fill="none" stroke="#fff" strokeWidth="11" /><rect x="42" y="35" width="12" height="26" rx="6" fill="#5FC3B6" /></svg>
-    : <svg width={size} height={size} viewBox="0 0 96 96" style={{ flex: 'none' }} aria-hidden="true"><rect x=".5" y=".5" width="95" height="95" rx="23.5" fill="var(--logo-tile,#141517)" stroke="var(--logo-rim,transparent)" /><circle cx="48" cy="48" r="24" fill="none" stroke="#fff" strokeWidth="7" /><g fill="#5FC3B6"><rect x="38" y="40" width="5" height="16" rx="2.5" /><rect x="46" y="34" width="5" height="28" rx="2.5" /><rect x="54" y="42" width="5" height="12" rx="2.5" /></g></svg>
+  return <img src="/icon-192.png" width={size} height={size} alt="" aria-hidden="true" style={{ flex: 'none', borderRadius: size * 0.22, display: 'block' }} />
 }
