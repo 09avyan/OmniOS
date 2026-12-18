@@ -15,11 +15,21 @@ export function writeCache(key: string, v: unknown) {
   mem.set(scope + ':' + key, v)
   try { const s = JSON.stringify(v); if (s.length < 400_000) localStorage.setItem(k(key), s) } catch { /* storage full or blocked */ }
 }
-export function clearCache() { mem.clear(); try { for (const key of Object.keys(localStorage)) if (key.startsWith('omni-c:')) localStorage.removeItem(key) } catch { /* ignore */ } }
+export function clearCache() { mem.clear(); fetchedAt.clear(); try { for (const key of Object.keys(localStorage)) if (key.startsWith('omni-c:')) localStorage.removeItem(key) } catch { /* ignore */ } }
 /** Paint the cached copy now (if any), then run `fetcher`; the result is cached and handed to `set`. Rejects only if the fetch fails. */
 export async function swr<T>(key: string, fetcher: () => Promise<T>, set: (v: T) => void): Promise<void> {
   const old = readCache<T>(key)
   if (old !== undefined) set(old)
+  // Fetched in this session less than MAX_AGE ago and nothing was saved since: the copy on screen is current, skip the server.
+  const at = fetchedAt.get(scope + ':' + key)
+  if (old !== undefined && at !== undefined && at > dirtyAt && Date.now() - at < MAX_AGE) return
   const fresh = await fetcher()
+  fetchedAt.set(scope + ':' + key, Date.now())
   writeCache(key, fresh); set(fresh)
 }
+
+const MAX_AGE = 60_000
+const fetchedAt = new Map<string, number>()
+let dirtyAt = 0
+/** Something was saved (bill, payment, stock…): the next screen open fetches fresh data. */
+export function markDirty() { dirtyAt = Date.now() }

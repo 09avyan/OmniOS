@@ -17,6 +17,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false)
   const [storeMissing, setMissing] = useState(false)
   const [tick, setTick] = useState(0)
+  // a token refresh gives a new session object every hour: only a different user means reload the shop
+  const userId = session?.user.id
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); if (!data.session) setReady(true) })
@@ -27,6 +29,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!session) return
     let live = true
+    // Just logged in: the login server already sent this shop's row, so paint Home now and skip asking again.
+    let fresh: Store | null = null
+    try { if (Date.now() - Number(sessionStorage.getItem('omni-store-at') ?? 0) < 60_000) fresh = JSON.parse(localStorage.getItem('omni-store') ?? 'null') } catch { /* ignore */ }
+    try { sessionStorage.removeItem('omni-store-at') } catch { /* ignore */ }
+    if (fresh && tick === 0) {
+      setCacheScope(fresh.id); setStore(fresh); setMissing(false); setReady(true)
+      setTimeout(() => logUsage(fresh!.id, 'open'), 3000)
+      return () => { live = false }
+    }
     if (store) setReady(true); else setReady(false)
     supabase.from('stores').select('id,code,name,owner_name,language,status,upi_id').maybeSingle().then(({ data }) => {
       if (!live) return
@@ -42,7 +53,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       })
     }, 2000)
     return () => { live = false; clearTimeout(ping) }
-  }, [session, tick])
+  }, [userId, tick])
 
   return <Ctx.Provider value={{ session, store, ready, storeMissing, reload: () => setTick((n) => n + 1) }}>{children}</Ctx.Provider>
 }

@@ -1,3 +1,4 @@
+// Server functions run next to the database (Singapore): about 5x faster than letting them run near the caller.
 import { supabase } from './supabase'
 
 // Login goes through the server "login" function: it checks the PIN, locks the shop code
@@ -23,9 +24,11 @@ export function deviceLabel() {
 
 export async function storeLogin(code: string, pin: string): Promise<LoginResult> {
   if (!navigator.onLine) return { kind: 'offline' }
-  const { data, error } = await supabase.functions.invoke('login', { body: { code: code.trim().toUpperCase(), pin, label: deviceLabel() } })
+  const { data, error } = await supabase.functions.invoke('login?forceFunctionRegion=ap-southeast-1', { body: { code: code.trim().toUpperCase(), pin, label: deviceLabel() } })
   if (error || !data) return { kind: 'offline' }
   if (data.result === 'ok') {
+    // the server sends the shop row with the tokens, so Home paints without another round trip
+    if (data.store) try { localStorage.setItem('omni-store', JSON.stringify(data.store)); sessionStorage.setItem('omni-store-at', String(Date.now())) } catch { /* ignore */ }
     const { error: e } = await supabase.auth.setSession({ access_token: data.access_token, refresh_token: data.refresh_token })
     return e ? { kind: 'offline' } : { kind: 'ok' }
   }

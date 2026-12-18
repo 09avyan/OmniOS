@@ -1,4 +1,5 @@
 import { itemName } from '../components/BillCard'
+import { visibleInterval } from '../lib/poll'
 import { CxBrand, CxError, CxLangs, CxSkeleton, Letterhead, readLang, saveLang } from '../components/Cx'
 import { Icon } from '../components/Icon'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -160,7 +161,7 @@ export function OrderPage({ token }: { token: string }) {
   const [lang, setLang] = useState<Lang>(readLang())
   const L = S[lang] ?? S.hi
   const load = useCallback(() => pub.rpc('order_status', { p_token: token }).then(({ data, error }) => { if (error) { setO((p) => { if (p === undefined) setFailed(true); return p }); return }; setFailed(false); setO((data as OS) ?? null) }, () => setO((p) => { if (p === undefined) setFailed(true); return p })), [token])
-  useEffect(() => { load(); const t = setInterval(load, 15000); return () => clearInterval(t) }, [load])
+  useEffect(() => visibleInterval(load, 15000), [load])
   const langs = <CxLangs lang={lang} onPick={(l) => { setLang(l); saveLang(l) }} />
   if (failed && o === undefined) return <main className="cx-page">{langs}<CxError lang={lang} onRetry={() => { setFailed(false); load() }} /></main>
   if (o === undefined) return <main className="cx-page">{langs}<CxSkeleton /></main>

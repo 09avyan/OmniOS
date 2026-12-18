@@ -108,34 +108,22 @@ export function HomeV2() {
 
   const load = useCallback(() => {
     const today = new Date(), day = istDay(today)
-    const start = new Date(day + 'T00:00:00+05:30').toISOString()
     // Each part loads on its own. A failed refresh keeps the copy already on screen (offline);
     // only a part with nothing to show says it did not load. Day-scoped parts are cached per IST day,
     // so yesterday's numbers never show as today's.
-    const keep = <V,>(set: Dispatch<SetStateAction<Slot<V>>>) => () => set((v) => v ?? null)
-    swr(`v2:sum:${day}`, async () => {
-      const d = await rpc<Record<string, number>>('today_summary')
-      return { sales: +d.sales, bills: +d.bills, cash: +(d.cash ?? 0), upi: +(d.upi ?? 0), udhaar_given: +(d.udhaar_given ?? 0), udhaar_collected: +(d.udhaar_collected ?? 0) }
-    }, setSum).catch(keep(setSum))
-    swr(`v2:brief:${day}`, () => rpc<Brief>('briefing'), setBrief).catch(keep(setBrief))
-    swr(`v2:week:${day}`, async () => ((await rpc<DayPt[]>('day_series', { p_from: istDay(today, -6), p_to: istDay(today) })) ?? []).map((p) => ({ day: p.day, sales: +p.sales, bills: +p.bills })), setSeries).catch(keep(setSeries))
-    swr('v2:owing', async () => {
-      const { count, error } = await supabase.from('customer_balances').select('id', { count: 'exact', head: true }).gt('balance', 0)
-      if (error || count == null) throw error ?? new Error('no count')
-      return count
-    }, setOwing).catch(keep(setOwing))
-    swr('v2:low', async () => ((await rpc<Low[]>('ask_low_stock', { p_limit: 3 })) ?? []).map((x) => ({ ...x, stock: +x.stock })), setLow).catch(keep(setLow))
-    swr('v2:sups', async () => {
-      const { data, error } = await supabase.from('supplier_balances').select('id,name,due').gt('due', 0).order('due', { ascending: false }).limit(3)
-      if (error) throw error
-      return ((data ?? []) as Sup[]).map((s) => ({ ...s, due: +s.due }))
-    }, setSups).catch(keep(setSups))
-    swr(`v2:rows:${day}`, async () => {
-      const { data, error } = await supabase.from('bills').select('id,total,pay,created_at,customers(name),bill_lines(name)')
-        .eq('status', 'saved').gte('created_at', start).order('created_at', { ascending: false }).limit(5)
-      if (error) throw error
-      return (data ?? []) as unknown as Row[]
-    }, setRows).catch(keep(setRows))
+    const keep = <V,>(set: Dispatch<SetStateAction<Slot<V>>>) => set((v) => v ?? null)
+    type HD = { sum: Record<string, number>; brief: Brief; week: DayPt[] | null; low: Low[] | null; owing: number; sups: Sup[]; rows: Row[] }
+    // one request for the whole screen (database function home_data, migration 0026)
+    swr(`v2:home:${day}`, () => rpc<HD>('home_data', { p_from: istDay(today, -6), p_to: istDay(today) }), (h) => {
+      const d = h.sum
+      setSum({ sales: +d.sales, bills: +d.bills, cash: +(d.cash ?? 0), upi: +(d.upi ?? 0), udhaar_given: +(d.udhaar_given ?? 0), udhaar_collected: +(d.udhaar_collected ?? 0) })
+      setBrief(h.brief)
+      setSeries((h.week ?? []).map((p) => ({ day: p.day, sales: +p.sales, bills: +p.bills })))
+      setOwing(+h.owing)
+      setLow((h.low ?? []).map((x) => ({ ...x, stock: +x.stock })))
+      setSups((h.sups ?? []).map((x) => ({ ...x, due: +x.due })))
+      setRows(h.rows ?? [])
+    }).catch(() => { keep(setSum); keep(setBrief); keep(setSeries); keep(setOwing); keep(setLow); keep(setSups); keep(setRows) })
   }, [])
   useEffect(() => { load() }, [load])
   // warm the voice flow after first paint, like the live Home

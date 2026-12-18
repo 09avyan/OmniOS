@@ -51,11 +51,14 @@ Deno.serve(async (req) => {
   const since = new Date(now - LOCK_MIN * 60_000).toISOString();
   const ip = (req.headers.get("x-forwarded-for") ?? req.headers.get("cf-connecting-ip") ?? "").split(",")[0].trim();
   const device = await deviceHash(`${ip}|${label}`);
-  const { data: att } = await db.from("login_attempts").select("*").eq("code", code).maybeSingle();
+  // both lock checks in one round trip
+  const [{ data: att }, { data: devFails }] = await Promise.all([
+    db.from("login_attempts").select("locked_until").eq("code", code).maybeSingle(),
+    db.from("login_fails").select("at").eq("code", code).eq("device", device).gt("at", since).order("at", { ascending: false }),
+  ]);
   if (att?.locked_until && new Date(att.locked_until).getTime() > now) {
     return json({ result: "locked", until: att.locked_until, scope: "shop" });
   }
-  const { data: devFails } = await db.from("login_fails").select("at").eq("code", code).eq("device", device).gt("at", since).order("at", { ascending: false });
   if ((devFails?.length ?? 0) >= MAX_FAILS) {
     return json({ result: "locked", until: new Date(new Date(devFails![0].at).getTime() + LOCK_MIN * 60_000).toISOString(), scope: "device" });
   }
@@ -95,11 +98,20 @@ Deno.serve(async (req) => {
     return json({ result: "wrong", left: MAX_FAILS - n });
   }
 
-  await db.from("login_fails").delete().eq("code", code).eq("device", device);
-  await db.from("login_attempts").delete().eq("code", code);
-  if (Math.random() < 0.02) await db.from("login_fails").delete().lt("at", new Date(now - 86_400_000).toISOString());
+  // after a right PIN: clear fail rows, find the shop and register this phone, all at once
   const sid = sessionIdOf(data.session.access_token);
-  const { data: su } = await db.from("store_users").select("store_id").eq("user_id", data.user!.id).maybeSingle();
-  if (sid && su) await db.from("store_devices").upsert({ store_id: su.store_id, session_id: sid, label }, { onConflict: "session_id" });
-  return json({ result: "ok", access_token: data.session.access_token, refresh_token: data.session.refresh_token });
+  const cleanup = Promise.all([
+    (devFails?.length ? db.from("login_fails").delete().eq("code", code).eq("device", device) : Promise.resolve()),
+    (att ? db.from("login_attempts").delete().eq("code", code) : Promise.resolve()),
+    (Math.random() < 0.02 ? db.from("login_fails").delete().lt("at", new Date(now - 86_400_000).toISOString()) : Promise.resolve()),
+  ]);
+  const { data: su } = await db.from("store_users").select("store_id, stores(id,code,name,owner_name,language,status,upi_id)").eq("user_id", data.user!.id).maybeSingle();
+  await Promise.all([
+    cleanup,
+    sid && su ? db.from("store_devices").upsert({ store_id: su.store_id, session_id: sid, label }, { onConflict: "session_id" }) : Promise.resolve(),
+  ]);
+  // only an active shop is sent; a paused one goes through the app's normal check (which shows "shop paused")
+  const row = (su as { stores?: { status?: string } } | null)?.stores ?? null;
+  const store = row?.status === "active" ? row : null;
+  return json({ result: "ok", access_token: data.session.access_token, refresh_token: data.session.refresh_token, store });
 });

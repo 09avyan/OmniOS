@@ -66,7 +66,7 @@ export function Receipt() {
   async function read(data: string) {
     if (!shop) return
     setPhase('reading'); setAiFailed(false); setPhoto(data)
-    const { data: out, error } = await supabase.functions.invoke('understand', { body: { image: data.split(',')[1], mime: 'image/jpeg' } })
+    const { data: out, error } = await supabase.functions.invoke('understand?forceFunctionRegion=ap-southeast-1', { body: { image: data.split(',')[1], mime: 'image/jpeg' } })
     const r = out as AiReceipt & { error?: string }
     if (error || !r || r.error || !Array.isArray(r.lines)) { setAiFailed(true); setLines([]); setPhase('review'); errorFx(); return }
     setLines(r.lines.map((l) => toLine(l.name, l.qty, l.unit, l.rate ?? (l.amount && l.qty ? l.amount / l.qty : null), l.unclear, shop)))

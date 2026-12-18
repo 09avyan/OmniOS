@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useT } from '../lib/i18n'
 import { storeLogin } from '../lib/auth'
 import { errorFx, successFx } from '../lib/feedback'
@@ -15,6 +15,9 @@ export function Login() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState(() => { try { if (sessionStorage.getItem('omni-removed')) { sessionStorage.removeItem('omni-removed'); return 'removed' } } catch { /* ignore */ } return '' })
   const [shake, setShake] = useState(false)
+
+  // load Home's code while the owner types the PIN, so it opens the moment the PIN is right
+  useEffect(() => { const id = setTimeout(() => { void import('./v2/Home') }, 300); return () => clearTimeout(id) }, [])
 
   const codeOk = /^[A-Za-z0-9]{4,8}$/.test(code.trim())
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 import { useT, rupees } from '../lib/i18n'
+import { visibleInterval } from '../lib/poll'
 import { supabase } from '../lib/supabase'
 import { useStore } from '../lib/store'
 import { navigate } from '../lib/router'
@@ -18,16 +19,23 @@ const wa = (phone: string, msg: string) => `https://wa.me/${phone.length === 10 
 // New-order chime (no audio file needed). Played by useNewOrders when the count of new orders grows.
 const chime = notifyFx
 let lastNew = -1
-/** Count of new orders, polled every 20 s while the app is open; plays a chime when it goes up. */
+// One shared poller for every screen that shows the badge (not one per screen), paused while the app is hidden.
+const subs = new Set<(n: number) => void>()
+let stopPoll: (() => void) | undefined
+let lastCheck = 0
+const checkNew = () => { if (Date.now() - lastCheck < 25000) return; lastCheck = Date.now(); void supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'new').then(({ count, error }) => {
+  if (error) return
+  const c = count ?? 0
+  if (lastNew >= 0 && c > lastNew) chime()
+  lastNew = c; subs.forEach((f) => f(c))
+}) }
+/** Count of new orders, polled every 30 s while the app is open and visible; plays a chime when it goes up. */
 export function useNewOrders() {
-  const [n, setN] = useState(0)
+  const [n, setN] = useState(Math.max(0, lastNew))
   useEffect(() => {
-    const check = () => supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'new').then(({ count }) => {
-      const c = count ?? 0
-      if (lastNew >= 0 && c > lastNew) chime()
-      lastNew = c; setN(c)
-    })
-    check(); const t = setInterval(check, 20000); return () => clearInterval(t)
+    subs.add(setN)
+    if (!stopPoll) stopPoll = visibleInterval(checkNew, 30000)
+    return () => { subs.delete(setN); if (!subs.size && stopPoll) { stopPoll(); stopPoll = undefined } }
   }, [])
   return n
 }
@@ -98,7 +106,7 @@ export function Orders() {
     supabase.from('item_requests').select('id,item_id,name,customer_name,phone,status,created_at').in('status', ['open', 'ordered']).order('created_at', { ascending: false })
       .then(({ data }) => setReqs((data ?? []) as Req[]))
   }
-  useEffect(() => { load(); const i = setInterval(load, 20000); return () => clearInterval(i) }, [])
+  useEffect(() => visibleInterval(load, 20000), [])
   const groups = { new: ['new'], active: ['accepted', 'packing', 'ready', 'billing'], done: ['done', 'cancelled', 'rejected'] }
   const qq = q.trim().toLowerCase()
   const inTab = (o: Order) => groups[tab].includes(o.status)

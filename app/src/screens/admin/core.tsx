@@ -6,7 +6,7 @@ import { SUPABASE_KEY, SUPABASE_URL } from '../../lib/config'
 export const adb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, storageKey: 'omni-admin' } })
 
 export async function call(action: string, body: object = {}) {
-  const { data, error } = await adb.functions.invoke('admin', { body: { action, ...body } })
+  const { data, error } = await adb.functions.invoke('admin?forceFunctionRegion=ap-southeast-1', { body: { action, ...body } })
   if (error) {
     let msg = error.message
     try { msg = (await (error as { context?: Response }).context?.json())?.error ?? msg } catch { /* keep msg */ }
