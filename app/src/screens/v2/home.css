@@ -128,7 +128,7 @@
 @keyframes nh-pulse{to{opacity:.55}}
 
 /* ---------- dock: 4 tabs + mic ---------- */
-.nh-dock{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;
+.nh-dock{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:480px;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;
   min-height:var(--dock);padding:0 4px env(safe-area-inset-bottom,0px);background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 18px -12px rgba(42,29,23,.3)}
 .nh-tab,.nh-mic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:72px;font-weight:600;color:var(--mute);text-align:center;white-space:nowrap}
 .nh-tab.on{color:var(--gr-d);font-weight:800}
