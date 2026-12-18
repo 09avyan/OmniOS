@@ -622,6 +622,7 @@ const S = {
   plOut: { hinglish: 'Khatam', hi: 'खत्म', en: 'Out' },
   plAllGood: { hinglish: 'Sab theek hai', hi: 'सब ठीक है', en: 'All stocked' },
   plSecShop: { hinglish: 'Dukaan', hi: 'दुकान', en: 'Shop' },
+  testSound: { hinglish: 'Naye order ki awaaz sunein', hi: 'नए ऑर्डर की आवाज़ सुनें', en: 'Hear the new-order sound' },
   plSecVoice: { hinglish: 'Awaaz', hi: 'आवाज़', en: 'Sound' },
   plSecPhones: { hinglish: 'Phones', hi: 'फ़ोन', en: 'Phones' },
   plSecOrders: { hinglish: 'Orders aur thaile', hi: 'ऑर्डर और थैले', en: 'Orders and bags' },

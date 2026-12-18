@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { LANGS, useT } from '../lib/i18n'
 import { useStore } from '../lib/store'
 import { supabase } from '../lib/supabase'
-import { setSound, soundEnabled } from '../lib/feedback'
+import { notifyFx, setSound, soundEnabled } from '../lib/feedback'
 import { askText, Sheet, Tap, toast, TopBar } from '../components/ui'
 import { Icon, Logo } from '../components/Icon'
 import { navigate } from '../lib/router'
@@ -55,6 +55,7 @@ export function Settings() {
         <div className="vc">
           <Tap className="vrow" role="switch" aria-checked={spk} onClick={() => { setSpeakOn(!spk); setSpk(!spk) }}><Icon name="vol" size={24} /><span className="t"><b>{t('speakAns')}</b></span><span className={`pl-sw ${spk ? 'on' : ''}`}>{spk ? t('on') : t('off')}</span></Tap>
           <Tap className="vrow" role="switch" aria-checked={snd} onClick={() => { setSound(!snd); setSnd(!snd) }}><Icon name="sound" size={24} /><span className="t"><b>{t('sound')}</b></span><span className={`pl-sw ${snd ? 'on' : ''}`}>{snd ? t('on') : t('off')}</span></Tap>
+          <R icon="sound" label={t('testSound')} onClick={notifyFx} />
         </div>
 
         <h2 className="pl-sec">{t('plSecPhones')}</h2>
