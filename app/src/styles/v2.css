@@ -1049,3 +1049,6 @@ html[data-scrolled] .screen.v2>.vtop:not(:has(~ .vstick)){clip-path:inset(0 -100
 .vfoot.pl-foot{bottom:calc(100px + var(--safe-b))}
 .pl-pad{padding-bottom:calc(100px + 150px + var(--safe-b))}
 .od-foot{bottom:calc(100px + var(--safe-b))}
+
+/* iPad and desktop: every phone screen stays one phone-width column, centred (Admin is separate) */
+.screen.v2,.nh{max-width:480px;margin-left:auto;margin-right:auto}

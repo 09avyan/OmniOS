@@ -24,7 +24,9 @@
 
 /* ---------- green header ---------- */
 .nh-head{background:var(--gr);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 16px}
-.nh-head>*,.nh-body{max-width:560px;margin-left:auto;margin-right:auto}
+.nh-head>*,.nh-body{max-width:480px;margin-left:auto;margin-right:auto}
+/* wide screens (iPad): one phone-width column like every other screen, not edge to edge */
+.nh-head{border-radius:0 0 22px 22px}
 .nh-top{display:flex;align-items:center;gap:8px}
 .nh-date{flex:1;min-width:0;font-weight:600;opacity:.92}
 .nh-hb{display:inline-flex;align-items:center;gap:6px;min-height:56px;padding:0 12px;border-radius:14px;background:rgba(255,255,255,.14);font-weight:700;white-space:nowrap}
