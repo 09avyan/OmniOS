@@ -151,3 +151,17 @@
   .nh-split b.long{font-size:20px}
   .nh-act{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}
 }
+
+/* ---------- onboarding (language + login) in the same theme as Home ---------- */
+.nh.ob{display:flex;flex-direction:column;--s:var(--card);--line2:var(--line);--ac:var(--gr);--acp:var(--gr-d);--on-ac:#fff}
+.ob-head{background:var(--gr);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 28px) 20px 28px;border-radius:0 0 22px 22px}
+.ob-head h1{font-size:30px;line-height:1.25;font-weight:800;margin-top:16px;color:#fff;font-family:inherit}
+.ob-head p{margin-top:6px;font-weight:600;opacity:.92;color:#fff}
+.ob-body{flex:1;display:flex;flex-direction:column;padding:20px 16px calc(24px + env(safe-area-inset-bottom,0px));max-width:480px;width:100%;margin:0 auto}
+.nh.ob .vc{background:var(--card);border-radius:18px;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.nh.ob .btn.primary{background:var(--gr);color:#fff;min-height:60px;border-radius:16px;font-weight:800}
+.nh.ob .btn.primary:disabled{background:#B9C4B3;color:#fff}
+.nh.ob .vpins span.cur{box-shadow:inset 0 0 0 2px var(--gr)}
+.nh.ob .vpins i{background:var(--gr)}
+.nh.ob .vk button{color:var(--ink)}
+.nh.ob .input{background:var(--card)}

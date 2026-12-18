@@ -1,3 +1,5 @@
+// Ask the browser not to clear saved sign-in (iPhone and iPad otherwise erase it after a week unused)
+try { void navigator.storage?.persist?.() } catch { /* ignore */ }
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource/hanken-grotesk/latin-500.css'

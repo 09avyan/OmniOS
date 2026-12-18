@@ -3,7 +3,8 @@ import { useT } from '../lib/i18n'
 import { storeLogin } from '../lib/auth'
 import { errorFx, successFx } from '../lib/feedback'
 import { Tap, toast } from '../components/ui'
-import { Icon, Logo } from '../components/Icon'
+import { Icon } from '../components/Icon'
+import { Onboard } from './Onboard'
 
 // Two calm steps: shop code, then a 6-digit PIN on a big keypad.
 export function Login() {
@@ -34,9 +35,7 @@ export function Login() {
   }
 
   if (step === 'code') return (
-    <main className="screen v2 vlogin">
-      <Logo size={56} />
-      <h1 className="vh1" style={{ margin: '24px 0 16px' }}>{t('loginTitle')}</h1>
+    <Onboard title={t('loginTitle')}>
       <div className="field">
         <label htmlFor="code" className="vlab">{t('codeLabel')}</label>
         <input id="code" className="input lg-code" value={code} autoCapitalize="characters" autoComplete="off" spellCheck={false}
@@ -46,13 +45,11 @@ export function Login() {
       <div className="grow" />
       <p className="vlab" style={{ marginBottom: 16 }}>{t('forgotCode')}</p>
       <Tap className="btn primary" disabled={!codeOk} onClick={() => { setStep('pin'); setPin(''); setErr('') }}>{codeOk ? t('next') : t('codeFirst')}{codeOk && <Icon name="chev" size={22} stroke={2.6} />}</Tap>
-    </main>
+    </Onboard>
   )
 
   return (
-    <main className="screen v2 vlogin">
-      <Logo size={56} />
-      <h1 className="vh1" style={{ margin: '24px 0 8px' }}>{t('pinPrompt')}</h1>
+    <Onboard title={t('pinPrompt')}>
       <p className="vlab">{t('shopCodeIs')} <b style={{ color: 'var(--ink)' }}>{code.toUpperCase()}</b> · <Tap className="ulink" style={{ font: 'inherit' }} onClick={() => { setStep('code'); setPin(''); setErr('') }}>{t('change')}</Tap></p>
       <div className={`vpins ${shake ? 'shake' : ''}`} aria-label={`${pin.length} of 6`}>{[0, 1, 2, 3, 4, 5].map((i) => <span key={i} className={i === pin.length ? 'cur' : ''}>{i < pin.length && <i />}</span>)}</div>
       <div style={{ minHeight: 72, marginTop: 16 }} role="alert">{err ? <div className="err">{err === 'removed' ? t('removedHere') : err}</div> : busy ? <p className="vlab">{t('loading')}</p> : null}</div>
@@ -63,6 +60,6 @@ export function Login() {
         <Tap onClick={() => press('0')}>0</Tap>
         <Tap className="q" aria-label="delete" onClick={() => setPin(pin.slice(0, -1))}><Icon name="bksp" size={26} /></Tap>
       </div>
-    </main>
+    </Onboard>
   )
 }
