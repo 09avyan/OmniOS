@@ -34,17 +34,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try { if (Date.now() - Number(sessionStorage.getItem('omni-store-at') ?? 0) < 60_000) fresh = JSON.parse(localStorage.getItem('omni-store') ?? 'null') } catch { /* ignore */ }
     try { sessionStorage.removeItem('omni-store-at') } catch { /* ignore */ }
     if (fresh && tick === 0) {
-      setCacheScope(fresh.id); setStore(fresh); setMissing(false); setReady(true)
-      setTimeout(() => logUsage(fresh!.id, 'open'), 3000)
+      setCacheScope(fresh.id); setStore(fresh); setMissing(false); setReady(true); due('store', 0)
+      setTimeout(() => { if (due('open', 30 * 60_000)) logUsage(fresh!.id, 'open') }, 3000)
       return () => { live = false }
     }
     if (store) setReady(true); else setReady(false)
-    supabase.from('stores').select('id,code,name,owner_name,language,status,upi_id').maybeSingle().then(({ data }) => {
+    // the shop row on this phone is recent: no need to ask again (a paused shop is still noticed within 10 minutes)
+    if (!store || tick > 0 || due('store', 10 * 60_000)) supabase.from('stores').select('id,code,name,owner_name,language,status,upi_id').maybeSingle().then(({ data }) => {
       if (!live) return
       setStore(data as Store | null); setMissing(!data); setReady(true)
       if (data) setCacheScope(data.id)
       try { if (data) localStorage.setItem('omni-store', JSON.stringify(data)); else localStorage.removeItem('omni-store') } catch { /* ignore */ }
-      if (data) setTimeout(() => logUsage(data.id, 'open'), 3000)   // bookkeeping waits: Home's own data goes first
+      if (data) setTimeout(() => { if (due('open', 30 * 60_000)) logUsage(data.id, 'open') }, 3000)   // bookkeeping waits: Home's own data goes first
     })
     // removed from "Phones logged in" (or PIN reset) → log this phone out
     const ping = setTimeout(() => {
@@ -58,6 +59,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={{ session, store, ready, storeMissing, reload: () => setTick((n) => n + 1) }}>{children}</Ctx.Provider>
 }
 export const useStore = () => useContext(Ctx)
+
+/** True at most once per `ms` per name on this phone (bookkeeping calls don't need to run on every open). */
+function due(name: string, ms: number) {
+  try { const k = 'omni-due:' + name, last = Number(localStorage.getItem(k) ?? 0); if (Date.now() - last < ms) return false; localStorage.setItem(k, String(Date.now())); return true } catch { return true }
+}
 
 // Count real usage for the admin dashboard; never blocks the owner.
 export function logUsage(storeId: string, kind: string, meta?: object) {
