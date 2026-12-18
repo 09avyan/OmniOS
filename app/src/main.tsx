@@ -1,4 +1,5 @@
 // Ask the browser not to clear saved sign-in (iPhone and iPad otherwise erase it after a week unused)
+if (location.pathname.startsWith('/admin')) document.documentElement.setAttribute('data-admin', '')
 try { void navigator.storage?.persist?.() } catch { /* ignore */ }
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

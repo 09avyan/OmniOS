@@ -1052,3 +1052,7 @@ html[data-scrolled] .screen.v2>.vtop:not(:has(~ .vstick)){clip-path:inset(0 -100
 
 /* iPad and desktop: every phone screen stays one phone-width column, centred (Admin is separate) */
 .screen.v2,.nh{max-width:480px;margin-left:auto;margin-right:auto}
+
+/* Phone-only: on iPad / laptop the app stays a phone-sized column (customer pages included). Admin is the founder's desktop tool. */
+html:not([data-admin]) #root{max-width:480px;margin:0 auto;position:relative;background:var(--bg);box-shadow:0 0 0 1px var(--line)}
+@media (min-width:600px){html:not([data-admin]) body{background:#D9D6CE}}
