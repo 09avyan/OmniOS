@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { call, adb, inr, inrShort, dt, ago, dd, useLoad, Load, type Act } from './core'
+import { call, adb, inr, inrShort, dt, ago, dd, num, useLoad, Load, type Act } from './core'
 
 export type Shop = { id: string; code: string; name: string; status: string; area: string | null; created_at: string; last_active: string | null; bills_30d: number; sales_30d: number; udhaar_outstanding: number; phones: number }
 
@@ -31,7 +31,7 @@ const DAY = 864e5
 const idle = (s: Shop) => s.status === 'active' && (!s.last_active || Date.now() - new Date(s.last_active).getTime() > 7 * DAY)
 const sum = (a: { sales: number; bills: number }[], k: 'sales' | 'bills') => a.reduce((t, x) => t + Number(x[k]), 0)
 function Delta({ now, before, what }: { now: number; before: number; what: string }) {
-  if (!before) return <em>{what}</em>
+  if (!before) return <em>{now ? 'up from 0' : 'same as'} {what.replace(/^vs /, '')}</em>
   const p = Math.round(((now - before) / before) * 100)
   return <em><i className={`ad-dl ${p >= 0 ? 'up' : 'dn'}`}>{p >= 0 ? '+' : ''}{p}%</i> {what}</em>
 }
@@ -68,9 +68,11 @@ export function Overview({ open, go, sh }: { open: (id: string) => void; go: (v:
 type Alert = { store_id: string; kind: string; device_label: string | null; fails: number | null; at: string }
 function Attention({ open, go, sh }: { open: (id: string) => void; go: (v: string) => void; sh: ShopsLoad }) {
   const bags = useLoad<{ bags: { open: number | string } }>(() => call('analytics2'))
+  const on = useLoad<{ stuck: number }>(() => call('online'))
   const al = useLoad<{ rows: Alert[] }>(() => call('browse', { table: 'login_alerts', page: 0, size: 50 }))
   return <section className="ad-card ad-flush"><h2 className="ad-pad">Needs attention</h2>
     <Load s={bags} rows={1}>{(d) => Number(d.bags?.open) > 0 ? <button className="ad-row" onClick={() => go('bags')}><span className="g">Open bag orders<small>Not delivered or cancelled yet</small></span><b className="n">{Number(d.bags.open)}</b></button> : <p className="ad-empty">No open bag orders.</p>}</Load>
+    <Load s={on} rows={1}>{(d) => num(d.stuck) > 0 ? <button className="ad-row" onClick={() => go('online')}><span className="g">Customer orders waiting<small>New for 30+ minutes, shop has not answered</small></span><b className="n">{num(d.stuck)}</b></button> : <p className="ad-empty">No customer orders waiting.</p>}</Load>
     <Load s={al} rows={1}>{(d) => {
       const recent = d.rows.filter((r) => Date.now() - new Date(r.at).getTime() < 7 * DAY), by = new Map<string, number>()
       recent.forEach((r) => by.set(r.store_id, (by.get(r.store_id) ?? 0) + 1))

@@ -149,6 +149,7 @@ Deno.serve(async (req) => {
       return r.error ? fail(r.error.message) : json({ rows: r.data, count: r.count, page, size });
     }
     case "bag_margin_report": return rpc("admin_bag_margin");
+    case "online": return rpc("admin_online"); // customer-side orders (migration 0031)
 
     // ---------- branded bags (migration 0014) ----------
     case "bag_products_list": {

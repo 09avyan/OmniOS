@@ -11,6 +11,7 @@ const Overview = lazy(() => import('./Parts').then((m) => ({ default: m.Overview
 const Shops = lazy(() => import('./Parts').then((m) => ({ default: m.Shops })))
 const Analytics = lazy(() => import('./Analytics').then((m) => ({ default: m.Analytics })))
 const Logs = lazy(() => import('./Logs').then((m) => ({ default: m.Logs })))
+const Online = lazy(() => import('./Online').then((m) => ({ default: m.Online })))
 const Data = lazy(() => import('./Data').then((m) => ({ default: m.Data })))
 const Bags = lazy(() => import('./More').then((m) => ({ default: m.Bags })))
 const Demand = lazy(() => import('./More').then((m) => ({ default: m.Demand })))
@@ -23,6 +24,7 @@ export const MODULES: Module[] = [
   // Business
   { id: 'overview', label: 'Overview', icon: 'chart', group: 'Business', phase: 1, render: (c) => <Overview key={c.rev} open={c.open} go={c.go} sh={c.sh} /> },
   { id: 'shops', label: 'Shops', icon: 'home', group: 'Business', phase: 1, render: (c) => <Shops open={c.open} q={c.q} setQ={c.setQ} create={() => c.go('create')} sh={c.sh} /> },
+  { id: 'online', label: 'Online orders', icon: 'globe', group: 'Business', phase: 1, render: (c) => <Online key={c.rev} open={c.open} /> },
   { id: 'demand', label: 'Demand', icon: 'cart', group: 'Business', phase: 1, render: (c) => <Demand key={c.rev} act={c.act} /> },
   { id: 'bags', label: 'Bags', icon: 'bag', group: 'Business', phase: 1, render: (c) => <Bags key={c.rev} act={c.act} /> },
   // Insights

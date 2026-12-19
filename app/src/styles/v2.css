@@ -1101,3 +1101,21 @@ html:not([data-admin]) #root{max-width:480px;margin:0 auto;position:relative;bac
 .vlogo-img img{width:100%;height:100%;object-fit:contain}
 .vlogo .t{display:flex;flex-direction:column;min-width:0}.vlogo .t small{color:var(--ink2);font-size:17px}
 .vlogo-acts{grid-column:1/-1;display:flex;gap:10px}.vlogo-acts .btn{flex:1}
+
+/* ---- Admin: Online orders module + layout fixes ---- */
+.adm .ad-side{overflow-y:auto;overscroll-behavior:contain}
+.adm .ad-kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.adm .ad-two.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.adm .ad-kpi b small{font-size:18px;font-weight:700;color:var(--ink3)}
+.adm .ad-mix{display:flex;gap:2px;height:16px;border-radius:3px;overflow:hidden}.adm .ad-mix u{display:block;flex-basis:0;min-width:4px}
+.adm .ad-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:0}
+.adm .ad-mix .m-new,.adm .ad-dot.m-new{background:var(--ud)}
+.adm .m-accepted,.adm .m-packing,.adm .m-billing{background:var(--ink2)}
+.adm .m-ready{background:var(--ink)}.adm .m-done{background:var(--ok)}
+.adm .m-rejected,.adm .m-cancelled{background:var(--line2)}
+.adm .ad-os{color:var(--ink3);font-weight:600;white-space:nowrap}.adm .ad-os.open{color:var(--ink)}
+@media (max-width:860px){
+  .adm .ad-kpis.k3{grid-template-columns:repeat(2,minmax(0,1fr))}.adm .ad-two.c2{grid-template-columns:1fr}
+  .adm .ad-row .n{min-width:0}.adm .ad-row{gap:12px}.adm .ad-row .g{flex-basis:120px}
+  .adm .ad-stamp{display:none}.adm .ad-bar{gap:8px}.adm .ad-bar .ad-b{padding:0 12px;flex:1 1 0}
+}
