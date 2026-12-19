@@ -132,8 +132,8 @@
   min-height:var(--dock);padding:0 4px env(safe-area-inset-bottom,0px);background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 18px -12px rgba(42,29,23,.3)}
 .nh-tab,.nh-mic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:72px;font-weight:600;color:var(--mute);text-align:center;white-space:nowrap}
 .nh-tab.on{color:var(--gr-d);font-weight:800}
-.nh-mic{color:var(--gr-d);font-weight:800;justify-content:flex-end;padding-bottom:6px}
-.nh-mic i{display:inline-flex;align-items:center;justify-content:center;width:66px;height:66px;margin-top:-26px;border-radius:50%;background:var(--gr);color:#fff;box-shadow:0 6px 14px -4px rgba(63,106,53,.55);border:4px solid var(--card)}
+.nh-mic{color:var(--vf);font-weight:800;justify-content:flex-end;padding-bottom:6px}
+.nh-mic i{display:inline-flex;align-items:center;justify-content:center;width:66px;height:66px;margin-top:-26px;border-radius:50%;background:var(--vf);color:#fff;box-shadow:0 6px 14px -4px rgba(13,92,85,.5);border:4px solid var(--card)}
 
 @media (prefers-reduced-motion:reduce){
   .nh-sk{animation:none}
