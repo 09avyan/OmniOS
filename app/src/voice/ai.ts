@@ -8,7 +8,7 @@ type AiOut = { intent: Parsed['intent'] | 'return'; customer: string | null; amo
 /** Rules weren't sure: ask Gemini (server side) for structure, then match items locally. Null if unavailable. */
 export async function askAi(text: string, idx: MatchIndex, customers: string[]): Promise<Parsed | null> {
   try {
-    const { data, error } = await Promise.race([supabase.functions.invoke('understand?forceFunctionRegion=ap-southeast-1', { body: { text, customers } }), new Promise<{ data: null; error: Error }>((r) => setTimeout(() => r({ data: null, error: new Error('slow') }), 2500))])
+    const { data, error } = await Promise.race([supabase.functions.invoke('understand?forceFunctionRegion=ap-southeast-1', { body: { text, customers } }), new Promise<{ data: null; error: Error }>((r) => setTimeout(() => r({ data: null, error: new Error('slow') }), 3500))])
     if (error || !data || (data as { error?: string }).error) return null
     const a = data as AiOut
     const items = (a.items ?? []).map((i) => {

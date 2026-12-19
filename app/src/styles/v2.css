@@ -1018,6 +1018,13 @@ button.vrow:active{background:var(--press)}
 .fl-disc::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 0 var(--vsoft);animation:fl-halo 1.8s ease-out infinite}
 @keyframes fl-halo{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--vt) 30%,transparent)}100%{box-shadow:0 0 0 24px transparent}}
 .fl-hint{font:500 18px/26px var(--font);color:var(--ink2);text-align:center;max-width:340px;text-wrap:balance}
+.fl-quiet{display:grid;gap:10px;justify-items:center;max-width:340px;width:100%;appearance:none;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.fl-quiet b{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;border-radius:999px;border:2px solid var(--vf);color:var(--vf);font:700 18px/1 var(--font);background:var(--card,#fff)}
+.fl-quiet:active b{transform:scale(.97);background:var(--vf);color:#fff}
+.fl-quiet p{font:600 18px/26px var(--font);color:var(--ink);text-align:center;text-wrap:balance;margin:0}
+.fl-quiet span{display:block;width:100%;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.fl-quiet i{display:block;height:100%;background:var(--vf);transform-origin:left;transition:transform .25s linear}
+@media (prefers-reduced-motion:reduce){.fl-quiet i{transition:none}}
 @media (prefers-reduced-motion:reduce){
   .fl-wave i,.fl-eq i,.fl-disc::after,.fl-sun i,.fl-mic.on,.fl-add .btn.on,.fl-tick{animation:none!important}
   .fl-foot .btn,.fl-opt,.fl-tile,.fl-chip,.fl-step button,.fl-p,.fl-mic{transition:none!important}

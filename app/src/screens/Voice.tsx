@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { pickBest } from '../voice/pickBest'
 import { listen, speak, speechSupported, type ListenError } from '../lib/speech'
 import { hear, hearOn, markClash, record } from '../lib/sarvam'
+import { acceptSarvam, bestReading, rulesSure } from '../voice/route'
 import { canUndo, speakOn, speakRate } from '../lib/prefs'
 import { custLabel, invalidateShop, loadShop, type Customer, type Shop, type ShopMatchable } from '../lib/shop'
 import { parse, parseItems } from '../voice/parse'
@@ -78,7 +79,10 @@ export function Voice() {
   const [saved, setSaved] = useState<Saved | null>(null)
   const [appendMode, setAppendMode] = useState(false)
   const [shopErr, setShopErr] = useState(false)
-  const stopRef = useRef<{ stop(): void } | null>(null)
+  const stopRef = useRef<{ stop(): void; hold?(): void } | null>(null)
+  const runRef = useRef(0)
+  const [quiet, setQuiet] = useState<number | null>(null)   // ms before dictation closes after a pause (warning bar)
+  const [busy, setBusy] = useState(false)                   // Sarvam is reading the clip: words stay on screen
   const startRef = useRef<(append: boolean) => void>(() => {})
   const draftRef = useRef<Draft | null>(null)
   draftRef.current = draft
@@ -87,34 +91,45 @@ export function Voice() {
   useEffect(fetchShop, [])
 
   function start(append = false) {
-    setErr(null); setWords(''); setAppendMode(append)
+    const run = ++runRef.current           // a newer start() makes every answer of this one stale
+    const live = () => run === runRef.current
+    setErr(null); setWords(''); setAppendMode(append); setQuiet(null); setBusy(false)
     if (!speechSupported()) { setErr('unsupported'); setStage(append ? 'review' : 'listen'); return }
     setListening(true)
     if (!append) setStage('listen')
     const sl = lang === 'en' ? 'en-IN' : 'hi-IN'
-    // Sarvam (when the server has a key): record next to the phone's recogniser; its reading is tried first
+    // Sarvam (server has a key and credit left): record next to the phone's recogniser. Recording is free; the clip is
+    // only sent when the rules are not sure of the phone's words (voice/route.ts), so the credit goes where it helps.
     const clip = hearOn() ? record() : null
     const viaSarvam = async (alts: string[]) => {
+      const sh = shopRef.current, nothing = alts.length === 0
       if (!clip) return alts
-      const blob = await clip.stop()
-      if (!blob) return alts
-      if (alts.length) setWords(t('understanding'))
-      const sh = shopRef.current
-      const terms = sh ? [...topItems(sh, 35).map((m) => m.hinglish), ...sh.customers.slice(0, 15).map((c) => c.name)] : []
-      const s2 = await hear(blob, sl, terms)
-      return s2 ? [s2, ...alts.filter((a) => a !== s2)] : alts
+      if (!nothing && sh && rulesSure(bestReading(alts, sh), sh)) { clip.cancel(); return alts }
+      const c = await clip.stop()
+      if (!c || !live()) return alts
+      setBusy(true)
+      const terms = sh ? [...topItems(sh, 35).map((m) => m.hinglish), ...sh.customers.slice(0, 15).map((x) => x.name)] : []
+      const s2 = await hear(c.blob, sl, terms, c.secs)
+      if (live()) setBusy(false)
+      return s2 && acceptSarvam(s2, nothing, c.secs) ? [s2, ...alts.filter((x) => x !== s2)] : alts
     }
     stopRef.current = listen({
       lang: sl,
       onClash: () => { markClash(); clip?.cancel() },
-      isComplete: (txt) => { const sh = shopRef.current; if (!sh) return false; const r = parse(txt, sh.index, sh.customers.map((c) => c.name)); return (r.intent === 'bill' || r.intent === 'stock_in') && r.items.length > 0 && r.items.every((x) => x.qty != null && x.candidates.length > 0 && x.sure) },
-      silenceMs: 2000, // short pauses between items are fine; the Ho gaya button ends it at once
-      onWords: setWords,
-      onDone: (text, alts) => { setListening(false); viaSarvam(alts.length ? alts : [text]).then((a) => understand(a[0], append, a)) },
+      onQuiet: (ms) => { if (live()) setQuiet(ms) },
+      isComplete: (txt) => { const sh = shopRef.current; return !!sh && rulesSure(txt, sh) },
+      silenceMs: 3500, // room to think between items; the warning bar shows before it closes, Ho gaya ends it at once
+      onWords: (w) => { if (live()) setWords(w) },
+      onDone: (text, alts) => {
+        if (!live()) return
+        setListening(false); setQuiet(null)
+        viaSarvam(alts.length ? alts : [text]).then((a) => { if (live()) understand(a[0], append, a) })
+      },
       onError: (e) => {
-        setListening(false)
+        if (!live()) return
+        setListening(false); setQuiet(null)
         // the phone heard nothing but the clip may still hold words (Sarvam hears better in a noisy shop)
-        if (clip && e !== 'denied') { viaSarvam([]).then((a) => { if (a[0]) understand(a[0], append, a); else { setErr(e); errorFx() } }); return }
+        if (clip && e !== 'denied') { viaSarvam([]).then((a) => { if (!live()) return; if (a[0]) understand(a[0], append, a); else { setErr(e); errorFx() } }); return }
         clip?.cancel(); setErr(e); if (e === 'no-speech' || e === 'other' || e === 'network') errorFx()
       },
     })
@@ -193,9 +208,9 @@ export function Voice() {
       navigate('/poochho?q=' + encodeURIComponent(text), true); return
     }
     if (needsAi(p)) {
-      setWords(t('understanding'))
+      setBusy(true)   // the owner's words stay on screen while the helper reads them
       const ai = await askAi(text, s.index, s.customers.map((c) => c.name))
-      setWords(text)
+      setBusy(false)
       if (ai && (p.intent === 'unknown' || ai.items.filter((i) => i.candidates.length).length >= p.items.filter((i) => i.candidates.length).length)) p = ai
     }
     const d = buildDraft(p, s)
@@ -219,16 +234,18 @@ export function Voice() {
       <div className="app">
         <main className={`screen v2 fl-pg fl-ls${live ? " lv" : ""}`}>
           <div className="fl-lt"><Tap className="btn outline s fl-x" onClick={() => goBack('/')}><Icon name="x" size={22} />{t('flBand')}</Tap></div>
-          <div className={`fl-sun ${listening ? 'on' : ''}`}>{listening && <i aria-hidden="true" />}{listening ? `${t('sunRaha')}…` : msg ? t('notUnderstood') : t('listenTitle')}</div>
+          <div className={`fl-sun ${listening ? 'on' : ''}`}>{listening && <i aria-hidden="true" />}{listening ? `${t('sunRaha')}…` : busy ? t('understanding') : msg ? t('notUnderstood') : t('listenTitle')}</div>
           <p className="fl-words" aria-live="polite">{head}{head && tail ? ' ' : ''}{tail && <span className="tail">{tail}</span>}{listening && (words ? '…' : <span className="tail">…</span>)}</p>
           {live && shop && <LivePreview p={live} shop={shop} />}
           {msg && <div className="err fl-err" role="alert">{msg}</div>}
-          {!listening && <TypeBox value={typed} onChange={setTyped} onGo={() => typed.trim() && understand(typed.trim(), false)} />}
+          {!listening && !busy && <TypeBox value={typed} onChange={setTyped} onGo={() => typed.trim() && understand(typed.trim(), false)} />}
           {listening && (
             <div className="fl-stage">
               <div className="fl-wave" aria-hidden="true">{[14, 26, 44, 22, 52, 34, 18, 48, 28, 40, 16, 30, 20].map((h, i) => <i key={i} style={{ height: h }} />)}</div>
               <div className="fl-disc" aria-hidden="true"><i><Icon name="mic" size={40} /></i></div>
-              <p className="fl-hint">{t('flSpeakHint')}</p>
+              {quiet != null
+                ? <button type="button" className="fl-quiet" onClick={() => { stopRef.current?.hold?.(); setQuiet(null) }}><p role="status">{t('flKeepTalking')}</p><span aria-hidden="true"><i style={{ transform: `scaleX(${Math.min(1, quiet / 1800)})` }} /></span><b>{t('flHold')}</b></button>
+                : <p className="fl-hint">{t('flSpeakHint')}</p>}
             </div>
           )}
         </main>

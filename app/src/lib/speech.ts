@@ -95,6 +95,8 @@ export function listen(opts: {
   isComplete?: (text: string) => boolean
   /** the mic is busy (a recorder is running next to us): the caller frees it and we carry on */
   onClash?: () => void
+  /** the owner went quiet: ms left before we close (null = talking / not close yet), so the screen can warn and nothing is cut off by surprise */
+  onQuiet?: (msLeft: number | null) => void
 }) {
   if (!RecCtor) { opts.onError('unsupported'); return { stop() {} } }
   // Android Chrome ends a recognition session after every short pause and sometimes reports "network"
@@ -103,7 +105,8 @@ export function listen(opts: {
   const started = Date.now()
   let committed: Segment[] = []        // phrases from finished sessions
   let session: Segment[] = []         // phrases of the running session, by result index (best + n-best)
-  let clashed = false
+  let clashed = false, lastQuiet: number | null = null
+  const WARN = 1800
   let lastWords = 0, finished = false, userStop = false, fails = 0, lastChecked = '', lastComplete = false
   let rec: Rec | null = null
   const stab = makeStabiliser()
@@ -156,13 +159,18 @@ export function listen(opts: {
     const now = Date.now(), t = text()
     // evaluate "is the order complete?" only when the words changed (parsing on every tick made slow phones hang)
     if (t !== lastChecked) { lastChecked = t; lastComplete = !!t && !!opts.isComplete?.(t) }
-    const need = lastComplete ? Math.min(silenceFor(t, silence), 1000) : silenceFor(t, silence)
+    // a whole order already said: close sooner, but never in the middle of a thinking pause (owners stop to look at the shelf)
+    const need = lastComplete ? Math.min(silenceFor(t, silence), 3000) : silenceFor(t, silence)
+    const left = t ? need - (now - lastWords) : null
+    const q = left != null && left < WARN ? Math.max(0, Math.ceil(left / 250) * 250) : null
+    if (q !== lastQuiet) { lastQuiet = q; opts.onQuiet?.(q) }
     if (t && now - lastWords > need) { userStop = true; finish() }   // spoke, then paused (longer if the sentence sounds unfinished)
-    else if (!t && now - started > 9000) finish('no-speech')                          // nothing heard
-    else if (now - started > 40000) finish()                                           // safety cap
+    else if (!t && now - started > 20000) finish('no-speech')                         // nothing heard: 20 s to think before the first word
+    else if (now - started > 45000) finish()                                           // safety cap
   }, 250)
   startOne()
-  return { stop() { userStop = true; finish() } }
+  // hold(): the owner tapped "wait, I'm thinking" -> about 4 s more, then the usual pause; the bar comes back so they can tap again
+  return { stop() { userStop = true; finish() }, hold() { if (text()) lastWords = Date.now() + 4000 } }
 }
 
 // Speak an answer aloud (decision 8). Uses the phone's own Hindi/English voice.

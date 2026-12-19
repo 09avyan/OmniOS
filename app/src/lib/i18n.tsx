@@ -653,6 +653,8 @@ const S = {
   flKhate: { hinglish: '{x} ke khate mein', hi: '{x} के खाते में', en: "On {x}'s account" },
   flBand: { hinglish: 'Band', hi: 'बंद', en: 'Close' },
   flSpeakHint: { hinglish: 'Bill, maal aaya, udhaar ya sawaal. Bolte jayein.', hi: 'बिल, माल आया, उधार या सवाल। बोलते जाएँ।', en: 'A bill, new stock, udhaar or a question. Keep speaking.' },
+  flHold: { hinglish: 'Ruko — abhi aur bolna hai', hi: 'रुको — अभी और बोलना है', en: 'Wait — I have more to say' },
+  flKeepTalking: { hinglish: 'Ruk gaye? Aur bolna hai to boliye — sun raha hoon', hi: 'रुक गए? और बोलना है तो बोलिए — सुन रहा हूँ', en: 'Paused? Keep speaking if there is more — still listening' },
   flBillNo: { hinglish: 'Bill #{x}', hi: 'Bill #{x}', en: 'Bill #{x}' },
 } satisfies Record<string, Entry>
 

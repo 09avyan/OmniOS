@@ -7,4 +7,5 @@ Apply in this order (each file is additive and safe to re-run). 0001-0013 are al
 0026_home_data.sql         home_data(): Home screen in one request
 0027_fast_summaries.sql    faster today_summary / briefing / check_done
 0028_top_sellers.sql       shop_bootstrap returns the shop's top 40 items
+0029_sarvam_budget.sql     sarvam_seconds(): Sarvam credit guard for the hear function
 Then deploy: supabase functions deploy login ; supabase functions deploy admin
