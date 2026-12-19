@@ -7,7 +7,7 @@ import '@fontsource/palanquin/devanagari-700.css'
 import '../styles/post.css'
 import { itemName, type L3 } from '../components/BillCard'
 import { visibleInterval } from '../lib/poll'
-import { LANGS, initials, readLang, saveLang } from '../components/Cx'
+import { LANGS, readLang, saveLang } from '../components/Cx'
 import { Icon } from '../components/Icon'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createClient } from '@supabase/supabase-js'
@@ -16,13 +16,14 @@ import { rupees } from '../lib/i18n'
 import { CATALOG } from '../voice/catalog'
 import { navigate } from '../lib/router'
 import { tapFx, successFx, errorFx } from '../lib/feedback'
+import { logoUrl } from '../lib/logo'
 
-// Customer side of the online store: its own look (an inland letter to the dukaan; each order status is a postmark).
+// Customer side of the online store: its own look (navy shop band with the shop's logo, white aisles; each order status is a postmark).
 // No login: name + phone are remembered on the customer's own phone.
 const pub = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } })
 const CAT = new Map(CATALOG.map((c) => [c.id, c]))
 type Item = { id: string; name: string; name_hi: string | null; catalog_id: string | null; unit: string; price: number; in_stock: boolean }
-type StoreData = { name: string; area: string | null; phone?: string | null; online_on: boolean; items: Item[] }
+type StoreData = { name: string; area: string | null; phone?: string | null; logo?: string | null; online_on: boolean; items: Item[] }
 type Lang = L3
 const units: Record<string, string> = { kg: 'kg', g: 'g', l: 'L', ml: 'ml', pc: '', pack: 'pkt' }
 const CATS: Record<string, [string, string, string]> = {
@@ -33,6 +34,25 @@ const CATS: Record<string, [string, string, string]> = {
   baby: ['Bacche', 'बच्चे', 'Baby'], 'frozen-misc': ['Aur', 'और', 'Other'],
 }
 const CAT_ORDER = Object.keys(CATS)
+// one drawn icon per aisle (in its heading), same 24-grid stroke as the app's icon set
+const CAT_ICON: Record<string, string> = {
+  'atta-rice-dal': '<path d="M8 3l1.5 3h5L16 3"/><path d="M9.5 6C6.5 8 5 11.5 5 15a6 6 0 0 0 6 6h2a6 6 0 0 0 6-6c0-3.5-1.5-7-4.5-9"/><path d="M9 13.5h6"/>',
+  'oil-ghee': '<path d="M10 3h4v3l2 3v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9l2-3z"/><path d="M8 13h8"/>',
+  spices: '<path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M14 11l5-7"/>',
+  'sugar-salt': '<path d="M8 9h8l1 11H7z"/><path d="M9 9a3 3 0 0 1 6 0"/><path d="M11 5.5h.01M13 5.5h.01"/>',
+  'tea-coffee': '<path d="M4 9h13v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3c0 2 2 2 2 4M12 3c0 2 2 2 2 4"/>',
+  'snacks-biscuits': '<circle cx="12" cy="12" r="8"/><path d="M9 9h.01M14 10h.01M10 14h.01M15 15h.01"/>',
+  'noodles-pasta': '<path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M8 12c0-3 1-6 3-8M12 12c0-3 1-6 3-8"/>',
+  'dairy-bread': '<path d="M7 7l2-4h6l2 4v14H7z"/><path d="M7 7h10M11 13h2"/>',
+  beverages: '<path d="M6 7h12l-1.5 13a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1z"/><path d="M13 7l2-5h3"/><path d="M7 12h10"/>',
+  'personal-care': '<rect x="4" y="11" width="14" height="9" rx="3"/><circle cx="17" cy="6" r="2"/><circle cx="12" cy="5" r="1.2"/>',
+  cleaning: '<path d="M8 9h6v12H8z"/><path d="M9 9V5h4l3 2"/><path d="M18 4h.01M20 6.5h.01M18 9h.01"/>',
+  household: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>',
+  baby: '<path d="M9 9h6v11a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><path d="M10 9V7h4v2M11 7l.5-3h1l.5 3"/><path d="M9 13h3M9 16h3"/>',
+  'frozen-misc': '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
+}
+const CatIcon = ({ c, size = 24 }: { c: string; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: CAT_ICON[c] ?? CAT_ICON['frozen-misc'] }} />
+const catOf = (i: { catalog_id: string | null }) => { const c = i.catalog_id ? (CAT.get(i.catalog_id) as { category?: string } | undefined)?.category : undefined; return c && CATS[c] ? c : 'frozen-misc' }
 const T = {
   hi: { search: 'सामान ढूँढें', clear: 'साफ़ करें', add: 'जोड़ें', out: 'खत्म है', ask: 'मँगवाएँ', asked: 'माँगा', cart: 'आपकी टोकरी', view: 'टोकरी देखें', order: 'ऑर्डर भेजें', sending: 'भेज रहे हैं…', name: 'आपका नाम', phone: 'मोबाइल नंबर', nameErr: 'नाम लिखें', phoneErr: '10 अंक का नंबर लिखें', closed: 'अभी ऑनलाइन ऑर्डर बंद है — सामान देख सकते हैं', pickup: 'दुकान से उठाना है · पैसे दुकान पर', pick: 'दुकान से उठाएँ', pay: 'पैसे दुकान पर दें', again: 'पिछला ऑर्डर दोबारा', tooMany: 'आपके 3 ऑर्डर पहले से चल रहे हैं', failed: 'ऑर्डर नहीं गया — दोबारा कोशिश करें', none: 'दुकान नहीं मिली', empty: 'दुकान ने अभी सामान नहीं डाला', total: 'कुल', items: 'सामान', call: 'दुकान को कॉल करें', minus: 'कम', plus: 'ज़्यादा', none2: 'कुछ नहीं मिला', askWhy: 'दुकान को पता चल जाएगा कि आपको यह चाहिए।', editing: 'ऑर्डर बदल रहे हैं', saveEdit: 'बदला हुआ ऑर्डर भेजें', close: 'बंद करें' },
   hinglish: { search: 'Saaman dhoondhein', clear: 'Saaf karein', add: 'Jodein', out: 'Khatam hai', ask: 'Mangwayein', asked: 'Maanga', cart: 'Aapki tokri', view: 'Tokri dekhein', order: 'Order bhejein', sending: 'Bhej rahe hain…', name: 'Aapka naam', phone: 'Mobile number', nameErr: 'Naam likhein', phoneErr: '10 ank ka number likhein', closed: 'Abhi online order band hai — saaman dekh sakte hain', pickup: 'Dukaan se uthana hai · Paise dukaan par', pick: 'Dukaan se uthayein', pay: 'Paise dukaan par dein', again: 'Pichhla order dobara', tooMany: 'Aapke 3 order pehle se chal rahe hain', failed: 'Order nahi gaya — dobara koshish karein', none: 'Dukaan nahi mili', empty: 'Dukaan ne abhi saaman nahi daala', total: 'Kul', items: 'saaman', call: 'Dukaan ko call karein', minus: 'Kam', plus: 'Zyada', none2: 'Kuch nahi mila', askWhy: 'Dukaan ko pata chal jayega ki aapko yeh chahiye.', editing: 'Order badal rahe hain', saveEdit: 'Badla hua order bhejein', close: 'Band karein' },
@@ -44,44 +64,31 @@ const put = (k: string, v: string) => { try { localStorage.setItem(k, v) } catch
 const price = (n: number) => '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** the page owns the whole screen: pale letter-blue ground behind the page and in the phone's top bar */
+/** the page owns the whole screen: the shop's navy band runs up into the phone's top bar */
 function usePoDoc() {
   useEffect(() => {
     const h = document.documentElement, metas = [...document.querySelectorAll('meta[name="theme-color"]')]
     const prev = metas.map((m) => m.getAttribute('content'))
-    h.classList.add('po-doc'); metas.forEach((m) => m.setAttribute('content', '#E4EDF6'))
+    h.classList.add('po-doc'); metas.forEach((m) => m.setAttribute('content', '#14244A'))
     return () => { h.classList.remove('po-doc'); metas.forEach((m, i) => m.setAttribute('content', prev[i] ?? '')) }
   }, [])
 }
 
-/** language picker: one small button in the top bar, three choices in a menu */
-function LangMenu({ lang, onLang }: { lang: Lang; onLang: (l: Lang) => void }) {
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!open) return
-    const out = (e: Event) => { if (!ref.current?.contains(e.target as Node)) setOpen(false) }
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
-    document.addEventListener('pointerdown', out); addEventListener('keydown', k)
-    return () => { document.removeEventListener('pointerdown', out); removeEventListener('keydown', k) }
-  }, [open])
-  const cur = LANGS.find((x) => x.id === lang) ?? LANGS[0]
+/** the shop's band: logo + name + area, call and profile on top; children (facts / closed notice) under the name */
+function Head({ name, area, logo, phone, call, me, onMe, children }: { name?: string; area?: string | null; logo?: string | null; phone?: string | null; call?: string; me?: string; onMe?: () => void; children?: ReactNode }) {
+  const src = logoUrl(logo)
+  const [shown, setShown] = useState<'wait' | 'ok' | 'bad'>('wait')
   return (
-    <div className="po-lang" ref={ref}>
-      <button className="po-tool" aria-haspopup="true" aria-expanded={open} aria-label={'भाषा / Language: ' + cur.label} onClick={() => setOpen(!open)}><Icon name="globe" size={20} /><span>{cur.label}</span></button>
-      {open && <div className="po-menu">{LANGS.map((x) => <button key={x.id} aria-pressed={lang === x.id} onClick={() => { onLang(x.id); setOpen(false) }}>{x.label}{lang === x.id && <Icon name="tick" size={18} stroke={3} />}</button>)}</div>}
-    </div>
-  )
-}
-
-function Head({ lang, onLang, name, area, phone, call }: { lang: Lang; onLang: (l: Lang) => void; name?: string; area?: string | null; phone?: string | null; call?: string }) {
-  return (
-    <header className="po-head">
+    <header className="po-hero">
       <div className="po-top">
-        {name ? <span className="po-seal" aria-hidden="true">{initials(name)}</span> : <span />}
-        <div className="po-tools"><LangMenu lang={lang} onLang={onLang} />{phone && <a className="po-tool po-call" href={'tel:' + phone} aria-label={call}><Icon name="phone" size={20} /></a>}</div>
+        <span className="po-by"><Icon name="store" size={16} />Digi Udyog</span>
+        <div className="po-tools">{phone && <a className="po-tool" href={'tel:' + phone} aria-label={call}><Icon name="phone" size={20} /></a>}{onMe && <button className="po-tool" aria-label={me} onClick={onMe}><Icon name="user" size={20} /></button>}</div>
       </div>
-      {name && <><h1>{name}</h1>{area && <p className="po-area"><Icon name="pin" size={18} />{area}</p>}</>}
+      {name ? <div className="po-id">
+        <span className="po-logo">{shown !== 'ok' && <Icon name="store" size={30} />}{src && shown !== 'bad' && <img src={src} alt="" className={shown} onLoad={() => setShown('ok')} onError={() => setShown('bad')} />}</span>
+        <div><h1>{name}</h1>{area && <p className="po-area"><Icon name="pin" size={16} />{area}</p>}</div>
+      </div> : <div className="po-id"><span className="po-logo sk" /><div><i className="po-skl" /><i className="po-skl s" /></div></div>}
+      {children}
     </header>
   )
 }
@@ -95,11 +102,73 @@ function Stepper({ n, label, less, more, onLess, onMore }: { n: number; label: s
   return <div className="po-step" role="group" aria-label={label}><button aria-label={less} onClick={onLess}><Icon name="minus" size={22} stroke={2.6} /></button><b className="n" aria-live="polite">{n}</b><button aria-label={more} onClick={onMore}><Icon name="plus" size={22} stroke={2.6} /></button></div>
 }
 
+// Customer profile & settings. No login: everything lives on this phone; the shop only sees name + number with an order.
+type Mine = { t: string; s: string; n: string; at: string; amt: number; c: number }
+const MINE = 'omni-my-orders'
+const readMine = (): Mine[] => { try { const v = JSON.parse(get(MINE) || '[]'); return Array.isArray(v) ? v.filter((m) => m && typeof m.t === 'string') : [] } catch { return [] } }
+const addMine = (m: Mine) => put(MINE, JSON.stringify([m, ...readMine().filter((x) => x.t !== m.t)].slice(0, 20)))
+const M = {
+  hi: { title: 'प्रोफ़ाइल और सेटिंग्स', profile: 'आपकी जानकारी', note: 'यह सिर्फ़ इस फ़ोन पर रहती है। ऑर्डर भेजने पर दुकान को आपका नाम और नंबर मिलता है।', save: 'सेव करें', saved: 'सेव हो गया', orders: 'मेरे ऑर्डर', noOrders: 'इस फ़ोन से अभी कोई ऑर्डर नहीं भेजा गया।', lang: 'भाषा', privacy: 'प्राइवेसी', wipe: 'इस फ़ोन से मेरी जानकारी हटाएँ', sure: 'नाम, नंबर और ऑर्डर की सूची इस फ़ोन से हट जाएगी। पक्का?', yes: 'हाँ, हटाएँ', no: 'नहीं', removed: 'हटा दिया', close: 'बंद करें', items: 'सामान', st: { new: 'भेजा', accepted: 'मान लिया', packing: 'पैक हो रहा', ready: 'तैयार', billing: 'तैयार', done: 'हो गया', rejected: 'नहीं लिया', cancelled: 'रद्द' } as Record<string, string> },
+  hinglish: { title: 'Profile aur settings', profile: 'Aapki jaankari', note: 'Yeh sirf is phone par rehti hai. Order bhejne par dukaan ko aapka naam aur number milta hai.', save: 'Save karein', saved: 'Save ho gaya', orders: 'Mere order', noOrders: 'Is phone se abhi koi order nahi bheja gaya.', lang: 'Bhasha', privacy: 'Privacy', wipe: 'Is phone se meri jaankari hatayein', sure: 'Naam, number aur order ki list is phone se hat jayegi. Pakka?', yes: 'Haan, hatayein', no: 'Nahi', removed: 'Hata diya', close: 'Band karein', items: 'saaman', st: { new: 'Bheja', accepted: 'Maan liya', packing: 'Pack ho raha', ready: 'Taiyaar', billing: 'Taiyaar', done: 'Ho gaya', rejected: 'Nahi liya', cancelled: 'Radd' } as Record<string, string> },
+  en: { title: 'Profile & settings', profile: 'Your details', note: 'Saved only on this phone. The shop gets your name and number when you send an order.', save: 'Save', saved: 'Saved', orders: 'My orders', noOrders: 'No orders sent from this phone yet.', lang: 'Language', privacy: 'Privacy', wipe: 'Remove my details from this phone', sure: 'Your name, number and order list will be removed from this phone. Sure?', yes: 'Yes, remove', no: 'No', removed: 'Removed', close: 'Close', items: 'items', st: { new: 'Sent', accepted: 'Accepted', packing: 'Packing', ready: 'Ready', billing: 'Ready', done: 'Done', rejected: 'Declined', cancelled: 'Cancelled' } as Record<string, string> },
+}
+const OPEN = new Set(['new', 'accepted', 'packing', 'ready', 'billing'])
+function MeSheet({ lang, onLang, onClose, onSaved }: { lang: Lang; onLang: (l: Lang) => void; onClose: () => void; onSaved: () => void }) {
+  const L = M[lang], F = T[lang]
+  const [name, setName] = useState(get('omni-cust-name')), [phone, setPhone] = useState(get('omni-cust-phone'))
+  const [saved, setSaved] = useState(false), [tried, setTried] = useState(false), [sure, setSure] = useState(false), [wiped, setWiped] = useState(false)
+  const [mine, setMine] = useState(readMine)
+  const [st, setSt] = useState<Record<string, string>>({})
+  const head = useRef<HTMLHeadingElement>(null)
+  const close = useRef(onClose); close.current = onClose
+  useEffect(() => {
+    const prev = document.body.style.overflow; document.body.style.overflow = 'hidden'
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') close.current() }
+    addEventListener('keydown', k); head.current?.focus()
+    return () => { document.body.style.overflow = prev; removeEventListener('keydown', k) }
+  }, [])
+  // live status for the latest few orders only
+  useEffect(() => { readMine().slice(0, 6).forEach((m) => pub.rpc('order_status', { p_token: m.t }).then(({ data }) => { const s = (data as { status?: string } | null)?.status; if (s) setSt((x) => ({ ...x, [m.t]: s })) }, () => {})) }, [])
+  const nameOk = name.trim().length >= 2, phoneOk = phone.replace(/\D/g, '').length >= 10
+  const save = () => { setTried(true); if (!nameOk || !phoneOk) return; put('omni-cust-name', name.trim()); put('omni-cust-phone', phone); successFx(); setSaved(true); setWiped(false); onSaved() }
+  const wipe = () => {
+    try { Object.keys(localStorage).filter((k) => k === 'omni-cust-name' || k === 'omni-cust-phone' || k === MINE || k.startsWith('omni-last-order-')).forEach((k) => localStorage.removeItem(k)) } catch { /* private mode */ }
+    setName(''); setPhone(''); setMine([]); setSure(false); setSaved(false); setTried(false); setWiped(true); onSaved()
+  }
+  const loc = lang === 'hi' ? 'hi-IN' : 'en-IN'
+  return <>
+    <div className="po-scrim" onClick={onClose} />
+    <section className="po-sheet po-me" role="dialog" aria-modal="true" aria-labelledby="po-me-t">
+      <header><h2 id="po-me-t" tabIndex={-1} ref={head}>{L.title}</h2><button className="po-x" aria-label={L.close} onClick={onClose}><Icon name="x" size={22} /></button></header>
+      <h3 className="po-h3"><Icon name="user" size={20} />{L.profile}</h3>
+      <div className="po-group">
+        <label className="po-f"><span>{F.name}</span><input autoComplete="name" value={name} aria-invalid={tried && !nameOk} onChange={(e) => { setName(e.target.value); setSaved(false) }} />{tried && !nameOk && <em>{F.nameErr}</em>}</label>
+        <label className="po-f"><span>{F.phone}</span><input type="tel" autoComplete="tel" inputMode="numeric" maxLength={14} value={phone} aria-invalid={tried && !phoneOk} onChange={(e) => { setPhone(e.target.value.replace(/[^\d+]/g, '')); setSaved(false) }} />{tried && !phoneOk && <em>{F.phoneErr}</em>}</label>
+        <p className="po-why">{L.note}</p>
+        <button className={`po-btn ${saved ? 'line' : 'primary'}`} onClick={save}>{saved ? <><Icon name="tick" size={20} stroke={3} />{L.saved}</> : L.save}</button>
+      </div>
+      <h3 className="po-h3"><Icon name="receipt" size={20} />{L.orders}</h3>
+      {mine.length === 0 ? <p className="po-why">{L.noOrders}</p> : <ul className="po-list po-mine">{mine.map((m) => {
+        const s = st[m.t]
+        return <li key={m.t}><button onClick={() => navigate('/o/' + m.t)}><div className="t"><b>{m.n}</b><span>{new Date(m.at).toLocaleString(loc, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} · {m.c} {L.items} · <span className="n">{rupees(m.amt)}</span></span></div>{s && <span className={`po-tag${OPEN.has(s) ? ' on' : ''}`}>{L.st[s] ?? s}</span>}<Icon name="chev" size={20} /></button></li>
+      })}</ul>}
+      <h3 className="po-h3"><Icon name="globe" size={20} />{L.lang}</h3>
+      <div className="po-seg" role="group" aria-label={L.lang}>{LANGS.map((x) => <button key={x.id} aria-pressed={lang === x.id} onClick={() => onLang(x.id)}>{x.label}</button>)}</div>
+      <h3 className="po-h3"><Icon name="lock" size={20} />{L.privacy}</h3>
+      {sure
+        ? <div className="po-confirm" role="group" aria-label={L.sure}><p>{L.sure}</p><div className="po-two"><button className="po-btn primary" onClick={wipe}>{L.yes}</button><button className="po-btn line" onClick={() => setSure(false)}>{L.no}</button></div></div>
+        : <button className="po-btn line" onClick={() => setSure(true)}><Icon name="x" size={20} />{L.wipe}</button>}
+      {wiped && <p className="po-note" role="status"><Icon name="tick" size={20} stroke={3} />{L.removed}</p>}
+      <Brand />
+    </section>
+  </>
+}
+
 export function StorePage({ slug }: { slug: string }) {
   usePoDoc()
   const [d, setD] = useState<StoreData | null | undefined>(undefined)
   const [failed, setFailed] = useState(false)
-  const [lang, setLang] = useState<Lang>(readLang())
+  const [lang, setLang] = useState<Lang>(() => readLang('en'))
   const [q, setQ] = useState('')
   const [cart, setCart] = useState<Record<string, number>>({})
   const [asked, setAsked] = useState<Record<string, boolean>>({})
@@ -109,6 +178,7 @@ export function StorePage({ slug }: { slug: string }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [spy, setSpy] = useState('')
+  const [me, setMe] = useState(false)
   const chipsRef = useRef<HTMLDivElement>(null)
   const barRef = useRef<HTMLButtonElement>(null)
   const headRef = useRef<HTMLHeadingElement>(null)
@@ -130,8 +200,7 @@ export function StorePage({ slug }: { slug: string }) {
     const m = new Map<string, Item[]>()
     for (const i of d?.items ?? []) {
       if (qq && !`${nm(i)} ${i.name} ${i.name_hi ?? ''}`.toLowerCase().includes(qq)) continue
-      const c0 = i.catalog_id ? (CAT.get(i.catalog_id) as { category?: string } | undefined)?.category : undefined
-      const c = c0 && CATS[c0] ? c0 : 'frozen-misc'
+      const c = catOf(i)
       const a = m.get(c); if (a) a.push(i); else m.set(c, [i])
     }
     return [...m].sort((a, b) => CAT_ORDER.indexOf(a[0]) - CAT_ORDER.indexOf(b[0])).map(([c, l]) => [c, [...l.filter((i) => i.in_stock), ...l.filter((i) => !i.in_stock)]] as const)
@@ -175,11 +244,11 @@ export function StorePage({ slug }: { slug: string }) {
       if (editTok) {
         const { error } = await pub.rpc('customer_edit_order', { p_token: editTok, p_lines, p_cancel: false })
         if (error) throw error
-        successFx(); navigate('/o/' + editTok); return
+        successFx(); addMine({ t: editTok, s: slug, n: d?.name ?? '', at: new Date().toISOString(), amt: total, c: count }); navigate('/o/' + editTok); return
       }
       const { data, error } = await pub.rpc('place_order', { p_slug: slug, p_name: who.name.trim(), p_phone: who.phone, p_lines })
       if (error) throw error
-      successFx(); put('omni-last-order-' + slug, JSON.stringify(p_lines))
+      successFx(); put('omni-last-order-' + slug, JSON.stringify(p_lines)); addMine({ t: String(data), s: slug, n: d?.name ?? '', at: new Date().toISOString(), amt: total, c: count })
       try { sessionStorage.setItem('po-sent-' + data, '1') } catch { /* private mode */ }
       navigate('/o/' + data)
     } catch (e) {
@@ -195,10 +264,12 @@ export function StorePage({ slug }: { slug: string }) {
     successFx(); setAsked((a) => ({ ...a, [i.id]: true })); if (sheet) close()
   }
 
-  const head = <Head lang={lang} onLang={pickLang} name={d?.name} area={d?.area} phone={d?.phone} call={L.call} />
-  if (failed) return <main className="po">{head}<Fail lang={lang} onRetry={load} /></main>
-  if (d === undefined) return <main className="po">{head}<Wait /></main>
-  if (!d) return <main className="po">{head}<div className="po-empty"><Icon name="store" size={40} /><h2>{L.none}</h2></div><Brand /></main>
+  const facts = d && (d.online_on ? <ul className="po-facts"><li><Icon name="store" size={18} />{L.pick}</li><li><Icon name="cash" size={18} />{L.pay}</li></ul> : <p className="po-shut"><Icon name="alert" size={18} />{L.closed}</p>)
+  const head = <Head name={d?.name} area={d?.area} logo={d?.logo} phone={d?.phone} call={L.call} me={M[lang].title} onMe={() => setMe(true)}>{facts}</Head>
+  const meSheet = me && <MeSheet lang={lang} onLang={pickLang} onClose={() => setMe(false)} onSaved={() => setWho({ name: get('omni-cust-name'), phone: get('omni-cust-phone') })} />
+  if (failed) return <main className="po">{head}<div className="po-body"><Fail lang={lang} onRetry={load} /></div>{meSheet}</main>
+  if (d === undefined) return <main className="po">{head}<div className="po-body"><Wait /></div></main>
+  if (!d) return <main className="po">{head}<div className="po-body"><div className="po-empty"><Icon name="store" size={40} /><h2>{L.none}</h2></div><Brand /></div>{meSheet}</main>
   const showBar = lines.length > 0 && d.online_on
   const fields = (
     <div className="po-fields">
@@ -221,7 +292,7 @@ export function StorePage({ slug }: { slug: string }) {
   return (
     <main className={`po${showBar ? ' has-bar' : ''}`}>
       {head}
-      {d.online_on ? <ul className="po-facts"><li><Icon name="store" size={18} />{L.pick}</li><li><Icon name="cash" size={18} />{L.pay}</li></ul> : <p className="po-note warn"><Icon name="alert" size={20} />{L.closed}</p>}
+      <div className="po-body">
       {editTok && <p className="po-note"><Icon name="doc" size={20} />{L.editing}</p>}
       {!editTok && lastLines.length > 0 && d.online_on && <button className="po-btn line po-again" onClick={() => { setCart(Object.fromEntries(lastLines.map((l) => [l.item_id, l.qty]))); open('cart') }}><Icon name="undo" size={20} />{L.again} · {lastLines.length} {L.items}</button>}
       {d.items.length === 0 ? <div className="po-empty"><Icon name="box" size={40} /><h2>{L.empty}</h2>{d.phone && <a className="po-btn line" href={'tel:' + d.phone}><Icon name="phone" size={20} />{L.call}</a>}</div> : <>
@@ -230,9 +301,11 @@ export function StorePage({ slug }: { slug: string }) {
           {groups.length > 1 && <div className="po-chips" ref={chipsRef}>{groups.map(([c]) => <button key={c} data-c={c} aria-current={spy === c} onClick={() => { setSpy(c); document.getElementById('sec-' + c)?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }) }}>{catLabel(c)}</button>)}</div>}
         </div>
         {groups.length === 0 && <div className="po-empty"><Icon name="search" size={36} /><h2>{L.none2}</h2><button className="po-btn line" onClick={() => setQ('')}>{L.clear}</button></div>}
-        {groups.map(([c, list]) => <section key={c} id={'sec-' + c} className="po-sec" aria-labelledby={'h-' + c}><h2 id={'h-' + c}>{catLabel(c)}</h2><ul className="po-list">{list.map(row)}</ul></section>)}
+        {groups.map(([c, list]) => <section key={c} id={'sec-' + c} className="po-sec" aria-labelledby={'h-' + c}><h2 id={'h-' + c}><span className="po-th"><CatIcon c={c} size={22} /></span>{catLabel(c)}</h2><ul className="po-list">{list.map(row)}</ul></section>)}
       </>}
       <Brand />
+      </div>
+      {meSheet}
       {showBar && <div className="po-bar"><button ref={barRef} onClick={() => open('cart')}><span className="c"><Icon name="bag" size={24} /><b className="n">{count}</b></span><span className="m"><span className="n">{rupees(total)}</span><small>{count} {L.items}</small></span><span className="go">{L.view}<Icon name="chev" size={20} /></span></button></div>}
       {sheet && <>
         <div className="po-scrim" onClick={close} />
@@ -264,14 +337,15 @@ const S = {
   en: { steps: ['Sent', 'Accepted', 'Packing', 'Ready'], heads: ['Order sent to the shop', 'The shop accepted your order', 'Your items are being packed'], ready: 'Your order is ready! Pick it up at the shop.', done: 'Done · Thank you', cancelled: 'You cancelled this order', rejected: 'The shop could not take this order', oos: 'Items are out of stock', nothing: 'You owe nothing', which: 'The shop did not say which item was missing — please call to ask.', cancel: 'Cancel', sure: 'Cancel this order?', yes: 'Yes, cancel', no: 'No', failed: 'That did not work — try again', na: 'Not available', total: 'Total', bill: 'See bill', back: 'Back to shop', again: 'Order again', call: 'Call the shop', edit: 'Change order', order: 'Order', why: 'Reason', live: 'This page updates by itself' },
 }
 const MARK_ICONS = ['send', 'tick', 'box', 'bag']
-type OS = { store: string; slug: string; phone: string | null; status: string; reason: string | null; name: string; at: string; bill: string | null; area?: string | null; lines: { item_id: string; name: string; catalog_id: string | null; name_hi: string | null; unit: string; qty: number; price: number; available: boolean }[] }
+type OS = { store: string; slug: string; phone: string | null; logo?: string | null; status: string; reason: string | null; name: string; at: string; bill: string | null; area?: string | null; lines: { item_id: string; name: string; catalog_id: string | null; name_hi: string | null; unit: string; qty: number; price: number; available: boolean }[] }
 export function OrderPage({ token }: { token: string }) {
   usePoDoc()
   const [o, setO] = useState<OS | null | undefined>(undefined)
   const [failed, setFailed] = useState(false)
-  const [lang, setLang] = useState<Lang>(readLang())
+  const [lang, setLang] = useState<Lang>(() => readLang('en'))
   const [sure, setSure] = useState(false)
   const [actErr, setActErr] = useState('')
+  const [me, setMe] = useState(false)
   // just placed from this phone: the first postmark lands once (read here, cleared in the effect below)
   const [fresh] = useState(() => { try { return !!sessionStorage.getItem('po-sent-' + token) } catch { return false } })
   useEffect(() => { try { sessionStorage.removeItem('po-sent-' + token) } catch { /* private mode */ } }, [token])
@@ -285,9 +359,11 @@ export function OrderPage({ token }: { token: string }) {
     if (error) { errorFx(); setActErr(L.failed); return }
     setSure(false); load()
   }
-  if (failed && o === undefined) return <main className="po"><Head lang={lang} onLang={pickLang} /><Fail lang={lang} onRetry={() => { setFailed(false); load() }} /></main>
-  if (o === undefined) return <main className="po"><Head lang={lang} onLang={pickLang} /><Wait /></main>
-  if (!o) return <main className="po"><Head lang={lang} onLang={pickLang} /><div className="po-empty"><Icon name="doc" size={40} /><h2>—</h2></div><Brand /></main>
+  const meSheet = me && <MeSheet lang={lang} onLang={pickLang} onClose={() => setMe(false)} onSaved={() => {}} />
+  const bare = <Head me={M[lang].title} onMe={() => setMe(true)} />
+  if (failed && o === undefined) return <main className="po">{bare}<div className="po-body"><Fail lang={lang} onRetry={() => { setFailed(false); load() }} /></div>{meSheet}</main>
+  if (o === undefined) return <main className="po">{bare}<div className="po-body"><Wait /></div></main>
+  if (!o) return <main className="po">{bare}<div className="po-body"><div className="po-empty"><Icon name="doc" size={40} /><h2>—</h2></div><Brand /></div>{meSheet}</main>
   const idx = { new: 0, accepted: 1, packing: 2, ready: 3, billing: 3, done: 4 }[o.status as 'new'] ?? -1
   const closed = o.status === 'rejected' || o.status === 'cancelled'
   const total = o.lines.filter((l) => l.available).reduce((s, l) => s + l.qty * l.price, 0)
@@ -298,7 +374,9 @@ export function OrderPage({ token }: { token: string }) {
   const state = o.status === 'ready' || o.status === 'billing' ? L.ready : o.status === 'done' ? L.done : o.status === 'cancelled' ? L.cancelled : o.status === 'rejected' ? L.rejected : L.heads[idx] ?? L.steps[0]
   return (
     <main className="po">
-      <Head lang={lang} onLang={pickLang} name={o.store} area={o.area} phone={o.phone} call={L.call} />
+      <Head name={o.store} area={o.area} logo={o.logo} phone={o.phone} call={L.call} me={M[lang].title} onMe={() => setMe(true)} />
+      {meSheet}
+      <div className="po-body">
       <section className="po-card" aria-live="polite">
         <p className="po-meta">{L.order} · {when}{!closed && <> · <span className="n">{rupees(total)}</span></>}</p>
         <h2 className="po-state">{state}</h2>
@@ -329,6 +407,7 @@ export function OrderPage({ token }: { token: string }) {
         <button className="po-btn line" onClick={() => navigate('/s/' + o.slug)}><Icon name="home" size={22} />{L.back}</button>
       </div>
       <Brand />
+      </div>
     </main>
   )
 }

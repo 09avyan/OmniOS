@@ -1095,3 +1095,9 @@ html:not([data-admin]) #root{max-width:480px;margin:0 auto;position:relative;bac
 .vset .vrow,.pl-phone,.pl-ask,.vbanner,.hs-res.ok,.od-tot>div.f{min-height:58px}
 .fl-meta{min-height:52px}
 .cx-find,.cx-in,.vin,.od-find,.pl-search,.hs-ch,.cx-chips button,.vseg button,.od-req,.od-no,.od-rc,.pl-topbtn,.hm-btn,.chg,.undo,.hrow .yaad,.hlink,.fl-pk,.fl-more,.fl-p{min-height:52px}
+/* shop logo block in "Meri online dukaan" */
+.vlogo{display:grid;grid-template-columns:72px 1fr;gap:12px 14px;align-items:center}
+.vlogo-img{display:grid;place-items:center;width:72px;height:72px;border-radius:16px;background:var(--bg);border:1px solid var(--line);overflow:hidden;color:var(--ink2)}
+.vlogo-img img{width:100%;height:100%;object-fit:contain}
+.vlogo .t{display:flex;flex-direction:column;min-width:0}.vlogo .t small{color:var(--ink2);font-size:17px}
+.vlogo-acts{grid-column:1/-1;display:flex;gap:10px}.vlogo-acts .btn{flex:1}

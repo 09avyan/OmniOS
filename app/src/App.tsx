@@ -43,8 +43,8 @@ export default function App() {
   if (path.startsWith('/admin')) return <Suspense fallback={wait}><Admin /><ToastHost /></Suspense>
   if (path.startsWith('/b/')) return <Suspense fallback={wait}><BillPage token={path.slice(3)} /></Suspense>
   if (path.startsWith('/k/')) return <BalancePage token={path.slice(3)} />
-  if (path.startsWith('/s/')) return <Suspense fallback={wait}><StorePage slug={path.slice(3)} /></Suspense>
-  if (path.startsWith('/o/')) return <Suspense fallback={wait}><OrderPage token={path.slice(3)} /></Suspense>
+  if (path.startsWith('/s/')) return <Suspense fallback={wait}><StorePage key={path} slug={path.slice(3)} /></Suspense>
+  if (path.startsWith('/o/')) return <Suspense fallback={wait}><OrderPage key={path} token={path.slice(3)} /></Suspense>
   return <I18nProvider><StoreProvider><Owner path={path} /><ToastHost /><AskHost /></StoreProvider></I18nProvider>
 }
 

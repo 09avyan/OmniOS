@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { logoUrl, makeLogo } from '../lib/logo'
 import QRCode from 'qrcode'
 import { useT, rupees } from '../lib/i18n'
 import { visibleInterval } from '../lib/poll'
@@ -217,7 +218,7 @@ export function OrderDetail({ id }: { id: string }) {
   const tel = o.phone.replace(/\D/g, '')
   const avail = o.order_lines.filter((l) => l.available)
   const nPacked = avail.filter((l) => packed.has(l.id)).length
-  const togglePack = (l: OLine) => setPacked((s) => { const n = new Set(s); n.has(l.id) ? n.delete(l.id) : n.add(l.id); return n })
+  const togglePack = (l: OLine) => setPacked((s) => { const n = new Set(s); if (n.has(l.id)) n.delete(l.id); else n.add(l.id); return n })
   return (
     <main className="screen v2 has-bar">
       <TopBar back="/orders" title={t('odOrder')} right={live ? undefined : <span className="vchip">{t(('st_' + o.status) as 'st_new')}</span>} />
@@ -296,9 +297,33 @@ export function MyStore() {
   const [slug, setSlug] = useState<string | null | undefined>(undefined)
   const [failed, setFailed] = useState(false)
   const [on, setOn] = useState(true)
+  const [logo, setLogo] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const fileRef = useRef<HTMLInputElement>(null)
   const load = () => {
     setFailed(false)
-    supabase.from('stores').select('public_slug,online_on').maybeSingle().then(({ data, error }) => { if (error) { setFailed(true); return } setSlug(data?.public_slug ?? null); setOn(data?.online_on ?? true) }, () => setFailed(true))
+    supabase.from('stores').select('public_slug,online_on,logo_path').maybeSingle().then(({ data, error }) => { if (error) { setFailed(true); return } setSlug(data?.public_slug ?? null); setOn(data?.online_on ?? true); setLogo(data?.logo_path ?? null) }, () => setFailed(true))
+  }
+  // owner picks a photo -> squared and shrunk on the phone -> <store_id>/logo.* in the public logos bucket
+  async function upload(f?: File) {
+    if (!f || !store) return
+    setBusy(true)
+    try {
+      const b = await makeLogo(f), ext = b.type === 'image/png' ? 'png' : 'webp', name = `${store.id}/logo.${ext}`
+      const up = await supabase.storage.from('logos').upload(name, b, { upsert: true, contentType: b.type, cacheControl: '3600' })
+      if (up.error) throw up.error
+      const path = `${name}?v=${Date.now()}`
+      const { error } = await supabase.from('stores').update({ logo_path: path }).eq('id', store.id)
+      if (error) throw error
+      successFx(); setLogo(path); toast({ text: t('logoDone') })
+    } catch { errorFx(); toast({ text: t('logoFail') }) } finally { setBusy(false); if (fileRef.current) fileRef.current.value = '' }
+  }
+  async function removeLogo() {
+    if (!store) return
+    const { error } = await supabase.from('stores').update({ logo_path: null }).eq('id', store.id)
+    if (error) { errorFx(); return }
+    successFx(); setLogo(null)
+    supabase.storage.from('logos').remove([`${store.id}/logo.webp`, `${store.id}/logo.png`]).then(() => {}, () => {}) // the file too; a leftover is harmless
   }
   useEffect(load, [])
   const link = slug ? `${location.origin}/s/${slug}` : ''
@@ -313,6 +338,15 @@ export function MyStore() {
       {failed ? <LoadError onRetry={() => { setSlug(undefined); load() }} /> : slug === undefined ? <i className="vsk" style={{ height: 300, borderRadius: 18 }} />
         : !slug ? <div className="vempty"><h2>{t('noSlug')}</h2></div> : <div className="vstack">
         <Tap className="vrow vc" style={{ minHeight: 72 }} onClick={toggle} role="switch" aria-checked={on}><span className="t"><b>{t('onlineOrders')}</b></span><span className={`vchip ${on ? 'ok' : ''}`}>{on ? t('on') : t('off')}</span></Tap>
+        <div className="vc vblock vlogo">
+          <span className="vlogo-img">{logoUrl(logo) ? <img src={logoUrl(logo)} alt="" /> : <Icon name="camera" size={28} />}</span>
+          <span className="t"><b>{t('logoTitle')}</b><small>{t('logoHint')}</small></span>
+          <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => upload(e.target.files?.[0])} />
+          <div className="vlogo-acts">
+            <Tap className="btn outline s" disabled={busy} onClick={() => fileRef.current?.click()}><Icon name="camera" size={22} />{busy ? t('logoBusy') : logo ? t('logoChange') : t('logoAdd')}</Tap>
+            {logo && !busy && <Tap className="btn outline s" onClick={removeLogo}><Icon name="x" size={22} />{t('logoRemove')}</Tap>}
+          </div>
+        </div>
         <div className="vc vblock vcenter">
           <div className="vfig">{store?.name}</div>
           {qr && <div className="vqr"><img src={qr} alt="QR" /></div>}
