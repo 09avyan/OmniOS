@@ -17,6 +17,7 @@
     "@fontsource/hind": "^5.3.0",
     "@fontsource/martel-sans": "^5.3.1",
     "@fontsource/mukta": "^5.3.0",
+    "@fontsource/palanquin": "^5.3.1",
     "@supabase/supabase-js": "^2.119.2",
     "qrcode": "^1.5.4",
     "react": "^19.1.0",
