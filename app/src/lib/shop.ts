@@ -13,7 +13,7 @@ export const custLabel = (c: { name: string; tag?: string | null }) => c.tag ? `
 // One matchable per thing the shop can sell: catalogue items merged with the shop's own items + learned names.
 export type ShopMatchable = Matchable & { shop?: ShopItem; lastPrice?: number }
 export type Shop = { items: ShopItem[]; customers: Customer[]; index: MatchIndex; byMatchId: Map<string, ShopMatchable>
-  /** what this shop sold per product family (flavour engine); `shopKey` names it on this phone */ flavour: FlavourHistory; shopKey: string; /** resolves when the whole Universe is in the matching index */ uniReady: Promise<void> }
+  /** what this shop sold per product family (flavour engine); `shopKey` names it on this phone */ flavour: FlavourHistory; shopKey: string; /** matchable id -> bills it was on in the last 90 days (top 40) */ top: Map<string, number>; /** resolves when the whole Universe is in the matching index */ uniReady: Promise<void> }
 
 let cache: Shop | null = null
 let loading: Promise<Shop> | null = null
@@ -23,18 +23,22 @@ let refreshing: Promise<void> | null = null
 /** Something changed (a bill, stock, a price): the next loadShop() refreshes the shop's own data. The Universe index is NOT rebuilt. */
 export function invalidateShop() { stale = true }
 
-type Boot = { items: ShopItem[]; aliases: Map<string, string[]>; last: Map<string, number>; customers: Customer[]; flavourRows: { family: string; match_id: string; n: number }[]; shopKey: string }
+type Boot = { items: ShopItem[]; aliases: Map<string, string[]>; last: Map<string, number>; customers: Customer[]; flavourRows: { family: string; match_id: string; n: number }[]; shopKey: string; top: Map<string, number> }
 /** One request for all of the shop's own data (database function shop_bootstrap, migration 0023). */
 async function fetchBoot(): Promise<Boot> {
   const [r, ses] = await Promise.all([supabase.rpc('shop_bootstrap'), supabase.auth.getSession()])
   if (r.error || !r.data) throw r.error ?? new Error('shop_bootstrap')
-  const d = r.data as { items: ShopItem[]; aliases: { alias: string; item_id: string }[]; customers: Customer[]; last_prices: { item_id: string; price: number }[]; flavour: { family: string; match_id: string; n: number }[] }
+  const d = r.data as { items: ShopItem[]; aliases: { alias: string; item_id: string }[]; customers: Customer[]; last_prices: { item_id: string; price: number }[]; flavour: { family: string; match_id: string; n: number }[]; top?: { item_id: string; n: number }[] }
   const items = (d.items ?? []).map((x) => ({ ...x, price: num(x.price), learned_price: num(x.learned_price), stock: Number(x.stock) })) as ShopItem[]
   const aliases = new Map<string, string[]>()
   for (const a of d.aliases ?? []) aliases.set(a.item_id, [...(aliases.get(a.item_id) ?? []), a.alias])
   const last = new Map<string, number>()
   for (const x of d.last_prices ?? []) last.set(x.item_id, Number(x.price))
-  return { items, aliases, last, customers: (d.customers ?? []).map((c) => ({ ...c, balance: Number(c.balance) })), flavourRows: d.flavour ?? [], shopKey: ses.data.session?.user.id ?? 'local' }
+  // shop item -> the id it is matched by (its catalogue id, else its own 'shop:' id)
+  const mid = new Map(items.map((i) => [i.id, i.catalog_id ?? 'shop:' + i.id]))
+  const top = new Map<string, number>()
+  for (const x of d.top ?? []) { const m = mid.get(x.item_id); if (m) top.set(m, Number(x.n)) }
+  return { top, items, aliases, last, customers: (d.customers ?? []).map((c) => ({ ...c, balance: Number(c.balance) })), flavourRows: d.flavour ?? [], shopKey: ses.data.session?.user.id ?? 'local' }
 }
 
 /** Re-point every matchable at the freshest shop row / last price. Cheap: no re-indexing. */
@@ -57,7 +61,7 @@ async function refresh() {
     fresh.push({ id: 'shop:' + s.id, hinglish: s.name, hi: s.name_hi ?? s.name, en: s.name, brand: null, unit: s.unit, loose: s.loose, aliases: b.aliases.get(s.id) ?? [s.name.toLowerCase()], shop: s, lastPrice: b.last.get(s.id) })
   }
   if (fresh.length) { extendIndex(c.index, fresh); for (const m of fresh) c.byMatchId.set(m.id, m) }
-  c.items = b.items; c.customers = b.customers
+  c.items = b.items; c.customers = b.customers; c.top = b.top
   c.flavour = mergeHistory(loadHistory(b.shopKey), seedFromCounts(b.flavourRows))
   stale = false
 }
@@ -66,7 +70,7 @@ export async function loadShop(): Promise<Shop> {
   if (cache && !stale) return cache
   if (cache) { refreshing ??= refresh().catch(() => { /* keep the last good copy; try again next time */ }).finally(() => { refreshing = null }); await refreshing; return cache }
   loading ??= (async () => {
-    const { items, aliases, last, customers, flavourRows, shopKey } = await fetchBoot()
+    const { items, aliases, last, customers, flavourRows, shopKey, top } = await fetchBoot()
     const byCatalog = new Map(items.filter((i) => i.catalog_id).map((i) => [i.catalog_id!, i]))
     const list: ShopMatchable[] = CATALOG.map((c) => {
       const shop = byCatalog.get(c.id)
@@ -97,7 +101,7 @@ export async function loadShop(): Promise<Shop> {
         await new Promise<void>((r) => setTimeout(r, 0))   // let the screen breathe between slices
       }
     })()
-    cache = { items, customers, index, byMatchId, flavour, shopKey, uniReady }
+    cache = { items, customers, index, byMatchId, flavour, shopKey, top, uniReady }
     stale = false
     loading = null
     return cache

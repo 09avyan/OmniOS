@@ -31,6 +31,7 @@ After the review, is the goal a competition result, real pilots, or both? Both i
 - [ ] **Better speech (Sarvam)**: only if pilots show Chrome recognition is the weak point (owner not trying it now).
 - [ ] **Paid plans**: real payments and the Premium switch (Plans page is "coming soon" today).
 - [ ] **GST invoices, staff logins, distributor ordering** (Plus plan): only if shops ask. Design written, awaiting approval: [docs/distributor.md](distributor.md).
+- Merchant walkthrough (simulated, 19 Dec): [docs/merchant-walkthrough.md](merchant-walkthrough.md).
 - [ ] **Move old styles** (`df7-pages.css`, NumberSheet) to the v2 look; audit screens for repeated text.
 - [ ] **Show returns on the e-bill**; admin card for login alerts.
 - [ ] **Owner-only**: find pilot shops; lawyer review of Terms; logo choice; change admin password (kept as is for now).

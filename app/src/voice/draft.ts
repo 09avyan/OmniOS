@@ -49,11 +49,14 @@ export function qtyFor(p: ParsedItem, m: ShopMatchable | null, price: number | n
 }
 
 /** Tie-break by this shop's own history: the top guess is something the shop has sold before and the runner-up is not -> no question. */
-function soldBefore(match: ShopMatchable | null, cands: ShopMatchable[], shop: Shop): boolean {
-  if (!match || cands.length < 2) return false
-  const sold = new Set(Object.values(shop.flavour).flat())
+/** The shop's own sales settle it: the guess is something it sells, and nothing else in the top 3 sells a third as often. */
+export function soldBefore(match: ShopMatchable | null, cands: ShopMatchable[], shop: Pick<Shop, 'flavour' | 'top'>): boolean {
+  if (!match) return false
+  const fl = new Set(Object.values(shop.flavour).flat())
+  const n = (m: ShopMatchable) => shop.top?.get(m.id) ?? (fl.has(m.id) ? 1 : 0)
   const fam = (m: ShopMatchable) => m.family ?? m.id
-  return sold.has(match.id) && cands.slice(1, 3).every((c) => fam(c) === fam(match) || !sold.has(c.id))
+  const mine = n(match)
+  return mine > 0 && cands.filter((c) => c.id !== match.id).slice(0, 2).every((c) => fam(c) === fam(match) || n(c) * 3 <= mine)
 }
 
 export function lineFrom(p: ParsedItem, shop: Shop): Line {

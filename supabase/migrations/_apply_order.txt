@@ -5,4 +5,6 @@ Apply in this order (each file is additive and safe to re-run). 0001-0013 are al
 0017_assistant_rpcs.sql    ask_* lookups + indexes
 0018_admin_reports.sql     admin_* functions (service role only)  (apply BEFORE deploying admin function)
 0026_home_data.sql         home_data(): Home screen in one request
+0027_fast_summaries.sql    faster today_summary / briefing / check_done
+0028_top_sellers.sql       shop_bootstrap returns the shop's top 40 items
 Then deploy: supabase functions deploy login ; supabase functions deploy admin

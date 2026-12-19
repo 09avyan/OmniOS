@@ -93,6 +93,8 @@ export function listen(opts: {
   silenceMs?: number
   /** the words so far already make a whole order (items with quantities, all understood): stop after a short pause instead of the long one */
   isComplete?: (text: string) => boolean
+  /** the mic is busy (a recorder is running next to us): the caller frees it and we carry on */
+  onClash?: () => void
 }) {
   if (!RecCtor) { opts.onError('unsupported'); return { stop() {} } }
   // Android Chrome ends a recognition session after every short pause and sometimes reports "network"
@@ -101,6 +103,7 @@ export function listen(opts: {
   const started = Date.now()
   let committed: Segment[] = []        // phrases from finished sessions
   let session: Segment[] = []         // phrases of the running session, by result index (best + n-best)
+  let clashed = false
   let lastWords = 0, finished = false, userStop = false, fails = 0, lastChecked = '', lastComplete = false
   let rec: Rec | null = null
   const stab = makeStabiliser()
@@ -136,6 +139,7 @@ export function listen(opts: {
     }
     r.onerror = (e) => {
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { finish('denied'); return }
+      if (e.error === 'audio-capture' && opts.onClash && !clashed) { clashed = true; opts.onClash(); return }
       if (e.error === 'network' || e.error === 'audio-capture') fails++
       // 'no-speech' / 'aborted' / brief 'network': onend restarts quietly
     }

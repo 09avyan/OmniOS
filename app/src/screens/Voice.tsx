@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useT, rupees, type Key } from '../lib/i18n'
 import { useStore } from '../lib/store'
 import { supabase } from '../lib/supabase'
 import { pickBest } from '../voice/pickBest'
 import { listen, speak, speechSupported, type ListenError } from '../lib/speech'
+import { hear, hearOn, markClash, record } from '../lib/sarvam'
 import { canUndo, speakOn, speakRate } from '../lib/prefs'
 import { custLabel, invalidateShop, loadShop, type Customer, type Shop, type ShopMatchable } from '../lib/shop'
 import { parse, parseItems } from '../voice/parse'
@@ -50,6 +51,16 @@ function FlFoot({ mic, children }: { mic?: MicProps; children: React.ReactNode }
     </div>
   )
 }
+/** What this shop sells most (from its own sales), then its priced items: the one-tap list and Sarvam's hint words. */
+export function topItems(shop: Shop, n: number): ShopMatchable[] {
+  const count = new Map<string, number>(shop.top ?? [])
+  for (const ids of Object.values(shop.flavour)) for (const id of ids) if (!shop.top?.has(id)) count.set(id, (count.get(id) ?? 0) + 1)
+  const out: ShopMatchable[] = []
+  for (const [id] of [...count].sort((a, b) => b[1] - a[1])) { const m = shop.byMatchId.get(id); if (m && !out.includes(m)) out.push(m); if (out.length >= n) return out }
+  for (const m of shop.byMatchId.values()) { if (m.shop && m.shop.price != null && !out.includes(m)) out.push(m); if (out.length >= n) break }
+  return out
+}
+
 const fmtQty = (q: number | null, u?: string) => q == null ? '?' : `${+q.toFixed(3)}${unitLabel(u) ? ' ' + unitLabel(u) : ''}`
 
 export function Voice() {
@@ -80,13 +91,32 @@ export function Voice() {
     if (!speechSupported()) { setErr('unsupported'); setStage(append ? 'review' : 'listen'); return }
     setListening(true)
     if (!append) setStage('listen')
+    const sl = lang === 'en' ? 'en-IN' : 'hi-IN'
+    // Sarvam (when the server has a key): record next to the phone's recogniser; its reading is tried first
+    const clip = hearOn() ? record() : null
+    const viaSarvam = async (alts: string[]) => {
+      if (!clip) return alts
+      const blob = await clip.stop()
+      if (!blob) return alts
+      if (alts.length) setWords(t('understanding'))
+      const sh = shopRef.current
+      const terms = sh ? [...topItems(sh, 35).map((m) => m.hinglish), ...sh.customers.slice(0, 15).map((c) => c.name)] : []
+      const s2 = await hear(blob, sl, terms)
+      return s2 ? [s2, ...alts.filter((a) => a !== s2)] : alts
+    }
     stopRef.current = listen({
-      lang: lang === 'en' ? 'en-IN' : 'hi-IN',
+      lang: sl,
+      onClash: () => { markClash(); clip?.cancel() },
       isComplete: (txt) => { const sh = shopRef.current; if (!sh) return false; const r = parse(txt, sh.index, sh.customers.map((c) => c.name)); return (r.intent === 'bill' || r.intent === 'stock_in') && r.items.length > 0 && r.items.every((x) => x.qty != null && x.candidates.length > 0 && x.sure) },
       silenceMs: 2000, // short pauses between items are fine; the Ho gaya button ends it at once
       onWords: setWords,
-      onDone: (text, alts) => { setListening(false); understand(text, append, alts) },
-      onError: (e) => { setListening(false); setErr(e); if (e === 'no-speech' || e === 'other' || e === 'network') errorFx() },
+      onDone: (text, alts) => { setListening(false); viaSarvam(alts.length ? alts : [text]).then((a) => understand(a[0], append, a)) },
+      onError: (e) => {
+        setListening(false)
+        // the phone heard nothing but the clip may still hold words (Sarvam hears better in a noisy shop)
+        if (clip && e !== 'denied') { viaSarvam([]).then((a) => { if (a[0]) understand(a[0], append, a); else { setErr(e); errorFx() } }); return }
+        clip?.cancel(); setErr(e); if (e === 'no-speech' || e === 'other' || e === 'network') errorFx()
+      },
     })
   }
   startRef.current = start
@@ -346,6 +376,14 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
     if (line.key === 'new') setDraft({ ...draft, lines: [...draft.lines, { key: 'n' + Date.now(), said: '', candidates: [m], ...patch }] })
     else fix(line)(patch)
   }
+  // one tap = one more of it: a new row, or +1 on the row already in the bill
+  const addOne = (m: ShopMatchable) => {
+    const l = draft.lines.find((x) => x.match?.id === m.id)
+    if (l) fix(l)({ qty: +((l.qty ?? 0) + 1).toFixed(3) })
+    else applyMatch({ key: 'new', said: '', match: null, candidates: [], sure: true, qty: 1, price: null, priceSure: false }, m)
+  }
+  const counts = new Map(draft.lines.filter((l) => l.match).map((l) => [l.match!.id, l.qty ?? 0]))
+  const quick = useMemo(() => topItems(shop, 8), [shop])
   // v3: one status line under the total and a footer that says why it is locked ("Pehle atta chuno")
   const nm = (l: Line) => (l.match ? itemLabel(l.match, lang) : l.said || '?')
   const unsure = draft.lines.find((l) => !l.sure || !l.match)
@@ -476,6 +514,20 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
                 onRemove={() => setDraft({ ...draft, lines: draft.lines.filter((x) => x.key !== l.key) })} />)}
             </div>}
         {listening && <p className="fl-words sm" aria-live="polite">{words || '…'}</p>}
+        {quick.length > 0 && (
+          <section className="fl-quick" aria-label={t('quickAdd')}>
+            <h2 className="fl-lab">{t('quickAdd')}</h2>
+            <div className="fl-qg">
+              {quick.map((m) => {
+                const c = counts.get(m.id), pr = m.shop?.price ?? m.shop?.learned_price ?? m.lastPrice ?? null
+                return <Tap key={m.id} className={`fl-q ${c ? 'on' : ''}`} onClick={() => addOne(m)}>
+                  <span className="nm">{itemLabel(m, lang)}</span>
+                  <span className="sb">{c ? <b>× {+c.toFixed(3)}</b> : pr != null ? `₹${+pr.toFixed(2)}` : <Icon name="plus" size={18} />}</span>
+                </Tap>
+              })}
+            </div>
+          </section>
+        )}
         <div className="fl-add">
           <Tap className="btn outline s" onClick={() => setPick({ key: 'new', said: '', match: null, candidates: [], sure: true, qty: 1, price: null, priceSure: false })}><Icon name="plus" size={22} />{t('addItemBtn')}</Tap>
           <Tap className={`btn vo s ${listening ? 'on' : ''}`} onClick={mic.onMic}><Icon name="mic" size={22} />{listening ? t('micSpeaking') : t('micFix')}</Tap>
@@ -490,7 +542,8 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
           : <button type="button" className="btn fl-lock" aria-disabled="true" onClick={fixFirst}><Icon name="lock" size={22} /><span>{lockWhy}</span></button>}
       </div>
 
-      <ItemPicker open={!!pick} line={pick} shop={shop} onClose={() => setPick(null)} onPick={(m) => { if (pick) applyMatch(pick, m); setPick(null) }} />
+      <ItemPicker open={!!pick} line={pick} shop={shop} counts={counts} onClose={() => setPick(null)}
+        onPick={(m) => { if (!pick) return; if (pick.key === 'new') addOne(m); else { applyMatch(pick, m); setPick(null) } }} />
       <NumberSheet open={!!pad} title={pad?.field === 'price' ? `${pad.line.match?.hinglish ?? ''} — ${t('priceAsk')}` : `${pad?.line.match?.hinglish ?? ''} — ${t('qtyAsk')}`}
         initial={pad ? (pad.field === 'price' ? pad.line.price : pad.line.qty) : null} unit={pad?.field === 'qty' ? unitLabel(pad.line.match?.unit) : '₹'}
         onClose={() => setPad(null)} onDone={(n) => pad && fix(pad.line)(pad.field === 'price' ? { price: n, priceSure: true } : { qty: n })} />
@@ -533,7 +586,7 @@ function LineRow({ l, isBill, onPick, onChoose, onPad, fix, onRemove }: { l: Lin
   const priceTxt = l.price == null ? t('priceAsk') : `₹${+l.price.toFixed(2)} ${unitLabel(unit) ? '/ ' + unitLabel(unit) : ''}`.trim()
   return (
     <div className="fl-it">
-      <b className="fl-n">{name}</b>
+      <Tap className="fl-n fl-nb" onClick={onPick} aria-label={`${name} — ${t('change')}`}>{name}</Tap>
       <span className="fl-a">{isBill && l.price != null ? rupees(lineTotal(l)) : ''}</span>
       {isBill
         ? <Tap className={`fl-p ${l.price == null || !l.priceSure ? 'need' : ''}`} onClick={() => onPad('price')}>{priceTxt}{l.price != null && !l.priceSure && ` · ${t('priceCheck')}`}</Tap>
@@ -567,22 +620,30 @@ function LineRow({ l, isBill, onPick, onChoose, onPad, fix, onRemove }: { l: Lin
   )
 }
 
-function ItemPicker({ open, line, shop, onClose, onPick }: { open: boolean; line: Line | null; shop: Shop; onClose: () => void; onPick: (m: ShopMatchable) => void }) {
+function ItemPicker({ open, line, shop, counts, onClose, onPick }: { open: boolean; line: Line | null; shop: Shop; counts: Map<string, number>; onClose: () => void; onPick: (m: ShopMatchable) => void }) {
   const { t, lang } = useT()
   const [q, setQ] = useState('')
-  const list = q.trim() ? searchItems(q, shop, 8) : (line?.candidates.length ? line.candidates : searchItems(line?.said ?? '', shop, 8))
+  const multi = line?.key === 'new'   // adding items: the list stays open, each tap adds one more; fixing a row: one tap and done
+  const list = q.trim() ? searchItems(q, shop, 8) : multi ? topItems(shop, 12) : (line?.candidates.length ? line.candidates : searchItems(line?.said ?? '', shop, 8))
+  const close = () => { setQ(''); onClose() }
   return (
-    <Sheet open={open} onClose={() => { setQ(''); onClose() }}>
-      <h2 className="h2">{t('pickItem')}</h2><div className="gap8" />
+    <Sheet open={open} onClose={close}>
+      <h2 className="h2">{multi ? t('addItemBtn') : t('pickItem')}</h2><div className="gap8" />
       <input className="input" value={q} placeholder={t('searchItem')} onChange={(e) => setQ(e.target.value)} />
+      {multi && !q.trim() && <p className="lab" style={{ margin: '10px 0 0' }}>{t('quickAdd')}</p>}
       <div className="stack" style={{ marginTop: 12 }}>
-        {list.map((m) => (
-          <Tap key={m.id} className="rowb" style={{ minHeight: 60 }} onClick={() => { setQ(''); onPick(m) }}>
-            <span className="grow">{itemLabel(m, lang)}<span className="lab" style={{ display: 'block', fontSize: 17, fontWeight: 500, lineHeight: '22px' }}>{lang === 'hi' ? m.hinglish : m.hi}</span></span>
-            <span className="chev"><Icon name="chev" size={20} /></span>
-          </Tap>
-        ))}
+        {list.map((m) => {
+          const c = multi ? counts.get(m.id) : undefined
+          const pr = m.shop?.price ?? m.shop?.learned_price ?? m.lastPrice ?? null
+          return (
+            <Tap key={m.id} className="rowb" style={{ minHeight: 60, ...(c ? { boxShadow: 'inset 0 0 0 2px var(--ac)' } : {}) }} onClick={() => { if (!multi) setQ(''); onPick(m) }}>
+              <span className="grow">{itemLabel(m, lang)}<span className="lab" style={{ display: 'block', fontSize: 17, fontWeight: 500, lineHeight: '22px' }}>{lang === 'hi' ? m.hinglish : m.hi}{pr != null ? ` · ₹${+pr.toFixed(2)}` : ''}</span></span>
+              {multi ? (c ? <b style={{ fontSize: 20 }}>× {+c.toFixed(3)}</b> : <Icon name="plus" size={22} />) : <span className="chev"><Icon name="chev" size={20} /></span>}
+            </Tap>
+          )
+        })}
       </div>
+      {multi && <Tap className="btn primary" style={{ marginTop: 14, width: '100%' }} onClick={close}><Icon name="tick" size={22} stroke={2.6} />{t('hoGaya')}</Tap>}
     </Sheet>
   )
 }

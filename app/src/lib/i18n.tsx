@@ -420,6 +420,7 @@ const S = {
   slow: { hinglish: 'Dheere', hi: 'धीरे', en: 'Slow' },
   normal: { hinglish: 'Normal', hi: 'सामान्य', en: 'Normal' },
   understanding: { hinglish: 'Samajh raha hoon…', hi: 'समझ रहा हूँ…', en: 'Understanding…' },
+  quickAdd: { hinglish: 'Roz ka maal — ek tap se jodo', hi: 'रोज़ का माल — एक टैप में जोड़ें', en: 'Everyday items — tap to add' },
   udhaarOut: { hinglish: 'Kul udhaar baaki', hi: 'कुल उधार बाकी', en: 'Total udhaar due' },
   peopleOwe: { hinglish: 'log ka udhaar', hi: 'लोगों का उधार', en: 'people owe' },
   searchName: { hinglish: 'Naam dhoondhein', hi: 'नाम ढूँढें', en: 'Search name' },
