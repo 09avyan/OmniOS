@@ -1072,3 +1072,26 @@ html[data-scrolled] .screen.v2>.vtop:not(:has(~ .vstick)){clip-path:inset(0 -100
 /* Phone-only: on iPad / laptop the app stays a phone-sized column (customer pages included). Admin is the founder's desktop tool. */
 html:not([data-admin]) #root{max-width:480px;margin:0 auto;position:relative;background:var(--bg);box-shadow:0 0 0 1px var(--line)}
 @media (min-width:600px){html:not([data-admin]) body{background:#D9D6CE}}
+
+/* ---------- size moderation (owner, Dec 2026: "UI is too large, moderate a little"). Floors kept: text 17px, tap targets 52px;
+   the main footer action (.fl-foot .btn) stays 56px. Later rules of equal weight win, so this block only trims. ---------- */
+.btn{min-height:56px;font-size:19px}
+.btn.quiet,.btn.outline,.btn.s{min-height:52px}
+.top,.vtop{height:56px}
+.hm-top,.band .tab{min-height:56px}
+.vbig{font-size:42px;line-height:48px}
+.vmid,.vh1,.dh h1,.cx-state,.pl-n,.hs-count b,.live{font-size:28px;line-height:34px}
+.who .h1{font-size:26px;line-height:32px}
+.sr.tot .num{font-size:38px;line-height:42px}
+.tk-f .big,.eb-tot b{font-size:36px;line-height:40px}
+.fl-tot{font-size:46px;line-height:52px}
+.fl-tot.c{font-size:42px;line-height:48px}
+.fl-hero{margin:2px 0 16px}
+.fl-it{padding:12px 14px}
+.fl-step{height:52px}
+.fl-step button{width:52px;height:52px}
+.fl-step button.qv{min-width:52px}
+.fl-q{min-height:56px}
+.vset .vrow,.pl-phone,.pl-ask,.vbanner,.hs-res.ok,.od-tot>div.f{min-height:58px}
+.fl-meta{min-height:52px}
+.cx-find,.cx-in,.vin,.od-find,.pl-search,.hs-ch,.cx-chips button,.vseg button,.od-req,.od-no,.od-rc,.pl-topbtn,.hm-btn,.chg,.undo,.hrow .yaad,.hlink,.fl-pk,.fl-more,.fl-p{min-height:52px}

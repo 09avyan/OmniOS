@@ -160,6 +160,7 @@ export function Voice() {
   }, [])
 
   async function understand(heard: string, append: boolean, alts?: string[]) {
+    try { localStorage.setItem('omni-bolo-used', '1') } catch { /* ignore */ } // Home's first-day mic hint is no longer needed
     const s = shop ?? await loadShop()
     setShop(s)
     await Promise.race([s.uniReady, new Promise((r) => setTimeout(r, 1200))])   // the full product list must be in before we guess what was said
@@ -554,7 +555,11 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
       <div className="fl-foot">
         {ready
           ? (isBill
-              ? <Tap className="btn primary" onClick={goPay}>{t('next')}<Icon name="chev" size={22} stroke={2.6} /></Tap>
+              ? (!draft.customerName && !draft.orderId
+                  // walk-in, no name: most such bills are cash, so one tap saves it (Aage still offers UPI, udhaar, chhoot)
+                  ? <div className="fl-r"><Tap className="btn outline fl-back" onClick={goPay}>{t('next')}<Icon name="chev" size={22} stroke={2.6} /></Tap>
+                      <Tap className="btn primary" disabled={busy} onClick={() => save('cash')}><Icon name="cash" size={22} />{busy ? t('saving') : t('flCashSave')}</Tap></div>
+                  : <Tap className="btn primary" onClick={goPay}>{t('next')}<Icon name="chev" size={22} stroke={2.6} /></Tap>)
               : <Tap className="btn primary" disabled={busy} onClick={() => save()}><Icon name="tick" size={22} stroke={2.6} />{busy ? t('saving') : t('stockAdd')}</Tap>)
           : <button type="button" className="btn fl-lock" aria-disabled="true" onClick={fixFirst}><Icon name="lock" size={22} /><span>{lockWhy}</span></button>}
       </div>

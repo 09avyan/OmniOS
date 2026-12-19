@@ -50,10 +50,10 @@ const DAYS_HG = ['Ravivaar', 'Somvaar', 'Mangalvaar', 'Budhvaar', 'Guruvaar', 'S
 
 function dateLine(lang: Lang, now: Date) {
   const tz = { timeZone: 'Asia/Kolkata' } as const
-  if (lang === 'hi') return now.toLocaleDateString('hi-IN', { ...tz, weekday: 'long', day: 'numeric', month: 'long' })
-  if (lang === 'en') return now.toLocaleDateString('en-IN', { ...tz, weekday: 'long', day: 'numeric', month: 'long' })
+  if (lang === 'hi') return now.toLocaleDateString('hi-IN', { ...tz, weekday: 'long', day: 'numeric', month: 'short' })
+  if (lang === 'en') return now.toLocaleDateString('en-IN', { ...tz, weekday: 'long', day: 'numeric', month: 'short' })
   const wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(now.toLocaleDateString('en-US', { ...tz, weekday: 'short' }))
-  return `${DAYS_HG[wd] ?? ''}, ${now.toLocaleDateString('en-IN', { ...tz, day: 'numeric', month: 'long' })}`
+  return `${DAYS_HG[wd] ?? ''}, ${now.toLocaleDateString('en-IN', { ...tz, day: 'numeric', month: 'short' })}`
 }
 const dayMonth = (iso: string, lang: Lang) => new Date(iso + 'T12:00:00+05:30').toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })
 
@@ -133,11 +133,10 @@ export function HomeV2() {
     <div className="nh">
       <header className="nh-head">
         <div className="nh-top">
-          <span className="nh-date">{dateLine(lang, now)}</span>
+          <h1 className="nh-name">{store?.name}</h1>
           <Tap className="nh-hb" onClick={() => navigate('/dukaan')}><Icon name="qr" size={24} />QR</Tap>
           <Tap className="nh-hb" onClick={() => navigate('/settings')}><Icon name="gear" size={24} />{t('settings')}</Tap>
         </div>
-        <h1 className="nh-name">{store?.name}</h1>
         <Today L={L} lang={lang} sum={sum} yday={brief ? brief.yday : brief} series={series} now={now} onRetry={load} />
       </header>
 
@@ -190,7 +189,7 @@ function Today({ L, lang, sum, yday, series, now, onRetry }: { L: Say; lang: Lan
   return (
     <div className="nh-today">
       <Tap className="nh-sales" onClick={() => navigate('/hisaab')}>
-        <span className="nh-lab">{L('Aaj ki bikri', 'आज की बिक्री', "Today's sales")}</span>
+        <span className="nh-lab">{L('Aaj ki bikri', 'आज की बिक्री', "Today's sales")}<span className="nh-date"> · {dateLine(lang, now)}</span></span>
         <span className="nh-big">{rupees(sum.sales)}</span>
         <span className="nh-sub">{bills}{cmpText ? `, ${cmpText}` : ''}</span>
       </Tap>
@@ -206,10 +205,10 @@ function Today({ L, lang, sum, yday, series, now, onRetry }: { L: Say; lang: Lan
 }
 
 function Week({ L, lang, series, now, todaySales }: { L: Say; lang: Lang; series: Slot<DayPt[]>; now: Date; todaySales: number }) {
-  if (series === undefined) return <i className="nh-sk g" style={{ height: 120, marginTop: 14 }} />
+  if (series === undefined) return <i className="nh-sk g" style={{ height: 104, marginTop: 10 }} />
   if (series === null) return null
   const w = weekBars(series, now, todaySales)
-  const H = 64
+  const H = 40
   // an empty week is one honest line, not seven empty bars
   if (w.total === 0) return (
     <Tap className="nh-week nh-week-empty" onClick={() => navigate('/hisaab')}>
@@ -221,7 +220,7 @@ function Week({ L, lang, series, now, todaySales }: { L: Say; lang: Lang; series
     <Tap className="nh-week" onClick={() => navigate('/hisaab')} aria-label={L('Pichhle 7 din ki bikri. Poora hisaab kholein', 'पिछले 7 दिन की बिक्री। पूरा हिसाब खोलें', 'Sales for the last 7 days. Open full hisaab')}>
       <span className="nh-week-head">
         <b>{L('Pichhle 7 din', 'पिछले 7 दिन', 'Last 7 days')}</b>
-        <span>{rupees(w.total)}</span>
+        <span className="nh-go">{rupees(w.total)}<Icon name="chev" size={20} /></span>
       </span>
       <span className="nh-bars" aria-hidden="true">
         {w.days.map((d) => (
@@ -231,10 +230,7 @@ function Week({ L, lang, series, now, todaySales }: { L: Say; lang: Lang; series
           </span>
         ))}
       </span>
-      <span className="nh-week-foot">
-        <span>{w.best && L(`Sabse zyada ${dayMonth(w.best.day, lang)}: ${rupees(w.best.sales)}`, `सबसे ज़्यादा ${dayMonth(w.best.day, lang)}: ${rupees(w.best.sales)}`, `Best day ${dayMonth(w.best.day, lang)}: ${rupees(w.best.sales)}`)}</span>
-        <span className="nh-go">{L('Poora hisaab', 'पूरा हिसाब', 'Full hisaab')}<Icon name="chev" size={20} /></span>
-      </span>
+      {w.best && <span className="nh-week-foot">{L(`Sabse zyada ${dayMonth(w.best.day, lang)}: ${rupees(w.best.sales)}`, `सबसे ज़्यादा ${dayMonth(w.best.day, lang)}: ${rupees(w.best.sales)}`, `Best day ${dayMonth(w.best.day, lang)}: ${rupees(w.best.sales)}`)}</span>}
     </Tap>
   )
 }
@@ -409,7 +405,16 @@ function Dock({ L, t }: { L: Say; t: T }) {
   const tab = (to: string, icon: string, word: string, on = false) => (
     <Tap className={'nh-tab' + (on ? ' on' : '')} aria-current={on ? 'page' : undefined} onClick={() => !on && navigate(to)}><Icon name={icon} size={26} />{word}</Tap>
   )
-  return (
+  // first days: one bubble over the mic until the owner has billed by voice once (or closes it)
+  const [tip, setTip] = useState(() => { try { return !localStorage.getItem('omni-bolo-used') } catch { return false } })
+  const noTip = () => { try { localStorage.setItem('omni-bolo-used', '1') } catch { /* ignore */ } setTip(false) }
+  return (<>
+    {tip && (
+      <div className="nh-tip" role="note">
+        <p>{L('Mic dabaiye aur boliye: “do kilo cheeni, ek Maggi”. Bill khud ban jayega.', 'माइक दबाइए और बोलिए: “दो किलो चीनी, एक मैगी”। बिल खुद बन जाएगा।', 'Tap the mic and say: “2 kg sugar, one Maggi”. The bill fills itself in.')}</p>
+        <Tap className="nh-tip-x" aria-label={L('Band karein', 'बंद करें', 'Close')} onClick={noTip}><Icon name="x" size={22} /></Tap>
+      </div>
+    )}
     <nav className="nh-dock" aria-label={L('Neeche ke button', 'नीचे के बटन', 'Main tabs')}>
       {tab('/', 'home', t('tabHome'), true)}
       {tab('/bill', 'bill', t('tabBill'))}
@@ -417,5 +422,5 @@ function Dock({ L, t }: { L: Say; t: T }) {
       {tab('/udhaar', 'book', t('tabUdhaar'))}
       {tab('/maal', 'box', t('tabMaal'))}
     </nav>
-  )
+  </>)
 }

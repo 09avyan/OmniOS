@@ -31,6 +31,7 @@ const S = {
   logoutYes: { hinglish: 'Haan, bahar niklein', hi: 'हाँ, बाहर निकलें', en: 'Yes, log out' },
   logoutNo: { hinglish: 'Nahi, wapas jayein', hi: 'नहीं, वापस जाएँ', en: 'No, go back' },
   next: { hinglish: 'Aage', hi: 'आगे', en: 'Next' },
+  flCashSave: { hinglish: 'Cash mila — save', hi: 'कैश मिला — सेव', en: 'Got cash — save' },
   pinTitle: { hinglish: '6 number ka PIN daalein', hi: '6 अंकों का PIN डालें', en: 'Enter your 6-digit PIN' },
   clear: { hinglish: 'Saaf karein', hi: 'साफ़ करें', en: 'Clear' },
   hisaabTitle: { hinglish: 'Aaj ka hisaab', hi: 'आज का हिसाब', en: "Today's hisaab" },
