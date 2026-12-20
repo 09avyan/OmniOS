@@ -10,4 +10,6 @@ Apply in this order (each file is additive and safe to re-run). 0001-0013 are al
 0029_sarvam_budget.sql     sarvam_seconds(): Sarvam credit guard for the hear function
 0030_store_logo.sql         shop logo: logos bucket, stores.logo_path, store_public/order_status return it
 0031_admin_online.sql        admin "Online orders": admin_online() (service role only; phones as last 4 digits)
+0032_plans_payments.sql      plans, discounts, subscriptions, payments (+receipt numbers), plan_requests, audit_log, app_settings, stores.is_pilot/pincode/city
+0033_entitlements.sql        effective_plan / plan_usage / plan_check (service role), my_plan + request_plan (shops)
 Then deploy: supabase functions deploy login ; supabase functions deploy admin

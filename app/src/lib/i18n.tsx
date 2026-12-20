@@ -223,6 +223,8 @@ const S = {
   ckLess: { hinglish: 'kam. Koi bill chhoot gaya?', hi: 'कम। कोई बिल छूट गया?', en: 'short. Was a bill missed?' },
   ckMore: { hinglish: 'zyada. Koi maal aaya jo likha nahi?', hi: 'ज़्यादा। कोई माल आया जो लिखा नहीं?', en: 'extra. Did stock come in unrecorded?' },
   ckFixed: { hinglish: 'Stock ab rack ke hisaab se theek kar diya.', hi: 'स्टॉक अब रैक के हिसाब से ठीक कर दिया।', en: 'Stock now set to what is on the shelf.' },
+  fcComing: { hinglish: 'Forecast jaldi aa raha hai', hi: 'फ़ोरकास्ट जल्दी आ रहा है', en: 'Forecast is coming soon' },
+  fcNudge: { hinglish: 'Har bikri ka bill aur sahi stock rakhiye. Jitna sahi hisaab, utna sahi batayega kaunsa maal kab khatam hoga.', hi: 'हर बिक्री का बिल और सही स्टॉक रखिए। जितना सही हिसाब, उतना सही बताएगा कौन सा माल कब ख़त्म होगा।', en: 'Bill every sale and keep stock correct. The more accurate your records, the better it will tell you what runs out when.' },
   fcLearning: { hinglish: 'Forecast seekh raha hai', hi: 'फ़ोरकास्ट सीख रहा है', en: 'Forecast is learning' },
   fcLearnBody: { hinglish: '{n} / {m} din ki bikri dekhi. Roz bill banate rahiye — 2–4 hafte mein batayega kaunsa maal kab khatam hoga.', hi: '{n} / {m} दिन की बिक्री देखी। रोज़ बिल बनाते रहिए — 2–4 हफ़्ते में बताएगा कौन सा माल कब ख़त्म होगा।', en: 'Seen {n} of {m} days of sales. Keep billing daily — in 2–4 weeks it will tell you what runs out when.' },
   fcSoon: { hinglish: 'Jaldi khatam hoga', hi: 'जल्दी ख़त्म होगा', en: 'Running out soon' },
