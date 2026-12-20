@@ -131,6 +131,7 @@ export function RowButton({ icon, color, label, badge, onClick }: { icon: string
 // App-styled text question (replaces the browser's plain prompt box). Usage: const v = await askText({ title })
 type Ask = { title: string; initial?: string; placeholder?: string; mode?: 'text' | 'tel' | 'email'; resolve: (v: string | null) => void }
 let pushAsk: (a: Ask) => void = () => {}
+const focusOnMount = (el: HTMLInputElement | null) => el?.focus() // works the same in React and Preact (autoFocus does not in Preact)
 export const askText = (o: Omit<Ask, 'resolve'>) => new Promise<string | null>((resolve) => pushAsk({ ...o, resolve }))
 export function AskHost() {
   const { t } = useT()
@@ -142,7 +143,7 @@ export function AskHost() {
     <Sheet open={!!a} onClose={() => done(null)}>
       {a && <>
         <h2 className="h2">{a.title}</h2><div className="gap16" />
-        <input className="input" autoFocus inputMode={a.mode === 'tel' ? 'tel' : undefined} type={a.mode === 'email' ? 'email' : 'text'} placeholder={a.placeholder} value={v}
+        <input className="input" ref={focusOnMount} inputMode={a.mode === 'tel' ? 'tel' : undefined} type={a.mode === 'email' ? 'email' : 'text'} placeholder={a.placeholder} value={v}
           onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && v.trim() && done(v.trim())} />
         <div className="gap16" />
         <Tap className="btn primary" disabled={!v.trim()} onClick={() => done(v.trim())}><Icon name="tick" size={22} stroke={3} />{t('ok')}</Tap>

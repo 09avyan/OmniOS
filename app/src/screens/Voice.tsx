@@ -329,12 +329,14 @@ function LivePreview({ p, shop }: { p: ReturnType<typeof parse>; shop: Shop }) {
 // a box that grows with the text, so a long order stays readable; Enter sends it
 function TypeBox({ value, onChange, onGo, focus }: { value: string; onChange: (v: string) => void; onGo: () => void; focus?: boolean }) {
   const { t } = useT()
-  const grow = (el: HTMLTextAreaElement | null) => { if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px' } }
+  const box = useRef<HTMLTextAreaElement | null>(null)
+  const grow = (el: HTMLTextAreaElement | null) => { box.current = el; if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px' } }
+  useEffect(() => { if (focus) box.current?.focus() }, [focus]) // mic off: cursor straight into the box (autoFocus only works on first mount)
   return (
     <div className="field fl-type">
       <label htmlFor="typed" className="vlab">{t('typeInstead')}</label>
       <div className="fl-tr">
-        <textarea id="typed" className="input" rows={1} enterKeyHint="go" autoFocus={focus} ref={grow} value={value} placeholder={t('typeHint')}
+        <textarea id="typed" className="input" rows={1} enterKeyHint="go" ref={grow} value={value} placeholder={t('typeHint')}
           onChange={(e) => { onChange(e.target.value.replace(/\n/g, ' ')); grow(e.target) }}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onGo() } }} />
         <Tap className="btn primary small" disabled={!value.trim()} onClick={onGo}>{t('next')}</Tap>
