@@ -26,13 +26,14 @@ async function storePassword(code: string, pin: string) {
 const validCode = (c: unknown): c is string => typeof c === "string" && /^[A-Z0-9]{4,8}$/.test(c);
 const validPin = (p: unknown): p is string => typeof p === "string" && /^\d{6}$/.test(p);
 
-async function callerIsAdmin(req: Request): Promise<boolean> {
+// Returns the admin's email (written to audit_log as "who"), or null when the caller is not an admin.
+async function callerAdmin(req: Request): Promise<string | null> {
   const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
-  if (!token) return false;
+  if (!token) return null;
   const { data } = await db.auth.getUser(token);
-  if (!data.user) return false;
+  if (!data.user) return null;
   const { data: row } = await db.from("admins").select("user_id").eq("user_id", data.user.id).maybeSingle();
-  return !!row;
+  return row ? (data.user.email ?? data.user.id) : null;
 }
 
 // Read-only data browser for the admin dashboard: table -> column to sort by.
@@ -73,7 +74,30 @@ Deno.serve(async (req) => {
     return json({ ok: true });
   }
 
-  if (!(await callerIsAdmin(req))) return fail("Admins only", 403);
+  const who = await callerAdmin(req);
+  if (!who) return fail("Admins only", 403);
+
+  // Money: plans, payments, pilot. Every change is audited inside the SQL function.
+  const p = (body.p && typeof body.p === "object") ? body.p : {};
+  const MONEY: Record<string, () => Promise<Response>> = {
+    billing: () => rpc("admin_billing"),
+    store_billing: () => rpc("admin_store_billing", { p_store: body.store_id }),
+    revenue: () => rpc("admin_revenue"),
+    pilot: () => rpc("admin_pilot"),
+    money_rows: () => rpc("admin_money_rows", { p_what: body.what }),
+    record_payment: () => rpc("admin_record_payment", { p_who: who, p }),
+    record_other_payment: () => rpc("admin_record_other_payment", { p_who: who, p }),
+    void_payment: () => rpc("admin_void_payment", { p_who: who, p_id: body.id, p_reason: body.reason }),
+    set_plan: () => rpc("admin_set_plan", { p_who: who, p }),
+    extend: () => rpc("admin_extend", { p_who: who, p_store: body.store_id, p_days: body.days, p_note: body.note ?? null }),
+    mark_pilot: () => rpc("admin_mark_pilot", { p_who: who, p }),
+    store_place: () => rpc("admin_store_place", { p_who: who, p }),
+    request_close: () => rpc("admin_request_close", { p_who: who, p_id: body.id, p_status: body.status, p_note: body.note ?? null }),
+    plan_update: () => rpc("admin_plan_update", { p_who: who, p_id: body.id, p }),
+    discount_upsert: () => rpc("admin_discount_upsert", { p_who: who, p }),
+    settings_set: () => rpc("admin_settings_set", { p_who: who, p_key: body.key, p_value: body.value }),
+  };
+  if (typeof action === "string" && MONEY[action]) return MONEY[action]();
 
   switch (action) {
     case "list_stores": {

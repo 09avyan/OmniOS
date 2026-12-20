@@ -12,4 +12,5 @@ Apply in this order (each file is additive and safe to re-run). 0001-0013 are al
 0031_admin_online.sql        admin "Online orders": admin_online() (service role only; phones as last 4 digits)
 0032_plans_payments.sql      plans, discounts, subscriptions, payments (+receipt numbers), plan_requests, audit_log, app_settings, stores.is_pilot/pincode/city
 0033_entitlements.sql        effective_plan / plan_usage / plan_check (service role), my_plan + request_plan (shops)
+0034_admin_money.sql         admin_* money functions (billing, payments, void, extend, plans, discounts, settings, revenue, pilot), all audited; service role only
 Then deploy: supabase functions deploy login ; supabase functions deploy admin
