@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { pickBest, scoreParsed } from '../pickBest'
 import { parse } from '../parse'
-import { catalogIndex as idx } from '../catalog'
+import { catalogIndex } from '../catalog'
+const idx = catalogIndex()
 
 const known = ['Sharma ji', 'Ramesh']
 

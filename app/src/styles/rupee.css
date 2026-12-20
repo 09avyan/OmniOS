@@ -1,0 +1,7 @@
+/* ₹ alone, cut from the same fonts (about 0.7 kB each). Defined after the font packages, so the browser checks these first for ₹:
+   without them every screen with a price downloaded the full Hindi font files (38-105 kB each), even in Hinglish or English. */
+@font-face{font-family:'Martel Sans';font-style:normal;font-display:swap;font-weight:400;src:url(../assets/fonts/rupee-martel-sans-400.woff2) format('woff2');unicode-range:U+20B9}
+@font-face{font-family:'Martel Sans';font-style:normal;font-display:swap;font-weight:600;src:url(../assets/fonts/rupee-martel-sans-600.woff2) format('woff2');unicode-range:U+20B9}
+@font-face{font-family:'Martel Sans';font-style:normal;font-display:swap;font-weight:800;src:url(../assets/fonts/rupee-martel-sans-800.woff2) format('woff2');unicode-range:U+20B9}
+@font-face{font-family:'Mukta';font-style:normal;font-display:swap;font-weight:500;src:url(../assets/fonts/rupee-mukta-500.woff2) format('woff2');unicode-range:U+20B9}
+@font-face{font-family:'Mukta';font-style:normal;font-display:swap;font-weight:700;src:url(../assets/fonts/rupee-mukta-700.woff2) format('woff2');unicode-range:U+20B9}

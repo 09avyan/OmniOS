@@ -5,10 +5,10 @@ import { navigate, usePath } from './lib/router'
 import { AskHost, BottomBar, Tap, ToastHost } from './components/ui'
 import { Language } from './screens/Language'
 import { Login } from './screens/Login'
-import { Home } from './screens/Home'
-import { Settings } from './screens/Settings'
+const Home = lazy(() => import('./screens/Home').then((m) => ({ default: m.Home })))
+const Settings = lazy(() => import('./screens/Settings').then((m) => ({ default: m.Settings })))
 const Admin = lazy(() => import('./screens/Admin').then((m) => ({ default: m.Admin })))
-import { BalancePage } from './screens/Balance'
+const BalancePage = lazy(() => import('./screens/Balance').then((m) => ({ default: m.BalancePage })))
 const StorePage = lazy(() => import('./screens/Store').then((m) => ({ default: m.StorePage })))
 const OrderPage = lazy(() => import('./screens/Store').then((m) => ({ default: m.OrderPage })))
 const BillPage = lazy(() => import('./screens/BillPage').then((m) => ({ default: m.BillPage })))
@@ -42,7 +42,7 @@ export default function App() {
   const wait = <main className="screen" />
   if (path.startsWith('/admin')) return <Suspense fallback={wait}><Admin /><ToastHost /></Suspense>
   if (path.startsWith('/b/')) return <Suspense fallback={wait}><BillPage token={path.slice(3)} /></Suspense>
-  if (path.startsWith('/k/')) return <BalancePage token={path.slice(3)} />
+  if (path.startsWith('/k/')) return <Suspense fallback={wait}><BalancePage token={path.slice(3)} /></Suspense>
   if (path.startsWith('/s/')) return <Suspense fallback={wait}><StorePage key={path} slug={path.slice(3)} /></Suspense>
   if (path.startsWith('/o/')) return <Suspense fallback={wait}><OrderPage key={path} token={path.slice(3)} /></Suspense>
   return <I18nProvider><StoreProvider><Owner path={path} /><ToastHost /><AskHost /></StoreProvider></I18nProvider>

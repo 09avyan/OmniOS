@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { parse } from '../parse'
 import { readNumber } from '../numbers'
 import { tokenize } from '../normalize'
-import { catalogIndex as idx } from '../catalog'
+import { catalogIndex } from '../catalog'
+const idx = catalogIndex()
 
 const num = (s: string) => readNumber(tokenize(s), 0)?.value
 const ids = (text: string) => parse(text, idx).items.map((i) => i.candidates[0]?.id)

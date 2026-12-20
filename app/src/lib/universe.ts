@@ -91,9 +91,11 @@ let loading: Promise<Packed> | null = null
 let keyMap: Map<string, [number, number][]> | null = null, keyFor: Packed | null = null
 const fetchPointer = (): Promise<{ v: number; file: string }> => fetch('/universe/u.json', { cache: 'no-cache' }).then((r) => r.json())
 const fetchFile = (file: string): Promise<PackedFile> => fetch(file, { cache: 'force-cache' }).then((r) => r.json())
+/** The Universe for the voice matcher: the copy saved on this phone when there is one (instant, works offline), else the network.
+ *  Called only when billing needs it, never at app start. */
 export function loadUniverse(): Promise<Packed> {
   if (data) return Promise.resolve(data)
-  return (loading ??= fetchPointer().then(async (m) => { const d = await unpackUniverseAsync(await fetchFile(m.file)); data = d; dataFile = m.file; return d }))
+  return (loading ??= new Promise<Packed>((ok, fail) => warmUniverse(() => ok(data!), (e) => { loading = null; fail(e) })))
 }
 const variantsOf = (r: Row): UVariant[] => (r[10] ?? []).map((v, k) => ({ id: slug(v[0]), hinglish: v[0], hi: vhi(v), en: v[0], aliases: v[2] ?? [], default: k === r[9], legacy: v[3] ?? [] }))
 /** One Universe item (with the variant that was asked for, default when vi is -1). */
@@ -202,21 +204,21 @@ export function universeMatchables(): UMatchable[] {
 const LS = 'omni-universe-v14'
 /** Start-up: use the copy saved on this phone instantly (works offline), refresh in the background. The saved copy is the downloaded file itself
  *  (about a third the size of the unpacked rows), and when its name (= content hash) matches the server's nothing is downloaded or unpacked again. */
-export function warmUniverse(onReady: () => void) {
-  let cachedFile: string | null = null
+export function warmUniverse(onReady: () => void, onFail?: (e: unknown) => void) {
+  let cached: Promise<boolean> = Promise.resolve(false), cachedFile: string | null = null
   try {
     for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k?.startsWith('omni-universe-') && k !== LS) localStorage.removeItem(k) } // older versions took 1-2 MB each
     const c = localStorage.getItem(LS)
     if (c && !data) {
       const o = JSON.parse(c) as { f: string; p: PackedFile }
-      if (o.p?.p === 2) { cachedFile = o.f; unpackUniverseAsync(o.p).then((d) => { if (!data) { data = d; dataFile = o.f; onReady() } }).catch(() => {}) }
+      if (o.p?.p === 2) { cachedFile = o.f; cached = unpackUniverseAsync(o.p).then((d) => { if (!data) { data = d; dataFile = o.f; onReady() } return true }).catch(() => false) }
     }
   } catch { /* storage blocked */ }
   fetchPointer().then(async (m) => {
-    if (m.file === (dataFile ?? cachedFile)) return
+    if (m.file === (dataFile ?? cachedFile) && await cached) return
     const p = await fetchFile(m.file), d = await unpackUniverseAsync(p)
     data = d; dataFile = m.file
     try { localStorage.setItem(LS, JSON.stringify({ f: m.file, p })) } catch { /* full */ }
     onReady()
-  }).catch(() => {})
+  }).catch(async (e) => { if (!(await cached)) onFail?.(e) }) // offline with a saved copy is fine; offline without one is a failure
 }

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
-import { invalidateShop } from './shop'
 
 // Bills made while the net is down wait here (this phone's localStorage) and go to save_bill later.
 // Each carries a client_key, so a retry can never save the same bill twice (the server dedupes on it).
@@ -35,7 +34,7 @@ export async function flushQueue(): Promise<number> {
       saved++
     }
   } finally { flushing = false }
-  if (saved) invalidateShop()
+  if (saved) void import('./shop').then((m) => m.invalidateShop()) // the item code loads only when billing does
   return saved
 }
 
