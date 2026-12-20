@@ -96,6 +96,14 @@ Deno.serve(async (req) => {
     plan_update: () => rpc("admin_plan_update", { p_who: who, p_id: body.id, p }),
     discount_upsert: () => rpc("admin_discount_upsert", { p_who: who, p }),
     settings_set: () => rpc("admin_settings_set", { p_who: who, p_key: body.key, p_value: body.value }),
+    // sponsored items (migration 0037)
+    sponsor_list: () => rpc("admin_sponsor_list"),
+    sponsor_brand: () => rpc("admin_sponsor_brand", { p_who: who, p }),
+    sponsor_campaign: () => rpc("admin_sponsor_campaign", { p_who: who, p }),
+    sponsor_status: () => rpc("admin_sponsor_status", { p_who: who, p_id: body.id, p_status: body.status }),
+    sponsor_preview: () => rpc("admin_sponsor_preview", { p }),
+    sponsor_report: () => rpc("admin_sponsor_report", { p_id: body.id }),
+    sponsor_optout: () => rpc("admin_sponsor_optout", { p_who: who, p_store: body.store_id, p_on: body.on === true }),
   };
   if (typeof action === "string" && MONEY[action]) return MONEY[action]();
 

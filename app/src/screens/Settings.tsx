@@ -19,6 +19,15 @@ export function Settings() {
   const [spk, setSpk] = useState(speakOn())
   // wrong-PIN lockouts on this shop in the last 7 days (migration 0016): the owner should hear about guessing attempts
   const [alerts, setAlerts] = useState<{ device: string | null; fails: number; at: string }[]>([])
+  // sponsored items on this shop's customer page (migration 0036): what shows now + one switch
+  const [spon, setSpon] = useState<{ on: boolean; by_admin: boolean; items: { name: string; brand: string; offer: string | null }[] } | null>(null)
+  useEffect(() => { supabase.rpc('my_sponsored').then(({ data }) => { if (data) setSpon(data as NonNullable<typeof spon>) }, () => {}) }, [])
+  const flipSpon = async () => {
+    if (!spon || spon.by_admin) return
+    const { data, error } = await supabase.rpc('sponsor_optout', { p_on: !spon.on })
+    if (error) { toast({ text: t('offline') }); return }
+    setSpon(data as NonNullable<typeof spon>)
+  }
   useEffect(() => { supabase.rpc('recent_login_alerts').then(({ data }) => { const w = Date.now() - 7 * 864e5; setAlerts(((data ?? []) as { device: string | null; fails: number; at: string }[]).filter((a) => +new Date(a.at) > w)) }) }, [])
 
   function pickLang(l: typeof lang) {
@@ -41,7 +50,11 @@ export function Settings() {
         <div className="vc">
           <R icon="store" label={t('myStore')} onClick={() => navigate('/dukaan')} />
           <R icon="qr" label={t('upiId')} val={store?.upi_id ?? t('upiNotSet')} onClick={async () => { const v = (await askText({ title: t('upiAsk'), initial: store?.upi_id ?? '' }) ?? '').trim(); if (!v) return; const { error } = await supabase.from('stores').update({ upi_id: v }).eq('id', store!.id); if (error) { toast({ text: t('upiBad') }); return } toast({ text: t('saved') }); reload() }} />
+          {spon && <Tap className="vrow" role="switch" aria-checked={spon.on} aria-disabled={spon.by_admin} onClick={flipSpon}><Icon name="spark" size={24} />
+            <span className="t"><b>{t('sponTitle')}</b><span>{spon.by_admin ? t('sponAdmin') : spon.items.length ? spon.items.map((i) => `${i.brand}: ${i.name}`).join(', ') : t('sponNone')}</span></span>
+            <span className={`pl-sw ${spon.on ? 'on' : ''}`}>{spon.on ? t('on') : t('off')}</span></Tap>}
         </div>
+        {spon && <p className="lab" style={{ margin: '8px 4px 0' }}>{t('sponNote')}</p>}
 
         <h2 className="pl-sec">{t('language')}</h2>
         <div className="vseg vseg3" role="group" aria-label={t('language')}>

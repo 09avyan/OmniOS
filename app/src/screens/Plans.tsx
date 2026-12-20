@@ -73,7 +73,7 @@ export function Plans() {
               <ul style={{ margin: '8px 0 0', padding: 0, listStyle: 'none' }}>
                 <Li>{base ? L([`${base.name} ka sab kuch, aur:`, `${base.name} का सब कुछ, और:`, `Everything in ${base.name}, plus:`]) : L(['Bill, udhaar, stock, WhatsApp bill', 'बिल, उधार, स्टॉक, WhatsApp बिल', 'Billing, udhaar, stock, WhatsApp bills'])}</Li>
                 <Li>{L([`${x.limits.phones} phone`, `${x.limits.phones} फ़ोन`, `${x.limits.phones} phones`])} · {L([`${x.limits.receipts_month} raseed photo/mahina`, `${x.limits.receipts_month} रसीद फ़ोटो/महीना`, `${x.limits.receipts_month} receipt photos/month`])}</Li>
-                {x.limits.sarvam_min_month > 0 && <Li>{L([`${x.limits.sarvam_min_month} min behtar awaaz/mahina`, `${x.limits.sarvam_min_month} मिनट बेहतर आवाज़/महीना`, `${x.limits.sarvam_min_month} min better hearing/month`])}</Li>}
+                {x.limits.sarvam_min_month > 0 && x.limits.sarvam_min_month !== base?.limits.sarvam_min_month && <Li>{L([`${x.limits.sarvam_min_month} min behtar awaaz/mahina`, `${x.limits.sarvam_min_month} मिनट बेहतर आवाज़/महीना`, `${x.limits.sarvam_min_month} min better hearing/month`])}</Li>}
                 {feats.map((f) => <Li key={f}>{L(FEAT[f])}</Li>)}
               </ul>
               {mine ? <span className="vchip ok" style={{ marginTop: 12 }}>{L(['Abhi aapka plan', 'अभी आपका प्लान', 'Your plan now'])}</span>

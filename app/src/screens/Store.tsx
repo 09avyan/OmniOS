@@ -23,7 +23,10 @@ import { logoUrl } from '../lib/logo'
 const pub = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } })
 const CAT = new Map(CATALOG.map((c) => [c.id, c]))
 type Item = { id: string; name: string; name_hi: string | null; catalog_id: string | null; unit: string; price: number; in_stock: boolean }
-type StoreData = { name: string; area: string | null; phone?: string | null; logo?: string | null; online_on: boolean; items: Item[] }
+type StoreData = { name: string; area: string | null; phone?: string | null; logo?: string | null; online_on: boolean; items: Item[]; sponsored?: Spon[] }
+type Spon = { item_id: string; campaign_id: string; catalog_id: string; offer: string | null }
+/** anonymous id for sponsored-item counts (the server keeps only a hash); no name or phone */
+const devId = () => { let v = get('omni-cust-dev'); if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); put('omni-cust-dev', v) } return v }
 type Lang = L3
 const units: Record<string, string> = { kg: 'kg', g: 'g', l: 'L', ml: 'ml', pc: '', pack: 'pkt' }
 const CATS: Record<string, [string, string, string]> = {
@@ -210,7 +213,22 @@ export function StorePage({ slug }: { slug: string }) {
   const total = lines.reduce((s, [id, n]) => s + n * Number(byId.get(id)?.price ?? 0), 0)
   const lastLines = useMemo(() => { try { return ((JSON.parse(get('omni-last-order-' + slug) || 'null') ?? []) as { item_id: string; qty: number }[]).filter((l) => byId.get(l.item_id)?.in_stock) } catch { return [] } }, [byId, slug])
   const nameOk = who.name.trim().length >= 2, phoneOk = who.phone.replace(/\D/g, '').length >= 10
-  const add = (id: string, dlt: number) => { tapFx(); setCart((c) => ({ ...c, [id]: Math.max(0, (c[id] ?? 0) + dlt) })) }
+  const spon = useMemo(() => (d?.sponsored ?? []).filter((s) => byId.get(s.item_id)?.in_stock), [d, byId])
+  const sponEvent = useCallback((s: Spon, kind: 'view' | 'add') => { pub.rpc('sponsor_event', { p_slug: slug, p_campaign: s.campaign_id, p_catalog: s.catalog_id, p_kind: kind, p_device: devId() }).then(() => {}, () => {}) }, [slug])
+  const add = (id: string, dlt: number) => {
+    tapFx()
+    if (dlt > 0 && !cart[id]) { const s = spon.find((x) => x.item_id === id); if (s) sponEvent(s, 'add') }
+    setCart((c) => ({ ...c, [id]: Math.max(0, (c[id] ?? 0) + dlt) }))
+  }
+  // sponsored strip: count a view once it is actually on screen (the server keeps one per phone per day)
+  const sponRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const el = sponRef.current
+    if (!el || !spon.length) return
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { spon.forEach((s) => sponEvent(s, 'view')); io.disconnect() } }, { threshold: 0.5 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [spon, sponEvent, qq])
   const pickLang = (l: Lang) => { setLang(l); saveLang(l) }
   const close = () => { setSheet(null); setErr(''); setTried(false); requestAnimationFrame(() => barRef.current?.focus()) }
   const open = (s: 'cart' | Item) => { setErr(''); setTried(false); setSheet(s) }
@@ -277,11 +295,11 @@ export function StorePage({ slug }: { slug: string }) {
       <label className="po-f"><span>{L.phone}</span><input type="tel" autoComplete="tel" inputMode="numeric" maxLength={14} value={who.phone} aria-invalid={tried && !phoneOk} onChange={(e) => setWho({ ...who, phone: e.target.value.replace(/[^\d+]/g, '') })} />{tried && !phoneOk && <em>{L.phoneErr}</em>}</label>
     </div>
   )
-  const row = (i: Item): ReactNode => {
+  const row = (i: Item, offer?: string | null): ReactNode => {
     const n = cart[i.id] ?? 0
     return (
       <li key={i.id} className={`po-it${n && i.in_stock ? ' in' : ''}${i.in_stock ? '' : ' out'}`}>
-        <div className="t"><b>{nm(i)}</b><span>{i.in_stock ? <><span className="n">{price(i.price)}</span>{units[i.unit] ? ' / ' + units[i.unit] : ''}</> : L.out}</span></div>
+        <div className="t"><b>{nm(i)}</b><span>{i.in_stock ? <><span className="n">{price(i.price)}</span>{units[i.unit] ? ' / ' + units[i.unit] : ''}</> : L.out}</span>{offer && <em className="po-offer">{offer}</em>}</div>
         {!i.in_stock ? (asked[i.id] ? <span className="po-asked"><Icon name="tick" size={18} stroke={3} />{L.asked}</span> : <button className="po-ask" onClick={() => request(i)}>{L.ask}</button>)
           : !d.online_on ? null
           : n ? <Stepper n={n} label={nm(i)} less={L.minus} more={L.plus} onLess={() => add(i.id, -1)} onMore={() => add(i.id, 1)} />
@@ -300,8 +318,9 @@ export function StorePage({ slug }: { slug: string }) {
           <label className="po-find"><Icon name="search" size={22} /><input type="search" enterKeyHint="search" placeholder={L.search} aria-label={L.search} value={q} onChange={(e) => setQ(e.target.value)} />{q && <button aria-label={L.clear} onClick={() => setQ('')}><Icon name="x" size={20} /></button>}</label>
           {groups.length > 1 && <div className="po-chips" ref={chipsRef}>{groups.map(([c]) => <button key={c} data-c={c} aria-current={spy === c} onClick={() => { setSpy(c); document.getElementById('sec-' + c)?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }) }}>{catLabel(c)}</button>)}</div>}
         </div>
+        {!qq && spon.length > 0 && <section ref={sponRef} className="po-spon" aria-labelledby="h-spon"><h2 id="h-spon">Sponsored · प्रायोजित</h2><ul className="po-list">{spon.map((s) => row(byId.get(s.item_id)!, s.offer))}</ul></section>}
         {groups.length === 0 && <div className="po-empty"><Icon name="search" size={36} /><h2>{L.none2}</h2><button className="po-btn line" onClick={() => setQ('')}>{L.clear}</button></div>}
-        {groups.map(([c, list]) => <section key={c} id={'sec-' + c} className="po-sec" aria-labelledby={'h-' + c}><h2 id={'h-' + c}><span className="po-th"><CatIcon c={c} size={22} /></span>{catLabel(c)}</h2><ul className="po-list">{list.map(row)}</ul></section>)}
+        {groups.map(([c, list]) => <section key={c} id={'sec-' + c} className="po-sec" aria-labelledby={'h-' + c}><h2 id={'h-' + c}><span className="po-th"><CatIcon c={c} size={22} /></span>{catLabel(c)}</h2><ul className="po-list">{list.map((i) => row(i))}</ul></section>)}
       </>}
       <Brand />
       </div>
