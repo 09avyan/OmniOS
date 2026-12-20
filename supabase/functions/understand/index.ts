@@ -96,6 +96,13 @@ Deno.serve(async (req) => {
 
   let body: { text?: string; customers?: string[]; image?: string; mime?: string };
   try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+  // plan limits (migration 0033): receipt photos per month, spoken-AI calls per day. Over the limit -> a plain code the app explains
+  // (sent with 200 so the app can read it; spoken text then just uses the phone's own rules). Check errors let it through.
+  try {
+    const what = body.image ? "receipt" : "ai";
+    const { data: pc, error: pe } = await db.rpc("plan_check", { p_store: su.store_id, p_what: what });
+    if (!pe && pc && pc.ok === false) return json({ error: pc.code, limit: pc.limit, used: pc.used, plan: pc.plan });
+  } catch { /* fail open */ }
   if (body.image) {
     if (body.image.length > 6_000_000) return json({ error: "too_big" }, 413);
     const mime = ["image/jpeg", "image/png", "image/webp"].includes(String(body.mime)) ? body.mime : "image/jpeg";

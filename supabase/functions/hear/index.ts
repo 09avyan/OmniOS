@@ -28,6 +28,12 @@ Deno.serve(async (req) => {
   const { data: used } = await db.rpc("sarvam_seconds", { p_from: BUDGET_FROM });
   if (Number(used ?? 0) >= BUDGET_MIN * 60) return json({ off: true, why: "budget" });
 
+  // plan: better hearing minutes per month (migration 0033). Off = the app keeps the phone's own hearing. Check errors let it through.
+  try {
+    const { data: pc, error: pe } = await db.rpc("plan_check", { p_store: su.store_id, p_what: "hear" });
+    if (!pe && pc && pc.ok === false) return json({ off: true, why: "plan", limit: pc.limit, used: pc.used });
+  } catch { /* fail open */ }
+
   const since = new Date(Date.now() - 24 * 3600_000).toISOString();
   const { count } = await db.from("usage_events").select("id", { count: "exact", head: true }).eq("store_id", su.store_id).eq("kind", "hear").gte("at", since);
   if ((count ?? 0) >= PER_DAY) return json({ error: "limit" }, 429);

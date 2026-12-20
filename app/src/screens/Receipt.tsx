@@ -40,6 +40,7 @@ export function Receipt() {
   const [phase, setPhase] = useState<'pick' | 'reading' | 'review' | 'done'>('pick')
   const [photo, setPhoto] = useState<string | null>(null)
   const [aiFailed, setAiFailed] = useState(false)
+  const [planFull, setPlanFull] = useState(false) // this month's receipt photos used up (plan limit)
   const [lines, setLines] = useState<RLine[]>([])
   const [supplier, setSupplier] = useState('')
   const [printed, setPrinted] = useState<number | null>(null)
@@ -65,9 +66,10 @@ export function Receipt() {
   }
   async function read(data: string) {
     if (!shop) return
-    setPhase('reading'); setAiFailed(false); setPhoto(data)
+    setPhase('reading'); setAiFailed(false); setPlanFull(false); setPhoto(data)
     const { data: out, error } = await supabase.functions.invoke('understand?forceFunctionRegion=ap-southeast-1', { body: { image: data.split(',')[1], mime: 'image/jpeg' } })
     const r = out as AiReceipt & { error?: string }
+    if (r?.error === 'plan_receipt') { setPlanFull(true); setLines([]); setPhase('review'); errorFx(); return }
     if (error || !r || r.error || !Array.isArray(r.lines)) { setAiFailed(true); setLines([]); setPhase('review'); errorFx(); return }
     setLines(r.lines.map((l) => toLine(l.name, l.qty, l.unit, l.rate ?? (l.amount && l.qty ? l.amount / l.qty : null), l.unclear, shop)))
     if (r.supplier) setSupplier(r.supplier)
@@ -122,6 +124,7 @@ export function Receipt() {
     <div className="app">
       <main className="screen v2 has-flow">
         <TopBar back="/maal" title={t('rcCheck')} />
+        {planFull && <div className="vnote" style={{ marginBottom: 12 }}><b>{t('rcPlanFull')}</b><Tap className="btn outline s" onClick={() => navigate('/plans')}>{t('phonesPlans')}</Tap></div>}
         {aiFailed && <div className="vnote" style={{ marginBottom: 12 }}><b>{t('rcAiFail')}</b>{photo && <Tap className="btn outline s" onClick={() => read(photo)}>{t('tryAgain')}</Tap>}</div>}
         {photo && <details className="vc vblock" style={{ marginBottom: 12 }}><summary style={{ fontWeight: 700 }}>{t('rcSeePhoto')}</summary><img src={photo} alt="" style={{ width: '100%', borderRadius: 14, marginTop: 12 }} /></details>}
         <Tap className="vrow vc" style={{ minHeight: 64 }} onClick={async () => { const v = await askText({ title: t('rcSupplierAsk'), initial: supplier }); if (v != null) setSupplier(v.trim()) }}>

@@ -13,4 +13,5 @@ Apply in this order (each file is additive and safe to re-run). 0001-0013 are al
 0032_plans_payments.sql      plans, discounts, subscriptions, payments (+receipt numbers), plan_requests, audit_log, app_settings, stores.is_pilot/pincode/city
 0033_entitlements.sql        effective_plan / plan_usage / plan_check (service role), my_plan + request_plan (shops)
 0034_admin_money.sql         admin_* money functions (billing, payments, void, extend, plans, discounts, settings, revenue, pilot), all audited; service role only
+0035_plan_phones.sql         plan_usage: phones = distinct phones used in the last 30 days (deploy before the login/hear/understand limit checks)
 Then deploy: supabase functions deploy login ; supabase functions deploy admin

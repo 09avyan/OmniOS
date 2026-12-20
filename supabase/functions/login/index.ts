@@ -45,6 +45,7 @@ Deno.serve(async (req) => {
   const code = String(body.code ?? "").trim().toUpperCase();
   const pin = String(body.pin ?? "");
   const label = String(body.label ?? "Phone").slice(0, 60);
+  const key = typeof body.key === "string" && body.key.length <= 64 ? body.key : null; // stable per-browser id (lib/auth.ts deviceKey)
   if (!/^[A-Z0-9]{4,8}$/.test(code) || !/^\d{6}$/.test(pin)) return json({ result: "wrong" });
 
   const now = Date.now();
@@ -106,9 +107,24 @@ Deno.serve(async (req) => {
     (Math.random() < 0.02 ? db.from("login_fails").delete().lt("at", new Date(now - 86_400_000).toISOString()) : Promise.resolve()),
   ]);
   const { data: su } = await db.from("store_users").select("store_id, stores(id,code,name,owner_name,language,status,upi_id)").eq("user_id", data.user!.id).maybeSingle();
+  // Plan phone limit (migration 0033/0035). Only a NEW phone is checked; a phone already logged in here always gets in.
+  // At the limit the app offers "log out my oldest phone and open here" (replace: true). Any error in the check lets the login through.
+  if (su) {
+    try {
+      const known = key ? (await db.from("store_devices").select("id").eq("store_id", su.store_id).eq("device_key", key).eq("revoked", false).limit(1)).data?.length : 0;
+      if (!known) {
+        const { data: pc, error: pe } = await db.rpc("plan_check", { p_store: su.store_id, p_what: "phone" });
+        if (!pe && pc && pc.ok === false) {
+          if (body.replace !== true) { await cleanup; return json({ result: "phones", limit: pc.limit, used: pc.used }); }
+          const { data: old } = await db.from("store_devices").select("id").eq("store_id", su.store_id).eq("revoked", false).gt("last_seen", new Date(now - 30 * 86_400_000).toISOString()).order("last_seen", { ascending: true }).limit(Math.max(1, Number(pc.used) - Number(pc.limit) + 1));
+          if (old?.length) await db.from("store_devices").update({ revoked: true }).in("id", old.map((r) => r.id));
+        }
+      }
+    } catch { /* fail open: never lock a shop out because of the plan check */ }
+  }
   await Promise.all([
     cleanup,
-    sid && su ? db.from("store_devices").upsert({ store_id: su.store_id, session_id: sid, label }, { onConflict: "session_id" }) : Promise.resolve(),
+    sid && su ? db.from("store_devices").upsert({ store_id: su.store_id, session_id: sid, label, ...(key ? { device_key: key } : {}) }, { onConflict: "session_id" }) : Promise.resolve(),
   ]);
   // only an active shop is sent; a paused one goes through the app's normal check (which shows "shop paused")
   const row = (su as { stores?: { status?: string } } | null)?.stores ?? null;

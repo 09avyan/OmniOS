@@ -20,6 +20,15 @@ export function Login() {
   useEffect(() => { const id = setTimeout(() => { void import('./v2/Home') }, 300); return () => clearTimeout(id) }, [])
 
   const codeOk = /^[A-Za-z0-9]{4,8}$/.test(code.trim())
+  // plan phone limit reached: offer to log out the oldest phone (server does it) and open here
+  const [full, setFull] = useState<{ pin: string; limit: number } | null>(null)
+  async function replaceOldest() {
+    if (!full || busy) return
+    setBusy(true)
+    const r = await storeLogin(code, full.pin, true)
+    setBusy(false); setFull(null)
+    if (r.kind === 'ok') { successFx(); try { localStorage.setItem('omni-code', code.trim().toUpperCase()) } catch { /* ignore */ } } else setErr(t('offline'))
+  }
 
   async function press(d: string) {
     if (busy) return
@@ -30,6 +39,7 @@ export function Login() {
     setBusy(true)
     const r = await storeLogin(code, next)
     setBusy(false)
+    if (r.kind === 'phones') { setFull({ pin: next, limit: r.limit }); setPin(''); return }
     if (r.kind === 'ok') { successFx(); try { localStorage.setItem('omni-code', code.trim().toUpperCase()) } catch { /* ignore */ } return }
     errorFx(); setPin(''); setShake(true); setTimeout(() => setShake(false), 400)
     if (r.kind === 'locked') { const m = Math.max(1, Math.ceil((new Date(r.until).getTime() - Date.now()) / 60000)); setErr(t('pinLocked').replace('{m}', String(m))) }
@@ -55,6 +65,11 @@ export function Login() {
     <Onboard title={t('pinPrompt')}>
       <p className="vlab">{t('shopCodeIs')} <b style={{ color: 'var(--ink)' }}>{code.toUpperCase()}</b> · <Tap className="ulink" style={{ font: 'inherit' }} onClick={() => { setStep('code'); setPin(''); setErr('') }}>{t('change')}</Tap></p>
       <div className={`vpins ${shake ? 'shake' : ''}`} aria-label={`${pin.length} of 6`}>{[0, 1, 2, 3, 4, 5].map((i) => <span key={i} className={i === pin.length ? 'cur' : ''}>{i < pin.length && <i />}</span>)}</div>
+      {full && <div className="vnote" role="alert" style={{ marginTop: 16 }}>
+        <b>{t('phonesFull').replace('{n}', String(full.limit))}</b>
+        <Tap className="btn primary" style={{ marginTop: 12 }} disabled={busy} onClick={replaceOldest}>{t('phonesReplace')}</Tap>
+        <Tap className="btn outline" style={{ marginTop: 8 }} onClick={() => setFull(null)}>{t('back')}</Tap>
+      </div>}
       <div style={{ minHeight: 72, marginTop: 16 }} role="alert">{err ? <div className="err">{err === 'removed' ? t('removedHere') : err}</div> : busy ? <p className="vlab">{t('loading')}</p> : null}</div>
       <div className="grow" />
       <div className="vk">
