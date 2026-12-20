@@ -16,9 +16,13 @@ const Data = lazy(() => import('./Data').then((m) => ({ default: m.Data })))
 const Bags = lazy(() => import('./More').then((m) => ({ default: m.Bags })))
 const Demand = lazy(() => import('./More').then((m) => ({ default: m.Demand })))
 const Export = lazy(() => import('./More').then((m) => ({ default: m.Export })))
+const Billing = lazy(() => import('./Money').then((m) => ({ default: m.Billing })))
+const Revenue = lazy(() => import('./Money').then((m) => ({ default: m.Revenue })))
+const PlansAdmin = lazy(() => import('./Money').then((m) => ({ default: m.Plans })))
+const Pilot = lazy(() => import('./Money').then((m) => ({ default: m.Pilot })))
 const CreateStore = lazy(() => import('./More').then((m) => ({ default: m.CreateStore })))
 
-export const GROUPS = ['Business', 'Insights', 'Operations', 'Phase 2 (planned)', 'Phase 3 (planned)'] as const
+export const GROUPS = ['Business', 'Money', 'Insights', 'Operations', 'Phase 2 (planned)', 'Phase 3 (planned)'] as const
 
 export const MODULES: Module[] = [
   // Business
@@ -27,6 +31,11 @@ export const MODULES: Module[] = [
   { id: 'online', label: 'Online orders', icon: 'globe', group: 'Business', phase: 1, render: (c) => <Online key={c.rev} open={c.open} /> },
   { id: 'demand', label: 'Demand', icon: 'cart', group: 'Business', phase: 1, render: (c) => <Demand key={c.rev} act={c.act} /> },
   { id: 'bags', label: 'Bags', icon: 'bag', group: 'Business', phase: 1, render: (c) => <Bags key={c.rev} act={c.act} /> },
+  // Money (migrations 0032-0034)
+  { id: 'billing', label: 'Billing', icon: 'cash', group: 'Money', phase: 1, render: (c) => <Billing key={c.rev} act={c.act} /> },
+  { id: 'revenue', label: 'Revenue', icon: 'chart', group: 'Money', phase: 1, render: (c) => <Revenue key={c.rev} act={c.act} /> },
+  { id: 'plans', label: 'Plans & prices', icon: 'doc', group: 'Money', phase: 1, render: (c) => <PlansAdmin key={c.rev} act={c.act} /> },
+  { id: 'pilot', label: 'Pilot', icon: 'spark', group: 'Money', phase: 1, render: () => <Pilot /> },
   // Insights
   { id: 'analytics', label: 'Analytics', icon: 'spark', group: 'Insights', phase: 1, render: (c) => <Analytics key={c.rev} /> },
   { id: 'logs', label: 'Logs', icon: 'book', group: 'Insights', phase: 1, render: (c) => <Logs shops={c.shops} bump={c.rev} /> },

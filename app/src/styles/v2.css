@@ -1119,3 +1119,9 @@ html:not([data-admin]) #root{max-width:480px;margin:0 auto;position:relative;bac
   .adm .ad-row .n{min-width:0}.adm .ad-row{gap:12px}.adm .ad-row .g{flex-basis:120px}
   .adm .ad-stamp{display:none}.adm .ad-bar{gap:8px}.adm .ad-bar .ad-b{padding:0 12px;flex:1 1 0}
 }
+/* admin Money: plan status pills (text + tint, never colour alone) */
+.adm .ad-pill{display:inline-block;padding:2px 10px;border-radius:999px;font:600 14px/22px var(--font);background:var(--s2);color:var(--ink2);white-space:nowrap}
+.adm .ad-pill.p-paid,.adm .ad-pill.p-pilot_pro{background:var(--oksoft);color:var(--ok)}
+.adm .ad-pill.p-due7,.adm .ad-pill.p-grace{background:var(--ink);color:var(--bg)}
+.adm .ad-pill.p-expired{background:var(--dangersoft);color:var(--danger)}
+.adm .ad-filter.keep button{text-transform:none}
