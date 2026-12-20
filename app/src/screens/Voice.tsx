@@ -228,6 +228,8 @@ export function Voice() {
   // ---------- LISTEN ----------
   if (stage === 'listen') {
     const msg = err === 'denied' ? t('micDenied') : err === 'unsupported' ? t('noMicSupport') : err === 'network' ? t('offline') : err ? t('noSpeech') : null
+    const micOff = err === 'denied' || err === 'unsupported' // not the owner's fault: say so calmly and put typing first
+    const head0 = micOff ? t('micOff') : err === 'network' ? t('netOff') : t('notHeard')
     const live = listening && shop && words ? (liveCache.current?.w === words ? liveCache.current.p : (liveCache.current = { w: words, p: parse(words, shop.index, shop.customers.map((c) => c.name)) }).p) : null
     const parts = words.trim().split(/\s+/).filter(Boolean)
     const head = listening ? parts.slice(0, -2).join(' ') : words, tail = listening ? parts.slice(-2).join(' ') : ''
@@ -235,11 +237,11 @@ export function Voice() {
       <div className="app">
         <main className={`screen v2 fl-pg fl-ls${live ? " lv" : ""}`}>
           <div className="fl-lt"><Tap className="btn outline s fl-x" onClick={() => goBack('/')}><Icon name="x" size={22} />{t('flBand')}</Tap></div>
-          <div className={`fl-sun ${listening ? 'on' : ''}`}>{listening && <i aria-hidden="true" />}{listening ? `${t('sunRaha')}…` : busy ? t('understanding') : msg ? t('notUnderstood') : t('listenTitle')}</div>
+          <div className={`fl-sun ${listening ? 'on' : ''}`}>{listening && <i aria-hidden="true" />}{listening ? `${t('sunRaha')}…` : busy ? t('understanding') : msg ? head0 : t('listenTitle')}</div>
           <p className="fl-words" aria-live="polite">{head}{head && tail ? ' ' : ''}{tail && <span className="tail">{tail}</span>}{listening && (words ? '…' : <span className="tail">…</span>)}</p>
           {live && shop && <LivePreview p={live} shop={shop} />}
-          {msg && <div className="err fl-err" role="alert">{msg}</div>}
-          {!listening && !busy && <TypeBox value={typed} onChange={setTyped} onGo={() => typed.trim() && understand(typed.trim(), false)} />}
+          {msg && <p className="fl-calm" role="status">{msg}</p>}
+          {!listening && !busy && <TypeBox focus={micOff} value={typed} onChange={setTyped} onGo={() => typed.trim() && understand(typed.trim(), false)} />}
           {listening && (
             <div className="fl-stage">
               <div className="fl-wave" aria-hidden="true">{[14, 26, 44, 22, 52, 34, 18, 48, 28, 40, 16, 30, 20].map((h, i) => <i key={i} style={{ height: h }} />)}</div>
@@ -252,7 +254,8 @@ export function Voice() {
         </main>
         {listening
           ? <div className="fl-foot"><Tap className="btn primary" onClick={() => stopRef.current?.stop()}><Icon name="tick" size={22} stroke={2.6} />{t('hoGaya')}</Tap></div>
-          : <FlFoot mic={{ listening, micLabel: t('mic'), onMic: () => start(false) }}><Tap className="btn primary" onClick={() => start(false)}>{t('listenAgain')}</Tap></FlFoot>}
+          : err === 'unsupported' ? null
+          : <FlFoot mic={{ listening, micLabel: t('mic'), onMic: () => start(false) }}><Tap className={`btn ${micOff ? 'outline' : 'primary'}`} onClick={() => start(false)}>{micOff ? t('micTryAgain') : t('listenAgain')}</Tap></FlFoot>}
       </div>
     )
   }
@@ -272,7 +275,7 @@ export function Voice() {
   // ---------- REVIEW: question / galla / unknown ----------
   if (draft.intent === 'query') return <AnswerView draft={draft} mic={mic} />
   if (draft.intent === 'galla') return <GallaView amount={draft.amount} mic={mic} />
-  if (draft.intent === 'unknown' || (draft.intent !== 'payment' && draft.intent !== 'bill' && draft.lines.length === 0)) return (
+  if (draft.intent === 'unknown' || (draft.intent !== 'payment' && draft.intent !== 'bill' && draft.lines.length === 0 && draft.heard !== '')) return (
     <div className="app">
       <main className="screen v2 fl-pg">
         <TopBar title={t('notUnderstood')} back="/" />
@@ -323,14 +326,18 @@ function LivePreview({ p, shop }: { p: ReturnType<typeof parse>; shop: Shop }) {
   )
 }
 
-function TypeBox({ value, onChange, onGo }: { value: string; onChange: (v: string) => void; onGo: () => void }) {
+// a box that grows with the text, so a long order stays readable; Enter sends it
+function TypeBox({ value, onChange, onGo, focus }: { value: string; onChange: (v: string) => void; onGo: () => void; focus?: boolean }) {
   const { t } = useT()
+  const grow = (el: HTMLTextAreaElement | null) => { if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px' } }
   return (
-    <div className="field" style={{ marginTop: 28 }}>
+    <div className="field fl-type">
       <label htmlFor="typed" className="vlab">{t('typeInstead')}</label>
-      <div style={{ display: 'flex', gap: 10 }}>
-        <input id="typed" className="input" value={value} placeholder={t('typeHint')} onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && onGo()} />
-        <Tap className="btn primary small" style={{ minWidth: 72 }} disabled={!value.trim()} onClick={onGo}>{t('next')}</Tap>
+      <div className="fl-tr">
+        <textarea id="typed" className="input" rows={1} enterKeyHint="go" autoFocus={focus} ref={grow} value={value} placeholder={t('typeHint')}
+          onChange={(e) => { onChange(e.target.value.replace(/\n/g, ' ')); grow(e.target) }}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onGo() } }} />
+        <Tap className="btn primary small" disabled={!value.trim()} onClick={onGo}>{t('next')}</Tap>
       </div>
     </div>
   )
@@ -379,7 +386,7 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
     if (isBill && shop) shop.flavour = recordSales(shop.flavour, draft.lines.filter((l) => l.match).map((l) => ({ family: l.match!.family, id: l.match!.id })), shop.shopKey)
     if (isBill) {
       const r = res.data as { bill_id: string; share_token: string; total: number; balance: number | null; has_unrecorded: boolean }
-      onSaved({ kind: 'bill', billId: r.bill_id, token: r.share_token, savedAt: Date.now(), total: Number(r.total), discount: disc, fromOrder: !!draft.orderId, phone: (draft.phone ?? draft.customer?.phone ?? '').replace(/\D/g, ''), customer: draft.customerName, pay: pay ?? 'cash', balance: r.balance == null ? null : Number(r.balance), unrecorded: r.has_unrecorded, lines: draft.lines })
+      onSaved({ kind: 'bill', billId: r.bill_id, token: r.share_token, savedAt: Date.now(), total: Number(r.total), discount: disc, fromOrder: !!draft.orderId, phone: (draft.phone ?? draft.customer?.phone ?? '').replace(/\D/g, ''), customer: draft.customer ? custLabel(draft.customer) : draft.customerName, pay: pay ?? 'cash', balance: r.balance == null ? null : Number(r.balance), unrecorded: r.has_unrecorded, lines: draft.lines })
     } else onSaved({ kind: 'stock', lines: draft.lines })
   }
 
@@ -417,6 +424,8 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
     </>
   )
 
+  const who = draft.customer ? custLabel(draft.customer) : draft.customerName // "Sharma ji gali 4", so two Sharmas never look the same
+
   // ---------- UPI: the QR, nothing else ----------
   if (isBill && step === 'upi') {
     const upiId = store?.upi_id ?? null
@@ -425,7 +434,7 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
       <div className="app">
         <main className="screen v2 fl-pg fl-upi">
           <TopBar title={t('upiTitle')} onBack={back} />
-          <div className="fl-upihead"><span className="fl-sh">{draft.customerName ?? t('walkInShort')}</span><div className="fl-tot">{rupees(net)}</div></div>
+          <div className="fl-upihead"><span className="fl-sh">{who ?? t('walkInShort')}</span><div className="fl-tot">{rupees(net)}</div></div>
           {upiId
             ? <><p className="fl-stat">{t('showQr')}</p>
                 <UpiQr upi={upiId} name={store?.name ?? ''} amount={net} />
@@ -443,14 +452,14 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
 
   // ---------- PAY ----------
   if (isBill && step === 'pay') {
-    const nmc = draft.customerName
+    const nmc = who
     const help = !draft.pay ? t('flPayHelp') : udhaarBlocked ? t('udhaarNeedsName') : ''
     return (
       <div className="app">
         <main className="screen v2 fl-pg">
           <TopBar title={t('flPayTitle')} onBack={() => setStep('check')} />
           <section className="fl-sum">
-            <p className="fl-sh">{nmc ?? t('walkInShort')} · {t('itemsN').replace('{n}', String(draft.lines.length))}</p>
+            <p className="fl-sh">{nmc ?? t('walkInShort')}, {t('itemsN').replace('{n}', String(draft.lines.length))}</p>
             {disc > 0 && <div className="fl-sr"><span>{t('flSubtotal')}</span><b>{rupees(total)}</b></div>}
             <Tap className="fl-sr fl-sd" onClick={() => setDiscOpen(true)}>
               <span>{t('flChhoot')}</span>{disc > 0 ? <b>− {rupees(disc)}</b> : <span className="fl-plus"><Icon name="plus" size={20} /></span>}
@@ -468,7 +477,7 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
           {help && <p className="fl-help" aria-live="polite">{help}</p>}
           {nmc && (
             <div className="fl-card fl-cust">
-              <div className="fl-crow"><span className="fl-av">{nmc.trim().slice(0, 2).toUpperCase()}</span>
+              <div className="fl-crow"><span className="fl-av" aria-hidden="true">{Array.from(nmc.trim())[0]?.toUpperCase()}</span>
                 <span className="t"><b>{nmc}</b><span>{draft.pay === 'udhaar' ? `${rupees(prevBal)} → ${rupees(prevBal + net)}` : t('prevUdhaar')}</span></span>
                 {draft.pay !== 'udhaar' && prevBal > 0 && <span className="a ud">{rupees(prevBal)}</span>}</div>
               {draft.pay !== 'upi' && <div className="fl-crow ph">
@@ -481,7 +490,7 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
         <div className="fl-foot">
           {!draft.pay ? <button type="button" className="btn fl-lock" aria-disabled="true"><Icon name="lock" size={22} /><span>{t('flPayFirst')}</span></button>
             : udhaarBlocked ? <Tap className="btn primary" onClick={() => setCustOpen(true)}><Icon name="user" size={22} />{t('addName')}</Tap>
-            : <Tap className="btn primary" disabled={busy} onClick={() => save()}><Icon name="tick" size={22} stroke={2.6} />{busy ? t('saving') : t('saveBill')}</Tap>}
+            : <Tap className="btn primary" disabled={busy} onClick={() => save()}><Icon name="tick" size={22} stroke={2.6} />{busy ? t('saving') : sub1(t('saveAmt'), `${rupees(net)} ${t(draft.pay)}`)}</Tap>}
         </div>
         {pickers}
       </div>
@@ -495,9 +504,9 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
   return (
     <div className="app">
       <main className="screen v2 fl-pg">
-        <TopBar title={isBill ? t('flCheck') : t('stockInTitle')} back="/" />
+        <TopBar title={isBill ? t('flCheck') : n === 0 ? t('plMaalAaya') : t('stockInTitle')} back="/" />
         <div className="fl-meta">
-          <span className="m">{isBill ? `${draft.customerName ?? t('walkInShort')} · ${nStr}` : nStr}</span>
+          <span className="m">{isBill ? `${who ?? t('walkInShort')}, ${nStr}` : nStr}</span>
           {isBill && <Tap className="fl-chip" onClick={() => setCustOpen(true)}><Icon name="user" size={20} /><u>{draft.customerName ? t('change') : t('addName')}</u></Tap>}
         </div>
         <div className="fl-hero">
@@ -803,7 +812,7 @@ function SavedView({ saved, onUndo }: { saved: Saved; onUndo: () => void }) {
   const title = saved.kind === 'bill' ? (saved.queued ? t('queuedTitle') : ud ? t('wroteUdhaar') : t('billSavedV2')) : saved.kind === 'stock' ? t('stockAdded') : t('paySaved')
   const payWord = saved.kind === 'bill' ? (saved.pay === 'upi' ? 'UPI' : saved.pay === 'udhaar' ? t('udhaar') : 'Cash') : ''
   const big = saved.kind === 'bill' ? saved.total : saved.kind === 'payment' ? saved.amount : null
-  const billNo = saved.kind === 'bill' && !saved.queued && saved.token ? sub1(t('flBillNo'), saved.token.slice(0, 4).toUpperCase()) : ''
+  const billNo = saved.kind === 'bill' && !saved.queued && saved.token ? sub1(t('flBillNo'), saved.token.replace(/[^A-Za-z0-9]/g, '').slice(0, 4).toUpperCase()) : ''
   const pill = saved.kind === 'bill' ? [saved.customer ?? '', payWord].filter(Boolean).join(' · ') : saved.kind === 'payment' ? saved.customer : ''
   const khata = ud ? { who: saved.kind === 'bill' ? saved.customer ?? '' : '', bal: saved.kind === 'bill' ? saved.balance ?? 0 : 0 } : saved.kind === 'payment' ? { who: saved.customer, bal: saved.balance } : null
   return (
@@ -831,8 +840,8 @@ function SavedView({ saved, onUndo }: { saved: Saved; onUndo: () => void }) {
       <div className="fl-foot fl-foot2">
         {saved.kind === 'bill' && !saved.queued && <a className="btn fl-wa tap" href={wa} target="_blank" rel="noreferrer"><Icon name="send" size={22} />{t('waSend')}</a>}
         <div className="fl-r fl-r2">
-          <HomeBtn className="primary" />
-          {/* the second button depends on what was just saved (a new bill is one tap away on the Bolo bar anyway) */}
+          {/* after a bill the next customer is usually waiting: the next bill is the big button, home is the x at the top */}
+          {saved.kind === 'bill' ? <Tap className="btn primary" onClick={() => navigate('/bolo?n=' + Date.now(), true)}><Icon name="mic" size={22} />{t('nextBill')}</Tap> : <HomeBtn className="primary" />}
           {saved.kind === 'bill' ? <Tap className="btn outline" onClick={() => navigate(saved.billId ? '/bill/' + saved.billId : '/bill', true)}><Icon name="receipt" size={22} />{lang === 'en' ? 'See bill' : lang === 'hi' ? 'बिल देखें' : 'Bill dekhein'}</Tap>
             : saved.kind === 'stock' ? <Tap className="btn outline" onClick={() => navigate('/maal', true)}><Icon name="box" size={22} />{t('tabMaal')}</Tap>
             : <Tap className="btn outline" onClick={() => navigate('/udhaar', true)}><Icon name="book" size={22} />{t('tabUdhaar')}</Tap>}

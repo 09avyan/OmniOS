@@ -42,7 +42,7 @@ export function Maal() {
   const price = (i: ShopItem) => i.price ?? i.learned_price
   return (
     <main className="screen v2 has-bar">
-      <TopBar title={t('tabMaal')} right={<Tap className="pl-topbtn" aria-label={t('stockByPick')} onClick={() => navigate('/bolo?manual=stock')}><Icon name="plus" size={22} />{t('plMaalAaya')}</Tap>} />
+      <TopBar title={t('tabMaal')} right={<Tap className="pl-topbtn" onClick={() => navigate('/bolo?manual=stock')}><Icon name="plus" size={22} />{t('plMaalAaya')}</Tap>} />
       {failed ? <LoadError onRetry={() => { setItems(null); load() }} />
         : !items ? <><div className="pl-hero"><i className="vsk" style={{ height: 20, width: 160 }} /><i className="vsk" style={{ height: 40, width: 200, marginTop: 8 }} /></div><i className="vsk" style={{ height: 56, borderRadius: 14 }} /><div className="vc" style={{ marginTop: 12 }}>{[0, 1, 2, 3].map((k) => <div key={k} className="vrow"><span className="t"><i className="vsk" style={{ width: 150, height: 20 }} /><i className="vsk" style={{ width: 80, height: 18, marginTop: 6 }} /></span><i className="vsk" style={{ width: 48, height: 20 }} /></div>)}</div></>
         : items.length === 0 ? <div className="vempty"><h2>{t('noItems')}</h2><Tap className="btn vo pl-one" onClick={() => navigate('/bolo?stock=1')}><Icon name="mic" size={24} />{t('stockByVoice')}</Tap></div>

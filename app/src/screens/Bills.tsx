@@ -56,7 +56,7 @@ export function Bills() {
   const dayLabel = (s: string) => new Date(s).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short' })
   return (
     <main className="screen v2 has-bar">
-      <TopBar title={t('tabBill')} right={<Tap className="pl-topbtn" aria-label={t('billByPick')} onClick={() => navigate('/bolo?manual=1')}><Icon name="plus" size={22} />{t('plNew')}</Tap>} />
+      <TopBar title={t('tabBill')} right={<Tap className="pl-topbtn" onClick={() => navigate('/bolo?manual=1')}><Icon name="plus" size={22} />{t('plNew')}</Tap>} />
       <PeriodBar value={period} onChange={setPeriod} />
       {failed ? <LoadError onRetry={load} />
         : !bills ? <><div className="pl-hero"><i className="vsk" style={{ height: 20, width: 90 }} /><i className="vsk" style={{ height: 48, width: 180, marginTop: 8 }} /></div><div className="vc">{[0, 1, 2, 3].map((k) => <div key={k} className="vrow"><i className="vsk" style={{ width: 44, height: 44, borderRadius: 22 }} /><span className="t"><i className="vsk" style={{ width: 140, height: 20 }} /><i className="vsk" style={{ width: 90, height: 18, marginTop: 6 }} /></span><i className="vsk" style={{ width: 56, height: 20 }} /></div>)}</div></>

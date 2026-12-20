@@ -1150,3 +1150,24 @@ html:not([data-admin]) #root{max-width:480px;margin:0 auto;position:relative;bac
 @media (max-width:340px){.dock{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 76px minmax(0,1fr) minmax(0,1fr)}.dk-tab{font-size:16px}}
 /* long share labels wrap inside the button instead of running out of it */
 a.btn.wa,.btn.wa{white-space:normal;text-align:center;height:auto;min-height:64px;padding-top:8px;padding-bottom:8px;line-height:24px}
+/* voice: a calm note when the mic is off (not the owner's mistake, so not red) and a typing box that grows */
+.fl-calm{margin-top:12px;padding:14px 16px;border-radius:var(--r2);background:var(--s2);color:var(--ink);font:500 19px/28px var(--font)}
+.fl-type{margin-top:24px}
+.fl-tr{display:flex;gap:10px;align-items:flex-end}
+.fl-tr textarea{font-family:var(--font);font-weight:600;flex:1;min-width:0;resize:none;overflow:hidden;min-height:60px;padding-top:14px;padding-bottom:14px;line-height:28px;font-size:19px}
+.fl-tr .btn{width:auto;min-width:76px;flex:none}
+.vstack>label.vlab{display:flex;flex-direction:column;gap:6px}
+/* a phone number never breaks in the middle; the call button drops below when the row is too narrow */
+.pl-callrow{flex-wrap:wrap}
+.pl-callrow .pl-phone{flex:1 1 auto;width:auto}
+.pl-phone .t b{display:block;white-space:nowrap;overflow-wrap:normal;-webkit-line-clamp:unset;font-variant-numeric:tabular-nums}
+.fl-meta .m{white-space:normal;overflow-wrap:anywhere}
+.fl-crow .t b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.fl-foot{grid-template-columns:minmax(0,1fr)}
+.fl-r2 .btn{padding:0 10px}
+@media (max-width:340px){.fl-r2 .btn{font-size:18px}.fl-r2 .btn svg{display:none}}
+.pl-callrow .pl-call{flex:1 0 auto}
+.pl-acts2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pl-acts2 .btn{white-space:normal;line-height:24px;text-align:center}
+.fl-add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.fl-add .btn{white-space:normal;line-height:22px;text-align:center;height:auto;min-height:56px}

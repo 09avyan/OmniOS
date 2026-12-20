@@ -111,7 +111,7 @@ export function UdhaarCustomer({ id }: { id: string }) {
       </div>
       <div className="pl-callrow">
         <Tap className="vrow vc pl-phone" onClick={() => setPhoneOpen(true)}>
-          <Icon name={c.phone ? 'phone' : 'plus'} size={22} /><span className="t"><b>{c.phone ?? t('addPhone')}</b></span><Icon name="chev" size={22} />
+          {!c.phone && <Icon name="plus" size={22} />}<span className="t"><b>{c.phone ?? t('addPhone')}</b></span><Icon name="chev" size={22} />
         </Tap>
         {c.phone && <a className="btn outline pl-call" href={`tel:${phone}`}><Icon name="phone" size={22} />{t('plCall')}</a>}
       </div>
@@ -144,10 +144,11 @@ function AddPerson({ open, onClose }: { open: boolean; onClose: () => void }) {
     <Sheet open={open} onClose={onClose}>
       <h2 className="vfig">{t('addPerson')}</h2>
       <div className="vstack" style={{ marginTop: 16 }}>
-        <input className="vin" placeholder={t('nameWord')} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
-        {needTag && <input className="vin" placeholder={t('tagAsk')} value={f.tag} onChange={(e) => setF({ ...f, tag: e.target.value })} />}
-        <input className="vin" inputMode="tel" placeholder={t('phoneOpt')} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value.replace(/[^\d+]/g, '') })} />
-        <input className="vin" inputMode="decimal" placeholder={t('oldUdhaar')} value={f.old} onChange={(e) => setF({ ...f, old: e.target.value.replace(/[^\d.]/g, '') })} />
+        {/* labels stay visible above each box: a placeholder vanishes as soon as the owner starts typing */}
+        <label className="vlab">{t('nameWord')}<input className="vin" autoComplete="off" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
+        {needTag && <label className="vlab">{t('tagAsk')}<input className="vin" autoComplete="off" value={f.tag} onChange={(e) => setF({ ...f, tag: e.target.value })} /></label>}
+        <label className="vlab">{t('phoneOpt')}<input className="vin" inputMode="tel" autoComplete="off" placeholder="98xxxxxxxx" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value.replace(/[^\d+]/g, '') })} /></label>
+        <label className="vlab">{t('oldUdhaar')}<input className="vin" inputMode="decimal" autoComplete="off" value={f.old} onChange={(e) => setF({ ...f, old: e.target.value.replace(/[^\d.]/g, '') })} /></label>
         <Tap className="btn primary" disabled={f.name.trim().length < 2 || (needTag && !f.tag.trim())} onClick={save}><Icon name="tick" size={22} stroke={3} />{t('ok')}</Tap>
       </div>
     </Sheet>
