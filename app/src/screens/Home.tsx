@@ -8,7 +8,7 @@ import { navigate } from '../lib/router'
 import { LoadError, Tap } from '../components/ui'
 import { Icon, Logo } from '../components/Icon'
 import { loadShop } from '../lib/shop'
-import { isPremium } from './Plans'
+import { usePlan, isPaid } from '../lib/plan'
 import { useQueued } from '../lib/offlineQueue'
 
 type Sum = { sales: number; udhaar_given: number; bills: number; cash?: number; upi?: number }
@@ -29,6 +29,7 @@ function useOnline() {
 export function Home() {
   const { t, lang } = useT()
   const { store } = useStore()
+  const { plan } = usePlan()
   const [sum, setSum] = useState<Sum | null>(null)
   const [oweTotal, setOweTotal] = useState<number | null>(null)
   const [oweN, setOweN] = useState(0)
@@ -103,10 +104,10 @@ export function Home() {
             <Icon name="bag" size={24} /><span className="t"><b>{t('rowOrders')}</b></span>
             {newOrders > 0 ? <span className="vchip" style={{ background: 'var(--ink)', color: 'var(--on-ac)' }}>{t('newOrdersN').replace('{n}', String(newOrders))}</span> : <Icon name="chev" size={22} />}
           </Tap>
-          {/* 4b. plan row: hidden once Premium is bought */}
-          {!isPremium() && (
+          {/* 4b. plan row: hidden once a paid plan is active */}
+          {!isPaid(plan) && (
             <Tap className="vrow vc" style={{ minHeight: 64 }} onClick={() => navigate('/plans')}>
-              <Icon name="tick" size={24} /><span className="t"><b>{lang === 'en' ? 'Plans' : lang === 'hi' ? 'प्लान' : 'Plan'}</b><span>{lang === 'en' ? 'First 3 months free' : lang === 'hi' ? 'पहले 3 महीने फ़्री' : 'Pehle 3 mahine free'}</span></span><Icon name="chev" size={22} />
+              <Icon name="tick" size={24} /><span className="t"><b>{lang === 'en' ? 'Plans' : lang === 'hi' ? 'प्लान' : 'Plan'}</b><span>{lang === 'en' ? 'Prices and what you get' : lang === 'hi' ? 'दाम और क्या मिलेगा' : 'Daam aur kya milega'}</span></span><Icon name="chev" size={22} />
             </Tap>
           )}
           {/* 5. latest bills */}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { clearPlanCache } from '../lib/plan'
 import { LANGS, useT } from '../lib/i18n'
 import { useStore } from '../lib/store'
 import { supabase } from '../lib/supabase'
@@ -86,7 +87,7 @@ export function Settings() {
         <p style={{ color: 'var(--ink)' }}>{t('logoutAskBody')}</p><div className="gap24" />
         <div className="stack">
           <Tap className="btn primary" onClick={() => setAskOut(false)}>{t('logoutNo')}</Tap>
-          <Tap className="btn outline" onClick={async () => { await supabase.auth.signOut(); navigate('/', true); toast({ text: t('loggedOut') }) }}>{t('logoutYes')}</Tap>
+          <Tap className="btn outline" onClick={async () => { await supabase.auth.signOut(); clearPlanCache(); navigate('/', true); toast({ text: t('loggedOut') }) }}>{t('logoutYes')}</Tap>
         </div>
       </Sheet>
     </main>
