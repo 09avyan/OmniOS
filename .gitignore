@@ -4,3 +4,5 @@ dist/
 .env.*
 .vercel/
 graphify-out/
+# Playwright CLI output (may contain credentials)
+.playwright-cli/

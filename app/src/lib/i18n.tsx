@@ -345,7 +345,7 @@ const S = {
   micSpeaking: { hinglish: 'Sun raha hai', hi: 'सुन रहा है', en: 'Listening' },
   micFix: { hinglish: 'Bolke badlein', hi: 'बोलकर बदलें', en: 'Speak to change' },
   typeInstead: { hinglish: 'Ya yahan likhein', hi: 'या यहाँ लिखें', en: 'Or type here' },
-  typeHint: { hinglish: 'jaise: Sharma ji, 2 kilo cheeni', hi: 'जैसे: शर्मा जी, 2 किलो चीनी', en: 'like: Sharma ji, 2 kilo sugar' },
+  typeHint: { hinglish: 'jaise: 2 kilo cheeni', hi: 'जैसे: 2 किलो चीनी', en: 'like: 2 kilo sugar' },
   noMicSupport: { hinglish: 'Is phone mein bolne ki suvidha nahi mili. Neeche likh kar batayein.', hi: 'इस फ़ोन में बोलने की सुविधा नहीं मिली। नीचे लिखकर बताएँ।', en: 'Voice is not available on this phone. Type below instead.' },
   micDenied: { hinglish: 'Mic ki permission chahiye. Upar "Allow" dabaiye, phir mic dabaiye.', hi: 'माइक की अनुमति चाहिए। ऊपर "Allow" दबाइए, फिर माइक दबाइए।', en: 'Microphone permission needed. Tap "Allow", then tap the mic.' },
   noSpeech: { hinglish: 'Kuch sunai nahi diya. Mic dabake phir se boliye.', hi: 'कुछ सुनाई नहीं दिया। माइक दबाकर फिर से बोलिए।', en: 'I did not hear anything. Tap the mic and speak again.' },

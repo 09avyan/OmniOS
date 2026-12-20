@@ -65,21 +65,22 @@ export function Plans() {
             const feats = x.features.filter((f) => FEAT[f] && !base?.features.includes(f))
             const mine = x.id === p.plan, asked = p.request?.plan === x.id
             const yr = yearly && x.year != null
-            return <div key={x.id} className="vblock" style={mine ? { boxShadow: 'inset 0 0 0 2px var(--ink)' } : undefined}>
+            return <div key={x.id} className="vc vblock" style={{ boxShadow: mine ? 'inset 0 0 0 2px var(--ok)' : 'inset 0 0 0 1px var(--line)' }}>
               <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
                 <h2 style={{ font: '700 22px/30px var(--font)' }}>{x.name}</h2>
                 <b style={{ font: '700 22px/30px var(--font)', whiteSpace: 'nowrap' }}>{x.month === 0 ? '₹0' : rs(yr ? x.year! : x.month) + (yr ? L(['/saal', '/साल', '/year']) : L(['/mahina', '/महीना', '/month']))}</b>
               </div>
               <ul style={{ margin: '8px 0 0', padding: 0, listStyle: 'none' }}>
                 <Li>{base ? L([`${base.name} ka sab kuch, aur:`, `${base.name} का सब कुछ, और:`, `Everything in ${base.name}, plus:`]) : L(['Bill, udhaar, stock, WhatsApp bill', 'बिल, उधार, स्टॉक, WhatsApp बिल', 'Billing, udhaar, stock, WhatsApp bills'])}</Li>
-                <Li>{L([`${x.limits.phones} phone`, `${x.limits.phones} फ़ोन`, `${x.limits.phones} phones`])} · {L([`${x.limits.receipts_month} raseed photo/mahina`, `${x.limits.receipts_month} रसीद फ़ोटो/महीना`, `${x.limits.receipts_month} receipt photos/month`])}</Li>
+                {(!base || x.limits.phones !== base.limits.phones) && <Li>{L([`${x.limits.phones} phone`, `${x.limits.phones} फ़ोन`, `${x.limits.phones} phones`])}</Li>}
+                {(!base || x.limits.receipts_month !== base.limits.receipts_month) && <Li>{L([`${x.limits.receipts_month} raseed photo/mahina`, `${x.limits.receipts_month} रसीद फ़ोटो/महीना`, `${x.limits.receipts_month} receipt photos/month`])}</Li>}
                 {x.limits.sarvam_min_month > 0 && x.limits.sarvam_min_month !== base?.limits.sarvam_min_month && <Li>{L([`${x.limits.sarvam_min_month} min behtar awaaz/mahina`, `${x.limits.sarvam_min_month} मिनट बेहतर आवाज़/महीना`, `${x.limits.sarvam_min_month} min better hearing/month`])}</Li>}
                 {feats.map((f) => <Li key={f}>{L(FEAT[f])}</Li>)}
               </ul>
               {mine ? <span className="vchip ok" style={{ marginTop: 12 }}>{L(['Abhi aapka plan', 'अभी आपका प्लान', 'Your plan now'])}</span>
                 : x.month > 0 && (asked
                   ? <span className="vchip ok" style={{ marginTop: 12 }}><Icon name="tick" size={20} stroke={3} />{L(['Aapne maanga hai, hum call karenge', 'आपने माँगा है, हम कॉल करेंगे', 'Requested, we will call you'])}</span>
-                  : <Tap className="btn primary" style={{ marginTop: 12 }} disabled={!!busy} onClick={() => want(x.id)}><Icon name="tick" size={22} />{busy === x.id ? '…' : L(['Mujhe yeh chahiye', 'मुझे यह चाहिए', 'I want this'])}</Tap>)}
+                  : <Tap className="btn primary" style={{ marginTop: 12 }} disabled={!!busy} onClick={() => want(x.id)}><Icon name="phone" size={22} />{busy === x.id ? '…' : L(['Mujhe yeh chahiye', 'मुझे यह चाहिए', 'I want this'])}</Tap>)}
             </div>
           })}
         </div>

@@ -3,18 +3,31 @@
    Radii: 8 (marks) · 14 (buttons, rows) · 18 (cards). Text >= 18px. Buttons >= 56px. Class list: V2-CLASSES.md
    (df7-pages.css still styles the screens not yet moved to v2; delete it when they are.) */
 :root{
+  /* owner app: Home's world everywhere (bone ground, chocolate ink, white cards). Customer pages and admin keep the neutral set below. */
+  --bg:#E5E1D8;--s:#fff;--s2:#F3F0EA;--line:#E7E1D7;--line2:#D3CABD;--mute:#D3CABD;
+  --ink:#2A1D17;--ink2:#5E4F45;--ink3:#6B5B50;
+  --ac:#2A1D17;--acp:#140D0A;--acs:#F3F0EA;--on-ac:#fff;
+  --vf:#0D5C55;--vt:#0D5C55;--vsoft:#E3EFEC;
+  --ud:#8A4B12;--udsoft:#F7E8D6;--uns:#F3F0EA;--unsb:#2A1D17;
+  --ok:#3F6A35;--oksoft:#E3EDDD;--wa:#1F6B3A;
+  --danger:#B3261E;--dangersoft:#FBE3E0;
+  --logo-tile:#2A1D17;--logo-rim:transparent;--press:rgba(42,29,23,.06);--sk:#DCD6CB;--sk2:#ECE8E1;
+  --r1:8px;--r2:14px;--r3:18px;
+  --sh:none;
+  --font:"Martel Sans","Mukta",system-ui,sans-serif;
+}
+/* the neutral set: customer-facing pages and admin (light) */
+.cx-page,.bc-page,.shop,.kh,.adm:not([data-theme=dark]){
   --bg:#F6F6F3;--s:#fff;--s2:#EEEEE9;--line:#E4E4DE;--line2:#D2D2CB;--mute:#D2D2CB;
   --ink:#141517;--ink2:#55595A;--ink3:#646966;
   --ac:#141517;--acp:#000;--acs:#EEEEE9;--on-ac:#fff;
-  --vf:#0D5C55;--vt:#0D5C55;--vsoft:#E3EFEC;
   --ud:#8A5000;--udsoft:#F7EBD6;--uns:#F0EFE9;--unsb:#141517;
-  --ok:#1F6B3A;--oksoft:#E3F0E6;--wa:#1F6B3A;
-  --danger:#B3261E;--dangersoft:#FBE3E0;
-  --logo-tile:#141517;--logo-rim:transparent;--press:rgba(20,21,23,.06);--sk:#E9E9E3;--sk2:#F3F3EF;
-  --r1:8px;--r2:14px;--r3:18px;
-  --sh:none;
+  --ok:#1F6B3A;--oksoft:#E3F0E6;
+  --logo-tile:#141517;--press:rgba(20,21,23,.06);--sk:#E9E9E3;--sk2:#F3F3EF;
   --font:"Hanken Grotesk","Mukta","Hind",system-ui,sans-serif;
 }
+.adm{--font:"Hanken Grotesk","Mukta","Hind",system-ui,sans-serif}
+html:has(.cx-page,.bc-page,.adm) body{background:#F6F6F3}
 [data-theme=dark]{
   --bg:#0E0F0F;--s:#171818;--s2:#222424;--line:#262828;--line2:#363939;--mute:#363939;
   --ink:#F2F2EF;--ink2:#ABB0AD;--ink3:#8E9390;
@@ -736,8 +749,8 @@ button.vrow:active{background:var(--press)}
 .od-sum{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 12px;font:500 18px/24px var(--font);color:var(--ink2)}
 .od-sum b{color:var(--ink);font-weight:700}
 .od-list{display:grid;gap:12px}
-.od-card{position:relative;overflow:hidden;background:var(--s);border-radius:var(--r3);box-shadow:inset 0 0 0 1px var(--line);padding:16px 16px 16px 22px;display:grid;gap:14px}
-.od-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--line2)}
+.od-card{position:relative;overflow:hidden;background:var(--s);border-radius:var(--r3);box-shadow:inset 0 0 0 1px var(--line);padding:16px;display:grid;gap:14px}
+.od-card::before{content:none}
 .od-card.b-new{box-shadow:inset 0 0 0 2px var(--ink)}.od-card.b-new::before{background:var(--ink)}
 .od-card.b-act::before{background:var(--ink2)}
 .od-card.b-ok::before{background:var(--ok)}
@@ -1052,7 +1065,7 @@ button.vrow:active{background:var(--press)}
 html[data-scrolled] .screen.v2>.vtop:not(:has(~ .vstick)),html[data-scrolled] .vstick{box-shadow:0 0 0 100vmax var(--bg),0 1px 0 100vmax var(--line)}
 html[data-scrolled] .screen.v2>.vtop:not(:has(~ .vstick)){clip-path:inset(0 -100vmax -1px)}
 .od-sum{position:static}
-.od-card.b-new{box-shadow:inset 0 0 0 1.5px var(--line2)}
+.od-card.b-new{box-shadow:inset 0 0 0 2px var(--ink)}
 .pl-sw{display:inline-flex;align-items:center;gap:8px;min-width:0;padding:0;background:none;color:var(--ink2)}
 .pl-sw::before{content:"";order:2;width:52px;height:32px;border-radius:16px;background:var(--line2);box-shadow:inset 0 0 0 1.5px var(--line2);flex:none;transition:background .15s}
 .pl-sw::after{content:"";position:absolute;right:calc(16px + 52px - 30px);width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:right .15s}
@@ -1125,3 +1138,15 @@ html:not([data-admin]) #root{max-width:480px;margin:0 auto;position:relative;bac
 .adm .ad-pill.p-due7,.adm .ad-pill.p-grace{background:var(--ink);color:var(--bg)}
 .adm .ad-pill.p-expired{background:var(--dangersoft);color:var(--danger)}
 .adm .ad-filter.keep button{text-transform:none}
+
+/* names and row titles wrap to a second line instead of being cut ("Sharma ji · gali 4" must stay readable);
+   the wider Martel face needs it more than Hanken did */
+.vrow .t b,.vit>b,.od-who b,.hrow .g b,.od-cust .t b,.od-chk .t b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.od-acts{display:flex;flex-wrap:wrap;gap:10px}
+.od-acts .btn{flex:1 1 auto;width:auto}
+.vset .vrow .val{max-width:112px}
+.od-acts .btn{padding:0 8px;gap:6px}
+.dock{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 84px minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:340px){.dock{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 76px minmax(0,1fr) minmax(0,1fr)}.dk-tab{font-size:16px}}
+/* long share labels wrap inside the button instead of running out of it */
+a.btn.wa,.btn.wa{white-space:normal;text-align:center;height:auto;min-height:64px;padding-top:8px;padding-bottom:8px;line-height:24px}
