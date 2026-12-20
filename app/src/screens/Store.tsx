@@ -5,8 +5,7 @@ import { visibleInterval } from '../lib/poll'
 import { LANGS, readLang, saveLang } from '../components/Cx'
 import { Icon } from '../components/Icon'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { createClient } from '@supabase/supabase-js'
-import { SUPABASE_KEY, SUPABASE_URL } from '../lib/config'
+import { pub } from '../lib/supabase'
 import { rupees } from '../lib/i18n'
 import { CATALOG } from '../voice/catalog'
 import { navigate } from '../lib/router'
@@ -15,7 +14,6 @@ import { logoUrl } from '../lib/logo'
 
 // Customer side of the online store: its own look (navy shop band with the shop's logo, white aisles; each order status is a postmark).
 // No login: name + phone are remembered on the customer's own phone.
-const pub = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } })
 const CAT = new Map(CATALOG.map((c) => [c.id, c]))
 type Item = { id: string; name: string; name_hi: string | null; catalog_id: string | null; unit: string; price: number; in_stock: boolean }
 type StoreData = { name: string; area: string | null; phone?: string | null; logo?: string | null; online_on: boolean; items: Item[]; sponsored?: Spon[] }

@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { createClient } from '@supabase/supabase-js'
 import { rupees } from '../lib/i18n'
-import { SUPABASE_KEY, SUPABASE_URL } from '../lib/config'
+import { pub } from '../lib/supabase'
 import { Icon } from '../components/Icon'
 import type { L3 } from '../components/BillCard'
 import { CxBrand, CxError, CxLangs, CxSkeleton, Letterhead, readLang, saveLang } from '../components/Cx'
 
 // Public page the customer opens from the reminder: their balance and recent entries. No login.
-const pub = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } })
 type Pub = { store: string; area: string | null; phone: string | null; upi: string | null; updated: string | null; customer: string; balance: number; entries: { amount: number; kind: string; at: string; bill: string | null }[] }
 const BT: Record<L3, { hi: string; due: string; clear: string; hisaab: string; took: string; paid: string; none: string; upi: string; call: string; after: string; upd: string; see: string }> = {
   hi: { hi: 'नमस्ते', due: 'आपका बाकी', clear: 'सब चुकता', hisaab: 'हिसाब', took: 'सामान लिया', paid: 'पैसे जमा किए', none: 'हिसाब नहीं मिला', upi: 'UPI से चुकाएँ', call: 'दुकान को कॉल करें', after: 'बाकी', upd: 'अपडेट', see: 'बिल देखें' },

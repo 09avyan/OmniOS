@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { createClient } from '@supabase/supabase-js'
-import { SUPABASE_KEY, SUPABASE_URL } from '../lib/config'
+import { pub } from '../lib/supabase'
 import { Icon } from '../components/Icon'
 import { BillCard, billMessage, itemName, type BillData, type BillLine, type L3 } from '../components/BillCard'
 import { CxBrand, CxError, CxLangs, CxSkeleton, Letterhead, readLang, saveLang } from '../components/Cx'
 
 // Public bill page the customer opens from WhatsApp. No login; shows only this one bill.
-const pub = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } })
 type Raw = Omit<BillData, 'no' | 'lines'> & { lang: string; slug: string | null; phone: string | null; khata: string | null; no: number; lines: BillLine[] }
 const T: Record<L3, { order: string; khata: string; share: string; none: string; call: string }> = {
   hi: { order: 'ऑनलाइन ऑर्डर', khata: 'मेरा खाता', share: 'शेयर', none: 'बिल नहीं मिला', call: 'दुकान को कॉल करें' },

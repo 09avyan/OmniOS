@@ -1,6 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import type { Session } from '@supabase/supabase-js'
-import { supabase } from './supabase'
+import { supabase, type Session } from './supabase'
 import { deviceKey, deviceLabel } from './auth'
 import { clearCache, setCacheScope } from './swr'
 
