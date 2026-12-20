@@ -3,7 +3,11 @@ import preact from '@preact/preset-vite'
 
 export default defineConfig({
   // Preact runs the same React code at ~10 kB instead of ~68 kB gzipped: much less to download and start on old phones
-  plugins: [preact()],
+  plugins: [preact(), {
+    // the list of this build's hashed files: the service worker deletes older versions' files from the phone (sw.js, tidy)
+    name: 'asset-list', apply: 'build',
+    generateBundle(_, bundle) { this.emitFile({ type: 'asset', fileName: 'asset-list.json', source: JSON.stringify(Object.keys(bundle).filter((f) => f.startsWith('assets/'))) }) },
+  }],
   test: { testTimeout: 20000 }, // the 7.8k-item matcher tests are slow when the machine is busy
   server: { fs: { allow: ['..'] } }, // catalogue lives in ../supabase/seed
   build: {

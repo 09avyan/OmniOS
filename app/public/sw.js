@@ -16,4 +16,19 @@ self.addEventListener('fetch', (e) => {
   }
 })
 // the page lists what it already loaded (first visit happens before this worker controls it): keep those hashed files for offline
-self.addEventListener('message', (e) => { const us = (e.data && e.data.urls) || []; e.waitUntil(caches.open(V).then((c) => Promise.all(us.filter((x) => { try { const u = new URL(x); return u.origin === location.origin && immutable(u.pathname) } catch { return false } }).map((x) => c.match(x).then((h) => h || c.add(x)).catch(() => {}))))) })
+self.addEventListener('message', (e) => { const us = (e.data && e.data.urls) || []; e.waitUntil(caches.open(V).then((c) => Promise.all(us.filter((x) => { try { const u = new URL(x); return u.origin === location.origin && immutable(u.pathname) } catch { return false } }).map((x) => c.match(x).then((h) => h || c.add(x)).catch(() => {})))).then(() => tidy(us)).catch(() => {})) })
+// Old app versions' files pile up with every update; on a nearly full phone the browser may then wipe the whole site, logins included.
+// Delete hashed files the current version no longer uses, but only when the open page is the current version (never pull files from under a running older page).
+async function tidy(us) {
+  const [list, ptr] = await Promise.all([fetch('/asset-list.json', { cache: 'no-store' }), fetch('/universe/u.json', { cache: 'no-store' })])
+  if (!list.ok) return
+  const keep = new Set((await list.json()).map((f) => '/' + f))
+  const entry = us.map((x) => { try { return new URL(x).pathname } catch { return '' } }).find((p) => /^\/assets\/index-[^/]+\.js$/.test(p))
+  if (!entry || !keep.has(entry)) return
+  const uni = ptr.ok ? (await ptr.json()).file : null
+  const c = await caches.open(V)
+  for (const r of await c.keys()) {
+    const p = new URL(r.url).pathname
+    if (p.startsWith('/assets/') ? !keep.has(p) : uni && /^\/universe\/u\.[0-9a-f]+\.json$/.test(p) && p !== uni) await c.delete(r)
+  }
+}
