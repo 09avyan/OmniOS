@@ -6,10 +6,10 @@ import { CxBrand, CxError, CxLangs, CxSkeleton, Letterhead, readLang, saveLang }
 
 // Public bill page the customer opens from WhatsApp. No login; shows only this one bill.
 type Raw = Omit<BillData, 'no' | 'lines'> & { lang: string; slug: string | null; phone: string | null; khata: string | null; no: number; lines: BillLine[] }
-const T: Record<L3, { order: string; khata: string; share: string; none: string; call: string }> = {
-  hi: { order: 'ऑनलाइन ऑर्डर', khata: 'मेरा खाता', share: 'शेयर', none: 'बिल नहीं मिला', call: 'दुकान को कॉल करें' },
-  hinglish: { order: 'Online order', khata: 'Mera khata', share: 'Share', none: 'Bill nahi mila', call: 'Dukaan ko call karein' },
-  en: { order: 'Order online', khata: 'My khata', share: 'Share', none: 'Bill not found', call: 'Call the shop' },
+const T: Record<L3, { order: string; khata: string; share: string; none: string; noneP: string; call: string }> = {
+  hi: { order: 'ऑनलाइन ऑर्डर', khata: 'मेरा खाता', share: 'शेयर', none: 'बिल नहीं मिला', noneP: 'यह लिंक गलत या पुराना है। दुकान से नया लिंक माँगें।', call: 'दुकान को कॉल करें' },
+  hinglish: { order: 'Online order', khata: 'Mera khata', share: 'Share', none: 'Bill nahi mila', noneP: 'Yeh link galat ya purana hai. Dukaan se naya link maangein.', call: 'Dukaan ko call karein' },
+  en: { order: 'Order online', khata: 'My khata', share: 'Share', none: 'Bill not found', noneP: 'This link is wrong or old. Ask the shop for a new one.', call: 'Call the shop' },
 }
 
 export function BillPage({ token }: { token: string }) {
@@ -39,7 +39,7 @@ export function BillPage({ token }: { token: string }) {
       <CxLangs lang={lang} onPick={pick} />
       {failed ? <CxError lang={lang} onRetry={load} />
         : bill === undefined ? <CxSkeleton />
-        : !bill ? <h1 className="cx-state" style={{ marginTop: 40 }}>{L.none}</h1>
+        : !bill ? <><h1 className="cx-state" style={{ marginTop: 40, marginBottom: 8 }}>{L.none}</h1><p className="cx-gone">{L.noneP}</p></>
         : <>
           <Letterhead name={bill.store} area={bill.area} phone={bill.phone} callLabel={L.call} />
           <BillCard lang={lang} b={{ ...bill, no: String(bill.no) }} letterhead={false} brand={false} />

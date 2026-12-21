@@ -137,11 +137,12 @@ export const supabase = {
       save(s, 'SIGNED_IN')
       return { data: { session: s }, error: null }
     },
-    /** 'global' (default) also ends the session on the server; 'local' only forgets it on this phone. */
+    /** Ends this phone's session on the server too. 'local' (default) keeps the shop's other phone signed in
+     *  (all phones of a shop share one login); 'global' signs out every phone. */
     async signOut(o: { scope?: 'global' | 'local' } = {}) {
       const s = session
       save(null, 'SIGNED_OUT')
-      if (s && o.scope !== 'local') fetch(`${SUPABASE_URL}/auth/v1/logout?scope=global`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${s.access_token}` } }).catch(() => {})
+      if (s) fetch(`${SUPABASE_URL}/auth/v1/logout?scope=${o.scope ?? 'local'}`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${s.access_token}` } }).catch(() => {})
       return { error: null }
     },
     onAuthStateChange(f: Listener) {

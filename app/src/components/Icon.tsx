@@ -48,7 +48,7 @@ const P: Record<string, string> = {
 export function Icon({ name, size = 24, stroke = 1.8, color }: { name: keyof typeof P | string; size?: number; stroke?: number; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke}
-      strokeLinecap="round" strokeLinejoin="round" style={color ? { color } : undefined} aria-hidden="true"
+      strokeLinecap="round" strokeLinejoin="round" style={color ? { color, flexShrink: 0 } : { flexShrink: 0 }} aria-hidden="true"
       dangerouslySetInnerHTML={{ __html: P[name] ?? '' }} />
   )
 }

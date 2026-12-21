@@ -7,10 +7,10 @@ import { CxBrand, CxError, CxLangs, CxSkeleton, Letterhead, readLang, saveLang }
 
 // Public page the customer opens from the reminder: their balance and recent entries. No login.
 type Pub = { store: string; area: string | null; phone: string | null; upi: string | null; updated: string | null; customer: string; balance: number; entries: { amount: number; kind: string; at: string; bill: string | null }[] }
-const BT: Record<L3, { hi: string; due: string; clear: string; hisaab: string; took: string; paid: string; none: string; upi: string; call: string; after: string; upd: string; see: string }> = {
-  hi: { hi: 'नमस्ते', due: 'आपका बाकी', clear: 'सब चुकता', hisaab: 'हिसाब', took: 'सामान लिया', paid: 'पैसे जमा किए', none: 'हिसाब नहीं मिला', upi: 'UPI से चुकाएँ', call: 'दुकान को कॉल करें', after: 'बाकी', upd: 'अपडेट', see: 'बिल देखें' },
-  hinglish: { hi: 'Namaste', due: 'Aapka baaki', clear: 'Sab chukta', hisaab: 'Hisaab', took: 'Saaman liya', paid: 'Paise jama kiye', none: 'Hisaab nahi mila', upi: 'UPI se chukayein', call: 'Dukaan ko call karein', after: 'Baaki', upd: 'Update', see: 'Bill dekhein' },
-  en: { hi: 'Hello', due: 'Balance due', clear: 'All paid', hisaab: 'Account', took: 'Bought items', paid: 'Paid', none: 'Account not found', upi: 'Pay by UPI', call: 'Call the shop', after: 'Balance', upd: 'Updated', see: 'See bill' },
+const BT: Record<L3, { hi: string; due: string; clear: string; hisaab: string; took: string; paid: string; none: string; noneP: string; upi: string; call: string; after: string; upd: string; see: string }> = {
+  hi: { hi: 'नमस्ते', due: 'आपका बाकी', clear: 'सब चुकता', hisaab: 'हिसाब', took: 'सामान लिया', paid: 'पैसे जमा किए', none: 'हिसाब नहीं मिला', noneP: 'यह लिंक गलत या पुराना है। दुकान से नया लिंक माँगें।', upi: 'UPI से चुकाएँ', call: 'दुकान को कॉल करें', after: 'बाकी', upd: 'अपडेट', see: 'बिल देखें' },
+  hinglish: { hi: 'Namaste', due: 'Aapka baaki', clear: 'Sab chukta', hisaab: 'Hisaab', took: 'Saaman liya', paid: 'Paise jama kiye', none: 'Hisaab nahi mila', noneP: 'Yeh link galat ya purana hai. Dukaan se naya link maangein.', upi: 'UPI se chukayein', call: 'Dukaan ko call karein', after: 'Baaki', upd: 'Update', see: 'Bill dekhein' },
+  en: { hi: 'Hello', due: 'Balance due', clear: 'All paid', hisaab: 'Account', took: 'Bought items', paid: 'Paid', none: 'Account not found', noneP: 'This link is wrong or old. Ask the shop for a new one.', upi: 'Pay by UPI', call: 'Call the shop', after: 'Balance', upd: 'Updated', see: 'See bill' },
 }
 
 export function BalancePage({ token }: { token: string }) {
@@ -26,7 +26,7 @@ export function BalancePage({ token }: { token: string }) {
   const langs = <CxLangs lang={bl} onPick={(l) => { setBl(l); saveLang(l) }} />
   if (failed) return <main className="cx-page">{langs}<CxError lang={bl} onRetry={load} /></main>
   if (d === undefined) return <main className="cx-page">{langs}<CxSkeleton /></main>
-  if (!d) return <main className="cx-page">{langs}<h1 className="cx-state" style={{ marginTop: 40 }}>{B.none}</h1></main>
+  if (!d) return <main className="cx-page">{langs}<h1 className="cx-state" style={{ marginTop: 40, marginBottom: 8 }}>{B.none}</h1><p className="cx-gone">{B.noneP}</p></main>
   const bal = Number(d.balance)
   const fmtD = (iso: string) => {
     const x = new Date(iso), h = x.getHours(), m = String(x.getMinutes()).padStart(2, '0')

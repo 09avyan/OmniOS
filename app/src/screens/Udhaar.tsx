@@ -47,7 +47,8 @@ export function UdhaarList() {
             <Tap key={c.id} className="vrow" onClick={() => navigate('/udhaar/' + c.id)}>
               <span className="vav">{initials(c.name)}</span>
               <span className="t"><b>{custLabel(c)}</b>{ago(c.last_at) && <span>{ago(c.last_at)}</span>}</span>
-              <span className={`a ${c.balance > 0 ? 'ud' : ''}`}>{rupees(Math.abs(c.balance))}</span>
+              {c.balance > 0 ? <span className="a ud">{rupees(c.balance)}</span>
+                : <span className="a adv">{rupees(-c.balance)}<small>{t('advance')}</small></span>}
             </Tap>))}</div>}
       </>}
       <AddPerson open={adding} onClose={() => setAdding(false)} />

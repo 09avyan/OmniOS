@@ -127,7 +127,7 @@ export function HomeV2() {
     <div className="nh">
       <header className="nh-head">
         <div className="nh-top">
-          <h1 className="nh-name">{store?.name}</h1>
+          <h1 className="nh-name" title={store?.name}>{store?.name}</h1>
           <Tap className="nh-hb" onClick={() => navigate('/dukaan')}><Icon name="qr" size={24} />QR</Tap>
           <Tap className="nh-hb" onClick={() => navigate('/settings')}><Icon name="gear" size={24} />{t('settings')}</Tap>
         </div>
@@ -188,7 +188,7 @@ function Today({ L, lang, sum, yday, series, now, onRetry }: { L: Say; lang: Lan
         <span className="nh-sub">{bills}{cmpText ? `, ${cmpText}` : ''}</span>
       </Tap>
       <div className="nh-split">
-        {([['cash', L('Cash', 'नकद', 'Cash'), sum.cash, ''], ['qr', 'UPI', sum.upi, ''], ['book', L('Udhaar', 'उधार', 'Udhaar'), sum.udhaar_given, 'nh-split-ud']] as const).map(([ic, word, v, cls]) => {
+        {([['cash', L('Cash', 'नकद', 'Cash'), sum.cash, ''], ['qr', 'UPI', sum.upi, ''], ['book', L('Udhaar', 'उधार', 'Udhaar'), sum.udhaar_given, sum.udhaar_given > 0 ? 'nh-split-ud' : '']] as const).map(([ic, word, v, cls]) => {
           const r = rupees(v)
           return <span key={ic} className={cls}><span className="nh-sl"><Icon name={ic} size={20} />{word}</span><b className={r.length > 8 ? 'long' : undefined}>{r}</b></span>
         })}

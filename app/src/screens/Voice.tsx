@@ -461,7 +461,7 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
         <main className="screen v2 fl-pg">
           <TopBar title={t('flPayTitle')} onBack={() => setStep('check')} />
           <section className="fl-sum">
-            <p className="fl-sh">{nmc ?? t('walkInShort')}, {t('itemsN').replace('{n}', String(draft.lines.length))}</p>
+            <p className="fl-sh">{nmc ?? t('walkInShort')}, {draft.lines.length === 1 ? t('itemsN1') : t('itemsN').replace('{n}', String(draft.lines.length))}</p>
             {disc > 0 && <div className="fl-sr"><span>{t('flSubtotal')}</span><b>{rupees(total)}</b></div>}
             <Tap className="fl-sr fl-sd" onClick={() => setDiscOpen(true)}>
               <span>{t('flChhoot')}</span>{disc > 0 ? <b>− {rupees(disc)}</b> : <span className="fl-plus"><Icon name="plus" size={20} /></span>}
@@ -501,14 +501,14 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
 
   // ---------- CHECK ----------
   const n = draft.lines.length
-  const nStr = t('itemsN').replace('{n}', String(n))
+  const nStr = n === 0 ? '' : n === 1 ? t('itemsN1') : t('itemsN').replace('{n}', String(n)) // 0: the status line already says "no items yet"
   const askName = async () => { const tg = await askText({ title: t('tagAsk') }) ?? ''; setDraft({ ...draft, customer: null, newCustomer: true, tag: tg.trim() || undefined, customerSure: true }) }
   return (
     <div className="app">
       <main className="screen v2 fl-pg">
         <TopBar title={isBill ? t('flCheck') : n === 0 ? t('plMaalAaya') : t('stockInTitle')} back="/" />
         <div className="fl-meta">
-          <span className="m">{isBill ? `${who ?? t('walkInShort')}, ${nStr}` : nStr}</span>
+          <span className="m">{isBill ? [who ?? t('walkInShort'), nStr].filter(Boolean).join(', ') : nStr}</span>
           {isBill && <Tap className="fl-chip" onClick={() => setCustOpen(true)}><Icon name="user" size={20} /><u>{draft.customerName ? t('change') : t('addName')}</u></Tap>}
         </div>
         <div className="fl-hero">
