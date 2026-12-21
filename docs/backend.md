@@ -3,6 +3,13 @@
 ## Status (21 Dec 2026)
 All migrations up to 0038 are applied to the live project (`msqmuvqhbxyrhogbhtta`, Singapore) and all four functions are deployed. The history below explains each part.
 
+## Money (0032–0037)
+- Tables: `plans`, `discounts`, `store_subscriptions` (one active per shop; old ones `replaced`), `payments` (paise, receipt numbers per financial year), `plan_requests`, `audit_log`, sponsor tables. RLS on all; shops read only through RPCs.
+- `effective_plan(store)`: active paid subscription (including 7 grace days) → Pilot if the shop is a pilot → Free. Computed on read.
+- `plan_check(store, what)`: `phone`, `receipt`, `ai`, `hear` against the plan's limits. Shop app: `my_plan()`, `request_plan()`.
+- Admin (service role, via the admin function, every change audited): `admin_record_payment`, `admin_void_payment`, `admin_extend`, `admin_mark_pilot`, `admin_set_plan`, `admin_revenue`, sponsor functions (0037).
+- Checks: `docs/plan-checks.sql` (20 checks; rolls itself back).
+
 ## Fast gates (0038, 21 Dec)
 The voice, AI and login functions each make **one** database call before doing work, instead of 4–6:
 - `hear_gate(budget_from, budget_sec, per_day)` and `ai_gate(what, per_hour)` run with the shop's own login token through PostgREST. They check the shop is active and the phone not removed, the Sarvam budget and 402 state, the plan limit (fail-open) and the rate limit. They return `{store}` or `{off|error, why}`.

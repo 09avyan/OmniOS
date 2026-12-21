@@ -1,6 +1,19 @@
-# Pricing plan (draft, 30 Nov 2026) — to be confirmed by the owner
+# Pricing plan
 
-Status: a plan, not live. Nothing in the app charges money yet. The "feedback" below is a **simulation of 3 very different merchants** (our best guess of how they think), not real customers — treat it as a hypothesis to test in the first pilots.
+## Live today (21 Dec 2026)
+| Plan | Shown to shops | Price | Phones | Receipt photos / month | Sarvam min / month | AI text help / day |
+|---|---|---|---|---|---|---|
+| Free | default for any shop not on a pilot or paid plan | ₹0 | 2 | 15 | 0 | 20 |
+| Pilot | pilot shops (admin marks them) | ₹0 | 2 | 40 | 30 | 100 |
+| Pilot Pro | yes | ₹99 / month | 2 | 60 | 30 | 100 |
+| Dukaan Plus | hidden, admin can switch on | ₹149 / month, ₹1,499 / year | 4 | 60 | 60 | 100 |
+| Dukaan Pro | hidden, admin can switch on | ₹299 / month, ₹2,999 / year | 6 | 100 | 120 | 150 |
+
+Source of truth is the `plans` table; this table was read from it on 21 Dec. Payments are manual (UPI, cash or bank, recorded in Admin → Money), 7 grace days after paid-till, then the shop falls back to Pilot or Free with no job needed. Checks: `docs/plan-checks.sql` (20 checks, all pass on 21 Dec; safe to run on live, it undoes itself).
+
+## History: draft of 30 Nov 2026
+
+Status then: a plan, not live (now replaced by the table above). The "feedback" below is a **simulation of 3 very different merchants** (our best guess of how they think), not real customers — treat it as a hypothesis to test in the first pilots.
 
 ## 1. What each shop costs us (so price never loses money)
 | Cost | Rough amount | Note |

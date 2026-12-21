@@ -53,3 +53,12 @@
 ## Universe pricing (24 Nov 2026, owner)
 - The Universe has names only, never prices. Each shop has its own price per item: from stock entry (receipt rate) if entered, or typed by the owner; otherwise learned after 3 bills at the same price and set as default. The owner can always change it.
 - First sale/stock-in of a Universe item creates the shop's own item row (catalog_id = Universe id), so the existing per-shop price rules apply.
+
+## Money (20–21 Dec 2026, owner)
+- Payments are manual: the shop pays the owner by UPI or cash; the owner records it in Admin → Money and the plan starts at once. Discounts at the owner's discretion (codes or a lower amount; the note keeps list price and discount).
+- Shops see only Pilot (free, 2 phones) and Pilot Pro (₹99/month, 2 phones). Plus and Pro stay hidden; admin can switch them on. "I want this" sends the owner a request in Admin.
+- Forecast stays on the paid plans; for now it shows a "coming soon" nudge (the more accurately the shop records, the better the forecast).
+- 7 grace days after paid-till; then the shop drops to Pilot (pilot shops) or Free, computed on read (no scheduled job). Paying early extends from the paid-till date.
+- Money is integer paise; dates are India time. Receipts are numbered per financial year (DU/2026-27/0001).
+- Sponsored items: only items the shop stocks, at the shop's price, max 2 per page, shop can opt out. Revenue share to shops is not built yet.
+- Rules are checked by docs/plan-checks.sql (run it in the Supabase SQL editor; it changes nothing).

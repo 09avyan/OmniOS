@@ -2,7 +2,8 @@
 
 ## Where things stand (21 Dec)
 - Done since 1 Dec: rename to Digi Udyog; v2 look on every screen; customer online shop and khata pages; shop logo upload; plans and manual payments (Pilot free, Pilot Pro ₹99/month, 2 phones each); sponsored items; Sarvam speech within the ₹100 credit; speed work for old phones (front end and back end); a full detail pass on every screen.
-- Next, in order: (1) money docs and tests (`docs/plan-checks.sql`); (2) plan the offline version: billing must work after a phone restarts with no network, then sync; (3) real-shop pilots.
+- Done 21 Dec: money docs and checks (`docs/plan-checks.sql`, 20 checks pass).
+- Next, in order: (1) plan the offline version: billing must work after a phone restarts with no network, then sync; (2) real-shop pilots.
 - Items below marked done are kept for history; prices in the "Owner-only" line are the retired 30 Nov ones.
 
 

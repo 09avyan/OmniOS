@@ -3,11 +3,11 @@
 ## 1. Current / planned (Phase 1)
 | Source | How it earns | Build needed |
 |---|---|---|
-| Kirana subscription | Small monthly fee per store (price TBD, kept low) | Billing + admin plan screen (small) |
+| Kirana subscription | **Live (21 Dec):** Pilot free, Pilot Pro ₹99/month; Plus/Pro hidden. Paid by UPI/cash to the owner, recorded in Admin → Money | Built (docs/pricing.md) |
 | Branded carry bags | Brands/local businesses pay for ads on free bags given to kiranas ("Free thaile mangao") | Request flow exists; ad-order tracking in admin (small) |
 | Data selling | Anonymised, aggregated demand/sales insights sold to brands/distributors (T&C clause) | Aggregation + export reports (medium) |
 | Ads on WhatsApp bills | One local/brand offer on every customer bill page | Tiny (start now) |
-| Sponsored items in online store | Brands pay to boost products across stores/regions; **60% shared with stores** | Boost slots on store page, "Sponsored" label, payout ledger, admin (medium) — ask owner details |
+| Sponsored items in online store | **Built (21 Dec):** brands pay to show an item the shop already stocks at the top of its online page (max 2), at the shop's own price; shops can opt out. Sponsor payments recorded in Admin | The 60% shop share is **not** built: no payout ledger yet; pay shops by hand if agreed |
 
 ## 2. Future
 | Source | How it earns | Effort vs payoff |

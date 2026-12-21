@@ -1,6 +1,7 @@
 # Monetisation plan: plans, payments, revenue, sponsored items
 
-Status: PLAN, waiting for owner OK. Nothing built yet. Date: 20 Dec 2026.
+Status: **BUILT and live** (20–21 Dec 2026, migrations 0032–0037; fast checks 0038). Written 20 Dec as the plan; kept as the record of why.
+What changed after this plan: only **Pilot** (free) and **Pilot Pro** (₹99/month, 2 phones) are shown to shops; Plus and Pro are hidden and switched on from admin; Forecast shows "coming soon" and stays on the paid plans. Live prices and limits: docs/pricing.md. Checks: docs/plan-checks.sql.
 
 ## 0. Owner answers (20 Dec) that change the brief
 | Brief said | Owner decided |

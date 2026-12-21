@@ -900,9 +900,9 @@
     "semantic_hash": ""
   },
   "DECISIONS.md": {
-    "mtime": 1797406829.6346664,
-    "seen": 1797844282.678618,
-    "ast_hash": "1c21881a145cd7ce5ec71076c8fb981d",
+    "mtime": 1797844660.4770315,
+    "seen": 1797844668.8525684,
+    "ast_hash": "f8704561ef5137f5e744714b1a4cccff",
     "semantic_hash": ""
   },
   "DESIGN.md": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "REVENUE.md": {
-    "mtime": 1797844205.5040329,
-    "seen": 1797844282.6786246,
-    "ast_hash": "c131b55db841db993c3839b02d262fb7",
+    "mtime": 1797844660.476341,
+    "seen": 1797844668.852577,
+    "ast_hash": "c7572907e4a49474c6ab95db14ddbc37",
     "semantic_hash": ""
   },
   "app/index.html": {
@@ -966,9 +966,9 @@
     "semantic_hash": ""
   },
   "docs/backend.md": {
-    "mtime": 1797844229.0536523,
-    "seen": 1797844282.6786284,
-    "ast_hash": "4d544345cbf83dc511a618a32d8f4870",
+    "mtime": 1797844660.4781866,
+    "seen": 1797844668.8525822,
+    "ast_hash": "45aded6193d2d5bb95fc3f66a9c8036b",
     "semantic_hash": ""
   },
   "docs/distributor.md": {
@@ -984,21 +984,21 @@
     "semantic_hash": ""
   },
   "docs/monetisation-plan.md": {
-    "mtime": 1797752552.3043947,
-    "seen": 1797844282.6786313,
-    "ast_hash": "248b7a2c5d9c26aff711d84577d27f97",
+    "mtime": 1797844660.475851,
+    "seen": 1797844668.8525858,
+    "ast_hash": "48b1ad4106f7066e9a624f8100ce6c6e",
     "semantic_hash": ""
   },
   "docs/next-steps.md": {
-    "mtime": 1797844229.071913,
-    "seen": 1797844282.6786327,
-    "ast_hash": "42db1301bbb0e805c85ecb5f7f570f29",
+    "mtime": 1797844667.1982403,
+    "seen": 1797844668.852587,
+    "ast_hash": "25764ff3336b94a98421010cecdc2a16",
     "semantic_hash": ""
   },
   "docs/pricing.md": {
-    "mtime": 1797403893.601027,
-    "seen": 1797844282.6786337,
-    "ast_hash": "39b75ed591c01ec13f4b15c1748886ba",
+    "mtime": 1797844660.4753695,
+    "seen": 1797844668.8525882,
+    "ast_hash": "7671f0ca9aab98df63f03b342e1ca8c6",
     "semantic_hash": ""
   },
   "docs/product-overview.md": {
@@ -1059,6 +1059,18 @@
     "mtime": 1797570332.0917478,
     "seen": 1797844282.678645,
     "ast_hash": "42ab29975a595e02ddff74c70f46615e",
+    "semantic_hash": ""
+  },
+  "docs/plan-checks.sql": {
+    "mtime": 1797844591.9192495,
+    "seen": 1797844668.8525112,
+    "ast_hash": "b031e1045de23c4ddf5a4eaa43589901",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1797844299.120487,
+    "seen": 1797844668.8525667,
+    "ast_hash": "2571a3d3a1d5ba2b464f61955bc27cda",
     "semantic_hash": ""
   },
   "app/package-lock.json": {
