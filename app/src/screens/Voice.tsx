@@ -18,7 +18,7 @@ import { parse as parseQuestion } from '../lib/assistant'
 import { goBack, navigate } from '../lib/router'
 import { errorFx, successFx } from '../lib/feedback'
 import { askText, HomeBtn, LoadError, Sheet, Tap, toast, TopBar, type MicProps } from '../components/ui'
-import { enqueueBill, isOffline, newClientKey } from '../lib/offlineQueue'
+import { enqueueBill, enqueuePay, flushQueue, isOffline, isTmp, newClientKey } from '../lib/offlineQueue'
 import { NumberSheet } from '../components/Pad'
 import { Icon } from '../components/Icon'
 import { billMessage } from '../components/BillCard'
@@ -26,7 +26,7 @@ import { UpiQr } from '../components/UpiSheet'
 
 type Stage = 'listen' | 'review' | 'done'
 type Saved = { kind: 'bill'; billId: string; token: string; queued?: boolean; savedAt: number; total: number; discount: number; phone?: string; fromOrder?: boolean; customer: string | null; pay: string; balance: number | null; unrecorded: boolean; lines: Line[] }
-  | { kind: 'stock'; lines: Line[] } | { kind: 'payment'; customer: string; amount: number; balance: number }
+  | { kind: 'stock'; lines: Line[] } | { kind: 'payment'; customer: string; amount: number; balance: number; queued?: boolean }
 
 const unitLabel = (u?: string) => ({ kg: 'kg', g: 'g', l: 'L', ml: 'ml', pc: '', pack: 'pkt' } as Record<string, string>)[u ?? ''] ?? ''
 // Item name in the owner's language: catalogue has Hindi / Hinglish / English; the shop's own name wins for Hinglish
@@ -130,7 +130,9 @@ export function Voice() {
         setListening(false); setQuiet(null)
         // the phone heard nothing but the clip may still hold words (Sarvam hears better in a noisy shop)
         if (clip && e !== 'denied') { viaSarvam([]).then((a) => { if (!live()) return; if (a[0]) understand(a[0], append, a); else { setErr(e); errorFx() } }); return }
-        clip?.cancel(); setErr(e); if (e === 'no-speech' || e === 'other' || e === 'network') errorFx()
+        clip?.cancel()
+        if (e === 'network' && !append) { toast({ text: t('micNoNet') }); navigate('/bolo?manual=1', true); return }
+        setErr(e); if (e === 'no-speech' || e === 'other' || e === 'network') errorFx()
       },
     })
   }
@@ -138,6 +140,8 @@ export function Voice() {
   // Start listening as soon as the screen opens (the owner already pressed the mic). ?say= lets tests and demos inject words.
   useEffect(() => {
     const q = new URLSearchParams(location.search), say = q.get('say')
+    // no internet: speech needs it on most phones, so go straight to tapping items
+    if (!q.get('manual') && !q.get('order') && !say && navigator.onLine === false) { toast({ text: t('micNoNet') }); navigate('/bolo?manual=1', true); return }
     if (q.get('manual')) { loadShop().then((s) => { setShop(s); setDraft({ intent: q.get('manual') === 'stock' ? 'stock_in' : 'bill', heard: '', customerName: null, customer: null, customerSure: true, customerOthers: [], lines: [], amount: null, pay: null }); setStage('review') }) }
     else if (q.get('order')) {
       // online order -> bill: available lines become bill lines; customer + phone prefilled
@@ -369,17 +373,19 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
     setBusy(true)
     const lines = draft.lines.map(billLinePayload)
     const payload = { customer: draft.customerName, customer_id: draft.customer?.id ?? null, order_id: draft.orderId ?? null, new_customer: !!draft.newCustomer, tag: draft.tag ?? null, phone: draft.phone ?? draft.customer?.phone ?? null, pay, discount: disc, voice_text: draft.heard, lines, client_key: clientKey.current }
-    const res = isBill ? await supabase.rpc('save_bill', { p: payload }) : await supabase.rpc('add_stock', { p: { reason: 'stock_in', lines } })
+    // a person added offline is not on the server yet: this bill waits behind the one that adds them
+    const later = isBill && (isTmp(payload.customer_id) || navigator.onLine === false)
+    const res = later ? { error: { message: 'offline' }, data: null } : isBill ? await supabase.rpc('save_bill', { p: payload }) : await supabase.rpc('add_stock', { p: { reason: 'stock_in', lines } })
     setBusy(false)
     if (res.error) {
-      errorFx()
       // no internet: keep the bill on this phone, it goes through when the net is back
-      if (isBill && isOffline(res.error)) {
-        enqueueBill(payload)
+      if (isBill && (later || isOffline(res.error))) {
+        enqueueBill(payload); invalidateShop(); if (navigator.onLine !== false) void flushQueue()
+        successFx()
         onSaved({ kind: 'bill', billId: '', token: '', queued: true, savedAt: Date.now(), total: net, discount: disc, fromOrder: !!draft.orderId, phone: '', customer: draft.customerName, pay: pay ?? 'cash', balance: null, unrecorded: false, lines: draft.lines })
         return
       }
-      toast({ text: t('saveFailed') }); return
+      errorFx(); toast({ text: t('saveFailed') }); return
     }
     successFx(); invalidateShop()
     // flavour engine learns what this shop really sold (kept on this phone, and by the server through save_bill)
@@ -711,11 +717,14 @@ function PaymentView({ draft, shop, mic, onSaved }: { draft: Draft; shop: Shop; 
   async function save() {
     if (!cust || !amount) return
     setBusy(true)
-    const { data, error } = await supabase.rpc('log_payment', { p_customer: cust.id, p_amount: amount })
+    const p = { customer_id: cust.id, amount, client_key: newClientKey() }
+    const later = isTmp(cust.id) || navigator.onLine === false
+    const { data, error } = later ? { data: null, error: { message: 'offline' } } : await supabase.rpc('pay_udhaar', { p })
     setBusy(false)
+    if (error && (later || isOffline(error))) { enqueuePay(p); successFx(); invalidateShop(); if (!later) void flushQueue(); onSaved({ kind: 'payment', customer: cust.name, amount, balance: cust.balance - amount, queued: true }); return }
     if (error) { errorFx(); toast({ text: t('saveFailed') }); return }
     successFx(); invalidateShop()
-    onSaved({ kind: 'payment', customer: cust.name, amount, balance: Number(data) })
+    onSaved({ kind: 'payment', customer: cust.name, amount, balance: Number((data as { balance: number }).balance) })
   }
   return (
     <div className="app">
@@ -828,6 +837,7 @@ function SavedView({ saved, onUndo }: { saved: Saved; onUndo: () => void }) {
           {pill && <span className={`fl-pill ${ud ? 'ud' : ''}`}>{pill}</span>}
           {saved.kind === 'stock' && <p className="fl-stat">+ {lineSummary}</p>}
           {saved.kind === 'bill' && saved.queued && <p className="fl-stat">{t('queuedToast')}</p>}
+          {saved.kind === 'payment' && saved.queued && <p className="fl-stat">{t('syncLater')}</p>}
           {saved.kind === 'bill' && saved.unrecorded && <p className="fl-stat">{t('unrecordedNote')}</p>}
         </div>
         {khata && khata.who && <div className="fl-ud"><span>{sub1(t('flKhate'), khata.who)}</span><b>{t('newBal')} {rupees(khata.bal)}</b></div>}

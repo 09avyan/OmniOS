@@ -7,7 +7,9 @@ import { useStore } from '../../lib/store'
 import { supabase } from '../../lib/supabase'
 import { swr } from '../../lib/swr'
 import { navigate } from '../../lib/router'
-import { useQueued } from '../../lib/offlineQueue'
+import { NetNote } from '../../components/NetNote'
+import { useOnline } from '../../lib/offlineQueue'
+import { CheckList } from './CheckList'
 import { custLabel, loadShop } from '../../lib/shop'
 import { Tap } from '../../components/ui'
 import { Icon } from '../../components/Icon'
@@ -51,15 +53,6 @@ function dateLine(lang: Lang, now: Date) {
 }
 const dayMonth = (iso: string, lang: Lang) => new Date(iso + 'T12:00:00+05:30').toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })
 
-function useOnline() {
-  const [on, setOn] = useState(navigator.onLine)
-  useEffect(() => {
-    const u = () => setOn(true), d = () => setOn(false)
-    window.addEventListener('online', u); window.addEventListener('offline', d)
-    return () => { window.removeEventListener('online', u); window.removeEventListener('offline', d) }
-  }, [])
-  return on
-}
 
 // the phone's status bar matches the green header while this screen is open
 function useStatusBar(color: string) {
@@ -87,8 +80,6 @@ export function HomeV2() {
   const { t, lang } = useT()
   const L = pickL(lang)
   const { store } = useStore()
-  const online = useOnline()
-  const queued = useQueued()
   const newOrders = useNewOrders()
   const [now] = useState(() => new Date())
   const [sum, setSum] = useState<Slot<Sum>>(undefined)
@@ -135,15 +126,8 @@ export function HomeV2() {
       </header>
 
       <main className="nh-body">
-        {(!online || queued > 0) && (
-          <div className="nh-note" role="status">
-            <Icon name="cloudOff" size={26} />
-            <span>
-              {!online && L('Net nahi hai. Bill phir bhi banenge, net aate hi jud jayenge.', 'नेट नहीं है। बिल फिर भी बनेंगे, नेट आते ही जुड़ जाएँगे।', 'No internet. Bills still save and sync when it is back.')}
-              {queued > 0 && <b>{' '}{L(`${queued} bill judna baaki.`, `${queued} बिल जुड़ने बाकी।`, `${queued} ${queued === 1 ? 'bill' : 'bills'} waiting to sync.`)}</b>}
-            </span>
-          </div>
-        )}
+        <NetNote />
+        <CheckList L={L} />
 
         {newOrders > 0 && (
           <Tap className="nh-orders" onClick={() => navigate('/orders')}>
@@ -402,8 +386,9 @@ function Dock({ L, t }: { L: Say; t: T }) {
   // first days: one bubble over the mic until the owner has billed by voice once (or closes it)
   const [tip, setTip] = useState(() => { try { return !localStorage.getItem('omni-bolo-used') } catch { return false } })
   const noTip = () => { try { localStorage.setItem('omni-bolo-used', '1') } catch { /* ignore */ } setTip(false) }
+  const online = useOnline()
   return (<>
-    {tip && (
+    {tip && online && (
       <div className="nh-tip" role="note">
         <p>{L('Mic dabaiye aur boliye: “do kilo cheeni, ek Maggi”. Bill khud ban jayega.', 'माइक दबाइए और बोलिए: “दो किलो चीनी, एक मैगी”। बिल खुद बन जाएगा।', 'Tap the mic and say: “2 kg sugar, one Maggi”. The bill fills itself in.')}</p>
         <Tap className="nh-tip-x" aria-label={L('Band karein', 'बंद करें', 'Close')} onClick={noTip}><Icon name="x" size={22} /></Tap>

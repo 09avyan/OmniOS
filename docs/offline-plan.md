@@ -1,4 +1,4 @@
-# Offline plan (draft, 21 Dec 2026)
+# Offline plan (built 21 Dec 2026)
 
 Owner's answers: bills + udhaar work offline, everything else asks for internet; up to 1 day offline;
 two phones may both work offline: keep everything and show a "Check these" list; no net = tap items, not voice.
@@ -45,10 +45,20 @@ two phones may both work offline: keep everything and show a "Check these" list;
 - SQL checks in `docs/plan-checks.sql` style for 0039 (dedupe, made-at clamp, flag creation), fully rolled back.
 - Unit tests: queue order, temp-id handoff, local balance math. Build, tests and eslint as usual.
 
+## Result (21 Dec, all checks pass)
+- Browser, airplane mode on the TEST shop: cold start opened Home from the phone's copy; mic sent to tap-items; a cash bill,
+  a payment from a khata, and an udhaar bill + payment for a person added offline all waited; page restarted offline, all 4 still
+  waiting and balances already moved on screen; net back: all 4 saved once each, with the sale times (the 1-hour-old bill kept its time).
+- Two-phone: same ₹20 payment logged from two "phones" → one card on Home → "Ek hatayein" undid one, balance correct.
+- SQL: `docs/offline-checks.sql`, 14/14 pass, rolled back. Unit tests: `offlineQueue.test.ts`, 5 pass.
+- Shop copy size: TEST (156 items) is 49 KB; the copy may grow to 1.5 MB (about 4,500 items).
+- Same name added offline on two phones: the bill goes to the existing person and Home asks "same person?" (names are unique per shop).
+- All test rows were removed afterwards.
+
 ## Not in this plan
 Offline stock-in/returns/galla, offline voice, more than 1 day, offline login on a new phone, a native app.
 
 ## Risks
-- Phone storage: the shop copy goes in localStorage (≈5 MB per site). Big shops may need IndexedDB; measure on TEST first. [likely fine]
+- Phone storage: the shop copy goes in localStorage (≈5 MB per site). Measured: about 300 bytes per item; up to ~4,500 items fit. Bigger shops would need IndexedDB. [likely fine]
 - A phone that stays offline more than 1 day and whose prices changed meanwhile bills at the old price; the banner warns, nothing blocks.
 - Old phones can clear site data when storage is low; waiting bills on that phone would be lost. Can't fully prevent; sync runs whenever the net appears.

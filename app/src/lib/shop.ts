@@ -4,6 +4,8 @@ import { buildIndex, dice, extendIndex, type Matchable, type MatchIndex } from '
 import { fold } from '../voice/normalize'
 import { loadUniverse, universeMatchables } from './universe'
 import { loadHistory, mergeHistory, seedFromCounts, type FlavourHistory } from '../voice/flavour'
+import { readCache, writeCache } from './swr'
+import { isOffline, pendingEffects } from './offlineQueue'
 
 export type ShopItem = { id: string; catalog_id: string | null; name: string; name_hi: string | null; unit: string; loose: boolean; price: number | null; learned_price: number | null; stock: number; stock_known: boolean; hidden_online: boolean }
 export type Customer = { id: string; name: string; tag: string | null; phone: string | null; balance: number }
@@ -24,12 +26,21 @@ let refreshing: Promise<void> | null = null
 export function invalidateShop() { stale = true }
 
 type Boot = { items: ShopItem[]; aliases: Map<string, string[]>; last: Map<string, number>; customers: Customer[]; flavourRows: { family: string; match_id: string; n: number }[]; shopKey: string; top: Map<string, number> }
-/** One request for all of the shop's own data (database function shop_bootstrap, migration 0023). */
+type BootRaw = { items: ShopItem[]; aliases: { alias: string; item_id: string }[]; customers: Customer[]; last_prices: { item_id: string; price: number }[]; flavour: { family: string; match_id: string; n: number }[]; top?: { item_id: string; n: number }[] }
+/** When the shop copy on this phone was fetched (ms), or null. Billing offline runs on that copy. */
+export const bootAt = () => readCache<{ at: number }>('shop:boot')?.at ?? null
+/** One request for all of the shop's own data (database function shop_bootstrap, migration 0023). No internet: the last copy
+ *  kept on this phone, so billing works after a restart offline. Waiting offline bills/payments are applied on top. */
 async function fetchBoot(): Promise<Boot> {
   const [r, ses] = await Promise.all([supabase.rpc('shop_bootstrap'), supabase.auth.getSession()])
-  if (r.error || !r.data) throw r.error ?? new Error('shop_bootstrap')
-  const d = r.data as { items: ShopItem[]; aliases: { alias: string; item_id: string }[]; customers: Customer[]; last_prices: { item_id: string; price: number }[]; flavour: { family: string; match_id: string; n: number }[]; top?: { item_id: string; n: number }[] }
-  const items = (d.items ?? []).map((x) => ({ ...x, price: num(x.price), learned_price: num(x.learned_price), stock: Number(x.stock) })) as ShopItem[]
+  let d = r.data as BootRaw | null
+  if (r.error || !d) {
+    const kept = readCache<{ at: number; d: BootRaw }>('shop:boot')
+    if (!kept || !isOffline(r.error)) throw r.error ?? new Error('shop_bootstrap')
+    d = kept.d
+  } else writeCache('shop:boot', { at: Date.now(), d }, 1_500_000) // ~300 B an item: room for ~4,500 items offline
+  const fx = pendingEffects()
+  const items = (d.items ?? []).map((x) => ({ ...x, price: num(x.price), learned_price: num(x.learned_price), stock: Number(x.stock) + (fx.stock.get(x.id) ?? 0) })) as ShopItem[]
   const aliases = new Map<string, string[]>()
   for (const a of d.aliases ?? []) aliases.set(a.item_id, [...(aliases.get(a.item_id) ?? []), a.alias])
   const last = new Map<string, number>()
@@ -38,7 +49,7 @@ async function fetchBoot(): Promise<Boot> {
   const mid = new Map(items.map((i) => [i.id, i.catalog_id ?? 'shop:' + i.id]))
   const top = new Map<string, number>()
   for (const x of d.top ?? []) { const m = mid.get(x.item_id); if (m) top.set(m, Number(x.n)) }
-  return { top, items, aliases, last, customers: (d.customers ?? []).map((c) => ({ ...c, balance: Number(c.balance) })), flavourRows: d.flavour ?? [], shopKey: ses.data.session?.user.id ?? 'local' }
+  return { top, items, aliases, last, customers: [...fx.added, ...(d.customers ?? []).map((c) => ({ ...c, balance: Number(c.balance) + (fx.balance.get(c.id) ?? 0) }))], flavourRows: d.flavour ?? [], shopKey: ses.data.session?.user.id ?? 'local' }
 }
 
 /** Re-point every matchable at the freshest shop row / last price. Cheap: no re-indexing. */

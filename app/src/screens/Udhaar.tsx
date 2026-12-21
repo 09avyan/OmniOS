@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useT, rupees } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
-import { swr } from '../lib/swr'
+import { readCache, swr } from '../lib/swr'
+import { billTotal, enqueuePay, isOffline, isTmp, newClientKey, pendingEffects, useQueued, type Queued } from '../lib/offlineQueue'
 import { useStore } from '../lib/store'
 import { navigate } from '../lib/router'
 import { custLabel, invalidateShop } from '../lib/shop'
@@ -12,6 +13,12 @@ import { Icon } from '../components/Icon'
 
 type Cust = { id: string; name: string; tag: string | null; phone: string | null; share_token: string; balance: number; last_at: string | null }
 type Entry = { id: number; amount: number; kind: string; created_at: string; bill_id: string | null }
+/** Balances as they will be once this phone's waiting bills/payments are through; people added offline come first. */
+function withPending(list: Cust[], q: Queued[]): Cust[] {
+  if (!q.length) return list
+  const fx = pendingEffects(q)
+  return [...fx.added.map((c) => ({ ...c, share_token: '', last_at: null })), ...list.map((c) => ({ ...c, balance: c.balance + (fx.balance.get(c.id) ?? 0) }))]
+}
 const ago = (s: string | null) => s ? new Date(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : ''
 /** one letter, like the order cards ("Pandey ji" and "Pappu" both used to read "PA") */
 const initials = (n: string) => (Array.from(n.trim())[0] ?? '•').toUpperCase()
@@ -20,18 +27,20 @@ const RowSk = () => <div className="vc">{[0, 1, 2, 3].map((k) => <div key={k} cl
 // Udhaar tab: who owes how much, biggest first.
 export function UdhaarList() {
   const { t } = useT()
-  const [list, setList] = useState<Cust[] | null>(null)
+  const [raw, setList] = useState<Cust[] | null>(null)
   const [failed, setFailed] = useState(false)
-  const [q, setQ] = useState('')
+  const [find, setQ] = useState('')
   const [adding, setAdding] = useState(false)
   const load = () => {
     setFailed(false)
     swr('udhaar:list', async () => { const { data, error } = await supabase.from('customer_balances').select('id,name,tag,phone,share_token,balance,last_at').order('balance', { ascending: false }); if (error) throw error; return ((data ?? []) as Cust[]).map((c) => ({ ...c, balance: Number(c.balance) })) }, setList).catch(() => setFailed(true))
   }
   useEffect(load, [])
+  const q = useQueued()
+  const list = raw && withPending(raw, q)
   const owing = (list ?? []).filter((c) => c.balance > 0)
   const total = owing.reduce((s, c) => s + c.balance, 0)
-  const shown = (list ?? []).filter((c) => (q ? c.name.toLowerCase().includes(q.toLowerCase()) : c.balance !== 0))
+  const shown = (list ?? []).filter((c) => (find ? c.name.toLowerCase().includes(find.toLowerCase()) : c.balance !== 0))
   return (
     <main className="screen v2 has-bar">
       <TopBar title={t('tabUdhaar')} right={<Tap className="pl-topbtn" aria-label={t('addPerson')} onClick={() => setAdding(true)}><Icon name="plus" size={22} />{t('plNew')}</Tap>} />
@@ -40,9 +49,9 @@ export function UdhaarList() {
           <div className="vlab">{t('udhaarOut')}{list ? ` · ${owing.length} ${t('peopleOwe')}` : ''}</div>
           {list ? <div className="vbig ud">{rupees(total)}</div> : <i className="vsk" style={{ height: 48, width: 200, marginTop: 8 }} />}
         </div>
-        <div className="vstick"><label className="pl-search"><Icon name="search" size={22} /><input type="search" enterKeyHint="search" placeholder={t('searchName')} aria-label={t('searchName')} value={q} onChange={(e) => setQ(e.target.value)} />{q && <Tap className="od-clr" aria-label={t('back')} onClick={() => setQ('')}><Icon name="x" size={22} /></Tap>}</label></div>
+        <div className="vstick"><label className="pl-search"><Icon name="search" size={22} /><input type="search" enterKeyHint="search" placeholder={t('searchName')} aria-label={t('searchName')} value={find} onChange={(e) => setQ(e.target.value)} />{find && <Tap className="od-clr" aria-label={t('back')} onClick={() => setQ('')}><Icon name="x" size={22} /></Tap>}</label></div>
         {!list ? <RowSk />
-          : shown.length === 0 ? <div className="vempty"><h2>{q ? t('noMatch') : t('noUdhaar')}</h2>{!q && <Tap className="btn outline pl-one" onClick={() => setAdding(true)}><Icon name="plus" size={22} />{t('addPerson')}</Tap>}</div>
+          : shown.length === 0 ? <div className="vempty"><h2>{find ? t('noMatch') : t('noUdhaar')}</h2>{!find && <Tap className="btn outline pl-one" onClick={() => setAdding(true)}><Icon name="plus" size={22} />{t('addPerson')}</Tap>}</div>
           : <div className="vc">{shown.map((c) => (
             <Tap key={c.id} className="vrow" onClick={() => navigate('/udhaar/' + c.id)}>
               <span className="vav">{initials(c.name)}</span>
@@ -67,31 +76,46 @@ export function UdhaarCustomer({ id }: { id: string }) {
   const [phoneOpen, setPhoneOpen] = useState(false)
   const load = () => {
     setFailed(false)
-    supabase.from('customer_balances').select('id,name,tag,phone,share_token,balance,last_at').eq('id', id).maybeSingle()
-      .then(({ data, error }) => { if (error) setFailed(true); else setC(data ? { ...(data as Cust), balance: Number((data as Cust).balance) } : null) }, () => setFailed(true))
-    supabase.from('udhaar_entries').select('id,amount,kind,created_at,bill_id').eq('customer_id', id).order('created_at', { ascending: false }).limit(50)
-      .then(({ data }) => setEntries((data ?? []) as Entry[]))
+    // kept on this phone too, so the khata opens offline; without a copy, the Udhaar list's row is used
+    const fromList = () => readCache<Cust[]>('udhaar:list')?.find((x) => x.id === id) ?? null
+    if (isTmp(id)) { setC(null); return } // added offline: shown from the waiting list below
+    swr(`udhaar:c:${id}`, async () => {
+      const [a, b] = await Promise.all([
+        supabase.from('customer_balances').select('id,name,tag,phone,share_token,balance,last_at').eq('id', id).maybeSingle(),
+        supabase.from('udhaar_entries').select('id,amount,kind,created_at,bill_id').eq('customer_id', id).order('created_at', { ascending: false }).limit(50)])
+      if (a.error) throw a.error
+      return { c: a.data ? { ...(a.data as Cust), balance: Number((a.data as Cust).balance) } : null, e: (b.data ?? []) as Entry[] }
+    }, (v) => { setC(v.c); setEntries(v.e) }).catch(() => { const r = fromList(); if (r) setC((v) => v ?? r); else setC((v) => { if (v === undefined) setFailed(true); return v }) })
   }
   useEffect(load, [id])
-  if (failed) return <main className="screen v2 has-bar"><TopBar back="/udhaar" /><LoadError onRetry={() => { setC(undefined); load() }} /></main>
-  if (c === undefined) return <main className="screen v2 has-bar"><TopBar back="/udhaar" /><div className="pl-hero"><i className="vsk" style={{ height: 20, width: 120 }} /><i className="vsk" style={{ height: 48, width: 200, marginTop: 8 }} /></div><RowSk /></main>
-  if (!c) return <main className="screen v2 has-bar"><TopBar back="/udhaar" /><div className="vempty"><h2>{t('noMatch')}</h2></div></main>
+  const q = useQueued()
+  const added = pendingEffects(q).added.find((x) => x.id === id)
+  const base = c ?? (added ? { ...added, share_token: '', last_at: null } : c)
+  const waiting = q.filter((x) => (x.kind === 'pay' ? x.payload.customer_id === id : x.payload.pay === 'udhaar' && (x.payload.customer_id === id || 'tmp:' + x.key === id)))
+  if (failed && !base) return <main className="screen v2 has-bar"><TopBar back="/udhaar" /><LoadError onRetry={() => { setC(undefined); load() }} /></main>
+  if (base === undefined) return <main className="screen v2 has-bar"><TopBar back="/udhaar" /><div className="pl-hero"><i className="vsk" style={{ height: 20, width: 120 }} /><i className="vsk" style={{ height: 48, width: 200, marginTop: 8 }} /></div><RowSk /></main>
+  if (!base) return <main className="screen v2 has-bar"><TopBar back="/udhaar" /><div className="vempty"><h2>{t('noMatch')}</h2></div></main>
+  const cu = added ? base : withPending([base], q)[0]
 
-  const link = `${location.origin}/k/${c.share_token}`
+  const link = `${location.origin}/k/${cu.share_token}`
   const msg = lang === 'en'
-    ? `Namaste ${c.name}, your pending amount at ${store?.name} is ${rupees(c.balance)}. Details: ${link}`
-    : `Namaste ${c.name}, ${store?.name} par aapka ${rupees(c.balance)} udhaar baaki hai. Poora hisaab: ${link}`
-  const phone = (c.phone ?? '').replace(/\D/g, '')
+    ? `Namaste ${cu.name}, your pending amount at ${store?.name} is ${rupees(cu.balance)}. Details: ${link}`
+    : `Namaste ${cu.name}, ${store?.name} par aapka ${rupees(cu.balance)} udhaar baaki hai. Poora hisaab: ${link}`
+  const phone = (cu.phone ?? '').replace(/\D/g, '')
   const wa = `https://wa.me/${phone ? (phone.length === 10 ? '91' + phone : phone) : ''}?text=${encodeURIComponent(msg)}`
 
   async function collect(amount: number) {
-    const { error } = await supabase.rpc('log_payment', { p_customer: c!.id, p_amount: amount })
-    if (error) { errorFx(); toast({ text: t('saveFailed') }); return }
+    const p = { customer_id: id, amount, client_key: newClientKey() }
+    // no internet (or a person added offline, not on the server yet): the payment waits on this phone and goes later
+    const later = () => { enqueuePay(p); successFx(); invalidateShop(); toast({ text: `${t('paySaved')} · ${rupees(amount)} · ${t('syncLater')}` }) }
+    if (isTmp(id) || navigator.onLine === false) return later()
+    const { error } = await supabase.rpc('pay_udhaar', { p })
+    if (error) { if (isOffline(error)) return later(); errorFx(); toast({ text: t('saveFailed') }); return }
     successFx(); invalidateShop(); toast({ text: `${t('paySaved')} · ${rupees(amount)}` }); load()
   }
   async function savePhone(n: number) {
     const p = String(Math.round(n))
-    const { error } = await supabase.from('customers').update({ phone: p }).eq('id', c!.id)
+    const { error } = await supabase.from('customers').update({ phone: p }).eq('id', id)
     if (error) { errorFx(); toast({ text: t('saveFailed') }); return }
     successFx(); load()
   }
@@ -101,22 +125,29 @@ export function UdhaarCustomer({ id }: { id: string }) {
   for (const e of entries) { const d = day(e.created_at); const g = groups[groups.length - 1]; if (g && g.d === d) g.list.push(e); else groups.push({ d, list: [e] }) }
   return (
     <main className="screen v2 has-bar">
-      <TopBar back="/udhaar" title={c.name} />
+      <TopBar back="/udhaar" title={cu.name} />
       <div className="pl-hero">
-        <div className="vlab">{c.balance >= 0 ? t('balanceNow') : t('advance')}{c.tag ? ` · ${c.tag}` : ''}</div>
-        <div className={`vbig ${c.balance > 0 ? 'ud' : ''}`}>{rupees(Math.abs(c.balance))}</div>
+        <div className="vlab">{cu.balance >= 0 ? t('balanceNow') : t('advance')}{cu.tag ? ` · ${cu.tag}` : ''}</div>
+        <div className={`vbig ${cu.balance > 0 ? 'ud' : ''}`}>{rupees(Math.abs(cu.balance))}</div>
       </div>
-      <div className={c.balance > 0 ? 'pl-acts2' : 'pl-acts'}>
+      <div className={cu.balance > 0 ? 'pl-acts2' : 'pl-acts'}>
         <Tap className="btn primary" onClick={() => setPay(true)}><Icon name="cash" size={24} />{t('collect')}</Tap>
-        {c.balance > 0 && <a className="btn wa tap" style={{ textDecoration: 'none' }} href={wa} target="_blank" rel="noreferrer"><Icon name="wa" size={24} />{t('plRemind')}</a>}
+        {cu.balance > 0 && cu.share_token && <a className="btn wa tap" style={{ textDecoration: 'none' }} href={wa} target="_blank" rel="noreferrer"><Icon name="wa" size={24} />{t('plRemind')}</a>}
       </div>
       <div className="pl-callrow">
         <Tap className="vrow vc pl-phone" onClick={() => setPhoneOpen(true)}>
-          {!c.phone && <Icon name="plus" size={22} />}<span className="t"><b>{c.phone ?? t('addPhone')}</b></span><Icon name="chev" size={22} />
+          {!cu.phone && <Icon name="plus" size={22} />}<span className="t"><b>{cu.phone ?? t('addPhone')}</b></span><Icon name="chev" size={22} />
         </Tap>
-        {c.phone && <a className="btn outline pl-call" href={`tel:${phone}`}><Icon name="phone" size={22} />{t('plCall')}</a>}
+        {cu.phone && <a className="btn outline pl-call" href={`tel:${phone}`}><Icon name="phone" size={22} />{t('plCall')}</a>}
       </div>
-      {entries.length === 0 ? <div className="vempty" style={{ paddingTop: 16 }}><p>{t('noUdhaar')}</p></div> : groups.map((g) => (
+      {waiting.length > 0 && <section>
+        <div className="pl-grp">{t('syncLater')}</div>
+        <div className="vc">{waiting.map((x) => {
+          const amt = x.kind === 'pay' ? -Number(x.payload.amount) : billTotal(x.payload)
+          return <div key={x.key} className="vrow"><span className="t"><b>{x.kind === 'pay' ? t('paySaved') : t('udhaarGiven')}</b><span>{new Date(x.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: false })}</span></span><span className={`a ${amt > 0 ? 'ud' : ''}`}>{amt > 0 ? '+' : '−'}{rupees(Math.abs(amt))}</span></div>
+        })}</div>
+      </section>}
+      {entries.length === 0 && !waiting.length ? <div className="vempty" style={{ paddingTop: 16 }}><p>{t('noUdhaar')}</p></div> : groups.map((g) => (
         <section key={g.d}>
           <div className="pl-grp">{g.d}</div>
           <div className="vc">{g.list.map((e) => {
@@ -125,8 +156,8 @@ export function UdhaarCustomer({ id }: { id: string }) {
             return e.bill_id ? <Tap key={e.id} className="vrow" onClick={() => navigate('/bill/' + e.bill_id)}>{inner}</Tap> : <div key={e.id} className="vrow">{inner}</div>
           })}</div>
         </section>))}
-      <NumberSheet open={pay} title={`${c.name} — ${t('amount')}`} initial={null} unit="₹" onClose={() => setPay(false)} onDone={collect} />
-      <NumberSheet open={phoneOpen} title={t('addPhone')} initial={c.phone ? Number(c.phone) : null} decimals={false} onClose={() => setPhoneOpen(false)} onDone={savePhone} />
+      <NumberSheet open={pay} title={`${cu.name} — ${t('amount')}`} initial={null} unit="₹" onClose={() => setPay(false)} onDone={collect} />
+      <NumberSheet open={phoneOpen} title={t('addPhone')} initial={cu.phone ? Number(cu.phone) : null} decimals={false} onClose={() => setPhoneOpen(false)} onDone={savePhone} />
     </main>
   )
 }

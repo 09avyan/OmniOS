@@ -17,6 +17,12 @@ The voice, AI and login functions each make **one** database call before doing w
 - Usage rows are written in the background after the answer is sent. If the gate itself fails, `hear` and `understand` answer 503 (busy) rather than run without a check.
 - Log out ends only that phone's session (`scope=local`); the shop's other phone stays signed in.
 
+## Offline sync (0039, 21 Dec)
+- `save_bill` takes `made_at` (phone time, trusted within 48 h) and returns `customer_id`; offline sales below zero stock or to a name that already exists add a `sync_flags` row.
+- `pay_udhaar({customer_id, amount, client_key, made_at})`: retry-safe; the same amount for the same person within 15 min from offline adds a `dup_payment` flag.
+- `open_flags()` lists open flags; `resolve_flag(id, 'set'|'remove'|'ok', value)` fixes one (set stock / undo the later payment / keep).
+- Checks: `docs/offline-checks.sql` (14, rolled back).
+
 ## How to apply (history: first rollout of 0014–0018)
 1. Apply migrations in the order in `supabase/migrations/_apply_order.txt`: 0014 bags, 0015 bills, 0016 login, 0017 assistant, 0018 admin. All additive and safe to re-run.
 2. Deploy functions: `login` (after 0016), `admin` (after 0014 + 0016 + 0018).

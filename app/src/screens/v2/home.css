@@ -170,3 +170,15 @@
 .nh.ob .vpins i{background:var(--gr)}
 .nh.ob .vk button{color:var(--ink)}
 .nh.ob .input{background:var(--card)}
+/* "Check these" after two phones worked offline: calm, never red */
+.nh-check{margin-top:16px;padding:16px;border-radius:20px;background:#fff;border:2px solid #E9C98F}
+.nh-check h2{margin:0;font:700 20px/28px var(--font)}
+.nh-check h2 small{display:inline-block;min-width:28px;margin-left:6px;padding:0 8px;border-radius:14px;background:#FBEBD2;font-size:17px;text-align:center}
+.nh-check-why{margin:4px 0 8px;font:500 17px/24px var(--font);color:var(--ink2)}
+.nh-chk{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line,#eee)}
+.nh-chk svg{flex:none;margin-top:2px}
+.nh-chk-b{flex:1;min-width:0}
+.nh-chk-b b{display:block;font:700 18px/26px var(--font);overflow-wrap:anywhere}
+.nh-chk-b span{display:block;font:500 17px/24px var(--font);color:var(--ink2)}
+.nh-chk-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.nh-chk-a .btn{min-height:56px;flex:1 1 140px}

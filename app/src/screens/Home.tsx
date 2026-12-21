@@ -35,7 +35,7 @@ export function Home() {
   const [oweN, setOweN] = useState(0)
   const [rows, setRows] = useState<Row[] | null>(null)
   const [failed, setFailed] = useState(false)
-  const queued = useQueued()
+  const queued = useQueued().length
   const online = useOnline()
   const newOrders = useNewOrders()
 

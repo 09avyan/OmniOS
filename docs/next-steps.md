@@ -3,7 +3,8 @@
 ## Where things stand (21 Dec)
 - Done since 1 Dec: rename to Digi Udyog; v2 look on every screen; customer online shop and khata pages; shop logo upload; plans and manual payments (Pilot free, Pilot Pro ₹99/month, 2 phones each); sponsored items; Sarvam speech within the ₹100 credit; speed work for old phones (front end and back end); a full detail pass on every screen.
 - Done 21 Dec: money docs and checks (`docs/plan-checks.sql`, 20 checks pass).
-- Next, in order: (1) plan the offline version: billing must work after a phone restarts with no network, then sync; (2) real-shop pilots.
+- Done 21 Dec: offline version: bills and udhaar (bills, payments, new people) work with no net for up to a day, also after a restart, and sync once with the sale time; other screens say they need internet; a "Yeh dekh lein" card on Home when two phones clash (`docs/offline-plan.md`).
+- Next: real-shop pilots.
 - Items below marked done are kept for history; prices in the "Owner-only" line are the retired 30 Nov ones.
 
 
@@ -29,7 +30,7 @@ After the review, is the goal a competition result, real pilots, or both? Both i
 
 ## Upgrade ideas (all added 1 Dec; do after pilots unless noted)
 - [ ] **Error log**: record crashes and failed saves from the shop's phone into the Logs tab (a shop that hits a bug otherwise just stops using the app).
-- [ ] **Offline saving** of payments, returns and stock-in, with a "will sync" banner (app shell already works offline).
+- [x] **Offline saving** of bills and payments (done 21 Dec; returns and stock-in still need internet, by owner choice), with a "will sync" banner (app shell already works offline).
 - [ ] **"Needs attention" list in admin**: shops with no bills for 3 days, many fixed voice lines, or failed saves.
 - [ ] **Daily WhatsApp summary** to the owner: today's sales and who owes money.
 - [ ] **Voice accuracy review**: weekly read of the "heard vs saved" log; fix top mistakes; add real mishearings as aliases.

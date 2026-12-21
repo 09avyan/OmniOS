@@ -62,3 +62,9 @@
 - Money is integer paise; dates are India time. Receipts are numbered per financial year (DU/2026-27/0001).
 - Sponsored items: only items the shop stocks, at the shop's price, max 2 per page, shop can opt out. Revenue share to shops is not built yet.
 - Rules are checked by docs/plan-checks.sql (run it in the Supabase SQL editor; it changes nothing).
+
+## Offline (21 Dec 2026, owner)
+- Bills and udhaar work offline; every other screen says it needs internet. Up to 1 day offline. No voice offline: tap items.
+- Two phones offline together: keep everything, then show a "Yeh dekh lein" check list on Home (stock below zero, same payment twice, same new name).
+- Same new name on two phones: the bill joins the existing person and is flagged (names stay unique per shop).
+- Offline sale times from the phone are trusted only within the last 48 hours (else the server time is used).

@@ -11,9 +11,9 @@ export function readCache<T>(key: string): T | undefined {
   try { const v = localStorage.getItem(k(key)); if (v) { const x = JSON.parse(v) as T; mem.set(mk, x); return x } } catch { /* ignore */ }
   return undefined
 }
-export function writeCache(key: string, v: unknown) {
+export function writeCache(key: string, v: unknown, max = 400_000) {
   mem.set(scope + ':' + key, v)
-  try { const s = JSON.stringify(v); if (s.length < 400_000) localStorage.setItem(k(key), s) } catch { /* storage full or blocked */ }
+  try { const s = JSON.stringify(v); if (s.length < max) localStorage.setItem(k(key), s) } catch { /* storage full or blocked */ }
 }
 export function clearCache() { mem.clear(); fetchedAt.clear(); try { for (const key of Object.keys(localStorage)) if (key.startsWith('omni-c:')) localStorage.removeItem(key) } catch { /* ignore */ } }
 /** Paint the cached copy now (if any), then run `fetcher`; the result is cached and handed to `set`. Rejects only if the fetch fails. */

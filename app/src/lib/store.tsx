@@ -39,8 +39,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
     if (store) setReady(true); else setReady(false)
     // the shop row on this phone is recent: no need to ask again (a paused shop is still noticed within 10 minutes)
-    if (!store || tick > 0 || due('store', 10 * 60_000)) supabase.from('stores').select('id,code,name,owner_name,language,status,upi_id').maybeSingle().then(({ data }) => {
-      if (!live) return
+    if (!store || tick > 0 || due('store', 10 * 60_000)) supabase.from('stores').select('id,code,name,owner_name,language,status,upi_id').maybeSingle().then(({ data, error }) => {
+      if (!live || error) return // no internet: keep the shop already on this phone (offline billing), ask again next time
       setStore(data as Store | null); setMissing(!data); setReady(true)
       if (data) setCacheScope(data.id)
       try { if (data) localStorage.setItem('omni-store', JSON.stringify(data)); else localStorage.removeItem('omni-store') } catch { /* ignore */ }
