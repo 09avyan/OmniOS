@@ -1,6 +1,16 @@
 # Backend notes (Supabase)
 
-## How to apply (lead does this; nothing here is applied yet)
+## Status (21 Dec 2026)
+All migrations up to 0038 are applied to the live project (`msqmuvqhbxyrhogbhtta`, Singapore) and all four functions are deployed. The history below explains each part.
+
+## Fast gates (0038, 21 Dec)
+The voice, AI and login functions each make **one** database call before doing work, instead of 4–6:
+- `hear_gate(budget_from, budget_sec, per_day)` and `ai_gate(what, per_hour)` run with the shop's own login token through PostgREST. They check the shop is active and the phone not removed, the Sarvam budget and 402 state, the plan limit (fail-open) and the rate limit. They return `{store}` or `{off|error, why}`.
+- `login_finish(...)` (service role only) clears wrong-PIN counts, finds the shop, checks the phone limit (`{result:'phones'}` at the limit unless the owner chooses to replace the oldest phone), records the phone and returns the shop.
+- Usage rows are written in the background after the answer is sent. If the gate itself fails, `hear` and `understand` answer 503 (busy) rather than run without a check.
+- Log out ends only that phone's session (`scope=local`); the shop's other phone stays signed in.
+
+## How to apply (history: first rollout of 0014–0018)
 1. Apply migrations in the order in `supabase/migrations/_apply_order.txt`: 0014 bags, 0015 bills, 0016 login, 0017 assistant, 0018 admin. All additive and safe to re-run.
 2. Deploy functions: `login` (after 0016), `admin` (after 0014 + 0016 + 0018).
 3. Check afterwards: prices in `bag_products`, then place a test bag order from the TEST shop.

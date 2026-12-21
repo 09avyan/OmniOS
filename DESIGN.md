@@ -1,4 +1,4 @@
-# DESIGN.md — OmniOS Dukaan v3 ("Clean counter")
+# DESIGN.md — Digi Udyog v3 ("Clean counter")
 
 Chosen 23 Nov 2026 by test, not taste: 3 directions → simulated owner panel → "Standard clean" won; 6 design rounds + 3 real-app rounds until every persona scored ≥ 9/10 (ease, calm, trust). Previous system: `design/DESIGN-prev.md`. Prototypes + screenshots: `design/redo/`.
 

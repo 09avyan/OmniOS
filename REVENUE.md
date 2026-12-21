@@ -1,4 +1,4 @@
-# REVENUE.md — how OmniOS earns
+# REVENUE.md — how Digi Udyog earns
 
 ## 1. Current / planned (Phase 1)
 | Source | How it earns | Build needed |

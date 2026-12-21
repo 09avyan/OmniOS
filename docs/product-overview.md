@@ -1,4 +1,6 @@
-# OmniOS Dukaan — Product Overview
+# Digi Udyog — Product Overview
+
+> Renamed from OmniOS Dukaan on 16 Dec 2026. Plans and prices: see docs/pricing.md and docs/monetisation-plan.md (this overview predates them).
 
 > Version 1 · 25 November 2026 · Confidential
 > Purpose: a single document that explains the whole product: what it is, who it is for, how it works, how it is built and how it compares to alternatives. Written to be read by a person or loaded into an AI agent as context.
@@ -7,7 +9,7 @@
 
 ## 1. Summary
 
-**OmniOS Dukaan is a voice-first app that runs an Indian kirana (neighbourhood grocery) store.**
+**Digi Udyog is a voice-first app that runs an Indian kirana (neighbourhood grocery) store.**
 The shopkeeper speaks an order the way they would say it to a customer, for example:
 
 > "Sharma ji, do kilo cheeni, ek Maggi, aadha kilo toor dal"
@@ -55,7 +57,7 @@ The whole app is designed around speaking. One teal **"Bolo"** (speak) bar sits 
 |---|---|---|
 | Shop owner | Bills, khata, stock, daily accounts — by voice | Main app (shop code + PIN) |
 | Customer | Receives e-bill, sees their khata balance, orders online | Public links: `/b/<token>` bill, `/k/<token>` khata, `/s/<slug>` store, `/o/<token>` order |
-| OmniOS admin | Creates and manages shops | `/admin` dashboard |
+| Digi Udyog admin | Creates and manages shops | `/admin` dashboard |
 
 ---
 
@@ -158,7 +160,7 @@ The chosen flavour and size are saved on the bill line and shown on the e-bill a
 | Access | Shop code + 4-digit PIN; locks for 10 minutes after 5 wrong tries; owner can log out other phones |
 | Quality | 85 automated tests; database indexes on every link between tables |
 
-**Repository map** (GitHub `09avyan/Mesa-OmniOS`):
+**Repository map** (GitHub `09avyan/OmniOS`):
 
 | Path | Contents |
 |---|---|
@@ -174,7 +176,7 @@ The chosen flavour and size are saved on the bill line and shown on the e-bill a
 
 Most small-business apps in India digitised the ledger or the invoice. None is built around speaking the whole bill.
 
-| Capability | OmniOS Dukaan | Khatabook | OkCredit | Vyapar | myBillBook | Paper diary |
+| Capability | Digi Udyog | Khatabook | OkCredit | Vyapar | myBillBook | Paper diary |
 |---|---|---|---|---|---|---|
 | Bill by speaking the full order | Yes | No | No | No | No | No |
 | Hinglish / Hindi understanding | Yes | Partial | Partial | Partial | Partial | Yes |
@@ -194,7 +196,7 @@ Most small-business apps in India digitised the ledger or the invoice. None is b
 - **Payment apps' merchant tools:** excellent for collecting UPI; not a shop operating system.
 - **Paper diary:** free and instant; no totals, reminders or stock.
 
-**Why OmniOS wins:**
+**Why Digi Udyog wins:**
 1. Voice is the product, not an add-on.
 2. Knows the shelf on day one (no catalogue setup — the top reason owners abandon other apps).
 3. Never interrupts the queue (inline checks, auto-picked flavours).
@@ -237,5 +239,5 @@ Phase 2 is in preparation and will be shared separately. Direction only:
 | Bolo | "Speak" — the voice button |
 | Badlo | "Change" |
 | Haan / Nahi | Yes / No |
-| Universe | OmniOS's built-in product list |
+| Universe | Digi Udyog's built-in product list |
 | DF7 | Code name of the final approved design |

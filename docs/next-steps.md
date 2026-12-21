@@ -1,4 +1,10 @@
-# Next steps (written 1 Dec 2026)
+# Next steps (updated 21 Dec 2026)
+
+## Where things stand (21 Dec)
+- Done since 1 Dec: rename to Digi Udyog; v2 look on every screen; customer online shop and khata pages; shop logo upload; plans and manual payments (Pilot free, Pilot Pro ₹99/month, 2 phones each); sponsored items; Sarvam speech within the ₹100 credit; speed work for old phones (front end and back end); a full detail pass on every screen.
+- Next, in order: (1) money docs and tests (`docs/plan-checks.sql`); (2) plan the offline version: billing must work after a phone restarts with no network, then sync; (3) real-shop pilots.
+- Items below marked done are kept for history; prices in the "Owner-only" line are the retired 30 Nov ones.
+
 
 ## During the submission review (to 2 Dec): freeze
 Only invisible optimisations: speed, caching, bundle size, bug fixes that do not change what a user sees. No new screens, no copy changes, no logo change. Re-run `cd app && npx tsc -b && npx vitest run && npx vite build` before every push.
@@ -11,8 +17,8 @@ Only invisible optimisations: speed, caching, bundle size, bug fixes that do not
 2. **Offline fallback, part 2.** The app shell already opens offline (service worker). Still to build: queue returns, udhaar payments and stock-in while offline with idempotent keys, a "will sync" banner, tests.
 3. **Fix what pilots show.** Real phones (including an iPhone 6s), real prices, real udhaar flows. No new features until the top 10 problems are closed.
 4. **Before any real shop** (owner decided to keep the admin password as is for now and handle these later after pilots): change the admin password; have the Terms and Conditions read by a lawyer; decide how a shop is onboarded (who gives the code and PIN).
-5. **Logo**: pick one direction (still open); then update favicon and app icons.
-6. **Later, only if pilots ask for it:** better speech recognition (Sarvam; owner not trying it now), daily WhatsApp summary, real payments for Plans (they are "coming soon" today), GST invoices, staff logins.
+5. ~~**Logo**~~: done (logo A, favicon and app icons updated).
+6. **Later, only if pilots ask for it:** better speech recognition (Sarvam: now live within the ₹100 credit), daily WhatsApp summary, real payments for Plans (they are "coming soon" today), GST invoices, staff logins.
 
 ## Owner-only items
 Find pilot shops; admin password; lawyer review; logo choice; decide if/when to turn on paid plans (prices on the Plans page: Dukaan 99 a month, Plus 249 a month, yearly 25% off).

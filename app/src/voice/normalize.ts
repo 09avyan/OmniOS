@@ -1,3 +1,4 @@
+/* eslint-disable no-misleading-character-class -- the [\u0900-\u097f] ranges are the whole Devanagari block on purpose */
 import { devToAscii } from './numbers'
 
 export type Unit = 'kg' | 'g' | 'l' | 'ml' | 'pc' | 'pack' | 'rs'
@@ -95,7 +96,7 @@ export function tokenize(text: string): string[] {
   s = numbersAndFractions(s)
   s = s.replace(/(\d),(\d{2,3})\b/g, '$1$2').replace(/(\d),(\d{2,3})\b/g, '$1$2') // 4,200 / 1,00,000
   s = s.replace(/₹\s*(\d+(\.\d+)?)/g, '$1 rupaye')
-  s = s.replace(/(\d)([a-zऀ-ॿ])/g, '$1 $2').replace(/([a-zऀ-ॿ])(\d)/g, '$1 $2')
+  s = s.replace(/(\d)([a-z\u0900-\u097f])/g, '$1 $2').replace(/([a-z\u0900-\u097f])(\d)/g, '$1 $2')
   s = s.replace(/[।|.!?;:]/g, ' , ').replace(/,/g, ' , ').replace(/["'“”‘’()]/g, ' ').replace(/\u00a7/g, '.')
   s = s.replace(/\b(de)\s+(do)\b/g, 'dedo').replace(/दे\s+दो/g, 'दे') // "de do" is "give", not the number 2
   s = correct(s)

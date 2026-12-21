@@ -1,9 +1,9 @@
-# PLAN.md — OmniOS Dukaan: idea, phases and plan (updated 30 Nov 2026)
+# PLAN.md — Digi Udyog: idea, phases and plan (updated 21 Dec 2026)
 
-One file for the whole idea. Details live in: PROJECT.md (original brief), DECISIONS.md, ONLINE_STORE.md, REVENUE.md, DESIGN.md, docs/OmniOS-Dukaan-Overview.md, docs/backend.md, docs/assistant-plan.md.
+One file for the whole idea. Details live in: PROJECT.md (original brief), DECISIONS.md, ONLINE_STORE.md, REVENUE.md, DESIGN.md, docs/product-overview.md, docs/monetisation-plan.md, docs/backend.md, docs/assistant-plan.md.
 
 ## 1. The idea
-**OmniOS Dukaan is a voice-first app that runs an Indian kirana (neighbourhood grocery) store.** The owner speaks an order the way they would to a customer — "Sharma ji, do kilo cheeni, ek Maggi, aadha kilo toor dal" — and the app makes the bill, drops stock, updates the customer's udhaar khata, takes payment (Cash / UPI / Udhaar) and sends an e-bill on WhatsApp. Photo of a supplier receipt adds stock. The owner can also ask questions by voice ("aaj kitni cheeni biki?").
+**Digi Udyog (formerly OmniOS Dukaan) is a voice-first app that runs an Indian kirana (neighbourhood grocery) store.** The owner speaks an order the way they would to a customer — "Sharma ji, do kilo cheeni, ek Maggi, aadha kilo toor dal" — and the app makes the bill, drops stock, updates the customer's udhaar khata, takes payment (Cash / UPI / Udhaar) and sends an e-bill on WhatsApp. Photo of a supplier receipt adds stock. The owner can also ask questions by voice ("aaj kitni cheeni biki?").
 - Built by Avyan, a student founder in Indore, for the Mesa Future Founders Challenge and real pilot shops.
 - Installable web app (PWA) on cheap Android phones; no app store. Hindi, Hinglish, English.
 - Rule: **nothing fake** — everything works for real or is an honest "Jaldi aa raha hai" (coming soon) screen. Mock data lives only in the TEST shop (code TEST, PIN 000000).

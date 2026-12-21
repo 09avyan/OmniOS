@@ -11,6 +11,7 @@ import { matchName } from '../voice/match'
 
 type Row = { a: string; b?: string; ud?: boolean }
 type Answer = { period?: string; big?: string; sub?: string; rows?: Row[]; empty?: string }
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- ask_* RPCs return JSON of many shapes
 type J = Record<string, any>
 
 const num = (x: unknown) => Number(x ?? 0)
@@ -19,6 +20,7 @@ const hour = (h: number) => `${h % 12 || 12}${h < 12 ? 'am' : 'pm'}`
 const qty = (n: number, u?: string) => `${+num(n).toFixed(2)}${u ? ' ' + u : ''}`
 
 /** Turn one ask_* result into something short to read and say aloud. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- see J
 export function format(p: Parsed, d: any, L: (hi: string, hl: string, en: string) => string): Answer {
   const none = (hi: string, hl: string, en: string): Answer => ({ empty: L(hi, hl, en) })
   switch (p.intent) {

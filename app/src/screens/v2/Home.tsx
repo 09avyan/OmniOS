@@ -15,7 +15,7 @@ import { useNewOrders } from '../Orders'
 import { istDay, vsYesterday, weekBars } from './homeLogic'
 import type { DayPt } from './homeLogic'
 
-// v2 Home (SPEC-v2-home.md): every part of the shop on one screen, real data only.
+// v2 Home: every part of the shop on one screen, real data only.
 // Taps open today's working screens until each one is redone for v2.
 
 type Sum = { sales: number; bills: number; cash: number; upi: number; udhaar_given: number; udhaar_collected: number }

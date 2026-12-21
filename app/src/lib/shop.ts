@@ -85,7 +85,7 @@ export async function loadShop(): Promise<Shop> {
     // background (never freezes an old phone, never abandoned because it was slow); `uniReady` resolves when it is all in.
     const known = new Set(list.flatMap((m) => [m.hinglish, m.en, m.hi, ...m.aliases].map((a) => fold(a.toLowerCase().trim()))))
     const uniReady = (async () => {
-      let uni: ShopMatchable[] = []
+      let uni: ShopMatchable[]
       try { await loadUniverse(); uni = universeMatchables() as ShopMatchable[] } catch { return }
       const fresh: ShopMatchable[] = []
       for (const u of uni) {

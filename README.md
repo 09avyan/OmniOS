@@ -1,43 +1,41 @@
-# OmniOS Dukaan
+# Digi Udyog
 
-A voice-first app that runs a kirana (neighbourhood grocery) store. The owner speaks or taps; OmniOS makes the bill, updates stock and keeps the udhaar khata.
+A voice-first app that runs a kirana (neighbourhood grocery) shop, built for owners aged 40–65 on old, slow phones. The owner speaks or taps; the app makes the bill, updates stock and keeps the udhaar khata. (Formerly "OmniOS Dukaan"; the repo keeps the old name.)
 
-- **Live:** omnidukaan.vercel.app · admin at `/admin` · customer bills at `/b/<code>`
+- **Live:** omnidukaan.vercel.app and omnios-dukaan.vercel.app (both built from `main`) · admin at `/admin`
+- **Customer links:** bill `/b/<code>` · udhaar khata `/k/<token>` · online shop `/s/<shop-slug>`
 - **Try it:** shop code `TEST`, PIN `000000` (Chrome on Android for voice)
-- **Docs:** brief [PROJECT.md](PROJECT.md) · plan [PLAN.md](PLAN.md) · decisions [DECISIONS.md](DECISIONS.md) · pricing [docs/pricing.md](docs/pricing.md) · backend [docs/backend.md](docs/backend.md)
+- **Docs:** plan [PLAN.md](PLAN.md) · decisions [DECISIONS.md](DECISIONS.md) · original brief [PROJECT.md](PROJECT.md) · design [DESIGN.md](DESIGN.md) · next steps [docs/next-steps.md](docs/next-steps.md) · backend [docs/backend.md](docs/backend.md) · plans and money [docs/monetisation-plan.md](docs/monetisation-plan.md), [docs/pricing.md](docs/pricing.md) · overview [docs/product-overview.md](docs/product-overview.md)
 
 ## What works today
-- Language choice (Hindi / Hinglish / English), shop code + 6-digit PIN login (5 wrong tries → that phone locked 10 minutes), list of logged-in phones with log-out.
-- One mic on every screen: "Sharma ji, 2 kilo cheeni, 1 Maggi" → review card → ✓ → bill saved, stock drops, WhatsApp link.
-- "Maal aaya, 10 Aashirvaad atta" adds stock · "Gupta ji ne 500 diye" records udhaar payment · "Cheeni kitni bachi?" answers aloud · "Galla mein 4,200 hai" checks the cash drawer.
-- Supplier bill photo → stock added + supplier dues (works by hand if the AI is busy).
-- Home: today's sales, who owes you, latest bills. Poochho: ask anything by voice (rules-based, no AI call) — "aaj kitna bika?". Maal: stock, forecast, daily 3-item count.
-- Hisaab (sales by day/week/month), Galla check, own-brand carry bags shop (compostable / paper / cloth), all supplier receipts, T&C (14 sections), "coming soon" interest buttons.
-- Bill tab: today's bills, bill detail, Undo, bill by choosing items; branded receipt, order-status and udhaar pages for customers.
-- Admin (light/dark): overview, shops + detail, bag products/orders/margins, demand, usage, analytics, CSV export, create/pause/delete shops, reset PIN.
-- TEST shop has the top 150 kirana items (brands, loose, flavours) and mock data — real shops never get mock data.
-
-## Design status
-- v2 look + logo A (Voice "O") live on every screen (merchant, customer, admin). Logo files: `design/logo/`. from the live site.
+- Hindi / Hinglish / English. Shop code + 6-digit PIN login; wrong-PIN lockout; list of logged-in phones.
+- One mic on every screen: "Sharma ji, 2 kilo cheeni, 1 Maggi" → check card → bill saved, stock drops, WhatsApp link. Speech: the phone's own recogniser first, Sarvam when needed (₹100 credit, budget-capped), Gemini to understand hard sentences.
+- Stock in by voice or supplier-bill photo, udhaar payments, returns ("wapas"), galla (cash drawer) check, Poochho (ask anything about sales or stock), Hisaab by day/week/month.
+- Online shop for customers (pickup only) with orders the owner accepts and packs; customer bill and khata pages.
+- Plans: **Pilot** (free, 2 phones) and **Pilot Pro** (₹99/month, 2 phones) are shown; Plus and Pro exist but are switched on only from admin. Payments are manual (UPI or cash, recorded by the admin). "I want this" taps reach the admin. Forecast is shown as "coming soon".
+- Admin (English): shops, plans and payments, revenue, pilots, sponsored items, usage, logs, bags, CSV export.
+- Works on slow networks: small Preact build, cached data, service worker; bills made offline are queued and sent later.
 
 ## How it is built
 | Part | Where |
 |---|---|
-| App (React + Vite, deployed on Vercel) | `app/` |
-| Voice understanding (rules first; Gemini only if rules find nothing) | `app/src/voice/` |
-| Screens | `app/src/screens/` |
-| Database tables + money functions (Supabase) | `supabase/migrations/` |
-| Server functions (admin, Gemini helper) | `supabase/functions/` |
-| Item catalogue (232 items) + Universe (7,871 items) | `supabase/seed/` |
+| App (Preact via React-compatible code, Vite, deployed on Vercel) | `app/` |
+| Voice understanding (rules first, AI only when needed) | `app/src/voice/` |
+| Screens | `app/src/screens/` (v2 Home in `screens/v2/`) |
+| Database tables and functions (Supabase, RLS on every table) | `supabase/migrations/` (order in `_apply_order.txt`) |
+| Server functions: login, hear (speech), understand (AI), admin | `supabase/functions/` |
+| Item catalogue + Universe (7,800+ items) | `supabase/seed/`, built into `app/public/universe/` |
 
 ## For developers
 ```bash
 cd app && npm ci && npm run dev    # local app
-npm test                           # voice tests
+npm test                           # unit tests (391)
+npm run build                      # type check + production build
 ```
+Tooling (21 Dec 2026): Vite 8, Vitest 5, TypeScript 6, ESLint 10. TypeScript 7 is not used yet: the lint tool does not support it.
 
 ## Run with Docker
 ```bash
 docker compose up --build   # then open http://localhost:3000
 ```
-No keys needed. Demo shop: code `TEST`, PIN `000000`. Optional settings: copy `.env.example` to `.env`.
+Demo shop: code `TEST`, PIN `000000`.

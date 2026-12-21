@@ -12,16 +12,6 @@ export function Tap({ className = '', onClick, children, ...rest }: ButtonHTMLAt
   )
 }
 
-export function BackBar({ fallback = '/', right }: { fallback?: string; right?: ReactNode }) {
-  const { t } = useT()
-  return (
-    <div className="top">
-      <Tap className="ghost back" onClick={() => goBack(fallback)}><Icon name="back" size={22} stroke={2.4} />{t('back')}</Tap>
-      {right}
-    </div>
-  )
-}
-
 /** v2 top bar: back icon (optional), title, right-side icon buttons. */
 export function TopBar({ title, back, onBack, right, left, icon = 'back' }: { title?: ReactNode; back?: string | false; onBack?: () => void; right?: ReactNode; left?: ReactNode; icon?: string }) {
   const { t } = useT()
@@ -117,15 +107,6 @@ export function ToastHost() {
       <span>{msg.text}</span>
       {msg.action && <button onClick={() => { tapFx(); msg.action!.run(); setMsg(null) }}>{msg.action.label}</button>}
     </div>, document.body)
-}
-
-export function RowButton({ icon, color, label, badge, onClick }: { icon: string; color: string; label: string; badge?: number; onClick: () => void }) {
-  return (
-    <Tap className="rowb" onClick={onClick}>
-      <div className="chipw"><div className="chip" style={{ background: color }}><Icon name={icon} /></div>{badge ? <span className="badge">{badge}</span> : null}</div>
-      <div className="grow">{label}</div><div className="chev"><Icon name="chev" size={20} /></div>
-    </Tap>
-  )
 }
 
 // App-styled text question (replaces the browser's plain prompt box). Usage: const v = await askText({ title })

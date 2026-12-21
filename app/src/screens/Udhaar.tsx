@@ -72,7 +72,7 @@ export function UdhaarCustomer({ id }: { id: string }) {
     supabase.from('udhaar_entries').select('id,amount,kind,created_at,bill_id').eq('customer_id', id).order('created_at', { ascending: false }).limit(50)
       .then(({ data }) => setEntries((data ?? []) as Entry[]))
   }
-  useEffect(load, [id]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(load, [id])
   if (failed) return <main className="screen v2 has-bar"><TopBar back="/udhaar" /><LoadError onRetry={() => { setC(undefined); load() }} /></main>
   if (c === undefined) return <main className="screen v2 has-bar"><TopBar back="/udhaar" /><div className="pl-hero"><i className="vsk" style={{ height: 20, width: 120 }} /><i className="vsk" style={{ height: 48, width: 200, marginTop: 8 }} /></div><RowSk /></main>
   if (!c) return <main className="screen v2 has-bar"><TopBar back="/udhaar" /><div className="vempty"><h2>{t('noMatch')}</h2></div></main>

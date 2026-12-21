@@ -12,7 +12,7 @@ web (mobile-first PWA-style web app; Android Chrome on cheap phones is the main 
 - **Admin (the founder only):** creates stores, resets PINs, watches usage, handles bag requests.
 
 ## Product Purpose
-OmniOS Dukaan is a voice-native shop app: the owner speaks ("Sharma ji, 2 kilo cheeni, 1 Maggi"), reviews a card, taps ✓, and the bill, stock and udhaar khata update. Success: an owner uses it daily without help, and the day's hisaab is right.
+Digi Udyog is a voice-native shop app: the owner speaks ("Sharma ji, 2 kilo cheeni, 1 Maggi"), reviews a card, taps ✓, and the bill, stock and udhaar khata update. Success: an owner uses it daily without help, and the day's hisaab is right.
 
 ## Positioning
 Voice first, in Hindi/Hinglish/English, built for loose items, udhaar and the kirana's own words — not a POS ported from supermarkets. Every voice action is dictate → review → ✓ before anything saves.

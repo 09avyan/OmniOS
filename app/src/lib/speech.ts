@@ -110,6 +110,7 @@ export function listen(opts: {
   let lastWords = 0, finished = false, userStop = false, fails = 0, lastChecked = '', lastComplete = false
   let rec: Rec | null = null
   const stab = makeStabiliser()
+  // eslint-disable-next-line prefer-const -- set below, after finish() that clears it is defined
   let timer: ReturnType<typeof setInterval> | undefined
 
   const all = () => session.filter((x) => x?.[0]).reduce(addSegment, committed)

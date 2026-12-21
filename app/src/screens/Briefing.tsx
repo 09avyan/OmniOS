@@ -1,20 +1,12 @@
 import { useEffect, useState } from 'react'
-import { useT, rupees } from '../lib/i18n'
+import { useT } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
-import { navigate } from '../lib/router'
 import { HomeBtn, LoadError, Tap, toast, TopBar } from '../components/ui'
 import { NumberSheet } from '../components/Pad'
 import { itemName } from '../components/BillCard'
-import { custLabel } from '../lib/shop'
 import { invalidateShop } from '../lib/shop'
 import { successFx, errorFx } from '../lib/feedback'
 import { Icon } from '../components/Icon'
-
-const waLink = (c: { phone: string | null; share_token: string; balance: number }, msg: string) => {
-  const p = (c.phone ?? '').replace(/\D/g, '')
-  const text = msg.replace('{x}', rupees(+c.balance)).replace('{link}', `${location.origin}/k/${c.share_token}`)
-  return `https://wa.me/${p ? (p.length === 10 ? '91' + p : p) : ''}?text=${encodeURIComponent(text)}`
-}
 
 type CheckItem = { id: string; catalog_id: string | null; name: string; name_hi: string | null; unit: string; loose: boolean; stock: number }
 type Brief = {
@@ -29,41 +21,6 @@ const useBrief = () => {
   const load = () => { setFailed(false); supabase.rpc('briefing').then(({ data, error }) => { if (error || !data) setFailed(true); else setB(data as Brief) }, () => setFailed(true)) }
   useEffect(load, [])
   return { b, failed, retry: () => { setB(null); load() } }
-}
-
-// Home card: yesterday in one line, who to collect from, streak, today's 3-item count. No restock advice
-// until the forecast has enough data (owner decision 23 Nov).
-export function BriefingCard() {
-  const { t } = useT()
-  const { b, failed, retry } = useBrief()
-  if (failed) return <LoadError onRetry={retry} />
-  if (!b) return <i className="vsk" style={{ height: 150, marginBottom: 16, borderRadius: 18 }} />
-  return (
-    <section className="vstack">
-      <div className="vhead" style={{ margin: '0 4px' }}>
-        <span className="vlab">{t('bfTitle')}</span>
-        {b.streak >= 2 && <span className="vchip ok">{t('bfStreak').replace('{n}', String(b.streak))}<Icon name="tick" size={20} stroke={3} /></span>}
-      </div>
-      <Tap className="vrow vc" style={{ minHeight: 64 }} onClick={() => navigate('/hisaab?r=yday')}>
-        <span className="t"><b>{b.yday.bills ? t('bfYdayLine').replace('{x}', rupees(+b.yday.sales)).replace('{n}', String(b.yday.bills)) : `${t('bfYday')}: ${t('bfNoBills')}`}</b></span><Icon name="chev" size={22} />
-      </Tap>
-      {b.check.length > 0 && (b.check_done
-        ? <div className="vbanner"><Icon name="tick" size={24} stroke={3} /><b>{t('bfCheckDone')}</b></div>
-        : <Tap className="btn primary" onClick={() => navigate('/check')}><Icon name="box" size={24} />{t('bfCheck')}</Tap>)}
-      {b.collect.length > 0 && <>
-        <span className="vlab" style={{ margin: '4px 4px 0' }}>{t('bfCollect')}</span>
-        <div className="vc">{b.collect.map((c) => (
-          <div key={c.id} className="vrow">
-            <Tap className="t" style={{ textAlign: 'left' }} onClick={() => navigate('/udhaar/' + c.id)}>
-              <b>{custLabel(c)}</b><span>{c.days != null && c.days >= 1 ? t('bfDays').replace('{n}', String(c.days)) : t('bfDue')}</span>
-            </Tap>
-            <span className="a ud">{rupees(+c.balance)}</span>
-            <a className="btn wa s tap" style={{ textDecoration: 'none' }} href={waLink(c, t('waRemind'))} target="_blank" rel="noreferrer" aria-label={t('bfRemind')}><Icon name="wa" size={22} /></a>
-          </div>
-        ))}</div>
-      </>}
-    </section>
-  )
 }
 
 // Daily 3-item count: owner counts, we correct stock and show any gap ("koi bill chhoota?").
@@ -82,7 +39,7 @@ export function StockCheck() {
     setBusy(false)
     if (error) { errorFx(); toast({ text: t('saveFailed') }); return }
     invalidateShop(); const r = (data as { item_id: string; was: number; counted: number }[]).map((x) => ({ ...x, was: +x.was, counted: +x.counted }))
-    setResult(r); r.every((x) => x.was === x.counted) ? successFx() : errorFx()
+    setResult(r); if (r.every((x) => x.was === x.counted)) successFx(); else errorFx()
   }
   return (
     <main className="screen v2 has-foot">
