@@ -3,6 +3,11 @@ dist/
 .env
 .env.*
 .vercel/
-graphify-out/
+# graphify: keep graph.json, GRAPH_REPORT.md, manifest.json; the rest is local
+graphify-out/*
+!graphify-out/graph.json
+!graphify-out/GRAPH_REPORT.md
+!graphify-out/manifest.json
+.impeccable/
 # Playwright CLI output (may contain credentials)
 .playwright-cli/

@@ -1,0 +1,8 @@
+# graphify: map the app, not tooling
+.claude/
+.impeccable/
+.playwright/
+app/dist/
+app/.tmp/
+app/public/universe/
+supabase/seed/
