@@ -1,37 +1,56 @@
 // Gemini helper for voice + receipt photos: used ONLY when the on-phone rules are not sure (brief: "Gemini only when the rules
 // aren't sure"). Returns structure; the app still matches items itself and the owner still reviews + taps ✓.
-import { createClient } from "npm:@supabase/supabase-js@2";
-
-const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+const SB = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!, SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
 const SARVAM = Deno.env.get("SARVAM_API_KEY") ?? "";
 // Models change often (old ones get retired), so ask Google which exist and prefer the newest Flash ones.
-let FOUND: string[] | null = null;
-async function found(): Promise<string[]> {
-  if (FOUND) return FOUND;
-  let f: string[] = [];
-  try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${KEY}`, { signal: AbortSignal.timeout(8_000) });
-    const j = await r.json();
-    f = (j.models ?? [])
-      .filter((m: { name: string; supportedGenerationMethods?: string[] }) => m.supportedGenerationMethods?.includes("generateContent") && /flash/.test(m.name) && !/image|tts|audio|live|embed|thinking|exp|preview/.test(m.name))
-      .map((m: { name: string }) => m.name.replace(/^models\//, ""))
-      .sort((a: string, b: string) => (parseFloat(b.match(/(\d+(\.\d+)?)/)?.[1] ?? "0") - parseFloat(a.match(/(\d+(\.\d+)?)/)?.[1] ?? "0")) || a.length - b.length);
-  } catch { /* fall back below */ }
-  FOUND = f;
-  return f;
+let FOUND: string[] | null = null, finding: Promise<string[]> | null = null;
+function found(): Promise<string[]> {
+  if (FOUND) return Promise.resolve(FOUND);
+  return finding ??= (async () => {
+    let f: string[] = [];
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${KEY}`, { signal: AbortSignal.timeout(8_000) });
+      const j = await r.json();
+      f = (j.models ?? [])
+        .filter((m: { name: string; supportedGenerationMethods?: string[] }) => m.supportedGenerationMethods?.includes("generateContent") && /flash/.test(m.name) && !/image|tts|audio|live|embed|thinking|exp|preview/.test(m.name))
+        .map((m: { name: string }) => m.name.replace(/^models\//, ""))
+        .sort((a: string, b: string) => (parseFloat(b.match(/(\d+(\.\d+)?)/)?.[1] ?? "0") - parseFloat(a.match(/(\d+(\.\d+)?)/)?.[1] ?? "0")) || a.length - b.length);
+    } catch { /* fall back below */ }
+    FOUND = f;
+    finding = null;
+    return f;
+  })();
 }
+if (KEY) found(); // ask Google at start-up, so a spoken sentence never waits for the list (it used to eat the 3 s budget)
 // Best value per job. Spoken text -> structure is easy: the newest Flash-Lite (fastest, most free calls per day), then Flash.
 // A receipt photo needs eyes: the newest Flash first, then Flash-Lite. Pinned GEMINI_MODEL always goes first.
 async function models(what: string): Promise<string[]> {
-  const f = await found(), pinned = Deno.env.get("GEMINI_MODEL");
+  // spoken text: use the list if it is ready, else the "-latest" names now (the list is fetched in the background)
+  const f = what === "receipt" ? await found() : (FOUND ?? []), pinned = Deno.env.get("GEMINI_MODEL");
   const lite = f.filter((m) => /lite/.test(m)).slice(0, 2), full = f.filter((m) => !/lite/.test(m)).slice(0, 2);
   const order = what === "receipt" ? [...full, ...lite, "gemini-flash-latest", "gemini-flash-lite-latest"] : [...lite, ...full, "gemini-flash-lite-latest", "gemini-flash-latest"];
   return [...new Set([...(pinned ? [pinned] : []), ...order])];
 }
 
-const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+// Max-Age: the phone asks "may I?" (preflight) once per 2 hours instead of before every call
+const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Max-Age": "7200" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
+// Fair-use + plan limit in one database call (migration 0038), run as the shop itself: the database checks the token.
+async function gate(token: string, what: string): Promise<Record<string, unknown> | null> {
+  try {
+    const r = await fetch(`${SB}/rest/v1/rpc/ai_gate`, { method: "POST", signal: AbortSignal.timeout(3_000),
+      headers: { apikey: ANON, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_what: what, p_per_hour: 120 }) }); // 120 AI calls per shop per hour
+    if (r.status === 401 || r.status === 403) return { error: "login" };
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
+// Usage rows are written after the answer has gone back to the phone.
+const log = (row: Record<string, unknown>) => {
+  const p = fetch(`${SB}/rest/v1/usage_events`, { method: "POST", headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}`, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(row) }).catch(() => {});
+  (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime?.waitUntil(p);
+};
 
 const SCHEMA = {
   type: "OBJECT",
@@ -84,41 +103,36 @@ unclear: true if you could not read the name or numbers with confidence. Skip he
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (!KEY && !SARVAM) return json({ error: "not_configured" }, 503);
+  const t0 = Date.now(); // the phone's 3.5 s wait started before this; count the checks too
   const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
-  const { data: u } = await db.auth.getUser(token);
-  if (!u.user) return json({ error: "login" }, 401);
-  const { data: su } = await db.from("store_users").select("store_id").eq("user_id", u.user.id).maybeSingle();
-  if (!su) return json({ error: "no_store" }, 403);
-  // fair-use limit: 120 AI calls per shop per hour (free tier)
-  const { count } = await db.from("usage_events").select("id", { count: "exact", head: true })
-    .eq("store_id", su.store_id).eq("kind", "ai").gte("at", new Date(Date.now() - 3600_000).toISOString());
-  if ((count ?? 0) >= 120) return json({ error: "limit" }, 429);
-
+  if (!token) return json({ error: "login" }, 401);
   let body: { text?: string; customers?: string[]; image?: string; mime?: string };
   try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
   // plan limits (migration 0033): receipt photos per month, spoken-AI calls per day. Over the limit -> a plain code the app explains
-  // (sent with 200 so the app can read it; spoken text then just uses the phone's own rules). Check errors let it through.
-  try {
-    const what = body.image ? "receipt" : "ai";
-    const { data: pc, error: pe } = await db.rpc("plan_check", { p_store: su.store_id, p_what: what });
-    if (!pe && pc && pc.ok === false) return json({ error: pc.code, limit: pc.limit, used: pc.used, plan: pc.plan });
-  } catch { /* fail open */ }
+  // (sent with 200 so the app can read it; spoken text then just uses the phone's own rules).
+  const g = await gate(token, body.image ? "receipt" : "ai");
+  if (!g) return json({ error: "busy" }, 503); // database unreachable: no sign-in check, so no AI (the app uses its own rules)
+  if (g.error === "login") return json({ error: "login" }, 401);
+  if (g.error === "no_store") return json({ error: "no_store" }, 403);
+  if (g.error === "limit") return json({ error: "limit" }, 429);
+  if (g.error) return json(g);
+  const store = String(g.store);
   if (body.image) {
     if (body.image.length > 6_000_000) return json({ error: "too_big" }, 413);
     const mime = ["image/jpeg", "image/png", "image/webp"].includes(String(body.mime)) ? body.mime : "image/jpeg";
-    return await ask(su.store_id, "receipt", [{ inline_data: { mime_type: mime, data: body.image } }, { text: RECEIPT_PROMPT }], RECEIPT_SCHEMA);
+    return await ask(store, t0, "receipt", [{ inline_data: { mime_type: mime, data: body.image } }, { text: RECEIPT_PROMPT }], RECEIPT_SCHEMA);
   }
   const text = String(body.text ?? "").slice(0, 600);
   if (!text.trim()) return json({ error: "empty" }, 400);
 
-  return await ask(su.store_id, "voice", [{ text: prompt(text, body.customers ?? []) }], SCHEMA);
+  return await ask(store, t0, "voice", [{ text: prompt(text, body.customers ?? []) }], SCHEMA);
 });
 
 // Try each model in turn; a busy/limited/missing/slow model falls through to the next.
-async function ask(store: string, what: string, parts: unknown[], schema: unknown) {
+async function ask(store: string, t0: number, what: string, parts: unknown[], schema: unknown) {
   const tried: string[] = [];
   // The phone stops waiting for spoken text after 3.5 s, so the voice path must finish inside that; never pay for an answer nobody reads.
-  const start = Date.now(), per = what === "receipt" ? 40_000 : 2_600, total = what === "receipt" ? 120_000 : 3_200, floor = what === "receipt" ? 5_000 : 700;
+  const start = t0, per = what === "receipt" ? 40_000 : 2_600, total = what === "receipt" ? 120_000 : 3_200, floor = what === "receipt" ? 5_000 : 700;
   for (const model of KEY ? await models(what) : []) {
     const left = total - (Date.now() - start);
     if (left < floor) { tried.push("out_of_time"); break; }
@@ -138,7 +152,7 @@ async function ask(store: string, what: string, parts: unknown[], schema: unknow
     const raw = out?.candidates?.[0]?.content?.parts?.[0]?.text;
     try {
       const parsed = JSON.parse(raw);
-      await db.from("usage_events").insert({ store_id: store, kind: "ai", meta: { model, what, intent: parsed.intent ?? null } });
+      log({ store_id: store, kind: "ai", meta: { model, what, intent: parsed.intent ?? null } });
       return json(parsed);
     } catch { tried.push(`${model}:bad_output`); }
   }
@@ -147,7 +161,7 @@ async function ask(store: string, what: string, parts: unknown[], schema: unknow
   const left = total - (Date.now() - start);
   if (what === "voice" && SARVAM && left >= 1_800) { // only when Gemini failed fast (quota/busy), so the answer still reaches the phone
     const out = await sarvamText(parts, schema, left - 100);
-    if (out) { await db.from("usage_events").insert({ store_id: store, kind: "ai", meta: { model: "sarvam-105b-conversations", provider: "sarvam", what, intent: out.intent ?? null } }); return json(out); }
+    if (out) { log({ store_id: store, kind: "ai", meta: { model: "sarvam-105b-conversations", provider: "sarvam", what, intent: out.intent ?? null } }); return json(out); }
     tried.push("sarvam-105b:failed");
   } else if (what === "voice" && SARVAM) {
     tried.push("sarvam-105b:no_time");

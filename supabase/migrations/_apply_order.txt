@@ -17,3 +17,5 @@ Apply in this order (each file is additive and safe to re-run). 0001-0013 are al
 0036_sponsored.sql           sponsored items: tables, _sponsored, store_public + sponsored, sponsor_event, place_order attribution, my_sponsored / sponsor_optout
 0037_admin_sponsored.sql     admin_sponsor_* functions (campaigns, brands, preview, report, opt-outs), all audited; service role only
 Then deploy: supabase functions deploy login ; supabase functions deploy admin
+0038_fast_gates.sql          hear_gate / ai_gate (one call, run as the shop) + login_finish (service role): voice, AI and login checks in one round trip
+Then deploy: supabase functions deploy hear ; supabase functions deploy understand ; supabase functions deploy login

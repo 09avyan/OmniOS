@@ -5,21 +5,38 @@
 // "someone tried your PIN" row in login_alerts (read by the shop with recent_login_alerts()). Needs migration 0016.
 // Move from 4-digit PINs: a shop still on its old 4-digit PIN signs in once with "old PIN + 00" (TEST: 000000),
 // which re-keys it to the 6-digit PIN. Only shops created before 25 Nov can be on a 4-digit PIN.
-import { createClient } from "npm:@supabase/supabase-js@2";
-
-const URL = Deno.env.get("SUPABASE_URL")!;
+const SB = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
-const db = createClient(URL, SERVICE, { auth: { persistSession: false } });
 const MAX_FAILS = 5, SHOP_MAX_FAILS = 20, LOCK_MIN = 10;
 
+// Max-Age: the phone asks "may I?" (preflight) once per 2 hours instead of before every login
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Max-Age": "7200",
 };
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+
+// Plain HTTP calls instead of the supabase-js library: a sleeping function wakes up faster and each call is one request.
+const SVC = { apikey: SERVICE, Authorization: `Bearer ${SERVICE}`, "Content-Type": "application/json" };
+async function rest(path: string, init: RequestInit = {}) {
+  const r = await fetch(`${SB}/rest/v1/${path}`, { ...init, headers: { ...SVC, ...(init.headers ?? {}) }, signal: AbortSignal.timeout(5_000) });
+  if (!r.ok) throw new Error(`db ${r.status}`);
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
+const insert = (table: string, row: unknown) => rest(table, { method: "POST", body: JSON.stringify(row), headers: { Prefer: "return=minimal" } });
+// GoTrue password sign-in. ok: tokens; wrong: bad PIN; down: GoTrue busy/unreachable/rate-limited (never counted as a wrong PIN)
+async function signIn(email: string, password: string): Promise<{ ok?: { access_token: string; refresh_token: string; user: { id: string } }; wrong?: true; down?: true }> {
+  try {
+    const r = await fetch(`${SB}/auth/v1/token?grant_type=password`, { method: "POST", headers: { apikey: ANON, "Content-Type": "application/json" }, body: JSON.stringify({ email, password }), signal: AbortSignal.timeout(8_000) });
+    if (r.ok) return { ok: await r.json() };
+    return r.status === 429 || r.status >= 500 ? { down: true } : { wrong: true };
+  } catch { return { down: true }; }
+}
 
 // Must match supabase/functions/admin/index.ts
 async function storePassword(code: string, pin: string) {
@@ -48,48 +65,56 @@ Deno.serve(async (req) => {
   const key = typeof body.key === "string" && body.key.length <= 64 ? body.key : null; // stable per-browser id (lib/auth.ts deviceKey)
   if (!/^[A-Z0-9]{4,8}$/.test(code) || !/^\d{6}$/.test(pin)) return json({ result: "wrong" });
 
+  try { return await login(req, code, pin, label, key, body.replace === true); } catch { return json({ result: "offline" }); }
+});
+
+async function login(req: Request, code: string, pin: string, label: string, key: string | null, replace: boolean) {
   const now = Date.now();
   const since = new Date(now - LOCK_MIN * 60_000).toISOString();
   const ip = (req.headers.get("x-forwarded-for") ?? req.headers.get("cf-connecting-ip") ?? "").split(",")[0].trim();
   const device = await deviceHash(`${ip}|${label}`);
+  const c = encodeURIComponent(code);
   // both lock checks in one round trip
-  const [{ data: att }, { data: devFails }] = await Promise.all([
-    db.from("login_attempts").select("locked_until").eq("code", code).maybeSingle(),
-    db.from("login_fails").select("at").eq("code", code).eq("device", device).gt("at", since).order("at", { ascending: false }),
+  const [att, devFails] = await Promise.all([
+    rest(`login_attempts?select=locked_until&code=eq.${c}`).then((r) => (r as { locked_until: string | null }[])[0] ?? null),
+    rest(`login_fails?select=at&code=eq.${c}&device=eq.${device}&at=gt.${encodeURIComponent(since)}&order=at.desc`) as Promise<{ at: string }[]>,
   ]);
   if (att?.locked_until && new Date(att.locked_until).getTime() > now) {
     return json({ result: "locked", until: att.locked_until, scope: "shop" });
   }
-  if ((devFails?.length ?? 0) >= MAX_FAILS) {
-    return json({ result: "locked", until: new Date(new Date(devFails![0].at).getTime() + LOCK_MIN * 60_000).toISOString(), scope: "device" });
+  if (devFails.length >= MAX_FAILS) {
+    return json({ result: "locked", until: new Date(new Date(devFails[0].at).getTime() + LOCK_MIN * 60_000).toISOString(), scope: "device" });
   }
 
-  const auth = createClient(URL, ANON, { auth: { persistSession: false } });
   const email = storeEmail(code);
-  let { data, error } = await auth.auth.signInWithPassword({ email, password: await storePassword(code, pin) });
-  if (error && pin.endsWith("00")) {
+  let res = await signIn(email, await storePassword(code, pin));
+  if (res.wrong && pin.endsWith("00")) {
     // one-time move from a 4-digit PIN (secret or the older guessable password) to this 6-digit PIN
     const p4 = pin.slice(0, 4);
-    let old = await auth.auth.signInWithPassword({ email, password: await storePassword(code, p4) });
-    if (old.error) old = await auth.auth.signInWithPassword({ email, password: legacyPassword(code, p4) });
-    if (!old.error && old.data.user) {
-      await db.auth.admin.updateUserById(old.data.user.id, { password: await storePassword(code, pin) });
-      ({ data, error } = await auth.auth.signInWithPassword({ email, password: await storePassword(code, pin) }));
+    let old = await signIn(email, await storePassword(code, p4));
+    if (old.wrong) old = await signIn(email, legacyPassword(code, p4));
+    if (old.ok) {
+      await fetch(`${SB}/auth/v1/admin/users/${old.ok.user.id}`, { method: "PUT", headers: SVC, body: JSON.stringify({ password: await storePassword(code, pin) }) });
+      res = await signIn(email, await storePassword(code, pin));
     }
   }
+  if (res.down) return json({ result: "offline" });
 
-  if (error || !data.session) {
-    if (error && error.status && error.status >= 500) return json({ result: "offline" });
-    await db.from("login_fails").insert({ code, device });
-    const n = (devFails?.length ?? 0) + 1;
-    const { data: store } = await db.from("stores").select("id").eq("code", code).maybeSingle();
-    const alert = async (kind: string, fails: number) => { if (store) await db.from("login_alerts").insert({ store_id: store.id, kind, device_label: label, fails }); };
+  if (!res.ok) {
+    await insert("login_fails", { code, device });
+    const n = devFails.length + 1;
+    const [store, all] = await Promise.all([
+      rest(`stores?select=id&code=eq.${c}`).then((r) => (r as { id: string }[])[0] ?? null),
+      rest(`login_fails?select=id&code=eq.${c}&at=gt.${encodeURIComponent(since)}`) as Promise<unknown[]>, // shortcut: fetches ids to count; at most ~20 rows before the shop locks
+    ]);
+    const alert = async (kind: string, fails: number) => { if (store) await insert("login_alerts", { store_id: store.id, kind, device_label: label, fails }); };
     // shop-wide: too many fails across all devices
-    const { count: total } = await db.from("login_fails").select("id", { count: "exact", head: true }).eq("code", code).gt("at", since);
-    if ((total ?? 0) >= SHOP_MAX_FAILS) {
+    if (all.length >= SHOP_MAX_FAILS) {
       const until = new Date(now + LOCK_MIN * 60_000).toISOString();
-      await db.from("login_attempts").upsert({ code, fails: 0, locked_until: until, updated_at: new Date().toISOString() });
-      await alert("shop_locked", total ?? 0);
+      await Promise.all([
+        rest("login_attempts", { method: "POST", body: JSON.stringify({ code, fails: 0, locked_until: until, updated_at: new Date().toISOString() }), headers: { Prefer: "resolution=merge-duplicates,return=minimal" } }),
+        alert("shop_locked", all.length),
+      ]);
       return json({ result: "locked", until, scope: "shop" });
     }
     if (n >= MAX_FAILS) {
@@ -99,35 +124,16 @@ Deno.serve(async (req) => {
     return json({ result: "wrong", left: MAX_FAILS - n });
   }
 
-  // after a right PIN: clear fail rows, find the shop and register this phone, all at once
-  const sid = sessionIdOf(data.session.access_token);
-  const cleanup = Promise.all([
-    (devFails?.length ? db.from("login_fails").delete().eq("code", code).eq("device", device) : Promise.resolve()),
-    (att ? db.from("login_attempts").delete().eq("code", code) : Promise.resolve()),
-    (Math.random() < 0.02 ? db.from("login_fails").delete().lt("at", new Date(now - 86_400_000).toISOString()) : Promise.resolve()),
-  ]);
-  const { data: su } = await db.from("store_users").select("store_id, stores(id,code,name,owner_name,language,status,upi_id)").eq("user_id", data.user!.id).maybeSingle();
-  // Plan phone limit (migration 0033/0035). Only a NEW phone is checked; a phone already logged in here always gets in.
-  // At the limit the app offers "log out my oldest phone and open here" (replace: true). Any error in the check lets the login through.
-  if (su) {
-    try {
-      const known = key ? (await db.from("store_devices").select("id").eq("store_id", su.store_id).eq("device_key", key).eq("revoked", false).limit(1)).data?.length : 0;
-      if (!known) {
-        const { data: pc, error: pe } = await db.rpc("plan_check", { p_store: su.store_id, p_what: "phone" });
-        if (!pe && pc && pc.ok === false) {
-          if (body.replace !== true) { await cleanup; return json({ result: "phones", limit: pc.limit, used: pc.used }); }
-          const { data: old } = await db.from("store_devices").select("id").eq("store_id", su.store_id).eq("revoked", false).gt("last_seen", new Date(now - 30 * 86_400_000).toISOString()).order("last_seen", { ascending: true }).limit(Math.max(1, Number(pc.used) - Number(pc.limit) + 1));
-          if (old?.length) await db.from("store_devices").update({ revoked: true }).in("id", old.map((r) => r.id));
-        }
-      }
-    } catch { /* fail open: never lock a shop out because of the plan check */ }
-  }
-  await Promise.all([
-    cleanup,
-    sid && su ? db.from("store_devices").upsert({ store_id: su.store_id, session_id: sid, label, ...(key ? { device_key: key } : {}) }, { onConflict: "session_id" }) : Promise.resolve(),
-  ]);
-  // only an active shop is sent; a paused one goes through the app's normal check (which shows "shop paused")
-  const row = (su as { stores?: { status?: string } } | null)?.stores ?? null;
-  const store = row?.status === "active" ? row : null;
-  return json({ result: "ok", access_token: data.session.access_token, refresh_token: data.session.refresh_token, store });
-});
+  // After a right PIN, one database call (migration 0038): clear fail rows, find the shop, plan phone limit (only a NEW
+  // phone is checked; at the limit the app offers "log out my oldest phone and open here" = replace), register this phone.
+  // If that call fails the login still goes through (never lock a shop out); the app then loads the shop itself.
+  const s = res.ok;
+  let fin: { result: string; store?: unknown; limit?: number; used?: number } = { result: "ok", store: null };
+  try {
+    fin = await rest("rpc/login_finish", { method: "POST", body: JSON.stringify({
+      p_user: s.user.id, p_code: code, p_device: device, p_sid: sessionIdOf(s.access_token), p_label: label, p_key: key, p_replace: replace,
+    }) }) as typeof fin;
+  } catch { /* fail open */ }
+  if (fin.result === "phones") return json({ result: "phones", limit: fin.limit, used: fin.used });
+  return json({ result: "ok", access_token: s.access_token, refresh_token: s.refresh_token, store: fin.store ?? null });
+}
