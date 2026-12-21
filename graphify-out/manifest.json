@@ -1073,6 +1073,12 @@
     "ast_hash": "2571a3d3a1d5ba2b464f61955bc27cda",
     "semantic_hash": ""
   },
+  "docs/offline-plan.md": {
+    "mtime": 1797852568.1327307,
+    "seen": 1797852584.6914556,
+    "ast_hash": "620cd315a07c124327ecec6c4725477f",
+    "semantic_hash": ""
+  },
   "app/package-lock.json": {
     "mtime": 1797843879.004462,
     "seen": 1797844282.678646,
