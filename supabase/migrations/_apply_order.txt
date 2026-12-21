@@ -19,3 +19,4 @@ Apply in this order (each file is additive and safe to re-run). 0001-0013 are al
 Then deploy: supabase functions deploy login ; supabase functions deploy admin
 0038_fast_gates.sql          hear_gate / ai_gate (one call, run as the shop) + login_finish (service role): voice, AI and login checks in one round trip
 Then deploy: supabase functions deploy hear ; supabase functions deploy understand ; supabase functions deploy login
+0039_offline_sync.sql         offline: save_bill made_at + customer_id, pay_udhaar (client_key), sync_flags + resolve_flag + open_flags (two-phone check list)

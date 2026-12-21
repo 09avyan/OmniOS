@@ -1008,9 +1008,9 @@
     "semantic_hash": ""
   },
   "supabase/migrations/_apply_order.txt": {
-    "mtime": 1797821118.7744298,
-    "seen": 1797844282.6786358,
-    "ast_hash": "effcb06d5a7d32ae7ebb7382bc4f4e7c",
+    "mtime": 1797852899.5807505,
+    "seen": 1797855947.1565588,
+    "ast_hash": "c7c1951f419211bb946f7bfe22948a59",
     "semantic_hash": ""
   },
   "docs/DigiDukaan-Pitch-Brief.pdf": {
@@ -1077,6 +1077,18 @@
     "mtime": 1797852568.1327307,
     "seen": 1797852584.6914556,
     "ast_hash": "620cd315a07c124327ecec6c4725477f",
+    "semantic_hash": ""
+  },
+  "docs/offline-checks.sql": {
+    "mtime": 1797853231.468661,
+    "seen": 1797855947.1564448,
+    "ast_hash": "dec0562ca0fb60916de90a40121dbad9",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/0039_offline_sync.sql": {
+    "mtime": 1797853401.6133034,
+    "seen": 1797855947.1565266,
+    "ast_hash": "eee63e250c9ee2e5003c1cc586c02e93",
     "semantic_hash": ""
   },
   "app/package-lock.json": {
