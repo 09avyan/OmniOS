@@ -17,35 +17,35 @@ export function Aur() {
   const fresh = useNewOrders()
   const groups: [string, Row[]][] = [
     [L('Maal', 'माल', 'Stock'), [
-      { word: L('Saara maal', 'सारा माल', 'All items'), to: '/maal', icon: 'search' },
-      { word: L('Maal aaya', 'माल आया', 'Stock came'), to: '/bolo?manual=stock', icon: 'plus' },
+      { word: L('Saara maal', 'सारा माल', 'All items'), to: '/maal', icon: 'shelf' },
+      { word: L('Maal aaya', 'माल आया', 'Stock came'), to: '/bolo?manual=stock', icon: 'stockin' },
       { word: L('Parchi ki photo', 'पर्ची की फ़ोटो', 'Bill photo'), to: '/receipt', icon: 'camera' },
-      { word: L('Aaj ki ginti', 'आज की गिनती', "Today's count"), to: '/check', icon: 'tick' },
-      { word: L('Order list', 'ऑर्डर लिस्ट', 'Order list'), to: '/mangwana', icon: 'doc', feature: 'order_list' },
-      { word: L('Mangi par nahi thi', 'माँगी पर नहीं थी', 'Asked for'), to: '/mangi', icon: 'x', feature: 'asked_list', n: d.asked },
-      { word: L('Ruka hua maal', 'रुका हुआ माल', 'Stock not selling'), to: '/ruka', icon: 'box', feature: 'dead_stock', n: d.dead },
+      { word: L('Aaj ki ginti', 'आज की गिनती', "Today's count"), to: '/check', icon: 'count' },
+      { word: L('Order list', 'ऑर्डर लिस्ट', 'Order list'), to: '/mangwana', icon: 'list', feature: 'order_list' },
+      { word: L('Mangi par nahi thi', 'माँगी पर नहीं थी', 'Asked for'), to: '/mangi', icon: 'asked', feature: 'asked_list', n: d.asked },
+      { word: L('Ruka hua maal', 'रुका हुआ माल', 'Stock not selling'), to: '/ruka', icon: 'dead', feature: 'dead_stock', n: d.dead },
       { word: L('Kharab maal', 'ख़राब माल', 'Damaged stock'), to: '/kharab', icon: 'alert', feature: 'damage', n: d.damage },
     ]],
     [L('Bill aur hisaab', 'बिल और हिसाब', 'Bills and accounts'), [
-      { word: L('Saare bill', 'सारे बिल', 'All bills'), to: '/bill', icon: 'bill' },
+      { word: L('Saare bill', 'सारे बिल', 'All bills'), to: '/bill', icon: 'bills' },
       { word: L('Saaman wapas', 'सामान वापस', 'Items returned'), to: '/wapas', icon: 'undo' },
       { word: L('Hisaab', 'हिसाब', 'Sales report'), to: '/hisaab', icon: 'chart' },
-      { word: L('Din band karein', 'दिन बंद करें', 'Close the day'), to: '/galla', icon: 'moon' },
+      { word: L('Din band karein', 'दिन बंद करें', 'Close the day'), to: '/galla', icon: 'close' },
       { word: L('Mahine ka khata', 'महीने का खाता', 'Monthly khata'), to: '/mahina', icon: 'book', feature: 'month_khata' },
-      { word: L('Bachat gullak', 'बचत गुल्लक', 'Savings box'), to: '/gullak', icon: 'cash', feature: 'gullak' },
-      { word: L('Kuch poochhein', 'कुछ पूछें', 'Ask a question'), to: '/poochho', icon: 'mic' },
+      { word: L('Bachat gullak', 'बचत गुल्लक', 'Savings box'), to: '/gullak', icon: 'pot', feature: 'gullak' },
+      { word: L('Kuch poochhein', 'कुछ पूछें', 'Ask a question'), to: '/poochho', icon: 'ask' },
     ]],
     [L('Supplier', 'सप्लायर', 'Suppliers'), [
       { word: L('Supplier hisaab', 'सप्लायर हिसाब', 'Suppliers'), to: '/suppliers', icon: 'truck' },
-      { word: L('Rate badla', 'रेट बदला', 'Rate changed'), to: '/rate', icon: 'up', feature: 'rate_alert', n: d.rates },
+      { word: L('Rate badla', 'रेट बदला', 'Rate changed'), to: '/rate', icon: 'rate', feature: 'rate_alert', n: d.rates },
     ]],
     [L('Online dukaan', 'ऑनलाइन दुकान', 'Online shop'), [
       { word: L('Online order', 'ऑनलाइन ऑर्डर', 'Online orders'), to: '/orders', icon: 'bag', n: fresh },
       { word: L('Dukaan ka QR', 'दुकान का QR', 'Shop link, QR'), to: '/dukaan', icon: 'qr' },
-      { word: L('Thaile mangayein', 'थैले मँगाएँ', 'Order bags'), to: '/bags', icon: 'cart' },
+      { word: L('Thaile mangayein', 'थैले मँगाएँ', 'Order bags'), to: '/bags', icon: 'bags' },
     ]],
     [L('App', 'ऐप', 'App'), [
-      { word: L('Mera plan', 'मेरा प्लान', 'My plan'), to: '/plans', icon: 'user' },
+      { word: L('Mera plan', 'मेरा प्लान', 'My plan'), to: '/plans', icon: 'plan' },
       { word: t('settings'), to: '/settings', icon: 'gear' },
     ]],
   ]

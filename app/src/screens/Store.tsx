@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { pub } from '../lib/supabase'
 import { rupees } from '../lib/i18n'
 import { CATALOG } from '../voice/catalog'
+import { AisleArt, Pic } from '../ui2/ItemArt'
 import { navigate, UI2 } from '../lib/router'
 import { tapFx, successFx, errorFx } from '../lib/feedback'
 import { logoUrl } from '../lib/logo'
@@ -67,7 +68,7 @@ function usePoDoc() {
   useEffect(() => {
     const h = document.documentElement, metas = [...document.querySelectorAll('meta[name="theme-color"]')]
     const prev = metas.map((m) => m.getAttribute('content'))
-    h.classList.add('po-doc'); metas.forEach((m) => m.setAttribute('content', UI2 ? '#FFFFFF' : '#14244A'))
+    h.classList.add('po-doc'); metas.forEach((m) => m.setAttribute('content', UI2 ? '#11254A' : '#14244A'))
     return () => { h.classList.remove('po-doc'); metas.forEach((m, i) => m.setAttribute('content', prev[i] ?? '')) }
   }, [])
 }
@@ -294,6 +295,7 @@ export function StorePage({ slug }: { slug: string }) {
     const n = cart[i.id] ?? 0
     return (
       <li key={i.id} className={`po-it${n && i.in_stock ? ' in' : ''}${i.in_stock ? '' : ' out'}`}>
+        {UI2 && <Pic i={i} size={84} />}
         <div className="t"><b>{nm(i)}</b><span>{i.in_stock ? <><span className="n">{price(i.price)}</span>{units[i.unit] ? ' / ' + units[i.unit] : ''}</> : L.out}</span>{offer && <em className="po-offer">{offer}</em>}</div>
         {!i.in_stock ? (asked[i.id] ? <span className="po-asked"><Icon name="tick" size={18} stroke={3} />{L.asked}</span> : <button className="po-ask" onClick={() => request(i)}>{L.ask}</button>)
           : !d.online_on ? null
@@ -302,6 +304,8 @@ export function StorePage({ slug }: { slug: string }) {
       </li>
     )
   }
+  const jump = (c: string) => { setSpy(c); document.getElementById('sec-' + c)?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }) }
+  const chips = groups.length > 1 && <div className="po-chips" ref={chipsRef}>{groups.map(([c]) => <button key={c} data-c={c} aria-current={spy === c} onClick={() => jump(c)}>{catLabel(c)}</button>)}</div>
   return (
     <main className={`po${showBar ? ' has-bar' : ''}`}>
       {head}
@@ -311,8 +315,10 @@ export function StorePage({ slug }: { slug: string }) {
       {d.items.length === 0 ? <div className="po-empty"><Icon name="box" size={40} /><h2>{L.empty}</h2>{d.phone && <a className="po-btn line" href={'tel:' + d.phone}><Icon name="phone" size={20} />{L.call}</a>}</div> : <>
         <div className="po-stick">
           <label className="po-find"><Icon name="search" size={22} /><input type="search" enterKeyHint="search" placeholder={L.search} aria-label={L.search} value={q} onChange={(e) => setQ(e.target.value)} />{q && <button aria-label={L.clear} onClick={() => setQ('')}><Icon name="x" size={20} /></button>}</label>
-          {groups.length > 1 && <div className="po-chips" ref={chipsRef}>{groups.map(([c]) => <button key={c} data-c={c} aria-current={spy === c} onClick={() => { setSpy(c); document.getElementById('sec-' + c)?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }) }}>{catLabel(c)}</button>)}</div>}
+          {!UI2 && chips}
         </div>
+        {UI2 && !qq && groups.length > 2 && <nav className="po-aisles" aria-label={L.search}>{groups.map(([c]) => <button key={c} onClick={() => jump(c)}><i><AisleArt cat={c} /></i>{catLabel(c)}</button>)}</nav>}
+        {UI2 && chips && <div className="po-tabs">{chips}</div>}
         {!qq && spon.length > 0 && <section ref={sponRef} className="po-spon" aria-labelledby="h-spon"><h2 id="h-spon">Sponsored / प्रायोजित</h2><ul className="po-list">{spon.map((s) => row(byId.get(s.item_id)!, s.offer))}</ul></section>}
         {groups.length === 0 && <div className="po-empty"><Icon name="search" size={36} /><h2>{L.none2}</h2><button className="po-btn line" onClick={() => setQ('')}>{L.clear}</button></div>}
         {groups.map(([c, list]) => <section key={c} id={'sec-' + c} className="po-sec" aria-labelledby={'h-' + c}><h2 id={'h-' + c}><span className="po-th"><CatIcon c={c} size={22} /></span>{catLabel(c)}</h2><ul className="po-list">{list.map((x) => row(x))}</ul></section>)}
@@ -320,13 +326,13 @@ export function StorePage({ slug }: { slug: string }) {
       <Brand />
       </div>
       {meSheet}
-      {showBar && <div className="po-bar"><button ref={barRef} onClick={() => open('cart')}><span className="c"><Icon name="bag" size={24} /><b className="n">{count}</b></span><span className="m"><span className="n">{rupees(total)}</span><small>{count} {itemsWord(count, lang, L.items)}</small></span><span className="go">{L.view}<Icon name="chev" size={20} /></span></button></div>}
+      {showBar && <div className="po-bar"><button ref={barRef} onClick={() => open('cart')}>{UI2 ? <span className="pics" aria-hidden="true">{lines.slice(-3).map(([id]) => <Pic key={id} i={byId.get(id)!} size={28} />)}</span> : <span className="c"><Icon name="bag" size={24} /><b className="n">{count}</b></span>}<span className="m"><span className="n">{rupees(total)}</span><small>{count} {itemsWord(count, lang, L.items)}</small></span><span className="go">{L.view}<Icon name="chev" size={20} /></span></button></div>}
       {sheet && <>
         <div className="po-scrim" onClick={close} />
         <section className="po-sheet" role="dialog" aria-modal="true" aria-labelledby="po-sh-t">
           <header><h2 id="po-sh-t" tabIndex={-1} ref={headRef}>{sheet === 'cart' ? (editTok ? L.editing : L.cart) : nm(sheet)}</h2><button className="po-x" aria-label={L.close} onClick={close}><Icon name="x" size={22} /></button></header>
           {sheet === 'cart' ? <>
-            <ul className="po-cl">{lines.map(([id, n]) => { const i = byId.get(id)!; return <li key={id}><div className="t"><b>{nm(i)}</b><small><span className="n">{price(i.price)}</span>{units[i.unit] ? ' / ' + units[i.unit] : ''}</small></div><Stepper n={n} label={nm(i)} less={L.minus} more={L.plus} onLess={() => add(id, -1)} onMore={() => add(id, 1)} /><span className="a n">{rupees(n * Number(i.price))}</span></li> })}</ul>
+            <ul className="po-cl">{lines.map(([id, n]) => { const i = byId.get(id)!; return <li key={id}>{UI2 && <Pic i={i} size={40} />}<div className="t"><b>{nm(i)}</b><small><span className="n">{price(i.price)}</span>{units[i.unit] ? ' / ' + units[i.unit] : ''}</small></div><Stepper n={n} label={nm(i)} less={L.minus} more={L.plus} onLess={() => add(id, -1)} onMore={() => add(id, 1)} /><span className="a n">{rupees(n * Number(i.price))}</span></li> })}</ul>
             <div className="po-tot"><span>{L.total}, {count} {itemsWord(count, lang, L.items)}</span><b className="n">{rupees(total)}</b></div>
             <p className="po-note"><Icon name="store" size={20} />{L.pickup}</p>
             {fields}
@@ -405,6 +411,7 @@ export function OrderPage({ token }: { token: string }) {
       </section>
       <ul className={`po-list po-ol${closed ? ' gone' : ''}`}>
         {o.lines.map((l) => <li key={l.item_id} className={`po-it${l.available ? '' : ' out'}`}>
+          {UI2 && <Pic i={l} size={40} />}
           <div className="t"><b>{itemName({ ...l, amount: 0 }, lang)}</b><span>{+l.qty}{units[l.unit] ? ' ' + units[l.unit] : ''} × <span className="n">{price(l.price)}</span>{!l.available && ', ' + L.na}</span></div>
           <span className={`a n${l.available && !closed ? '' : ' x'}`}>{rupees(l.qty * l.price)}</span>
         </li>)}

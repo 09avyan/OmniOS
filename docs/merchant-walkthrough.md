@@ -202,3 +202,16 @@ Four heading typefaces were compared on real screens; IBM Plex Sans Devanagari w
 | Surfaces | white, plain rows | white panels on a pale ground |
 
 Not scored. Only real owners can say if this is better.
+
+## Second round of real feedback from the owner (22 Dec 2026)
+"Colours, icons and text style"; "no change to admin"; "customer side is way too bland, make it similar to quick commerce"; merchant screens lack "depth, substance". Then: "make it look professional", keep the UPI-app direction but fit it to merchants and the whole app.
+
+| Change | Before | Now |
+|---|---|---|
+| Theme | teal, pale teal, amber | navy, blue, amber; flat |
+| Home | sale and shortcuts | also 7-day bars, cash / UPI / udhaar, to collect / to pay |
+| Icons, type | thin lines, weight 500–600 | solid two-tone icons, bold titles |
+| Customer shop | list of names | picture categories, product cards, basket bar |
+| Admin | first look with new colours | navy menu, new first page |
+
+Found on the way: item names and amounts were broken letter by letter in "Sabse zyada bika" on Hisaab. Fixed, and all main screens checked for it. Not scored. This is the fourth design round without a real shop.

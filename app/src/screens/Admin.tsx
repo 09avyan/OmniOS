@@ -1,6 +1,8 @@
 import { Suspense, useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { Icon } from '../components/Icon'
+import { UI2 } from '../lib/router'
+import { Duo } from '../ui2/Duo'
 import { successFx, errorFx } from '../lib/feedback'
 import { adb, call, ago, useLoad } from './admin/core'
 import type { Shop } from './admin/Parts'
@@ -81,6 +83,7 @@ function AdminLogin({ mode, toggle }: { mode: Mode; toggle: () => void }) {
 const ShopDrawer = lazy(() => import('./admin/Parts').then((m) => ({ default: m.ShopDrawer })))
 const fromHash = () => { const id = location.hash.replace(/^#\/?/, ''); return byId(id) ? id : 'overview' }
 
+const DUO: Record<string, string> = { overview: 'home', shops: 'shop', online: 'bag', demand: 'asked', bags: 'bags', billing: 'cash', revenue: 'bill', plans: 'plan', pilot: 'count', sponsored: 'rate', analytics: 'chart', logs: 'list', data: 'stockin', export: 'truck', agents: 'ask', khata: 'camera', profit: 'chart', loans: 'pot', network: 'truck', credit: 'book', trends: 'chart' }
 function Dashboard({ mode, toggle }: { mode: Mode; toggle: () => void }) {
   const [view, setView] = useState<string>(fromHash)
   const [open, setOpen] = useState<string | null>(null)
@@ -103,8 +106,8 @@ function Dashboard({ mode, toggle }: { mode: Mode; toggle: () => void }) {
   return (
     <div className="ad-shell">
       <nav className="ad-side" aria-label="Admin sections">
-        <div className="ad-brand">Digi Udyog Admin</div>
-        {GROUPS.map((g) => <div key={g} className="ad-navw"><div className="ad-sec">{g}</div>{MODULES.filter((m) => m.group === g && !m.hidden).map((m) => <button key={m.id} className={`ad-nav ${view === m.id ? 'on' : ''}`} aria-current={view === m.id ? 'page' : undefined} onClick={() => go(m.id)}><Icon name={m.icon} size={20} />{m.label}{m.phase > 1 && <i className="ad-soon">soon</i>}</button>)}</div>)}
+        {UI2 ? <div className="ad-brand"><img src="/icon-192.png" alt="" width={40} height={40} /><span>Digi Udyog<small>Admin</small></span></div> : <div className="ad-brand">Digi Udyog Admin</div>}
+        {GROUPS.map((g) => <div key={g} className="ad-navw"><div className="ad-sec">{g}</div>{MODULES.filter((m) => m.group === g && !m.hidden).map((m) => <button key={m.id} className={`ad-nav ${view === m.id ? 'on' : ''}`} aria-current={view === m.id ? 'page' : undefined} onClick={() => go(m.id)}>{UI2 ? <Duo name={DUO[m.id] ?? 'plan'} size={22} /> : <Icon name={m.icon} size={20} />}{m.label}{m.phase > 1 && <i className="ad-soon">soon</i>}</button>)}</div>)}
       </nav>
       <main className="ad-main">
         <div className="ad-bar">

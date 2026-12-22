@@ -24,13 +24,13 @@ export function Spark({ days }: { days: { day: string; sales: number; bills: num
   )
 }
 
-type Ov = { shops_total: number; shops_active: number; shops_paused: number; new_shops_30d: number; bills_today: number; bills_7d: number; bills_30d: number; sales_today: number; sales_7d: number; sales_30d: number; udhaar_outstanding: number; ai_calls_7d: number; daily_sales_30d: { day: string; sales: number; bills: number }[]; top_shops_30d: { id: string; code: string; name: string; sales: number; bills: number }[] }
+export type Ov = { shops_total: number; shops_active: number; shops_paused: number; new_shops_30d: number; bills_today: number; bills_7d: number; bills_30d: number; sales_today: number; sales_7d: number; sales_30d: number; udhaar_outstanding: number; ai_calls_7d: number; daily_sales_30d: { day: string; sales: number; bills: number }[]; top_shops_30d: { id: string; code: string; name: string; sales: number; bills: number }[] }
 
 export type ShopsLoad = { data: Shop[] | null; err: string; reload: () => void }
 const DAY = 864e5
 const idle = (s: Shop) => s.status === 'active' && (!s.last_active || Date.now() - new Date(s.last_active).getTime() > 7 * DAY)
-const sum = (a: { sales: number; bills: number }[], k: 'sales' | 'bills') => a.reduce((t, x) => t + Number(x[k]), 0)
-function Delta({ now, before, what }: { now: number; before: number; what: string }) {
+export const sum = (a: { sales: number; bills: number }[], k: 'sales' | 'bills') => a.reduce((t, x) => t + Number(x[k]), 0)
+export function Delta({ now, before, what }: { now: number; before: number; what: string }) {
   if (!before) return <em>{now ? 'up from 0' : 'same as'} {what.replace(/^vs /, '')}</em>
   const p = Math.round(((now - before) / before) * 100)
   return <em><i className={`ad-dl ${p >= 0 ? 'up' : 'dn'}`}>{p >= 0 ? '+' : ''}{p}%</i> {what}</em>
@@ -66,7 +66,7 @@ export function Overview({ open, go, sh }: { open: (id: string) => void; go: (v:
 }
 
 type Alert = { store_id: string; kind: string; device_label: string | null; fails: number | null; at: string }
-function Attention({ open, go, sh }: { open: (id: string) => void; go: (v: string) => void; sh: ShopsLoad }) {
+export function Attention({ open, go, sh }: { open: (id: string) => void; go: (v: string) => void; sh: ShopsLoad }) {
   const bags = useLoad<{ bags: { open: number | string } }>(() => call('analytics2'))
   const on = useLoad<{ stuck: number }>(() => call('online'))
   const al = useLoad<{ rows: Alert[] }>(() => call('browse', { table: 'login_alerts', page: 0, size: 50 }))

@@ -5,6 +5,7 @@ import { swr } from '../lib/swr'
 import { navigate, UI2 } from '../lib/router'
 import { invalidateShop, type ShopItem } from '../lib/shop'
 import { CATALOG } from '../voice/catalog'
+import { Pic } from '../ui2/ItemArt'
 import { errorFx, successFx } from '../lib/feedback'
 import { EmptyText, LoadError, Sheet, Tap, toast, TopBar } from '../components/ui'
 import { NumberSheet } from '../components/Pad'
@@ -59,6 +60,7 @@ export function Maal() {
           </div>
           {shown.length === 0 ? <div className="vempty" style={{ paddingTop: 24 }}><h2>{t('noMatch')}</h2></div> : <div className="vc">{shown.map((i) => (
             <Tap key={i.id} className="vrow" onClick={() => setOpen(i)}>
+              {UI2 && <Pic i={i} size={36} />}
               <span className="t"><b>{nameOf(i)}</b><span>{price(i) != null ? `₹${Math.round(price(i)!)}${units[i.unit] ? '/' + units[i.unit] : ''}` : t('noPrice')}</span></span>
               <span className={`a ${low(i) ? 'ud' : ''}`}>{!i.stock_known ? '—' : i.stock <= 0 ? <span className="vchip out">{t('plOut')}</span> : `${fmt(i.stock)} ${units[i.unit]}`}</span>
             </Tap>))}</div>}

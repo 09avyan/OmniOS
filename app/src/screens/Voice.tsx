@@ -18,6 +18,7 @@ import { correctionRest, removeRest, isConfirm } from '../voice/correction'
 import { command } from '../voice/commands'
 import { parse as parseQuestion } from '../lib/assistant'
 import { goBack, navigate, UI2 } from '../lib/router'
+import { Pic } from '../ui2/ItemArt'
 import { errorFx, successFx } from '../lib/feedback'
 import { askText, HomeBtn, LoadError, Sheet, Tap, toast, TopBar, type MicProps } from '../components/ui'
 import { enqueueBill, enqueuePay, flushQueue, isOffline, isTmp, newClientKey } from '../lib/offlineQueue'
@@ -609,6 +610,7 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
               {quick.map((m) => {
                 const c = counts.get(m.id), pr = m.shop?.price ?? m.shop?.learned_price ?? m.lastPrice ?? null
                 return <Tap key={m.id} className={`fl-q ${c ? 'on' : ''}`} onClick={() => addOne(m)}>
+                  {UI2 && <Pic i={{ name: itemLabel(m, 'hinglish'), catalog_id: m.id }} size={32} />}
                   <span className="nm">{itemLabel(m, lang)}</span>
                   <span className="sb">{c ? <b>× {+c.toFixed(3)}</b> : pr != null ? `₹${+pr.toFixed(2)}` : <Icon name="plus" size={18} />}</span>
                 </Tap>
