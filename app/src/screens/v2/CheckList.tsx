@@ -20,15 +20,15 @@ export function CheckList({ L }: { L: Say }) {
   useEffect(() => { load(); window.addEventListener('omni-synced', load); return () => window.removeEventListener('omni-synced', load) }, [])
   async function fix(f: Flag, action: 'ok' | 'set' | 'remove', value?: number) {
     const { error } = await supabase.rpc('resolve_flag', { p_id: f.id, p_action: action, p_value: value ?? null })
-    if (error) { errorFx(); toast({ text: L('Net chahiye — dobara koshish karein', 'नेट चाहिए — दोबारा कोशिश करें', 'Needs internet — try again') }); return }
+    if (error) { errorFx(); toast({ text: L('Net chahiye, dobara koshish karein', 'नेट चाहिए, दोबारा कोशिश करें', 'Needs internet, try again') }); return }
     successFx(); markDirty(); invalidateShop(); setFlags((x) => x.filter((y) => y.id !== f.id)); load()
   }
   if (!flags.length) return null
-  const who = (f: Flag) => (f.tag ? `${f.customer} · ${f.tag}` : f.customer ?? '')
+  const who = (f: Flag) => (f.tag ? `${f.customer}, ${f.tag}` : f.customer ?? '')
   return (
     <section className="nh-check" aria-label={L('Yeh dekh lein', 'यह देख लें', 'Check these')}>
       <h2>{L('Yeh dekh lein', 'यह देख लें', 'Check these')} <small>{flags.length}</small></h2>
-      <p className="nh-check-why">{L('Do phone bina net ke chale the. Sab kuch save hai — bas yeh pakka karein.', 'दो फ़ोन बिना नेट के चले थे। सब कुछ सेव है — बस यह पक्का करें।', 'Two phones worked offline. Everything is saved — just confirm these.')}</p>
+      <p className="nh-check-why">{L('Do phone bina net ke chale the. Sab kuch save hai, bas yeh pakka karein.', 'दो फ़ोन बिना नेट के चले थे। सब कुछ सेव है, बस यह पक्का करें।', 'Two phones worked offline. Everything is saved, just confirm these.')}</p>
       {flags.map((f) => (
         <div key={f.id} className="nh-chk">
           <Icon name={f.kind === 'neg_stock' ? 'box' : 'user'} size={24} />
@@ -51,7 +51,7 @@ export function CheckList({ L }: { L: Say }) {
           </div>
         </div>
       ))}
-      <NumberSheet open={!!count} title={count ? L(`${count.item} — asli ginti`, `${count.item_hi ?? count.item} — असली गिनती`, `${count.item} — real count`) : ''} initial={null} zero unit={count?.unit ?? undefined} onClose={() => setCount(null)} onDone={(n) => { const f = count!; setCount(null); void fix(f, 'set', n) }} />
+      <NumberSheet open={!!count} title={count ? L(`${count.item}, asli ginti`, `${count.item_hi ?? count.item}, असली गिनती`, `${count.item}, real count`) : ''} initial={null} zero unit={count?.unit ?? undefined} onClose={() => setCount(null)} onDone={(n) => { const f = count!; setCount(null); void fix(f, 'set', n) }} />
     </section>
   )
 }

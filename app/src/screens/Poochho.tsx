@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useT, rupees } from '../lib/i18n'
+import { useT, rupees, type Lang } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
 import { listen, speechSupported } from '../lib/speech'
 import { command } from '../voice/commands'
@@ -11,6 +11,7 @@ import { HomeBtn, LoadError, Tap, TopBar } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { loadShop } from '../lib/shop'
 import { matchName } from '../voice/match'
+import { dayWord } from '../lib/when'
 
 type Row = { a: string; b?: string; ud?: boolean }
 type Answer = { period?: string; big?: string; sub?: string; rows?: Row[]; empty?: string }
@@ -18,25 +19,25 @@ type Answer = { period?: string; big?: string; sub?: string; rows?: Row[]; empty
 type J = Record<string, any>
 
 const num = (x: unknown) => Number(x ?? 0)
-const when = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '')
 const hour = (h: number) => `${h % 12 || 12}${h < 12 ? 'am' : 'pm'}`
 const qty = (n: number, u?: string) => `${+num(n).toFixed(2)}${u ? ' ' + u : ''}`
 
 /** Turn one ask_* result into something short to read on screen. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- see J
 export function format(p: Parsed, d: any, L: (hi: string, hl: string, en: string) => string): Answer {
+  const when = (iso?: string) => (iso ? dayWord(iso, L('hi', 'hinglish', 'en') as Lang) : '')
   const none = (hi: string, hl: string, en: string): Answer => ({ empty: L(hi, hl, en) })
   switch (p.intent) {
     case 'sales': {
       const r = d as J
       if (!num(r.bills)) return none('इस दौरान कोई बिल नहीं', 'Is dauran koi bill nahi', 'No bills in this period')
-      return { big: rupees(num(r.sales)), sub: `${num(r.bills)} bills · avg ${rupees(num(r.avg_bill))}`, rows: [
+      return { big: rupees(num(r.sales)), sub: L(`${num(r.bills)} बिल, औसत ${rupees(num(r.avg_bill))}`, `${num(r.bills)} bill, average ${rupees(num(r.avg_bill))}`, `${num(r.bills)} bills, average ${rupees(num(r.avg_bill))}`), rows: [
         { a: 'Cash', b: rupees(num(r.cash)) }, { a: 'UPI', b: rupees(num(r.upi)) }, { a: L('उधार', 'Udhaar', 'Udhaar'), b: rupees(num(r.udhaar)), ud: true }] }
     }
     case 'top_items': {
       const l = d as J[]
       if (!l.length) return none('कोई बिक्री नहीं', 'Koi bikri nahi', 'No sales')
-      return { rows: l.map((x) => ({ a: x.name, b: `${qty(x.qty, x.unit)} · ${rupees(num(x.amount))}` })) }
+      return { rows: l.map((x) => ({ a: x.name, b: `${qty(x.qty, x.unit)}, ${rupees(num(x.amount))}` })) }
     }
     case 'slow_items': {
       const l = d as J[]
@@ -46,7 +47,7 @@ export function format(p: Parsed, d: any, L: (hi: string, hl: string, en: string
     case 'low_stock': {
       const l = d as J[]
       if (!l.length) return none('स्टॉक ठीक है', 'Stock theek hai', 'Stock looks fine')
-      return { rows: l.map((x) => ({ a: x.name, b: num(x.stock) <= 0 ? L('खत्म', 'Khatam', 'Out') : `${qty(x.stock, x.unit)}${x.days_left != null ? ` · ${x.days_left} ${L('दिन', 'din', 'days')}` : ''}` })) }
+      return { rows: l.map((x) => ({ a: x.name, b: num(x.stock) <= 0 ? L('खत्म', 'Khatam', 'Out') : `${qty(x.stock, x.unit)}${x.days_left != null ? `, ${x.days_left} ${L('दिन', 'din', 'days')}` : ''}` })) }
     }
     case 'item_stock': {
       const l = d as J[]
@@ -56,7 +57,7 @@ export function format(p: Parsed, d: any, L: (hi: string, hl: string, en: string
     case 'customer_balance': {
       const l = d as J[]
       if (!l.length) return none('यह नाम नहीं मिला', 'Yeh naam nahi mila', 'Name not found')
-      if (l.length === 1) return { big: rupees(Math.max(0, num(l[0].balance))), sub: `${l[0].name}${l[0].last_at ? ' · ' + when(l[0].last_at) : ''}` }
+      if (l.length === 1) return { big: rupees(Math.max(0, num(l[0].balance))), sub: `${l[0].name}${l[0].last_at ? ', ' + when(l[0].last_at) : ''}` }
       return { rows: l.map((x) => ({ a: x.name, b: rupees(num(x.balance)), ud: true })) }
     }
     case 'top_debtors': {
@@ -67,7 +68,7 @@ export function format(p: Parsed, d: any, L: (hi: string, hl: string, en: string
     case 'customer_history': {
       const r = d as J
       if (!r.customer) return none('यह नाम नहीं मिला', 'Yeh naam nahi mila', 'Name not found')
-      return { big: rupees(Math.max(0, num(r.balance))), sub: r.customer, rows: (r.entries as J[]).map((e) => ({ a: `${when(e.at)} · ${e.kind === 'payment' ? L('जमा', 'Jama', 'Paid') : L('उधार', 'Udhaar', 'Udhaar')}`, b: rupees(Math.abs(num(e.amount))), ud: e.kind !== 'payment' })) }
+      return { big: rupees(Math.max(0, num(r.balance))), sub: r.customer, rows: (r.entries as J[]).map((e) => ({ a: `${when(e.at)}, ${e.kind === 'payment' ? L('जमा', 'Jama', 'Paid') : L('उधार', 'Udhaar', 'Udhaar')}`, b: rupees(Math.abs(num(e.amount))), ud: e.kind !== 'payment' })) }
     }
     case 'supplier_due': {
       const l = d as J[]
@@ -77,7 +78,7 @@ export function format(p: Parsed, d: any, L: (hi: string, hl: string, en: string
     case 'last_price': {
       const l = d as J[]
       if (!l.length) return none('कोई बिक्री नहीं मिली', 'Koi bikri nahi mili', 'No sale found')
-      return { big: rupees(num(l[0].price)), sub: `${l[0].name}${l[0].variant ? ' ' + l[0].variant : ''} · ${when(l[0].at)}${l[0].customer ? ' · ' + l[0].customer : ''}` }
+      return { big: rupees(num(l[0].price)), sub: `${l[0].name}${l[0].variant ? ' ' + l[0].variant : ''}, ${when(l[0].at)}${l[0].customer ? ', ' + l[0].customer : ''}` }
     }
     case 'cash_expected': {
       const r = d as J
@@ -90,18 +91,18 @@ export function format(p: Parsed, d: any, L: (hi: string, hl: string, en: string
       return { big: hour(num(h[0].hour)), sub: L('सबसे ज़्यादा भीड़', 'Sabse zyada bheed', 'Busiest hour'), rows: h.map((x) => ({ a: hour(num(x.hour)), b: `${num(x.bills)} bills` })) }
     }
     case 'udhaar_collected': return { big: rupees(num((d as J).collected)), sub: `${num((d as J).payments)} ${L('भुगतान', 'payments', 'payments')}` }
-    case 'profit': return none('मुनाफ़ा निकालने के लिए खरीद भाव चाहिए — अभी दर्ज नहीं', 'Munafa ke liye kharid bhav chahiye — abhi darj nahi', 'Profit needs your buying prices — not recorded yet')
+    case 'profit': return none('मुनाफ़ा निकालने के लिए खरीद भाव चाहिए, अभी दर्ज नहीं', 'Munafa ke liye kharid bhav chahiye, abhi darj nahi', 'Profit needs your buying prices, not recorded yet')
     case 'bill_search': {
       const l = d as J[]
       if (!l.length) return none('कोई बिल नहीं मिला', 'Koi bill nahi mila', 'No bill found')
-      return { rows: l.map((x) => ({ a: `${when(x.at)} · ${x.customer ?? 'Walk-in'}`, b: rupees(num(x.total)), ud: x.pay === 'udhaar' })) }
+      return { rows: l.map((x) => ({ a: `${when(x.at)}, ${x.customer ?? L('ग्राहक', 'Grahak', 'Customer')}`, b: rupees(num(x.total)), ud: x.pay === 'udhaar' })) }
     }
     case 'item_sales': {
       const rows = ((d as J).rows ?? []) as J[]
       if (!rows.length) return none('इस दौरान यह नहीं बिका', 'Is dauran yeh nahi bika', 'None sold in this period')
       const units = new Set(rows.map((r) => r.unit))
       const q = rows.reduce((a, r) => a + num(r.qty), 0)
-      return { big: units.size === 1 ? qty(q, rows[0].unit) : rupees(rows.reduce((a, r) => a + num(r.amount), 0)), sub: `${rupees(rows.reduce((a, r) => a + num(r.amount), 0))} · ${rows.reduce((a, r) => a + num(r.bills), 0)} bills`, rows: rows.map((r) => ({ a: r.name, b: `${qty(r.qty, r.unit)} · ${rupees(num(r.amount))}` })) }
+      return { big: units.size === 1 ? qty(q, rows[0].unit) : rupees(rows.reduce((a, r) => a + num(r.amount), 0)), sub: `${rupees(rows.reduce((a, r) => a + num(r.amount), 0))}, ${rows.reduce((a, r) => a + num(r.bills), 0)} bills`, rows: rows.map((r) => ({ a: r.name, b: `${qty(r.qty, r.unit)}, ${rupees(num(r.amount))}` })) }
     }
     case 'online_orders': {
       const s = ((d as J).by_status ?? {}) as J, n = Object.values(s).reduce<number>((a, v) => a + num(v), 0)
@@ -196,7 +197,7 @@ export function Poochho() {
       {(!heard || miss || ans) && !live && (
         <>
           <h2 className="pl-sec">{ans ? t('plMoreAsk') : t('plTryAsk')}</h2>
-          <div className="vc">{EXAMPLES.slice(0, 6).map((e) => <Tap key={e} className="vrow pl-eg" onClick={() => ask(e)}><span className="t"><b>“{e}”</b></span></Tap>)}</div>
+          <div className="vc">{EXAMPLES[lang].map((e) => <Tap key={e} className="vrow pl-eg" onClick={() => ask(e)}><span className="t"><b>“{e}”</b></span></Tap>)}</div>
         </>
       )}
       <div className="vgrid2" style={{ marginTop: 20 }}>

@@ -10,10 +10,10 @@ import { Icon, Logo } from '../components/Icon'
 import { loadShop } from '../lib/shop'
 import { usePlan } from '../lib/plan'
 import { useQueued } from '../lib/offlineQueue'
+import { clock } from '../lib/when'
 
 type Sum = { sales: number; udhaar_given: number; bills: number; cash?: number; upi?: number }
 type Row = { id: string; total: number; pay: 'cash' | 'upi' | 'udhaar'; created_at: string; customers: { name: string } | null; bill_lines: { name: string }[] }
-const clock = (s: string) => new Date(s).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: false })
 
 function useOnline() {
   const [on, setOn] = useState(typeof navigator === 'undefined' ? true : navigator.onLine)
@@ -77,7 +77,7 @@ export function Home() {
           {/* 1. today, once: tap the card for the full Hisaab */}
           <Tap className="vc" style={{ textAlign: 'left', padding: 20, display: 'block' }} onClick={() => navigate('/hisaab')}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span className="vlab">{t('todaySales')} · {sum!.bills} {t('billsWord')}</span>
+              <span className="vlab">{t('todaySales')}, {sum!.bills} {t('billsWord')}</span>
               <span className="ulink vlab" style={{ color: 'var(--ink)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>{t('hisaabTitle')}<Icon name="chev" size={18} /></span>
             </div>
             <div className="vbig" style={{ margin: '8px 0 16px' }}>{rupees(sum!.sales)}</div>
@@ -119,7 +119,7 @@ export function Home() {
               </div>
               {rows.map((b) => (
                 <Tap key={b.id} className="vrow" onClick={() => navigate('/bill/' + b.id)}>
-                  <span className="t"><b>{b.customers?.name ?? t('walkInShort')}</b><span>{b.bill_lines.length} {t('itemsN').replace('{n} ', '')} · {clock(b.created_at)} · {payLabel(b.pay)}</span></span>
+                  <span className="t"><b>{b.customers?.name ?? t('walkInShort')}</b><span>{b.bill_lines.length} {t('itemsN').replace('{n} ', '')}, {clock(b.created_at)}, {payLabel(b.pay)}</span></span>
                   <span className={`a ${b.pay === 'udhaar' ? 'ud' : ''}`}>{rupees(Number(b.total))}</span>
                 </Tap>
               ))}

@@ -24,9 +24,9 @@ function Orders({ act }: { act: Act }) {
     <Load s={o} rows={4}>{({ orders }) => orders.length === 0 ? <p className="ad-empty">No orders{st ? ` marked ${st}` : ' yet'}.</p> : <section className="ad-card ad-flush">{orders.map((r) => {
       const cost = r.bag_order_lines.reduce((a, l) => a + l.qty * Number(l.cost), 0)
       return <div key={r.id} className="ad-order">
-        <div className="ad-oh"><b>{r.stores?.code ?? '?'}</b><span className="g">{r.stores?.name}<small>{dt(r.created_at)}{r.stores?.phone ? ` · ${r.stores.phone}` : ''}</small></span><b className="n">{inr(r.total)}</b></div>
+        <div className="ad-oh"><b>{r.stores?.code ?? '?'}</b><span className="g">{r.stores?.name}<small>{dt(r.created_at)}{r.stores?.phone ? `, ${r.stores.phone}` : ''}</small></span><b className="n">{inr(r.total)}</b></div>
         <div className="ad-ol">{r.bag_order_lines.map((l) => <span key={l.id}>{l.qty} × {l.name}</span>)}</div>
-        {(r.address || r.note) && <p className="ad-meta">{[r.address, r.note].filter(Boolean).join(' · ')}</p>}
+        {(r.address || r.note) && <p className="ad-meta">{[r.address, r.note].filter(Boolean).join(', ')}</p>}
         <div className="ad-oh"><span className="ad-meta">Margin {inr(Number(r.total) - cost)} ({pct(Number(r.total) - cost, r.total)})</span>
           <select className="ad-sel" aria-label="Order status" value={r.status} onChange={(e) => act(() => call('bag_order_set_status', { id: r.id, status: e.target.value }), `Order marked ${e.target.value}.`).then(o.silent)}>{STAT.map((s) => <option key={s}>{s}</option>)}</select></div>
       </div>
@@ -43,7 +43,7 @@ function ProductRow({ x, act, reload }: { x: Prod; act: Act; reload: () => void 
   const dirty = Number(price) !== Number(x.price) || Number(cost) !== Number(x.cost)
   const m = Number(price) - Number(cost)
   return <div className={`ad-prod ${x.active ? '' : 'off'}`}>
-    <span className="g">{x.name}<small>{x.kind} · {x.size ?? ''} · pack of {x.pack_qty}</small></span>
+    <span className="g">{x.name}<small>{x.kind}, {x.size ?? ''}, pack of {x.pack_qty}</small></span>
     <label>Price<input className="ad-in" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></label>
     <label>Cost<input className="ad-in" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} /></label>
     <span className="ad-margin n">{inr(m)}<small>{pct(m, Number(price))}</small></span>
@@ -55,8 +55,8 @@ function ProductRow({ x, act, reload }: { x: Prod; act: Act; reload: () => void 
 function MarginReport() {
   const m = useLoad<Margin[]>(() => call('bag_margin_report'))
   return <Load s={m} rows={4}>{(rows) => rows.length === 0 ? <p className="ad-empty">No orders to report yet.</p> : <section className="ad-card ad-flush">
-    <div className="ad-th"><span>Month · type</span><span className="n">Packs</span><span className="n">Revenue</span><span className="n ad-hide">Cost</span><span className="n">Margin</span></div>
-    {rows.map((r) => <div key={r.month + r.kind} className="ad-row"><span className="g">{r.month} · {r.kind}</span><span className="n">{Number(r.packs)}</span><span className="n">{inr(r.revenue)}</span><span className="n ad-hide">{inr(r.cost)}</span><b className="n">{inr(r.margin)} <small>{pct(r.margin, r.revenue)}</small></b></div>)}</section>}</Load>
+    <div className="ad-th"><span>Month, type</span><span className="n">Packs</span><span className="n">Revenue</span><span className="n ad-hide">Cost</span><span className="n">Margin</span></div>
+    {rows.map((r) => <div key={r.month + r.kind} className="ad-row"><span className="g">{r.month}, {r.kind}</span><span className="n">{Number(r.packs)}</span><span className="n">{inr(r.revenue)}</span><span className="n ad-hide">{inr(r.cost)}</span><b className="n">{inr(r.margin)} <small>{pct(r.margin, r.revenue)}</small></b></div>)}</section>}</Load>
 }
 
 type Req = { bag_requests: { id: string; store_id: string; qty: number; status: string; created_at: string }[]; item_requests: { id: string; name: string; customer_name: string | null; phone: string | null; status: string; created_at: string }[]; feature_interest: Record<string, number> }
@@ -72,7 +72,7 @@ function Interest({ counts, code }: { counts: Record<string, number>; code: (id:
   const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]), max = Math.max(1, ...rows.map((r) => r[1]))
   const who = (f: string) => (v.data ?? []).filter((x) => x.feature === f)
   const plans = rows.filter(([f]) => f.startsWith('plan_')), total = rows.reduce((n, r) => n + r[1], 0)
-  return <section className="ad-card ad-flush"><h2 className="ad-pad">"I want this" votes <small>{total} votes · {plans.reduce((n, r) => n + r[1], 0)} for paid plans</small></h2>
+  return <section className="ad-card ad-flush"><h2 className="ad-pad">"I want this" votes <small>{total} votes, {plans.reduce((n, r) => n + r[1], 0)} for paid plans</small></h2>
     {rows.length === 0 ? <p className="ad-empty">No votes yet.</p> : rows.map(([f, n]) => <div key={f} className="ad-row" style={{ flexWrap: 'wrap' }}>
       <span className="g">{FEAT[f] ?? f}<small>{who(f).map((x) => code(x.store_id)).join(', ')}</small>
         <i style={{ display: 'block', height: 6, borderRadius: 3, marginTop: 6, width: Math.round((n / max) * 100) + '%', background: f.startsWith('plan_') ? 'var(--ac, #0a7)' : 'currentColor', opacity: 0.35 }} /></span>
@@ -89,7 +89,7 @@ export function Demand({ act }: { act: Act }) {
         {x.status === 'new' && <button className="ad-b" onClick={() => setBag(x.id, 'sent')}>Sent</button>}
         {x.status !== 'done' && x.status !== 'cancelled' && <><button className="ad-b" onClick={() => setBag(x.id, 'done')}>Delivered</button><button className="ad-b dng" onClick={() => setBag(x.id, 'cancelled')}>Cancel</button></>}</div>)}</section>
     <section className="ad-card ad-flush"><h2 className="ad-pad">Item requests</h2>
-      {d.item_requests.length === 0 ? <p className="ad-empty">None.</p> : d.item_requests.map((x) => <div key={x.id} className="ad-row"><span className="g">{x.name}<small>{[x.customer_name, x.phone].filter(Boolean).join(' · ')} · {dd(x.created_at)}</small></span><span className="ad-st">{x.status}</span></div>)}</section>
+      {d.item_requests.length === 0 ? <p className="ad-empty">None.</p> : d.item_requests.map((x) => <div key={x.id} className="ad-row"><span className="g">{x.name}<small>{[x.customer_name, x.phone].filter(Boolean).join(', ')}, {dd(x.created_at)}</small></span><span className="ad-st">{x.status}</span></div>)}</section>
     <Interest counts={d.feature_interest} code={code} />
   </>}</Load>
 }

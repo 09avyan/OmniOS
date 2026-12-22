@@ -63,7 +63,7 @@ export function Login() {
 
   return (
     <Onboard title={t('pinPrompt')}>
-      <p className="vlab">{t('shopCodeIs')} <b style={{ color: 'var(--ink)' }}>{code.toUpperCase()}</b> · <Tap className="ulink" style={{ font: 'inherit' }} onClick={() => { setStep('code'); setPin(''); setErr('') }}>{t('change')}</Tap></p>
+      <p className="vlab">{t('shopCodeIs')} <b style={{ color: 'var(--ink)' }}>{code.toUpperCase()}</b>, <Tap className="ulink" style={{ font: 'inherit' }} onClick={() => { setStep('code'); setPin(''); setErr('') }}>{t('change')}</Tap></p>
       <div className={`vpins ${shake ? 'shake' : ''}`} aria-label={`${pin.length} of 6`}>{[0, 1, 2, 3, 4, 5].map((i) => <span key={i} className={i === pin.length ? 'cur' : ''}>{i < pin.length && <i />}</span>)}</div>
       {full && <div className="vnote" role="alert" style={{ marginTop: 16 }}>
         <b>{t('phonesFull').replace('{n}', String(full.limit))}</b>

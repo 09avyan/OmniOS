@@ -1,5 +1,5 @@
 // Ask the browser not to clear saved sign-in (iPhone and iPad otherwise erase it after a week unused)
-if (location.pathname.startsWith('/admin')) document.documentElement.setAttribute('data-admin', '')
+if (/^(\/v2)?\/admin/.test(location.pathname)) document.documentElement.setAttribute('data-admin', '')
 try { void navigator.storage?.persist?.() } catch { /* ignore */ }
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -19,6 +19,7 @@ import './styles/v2.css'
 import './styles/df7-pages.css'
 import { applyTheme } from './lib/prefs'
 import App from './App'
+import { UI2 } from './lib/router'
 import { startQueueSync } from './lib/offlineQueue'
 
 applyTheme()
@@ -36,4 +37,6 @@ if ('serviceWorker' in navigator) {
   if (iosOld) navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {})
   else if (import.meta.env.PROD) window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).then((r) => setTimeout(() => r.active?.postMessage({ urls: performance.getEntriesByType('resource').map((x) => x.name) }), 1500)).catch(() => {}) })
 }
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
+const start = () => createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
+// version 2 (/v2): its own look, downloaded only there, and in place before the first screen is drawn
+if (UI2) { document.documentElement.dataset.ui = '2'; import('./ui2').then(start, start) } else start()

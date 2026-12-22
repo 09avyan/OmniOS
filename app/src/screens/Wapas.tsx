@@ -7,6 +7,7 @@ import { fold } from '../voice/normalize'
 import { errorFx, successFx } from '../lib/feedback'
 import { HomeBtn, LoadError, Tap, toast, TopBar } from '../components/ui'
 import { Icon } from '../components/Icon'
+import { clock, dayWord } from '../lib/when'
 
 type BLine = { id: string; name: string; variant: string | null; qty: number; returned_qty: number; unit: string | null; amount: number; price: number }
 type RBill = { id: string; total: number; pay: string; created_at: string; customers: { name: string } | null; bill_lines: BLine[] }
@@ -14,7 +15,7 @@ const WAPAS = /\b(wapas|vapas|wapis|return|returns|लौटा|लौटाय�
 
 /** Returns ("wapas"): pick the bill, choose how much came back, one tap. Stock, bill total and udhaar follow (database function return_items). */
 export function Wapas() {
-  const { lang } = useT()
+  const { t, lang } = useT()
   const L = (hi: string, hl: string, en: string) => (lang === 'hi' ? hi : lang === 'en' ? en : hl)
   const qs = new URLSearchParams(location.search)
   const billId = qs.get('bill'), said = qs.get('q') ?? ''
@@ -79,7 +80,7 @@ export function Wapas() {
     <main className="screen v2 has-foot">
       <TopBar title={L('वापसी हो गई', 'Wapas ho gaya', 'Return saved')} />
       <div className="vempty"><Icon name="tick" size={56} stroke={2.6} /><h2>{rupees(done.refund)}</h2>
-        <p>{done.pay === 'udhaar' ? L(`उधार ₹${Math.round(done.refund)} कम हुआ${done.balance != null ? ` · बाकी ${rupees(done.balance)}` : ''}`, `Udhaar ₹${Math.round(done.refund)} kam hua${done.balance != null ? ` · baaki ${rupees(done.balance)}` : ''}`, `Udhaar reduced by ₹${Math.round(done.refund)}${done.balance != null ? ` · due ${rupees(done.balance)}` : ''}`)
+        <p>{done.pay === 'udhaar' ? L(`उधार ₹${Math.round(done.refund)} कम हुआ${done.balance != null ? `, बाकी ${rupees(done.balance)}` : ''}`, `Udhaar ₹${Math.round(done.refund)} kam hua${done.balance != null ? `, baaki ${rupees(done.balance)}` : ''}`, `Udhaar reduced by ₹${Math.round(done.refund)}${done.balance != null ? `, due ${rupees(done.balance)}` : ''}`)
           : L('ग्राहक को यह रकम वापस दें', 'Grahak ko yeh paisa wapas dein', 'Hand this amount back to the customer')}</p></div>
       <div className="vfoot"><HomeBtn className="primary" /></div>
     </main>
@@ -88,19 +89,20 @@ export function Wapas() {
     <main className="screen v2 has-foot">
       <TopBar back="/bill" title={L('वापसी', 'Wapas', 'Return')} />
       {failed ? <LoadError onRetry={() => { setBills(null); load() }} /> : !bills ? <div className="vc">{[0, 1, 2, 3].map((k) => <div key={k} className="vrow"><span className="t"><i className="vsk" style={{ width: 150, height: 20 }} /><i className="vsk" style={{ width: 220, height: 18, marginTop: 6 }} /></span><i className="vsk" style={{ width: 56, height: 20 }} /></div>)}</div>
+        : !sel && !bills.length ? <div className="vempty"><h2>{L('अभी कोई बिल नहीं', 'Abhi koi bill nahi', 'No bills yet')}</h2><p>{L('बिल बनने के बाद सामान यहाँ से वापस लें।', 'Bill banne ke baad saaman yahan se wapas lein.', 'Once a bill is made, take items back from here.')}</p></div>
         : !sel ? (
           <>
             <p className="vlab" style={{ margin: '0 4px 12px' }}>{L('कौन सा बिल?', 'Kaunsa bill?', 'Which bill?')}</p>
             <div className="vc">{rank(bills, hint).slice(0, 15).map(({ b }) => (
               <Tap key={b.id} className="vrow" onClick={() => pick(b)}>
-                <span className="t"><b>{b.customers?.name ?? 'Walk-in'}</b><span>{new Date(b.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} · {b.bill_lines.map((l) => l.name).slice(0, 2).join(', ')}</span></span>
+                <span className="t"><b>{b.customers?.name ?? t('walkInShort')}</b><span>{dayWord(b.created_at, lang)}, {clock(b.created_at)}, {b.bill_lines.map((l) => l.name).slice(0, 2).join(', ')}</span></span>
                 <span className="a">{rupees(b.total)}</span>
               </Tap>))}</div>
           </>
         ) : (
           <>
             <div className="pl-hero">
-              <div className="vlab">{sel.customers?.name ?? 'Walk-in'} · {new Date(sel.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} · {sel.pay === 'udhaar' ? L('उधार', 'Udhaar', 'Udhaar') : sel.pay === 'upi' ? 'UPI' : 'Cash'} · {rupees(sel.total)}</div>
+              <div className="vlab">{sel.customers?.name ?? t('walkInShort')}, {dayWord(sel.created_at, lang)}, {clock(sel.created_at)}, {sel.pay === 'udhaar' ? L('उधार', 'Udhaar', 'Udhaar') : sel.pay === 'upi' ? 'UPI' : 'Cash'}, {rupees(sel.total)}</div>
               <div className="vbig">{rupees(refund)}</div>
               <div className="vlab">{sel.pay === 'udhaar' ? L('उधार इतना कम होगा', 'Udhaar itna kam hoga', 'The udhaar balance will drop by this') : L('ग्राहक को यह रकम वापस दें', 'Grahak ko yeh paisa wapas dein', 'Hand this amount back to the customer')}</div>
             </div>
@@ -110,7 +112,7 @@ export function Wapas() {
               return (
                 <div key={l.id} className="vc" style={{ padding: 16, opacity: left <= 0 ? 0.55 : 1, boxShadow: v > 0 ? 'inset 0 0 0 2px var(--ink)' : undefined }}>
                   <b style={{ font: '700 20px/28px var(--font)' }}>{l.name}{l.variant ? ` ${l.variant}` : ''}</b>
-                  <div className="vlab">{L('बिल में', 'Bill mein', 'On the bill')}: {+l.qty.toFixed(3)} {l.unit ?? ''} · {rupees(per)} {L('प्रति', 'per', 'per')} {l.unit ?? L('पीस', 'piece', 'piece')}{l.returned_qty > 0 ? ` · ${L('पहले वापस', 'pehle wapas', 'already returned')}: ${+l.returned_qty.toFixed(3)}` : ''}</div>
+                  <div className="vlab">{L('बिल में', 'Bill mein', 'On the bill')}: {+l.qty.toFixed(3)} {l.unit ?? ''}, {rupees(per)} {L('प्रति', 'per', 'per')} {l.unit ?? L('पीस', 'piece', 'piece')}{l.returned_qty > 0 ? `, ${L('पहले वापस', 'pehle wapas', 'already returned')}: ${+l.returned_qty.toFixed(3)}` : ''}</div>
                   {left > 0 ? (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 12, flexWrap: 'wrap' }}>
                       <span className="vlab" style={{ flex: 1, minWidth: 90 }}>{L('अब वापस', 'Ab wapas', 'Returning now')}</span>

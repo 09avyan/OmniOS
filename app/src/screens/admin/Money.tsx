@@ -45,17 +45,17 @@ export function Billing({ act }: { act: Act }) {
     const total = (x: typeof rows) => x.reduce((a, r) => a + price(r), 0)
     const near = rows.filter((r) => r.st === 'pilot' && !r.s.trial && (r.s.good_days ?? 0) >= 7).sort((a, b) => (b.s.good_days ?? 0) - (a.s.good_days ?? 0))
     const line = (r: typeof rows[number], note: string, amount?: number) => { const link = remind(r.s); return <div key={r.s.id} className="ad-row">
-      <b>{r.s.code}</b><span className="g">{r.s.name}<small>{note} · {r.s.bills7} bills this week{r.s.phone ? '' : ' · no phone saved'}</small></span>
+      <b>{r.s.code}</b><span className="g">{r.s.name}<small>{note}, {r.s.bills7} bills this week{r.s.phone ? '' : ', no phone saved'}</small></span>
       {amount != null && <b className="n">{rupees(amount)}</b>}
       {link && <a className="ad-b" href={link} target="_blank" rel="noreferrer">WhatsApp</a>}
-      <button className="ad-b pri" onClick={() => setOpen(r.s.id)}>Record payment</button></div> }
+      <button className={`ad-b ${amount != null ? 'pri' : ''}`} onClick={() => setOpen(r.s.id)}>Record payment</button></div> }
     const due = of('grace', 'due7'), soon = of('trial')
     return <>
       <div className="ad-kpis ad-coll">
         <div className="ad-kpi"><span>Collected this month</span><b>{rupees(got.reduce((a, p) => a + p.amount, 0))}</b><em>{got.length} {got.length === 1 ? 'payment' : 'payments'}</em></div>
         <button className="ad-kpi" onClick={() => setF('grace')}><span>Overdue</span><b>{rupees(total(of('grace')))}</b><em>{count('grace')} {count('grace') === 1 ? 'shop' : 'shops'}, still working in grace</em></button>
         <button className="ad-kpi" onClick={() => setF('due7')}><span>Due in 7 days</span><b>{rupees(total(of('due7')))}</b><em>{count('due7')} {count('due7') === 1 ? 'shop' : 'shops'}</em></button>
-        <button className="ad-kpi" onClick={() => setF('paid')}><span>Paying shops</span><b>{count('paid') + count('due7') + count('grace')}</b><em>of {rows.length} · {count('trial')} on the free week</em></button>
+        <button className="ad-kpi" onClick={() => setF('paid')}><span>Paying shops</span><b>{count('paid') + count('due7') + count('grace')}</b><em>of {rows.length}, {count('trial')} on the free week</em></button>
       </div>
       <section className="ad-card ad-flush"><h2 className="ad-pad">To collect <small>overdue first</small></h2>
         {due.length === 0 ? <p className="ad-empty">Nothing to collect in the next 7 days.</p> : due.sort((a, b) => (a.s.eff.ends_on ?? '').localeCompare(b.s.eff.ends_on ?? '')).map((r) => line(r, r.st === 'grace' ? `Ended ${dd(r.s.eff.ends_on)}` : `Ends ${dd(r.s.eff.ends_on)}`, price(r)))}
@@ -66,7 +66,7 @@ export function Billing({ act }: { act: Act }) {
       </section>}
       {asked.length > 0 && <section className="ad-card ad-flush"><h2 className="ad-pad">Asked for a plan <small>call them, then record the payment</small></h2>
         {asked.map(({ s }) => <div key={s.id} className="ad-row">
-          <b>{s.code}</b><span className="g">{s.name}<small>Wants {planName(d.plans, s.request!.plan)}, {CYCLE[s.request!.cycle]} · asked {dd(s.request!.at)}</small></span>
+          <b>{s.code}</b><span className="g">{s.name}<small>Wants {planName(d.plans, s.request!.plan)}, {CYCLE[s.request!.cycle]}, asked {dd(s.request!.at)}</small></span>
           {s.phone && <a className="ad-b" href={`tel:${s.phone}`}>Call {s.phone}</a>}
           <button className="ad-b pri" onClick={() => setOpen(s.id)}>Record payment</button>
           <button className="ad-b" onClick={() => act(() => call('request_close', { id: s.request!.id, status: 'dropped' }), 'Request closed.').then(b.silent)}>Not now</button>
@@ -82,13 +82,13 @@ export function Billing({ act }: { act: Act }) {
       <section className="ad-card ad-flush">
         <div className="ad-th"><span>Shop</span><span className="n">Status</span><span className="n ad-hide">Paid till</span><span className="n ad-hide">Last paid</span></div>
         {shown.length === 0 ? <p className="ad-empty">No shops match.</p> : shown.map(({ s, st }) => <button key={s.id} className="ad-row" onClick={() => setOpen(s.id)}>
-          <b>{s.code}</b><span className="g">{s.name}<small>{planName(d.plans, s.eff.plan)}{s.cluster ? ` · ${s.cluster}` : ''}{s.city ? ` · ${s.city}` : ''}</small></span>
+          <b>{s.code}</b><span className="g">{s.name}<small>{planName(d.plans, s.eff.plan)}{s.cluster ? `, ${s.cluster}` : ''}{s.city ? `, ${s.city}` : ''}</small></span>
           <span className="n"><Pill s={st} /></span><span className="n ad-hide">{s.eff.ends_on ? dd(s.eff.ends_on) : '—'}</span><span className="n ad-hide">{s.last_paid ? dd(s.last_paid) : '—'}</span>
         </button>)}
       </section>
       <section className="ad-card ad-flush"><h2 className="ad-pad">Payments received <small>this month and last</small></h2>
         {d.payments.length === 0 ? <p className="ad-empty">No payments yet.</p> : d.payments.slice(0, 40).map((p) => <button key={p.id} className="ad-row" disabled={!p.store_id} onClick={() => setOpen(p.store_id)}>
-          <b>{p.code ?? '—'}</b><span className="g">{p.store ?? p.source}<small>{dd(p.paid_on)} · {p.method} {p.reference} · {p.receipt_no}</small></span><b className="n">{rupees(p.amount)}</b></button>)}
+          <b>{p.code ?? '—'}</b><span className="g">{p.store ?? p.source}<small>{dd(p.paid_on)}, {p.method} {p.reference}, {p.receipt_no}</small></span><b className="n">{rupees(p.amount)}</b></button>)}
       </section>
       {cur && <StoreMoney key={cur.id} s={cur} d={d} act={act} close={() => setOpen(null)} reload={b.silent} />}
     </>
@@ -132,10 +132,10 @@ function StoreMoney({ s, d, act, close, reload }: { s: StoreRow; d: Billing; act
 
     <Load s={h} rows={3}>{(x) => <>
       <h3 className="ad-h3">This month's use</h3>
-      <p className="ad-meta">{x.usage.receipts ?? 0} receipts read · {Math.round((x.usage.sarvam_sec ?? 0) / 60)} min better hearing · {x.usage.ai_today ?? 0} AI today · {x.usage.phones ?? 0} phones</p>
+      <p className="ad-meta">{x.usage.receipts ?? 0} receipts read, {Math.round((x.usage.sarvam_sec ?? 0) / 60)} min better hearing, {x.usage.ai_today ?? 0} AI today, {x.usage.phones ?? 0} phones</p>
       <h3 className="ad-h3">Payments</h3>
       {x.payments.length === 0 ? <p className="ad-meta">None yet.</p> : x.payments.map((p) => <div key={p.id} className="ad-line2" style={p.voided ? { opacity: .55 } : undefined}>
-        <span className="g">{p.receipt_no} · {dd(p.paid_on)} · {p.method}{p.reference ? ` ${p.reference}` : ''}<small>{p.voided ? `Voided: ${p.void_reason}` : p.note ?? `by ${p.received_by}`}</small></span>
+        <span className="g">{p.receipt_no}, {dd(p.paid_on)}, {p.method}{p.reference ? ` ${p.reference}` : ''}<small>{p.voided ? `Voided: ${p.void_reason}` : p.note ?? `by ${p.received_by}`}</small></span>
         <b className="n">{rupees(p.amount_paise)}</b>
         {!p.voided && <button className="ad-b" onClick={() => { const r = prompt('Why void this payment? (It does not change the paid-till date; use Move date for that.)'); if (r && r.trim().length >= 3) act(() => call('void_payment', { id: p.id, reason: r.trim() }), 'Payment voided.').then(done) }}>Void</button>}
       </div>)}
@@ -166,9 +166,9 @@ function PayForm({ s, d, act, done }: { s: StoreRow; d: Billing; act: Act; done:
     discount_code: code || null, discount_note: extra ? why.trim() : null, method, reference: ref.trim(), paid_on: paidOn, note: note.trim() } }), `${rupees(paise)} recorded. ${s.name} is on ${p?.name}.`).then(done)
   return <>
     <div className="ad-form">
-      <label>Plan<select className="ad-in" value={plan} onChange={(e) => { setPlan(e.target.value); setAmount(null) }}>{d.plans.filter((x) => PAID_PLANS.includes(x.id) && (x.active || x.id === plan)).map((x) => <option key={x.id} value={x.id}>{x.name} · {rupees(x.month)}/mo</option>)}</select></label>
+      <label>Plan<select className="ad-in" value={plan} onChange={(e) => { setPlan(e.target.value); setAmount(null) }}>{d.plans.filter((x) => PAID_PLANS.includes(x.id) && (x.active || x.id === plan)).map((x) => <option key={x.id} value={x.id}>{x.name}, {rupees(x.month)}/mo</option>)}</select></label>
       <label>For<select className="ad-in" value={cycle} onChange={(e) => { setCycle(e.target.value as typeof cycle); setAmount(null) }}>
-        <option value="month">1 month</option>{p?.quarter != null && <option value="quarter">3 months · {rupees(p.quarter)}</option>}{p?.year != null && <option value="year">1 year · {rupees(p.year)}</option>}<option value="custom">Till a date</option></select></label>
+        <option value="month">1 month</option>{p?.quarter != null && <option value="quarter">3 months, {rupees(p.quarter)}</option>}{p?.year != null && <option value="year">1 year, {rupees(p.year)}</option>}<option value="custom">Till a date</option></select></label>
       {cycle === 'custom' && <label>Paid till<input className="ad-in" type="date" min={d.today} value={until} onChange={(e) => setUntil(e.target.value)} /></label>}
       <label>Discount code<select className="ad-in" value={code} onChange={(e) => { setCode(e.target.value); setAmount(null) }}><option value="">None</option>
         {d.discounts.map((x) => { const why = discountProblem(x, plan, d.today); return <option key={x.id} value={x.code} disabled={!!why}>{x.code}{why ? ` (${why})` : ''}</option> })}</select></label>
@@ -203,20 +203,20 @@ export function Revenue({ act }: { act: Act }) {
     const list = (title: string, rows: Due[], hint: string, verb: string) => <section className="ad-card ad-flush"><h2 className="ad-pad">{title} <small>{hint}</small></h2>
       {rows.length === 0 ? <p className="ad-empty">None.</p> : rows.map((x) => {
         const link = waLink(x.phone, reminderText({ shop: x.name, planName: x.plan, endsOn: x.ends_on, amountPaise: x.price, vpa: d.pay_upi?.vpa, graceUntil: x.grace_until }))
-        return <div key={x.store_id + x.ends_on} className="ad-row"><b>{x.code}</b><span className="g">{x.name}<small>{x.plan} · {verb} {dd(x.ends_on)}{x.grace_until ? ` · grace till ${dd(x.grace_until)}` : ''}</small></span>
+        return <div key={x.store_id + x.ends_on} className="ad-row"><b>{x.code}</b><span className="g">{x.name}<small>{x.plan}, {verb} {dd(x.ends_on)}{x.grace_until ? `, grace till ${dd(x.grace_until)}` : ''}</small></span>
           <span className="n">{rupees(x.price)}</span>{link ? <a className="ad-b" href={link} target="_blank" rel="noreferrer">WhatsApp reminder</a> : <span className="ad-meta">no phone</span>}</div>
       })}</section>
     return <>
       <div className="ad-kpis k3">
         <div className="ad-kpi"><span>Monthly recurring</span><b>{rupees(d.mrr)}</b><em>yearly plans counted as 1/12</em></div>
-        <div className="ad-kpi"><span>Collected this month</span><b>{rupees(total)}</b><em>plans {rupees(d.month.subscription)} · bags {rupees(d.month.bags)}</em></div>
-        <div className="ad-kpi"><span>Paying shops</span><b>{Object.values(d.by_plan).reduce((a, b) => a + b, 0)}</b><em>{Object.entries(d.by_plan).map(([k, n]) => `${k} ${n}`).join(' · ') || 'none yet'}</em></div>
-        <div className="ad-kpi"><span>Pilot shops</span><b>{d.pilot.stores}</b><em>{d.pilot.pilot_pro} on Pilot Plus · {d.pilot.paid_other} on Plus/Pro</em></div>
+        <div className="ad-kpi"><span>Collected this month</span><b>{rupees(total)}</b><em>plans {rupees(d.month.subscription)}, bags {rupees(d.month.bags)}</em></div>
+        <div className="ad-kpi"><span>Paying shops</span><b>{Object.values(d.by_plan).reduce((a, b) => a + b, 0)}</b><em>{Object.entries(d.by_plan).map(([k, n]) => `${k} ${n}`).join(', ') || 'none yet'}</em></div>
+        <div className="ad-kpi"><span>Pilot shops</span><b>{d.pilot.stores}</b><em>{d.pilot.pilot_pro} on Pilot Plus, {d.pilot.paid_other} on Plus/Pro</em></div>
       </div>
       {list('Due in 7 days', d.due7, 'send a reminder', 'ends')}
       {list('In grace', d.grace, 'plan ended, still working', 'ended')}
       {list('Expired', d.expired, 'last 30 days', 'ended')}
-      <section className="ad-card ad-flush"><h2 className="ad-pad">Last 12 months <small>voided payments left out · bags = delivered orders</small></h2>
+      <section className="ad-card ad-flush"><h2 className="ad-pad">Last 12 months <small>voided payments left out, bags = delivered orders</small></h2>
         <div className="ad-th"><span>Month</span><span className="n">Plans</span><span className="n ad-hide">Sponsors</span><span className="n ad-hide">Other</span><span className="n">Bags</span></div>
         {d.table.map((x) => <div key={x.m} className="ad-row"><span className="g">{new Date(x.m).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</span>
           <span className="n">{rupees(x.subscription)}</span><span className="n ad-hide">{rupees(x.sponsor)}</span><span className="n ad-hide">{rupees(x.other)}</span><span className="n">{rupees(x.bags)}</span></div>)}
@@ -253,14 +253,14 @@ function PlanCard({ p, act, reload }: { p: Plan; act: Act; reload: () => void })
   const [m, setM] = useState(String(p.month / 100)), [y, setY] = useState(p.year == null ? '' : String(p.year / 100)), [q, setQ] = useState(p.quarter == null ? '' : String(p.quarter / 100))
   const [lim, setLim] = useState<Record<string, string>>(Object.fromEntries(LIMITS.map(([k]) => [k, p.limits[k] == null ? (OPEN_LIMIT.includes(k) ? '' : '0') : String(p.limits[k])])))
   const save = () => act(() => call('plan_update', { id: p.id, p: { month: toPaise(m), quarter: q === '' ? null : toPaise(q), year: y === '' ? null : toPaise(y), limits: Object.fromEntries(LIMITS.map(([k]) => [k, lim[k] === '' && OPEN_LIMIT.includes(k) ? null : Number(lim[k]) || 0])) } }), `${p.name} saved.`).then(reload)
-  return <section className="ad-card"><h2>{p.name} <small>{p.id}{p.active ? '' : ' · hidden'}</small></h2>
+  return <section className="ad-card"><h2>{p.name} <small>{p.id}{p.active ? '' : ', hidden'}</small></h2>
     <div className="ad-form">
       <label>₹ / month<input className="ad-in" inputMode="decimal" value={m} disabled={p.id === 'free'} onChange={(e) => setM(e.target.value)} /></label>
       <label>₹ / 3 months (blank = none)<input className="ad-in" inputMode="decimal" value={q} disabled={p.id === 'free'} onChange={(e) => setQ(e.target.value)} /></label>
       <label>₹ / year (blank = none)<input className="ad-in" inputMode="decimal" value={y} disabled={p.id === 'free'} onChange={(e) => setY(e.target.value)} /></label>
       {LIMITS.map(([k, label]) => <label key={k}>{label}{OPEN_LIMIT.includes(k) ? ' (blank = all)' : ''}<input className="ad-in" inputMode="numeric" value={lim[k]} onChange={(e) => setLim({ ...lim, [k]: e.target.value.replace(/\D/g, '') })} /></label>)}
     </div>
-    <p className="ad-meta">{p.features.length ? p.features.map((f) => f.replace(/_/g, ' ')).join(' · ') : 'Basic features only'}</p>
+    <p className="ad-meta">{p.features.length ? p.features.map((f) => f.replace(/_/g, ' ')).join(', ') : 'Basic features only'}</p>
     <div className="ad-acts"><button className="ad-b pri" disabled={!(toPaise(m) >= 0) || (y !== '' && !(toPaise(y) >= 0)) || (q !== '' && !(toPaise(q) >= 0))} onClick={save}>Save</button>
       {p.id !== 'free' && <button className="ad-b" onClick={() => act(() => call('plan_update', { id: p.id, p: { active: !p.active } }), p.active ? `${p.name} hidden from shops.` : `${p.name} shown to shops.`).then(reload)}>{p.active ? 'Hide from shops' : 'Show to shops'}</button>}</div>
   </section>
@@ -271,8 +271,8 @@ function Discounts({ list, plans, act, reload }: { list: Discount[]; plans: Plan
   const val = f.kind === 'percent' ? Number(f.value) : toPaise(f.value)
   const ok = /^[A-Z0-9_-]{2,30}$/.test(f.code) && Number.isFinite(val) && val > 0 && (f.kind !== 'percent' || val <= 100)
   return <section className="ad-card ad-flush"><h2 className="ad-pad">Discount codes <small>you can also type any lower amount when recording a payment</small></h2>
-    {list.map((x) => <div key={x.id} className="ad-row"><b>{x.code}</b><span className="g">{x.kind === 'percent' ? `${x.value}% off` : `${rupees(x.value)} off`} · {x.plan_ids.join(', ') || 'any plan'}{x.first_cycle_only ? ' · first payment only' : ''}
-      <small>{x.valid_from || x.valid_to ? `${x.valid_from ?? '…'} to ${x.valid_to ?? '…'}` : 'no dates'} · used {x.used ?? 0}{x.max_uses != null ? ` of ${x.max_uses}` : ''}{x.note ? ` · ${x.note}` : ''}</small></span>
+    {list.map((x) => <div key={x.id} className="ad-row"><b>{x.code}</b><span className="g">{x.kind === 'percent' ? `${x.value}% off` : `${rupees(x.value)} off`}, {x.plan_ids.join(', ') || 'any plan'}{x.first_cycle_only ? ', first payment only' : ''}
+      <small>{x.valid_from || x.valid_to ? `${x.valid_from ?? '…'} to ${x.valid_to ?? '…'}` : 'no dates'}, used {x.used ?? 0}{x.max_uses != null ? ` of ${x.max_uses}` : ''}{x.note ? `, ${x.note}` : ''}</small></span>
       <button className="ad-b" onClick={() => act(() => call('discount_upsert', { p: { id: x.id, active: !x.active } }), `${x.code} ${x.active ? 'off' : 'on'}.`).then(reload)}>{x.active ? 'Turn off' : 'Turn on'}</button></div>)}
     <div className="ad-pad"><div className="ad-form">
       <label>New code<input className="ad-in" value={f.code} onChange={(e) => setF({ ...f, code: e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, '') })} /></label>
@@ -313,7 +313,7 @@ export function Pilot() {
     : <>
       <p className="ad-meta">Regular use = all four ticks. Last 30 days. {rows.filter((r) => pilotChecks(r).regular).length} of {rows.length} shops there.</p>
       <section className="ad-card ad-flush">{rows.map((r) => { const c = pilotChecks(r); return <div key={r.id} className="ad-order">
-        <div className="ad-oh"><b>{r.code}</b><span className="g">{r.name}<small>{r.cluster ?? 'no cluster'} · {r.eff.plan.replace('_', ' ')} · {r.receipts} receipts read</small></span>
+        <div className="ad-oh"><b>{r.code}</b><span className="g">{r.name}<small>{r.cluster ?? 'no cluster'}, {r.eff.plan.replace('_', ' ')}, {r.receipts} receipts read</small></span>
           {c.regular ? <span className="ad-pill p-paid">Regular use</span> : <span className="ad-pill p-free">{c.checks.filter((x) => x.ok).length} of 4</span>}</div>
         <div className="ad-ol">{c.checks.map((x) => <span key={x.label}>{x.ok ? '✓' : '·'} {x.label}: <b>{x.got}</b></span>)}</div>
       </div> })}</section>

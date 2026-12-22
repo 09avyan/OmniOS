@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useT } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
-import { HomeBtn, LoadError, Tap, toast, TopBar } from '../components/ui'
+import { EmptyText, HomeBtn, LoadError, Tap, toast, TopBar } from '../components/ui'
 import { NumberSheet } from '../components/Pad'
 import { itemName } from '../components/BillCard'
+import { UI2 } from '../lib/router'
 import { invalidateShop } from '../lib/shop'
 import { successFx, errorFx } from '../lib/feedback'
 import { Icon } from '../components/Icon'
@@ -45,20 +46,20 @@ export function StockCheck() {
     <main className="screen v2 has-foot">
       <TopBar back="/" title={t('ckTitle')} />
       {failed ? <LoadError onRetry={retry} /> : !b ? <div className="vc">{[0, 1, 2].map((k) => <div key={k} className="vrow"><i className="vsk" style={{ width: 150, height: 22 }} /></div>)}</div>
-        : !b.check.length ? <div className="vempty"><h2>{t('ckNone')}</h2></div> : (
+        : !b.check.length ? <div className="vempty"><EmptyText s={t('ckNone')} /></div> : (
         <div className="vc">
           {b.check.map((i) => {
             const r = result?.find((x) => x.item_id === i.id)
             const gap = r ? r.counted - r.was : 0
             return (
-              <div key={i.id} className="vblock">
+              <div key={i.id} className="vblock ck">
                 <h2 style={{ font: '700 20px/28px var(--font)' }}>{nm(i)}</h2>
                 {!r ? (
-                  <Tap className={`btn ${counts[i.id] != null ? 'outline' : 'primary'} s`} style={{ marginTop: 12 }} onClick={() => setPad(i)}>
+                  <Tap className={`btn ${counts[i.id] != null || UI2 ? 'outline' : 'primary'} s`} style={{ marginTop: 12 }} onClick={() => setPad(i)}>
                     <Icon name="box" size={22} />{counts[i.id] != null ? `${t('ckCounted')}: ${counts[i.id]} ${unit(i)}` : t('ckCount')}
                   </Tap>
                 ) : gap === 0 ? <span className="vchip ok" style={{ marginTop: 12 }}><Icon name="tick" size={20} stroke={3} />{t('ckMatch')} ({r.counted} {unit(i)})</span> : (
-                  <div className="vnote" style={{ marginTop: 12, display: 'block' }}><b style={{ display: 'block' }}>{t('ckApp')} {r.was} · {t('ckShelf')} {r.counted} {unit(i)} — {Math.abs(gap)} {gap < 0 ? t('ckLess') : t('ckMore')}</b><span style={{ fontWeight: 500 }}>{t('ckFixed')}</span></div>
+                  <div className="vnote" style={{ marginTop: 12, display: 'block' }}><b style={{ display: 'block' }}>{t('ckApp')} {r.was}, {t('ckShelf')} {r.counted} {unit(i)}, {Math.abs(gap)} {gap < 0 ? t('ckLess') : t('ckMore')}</b><span style={{ fontWeight: 500 }}>{t('ckFixed')}</span></div>
                 )}
               </div>
             )
@@ -70,7 +71,7 @@ export function StockCheck() {
           ? <Tap className="btn primary" disabled={busy || b.check.some((i) => counts[i.id] == null)} onClick={save}><Icon name="tick" size={24} stroke={3} />{busy ? t('loading') : t('ckSave')}</Tap>
           : <HomeBtn className="primary" />}
       </div>}
-      <NumberSheet open={!!pad} title={pad ? `${nm(pad)} — ${t('ckAsk')}` : ''} initial={pad ? counts[pad.id] ?? null : null} decimals={!!pad?.loose} zero
+      <NumberSheet open={!!pad} title={pad ? `${nm(pad)}, ${t('ckAsk')}` : ''} initial={pad ? counts[pad.id] ?? null : null} decimals={!!pad?.loose} zero
         unit={pad ? unit(pad) : undefined} onClose={() => setPad(null)} onDone={(n) => { setCounts({ ...counts, [pad!.id]: n }); setPad(null) }} />
     </main>
   )

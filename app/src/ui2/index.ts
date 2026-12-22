@@ -1,0 +1,6 @@
+import '@fontsource/ibm-plex-sans-devanagari/latin-700.css'
+import '@fontsource/ibm-plex-sans-devanagari/devanagari-700.css'
+import '@fontsource/mukta/600.css'
+import './ui2.css'
+import './customer.css'
+import './admin.css'

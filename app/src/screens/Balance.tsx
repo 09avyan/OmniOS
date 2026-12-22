@@ -1,3 +1,4 @@
+import { href } from '../lib/router'
 import { useCallback, useEffect, useState } from 'react'
 import { rupees } from '../lib/i18n'
 import { pub } from '../lib/supabase'
@@ -33,7 +34,7 @@ export function BalancePage({ token }: { token: string }) {
     const day = x.toLocaleDateString(bl === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short' })
     const part = bl === 'en' ? (h < 12 ? 'am' : 'pm') : h < 12 ? (bl === 'hi' ? 'सुबह' : 'subah') : h < 17 ? (bl === 'hi' ? 'दोपहर' : 'dopahar') : (bl === 'hi' ? 'शाम' : 'shaam')
     const hh = ((h + 11) % 12) + 1
-    return bl === 'en' ? `${day} · ${hh}:${m} ${part}` : `${day} · ${part} ${hh}:${m}`
+    return bl === 'en' ? `${day}, ${hh}:${m} ${part}` : `${day}, ${part} ${hh}:${m}`
   }
   let run = bal
   const rows = d.entries.map((e) => { const r = { ...e, after: run }; run -= Number(e.amount); return r })
@@ -51,9 +52,9 @@ export function BalancePage({ token }: { token: string }) {
       <section className="cx-rows">
         {rows.map((e, i) => {
           const took = Number(e.amount) > 0
-          const inner = <><div className="g"><b>{took ? B.took : B.paid}</b><small>{fmtD(e.at)} · {B.after} {rupees(e.after)}</small></div>
+          const inner = <><div className="g"><b>{took ? B.took : B.paid}</b><small>{fmtD(e.at)}, {B.after} {rupees(e.after)}</small></div>
             <div className={`a ${took ? 'ud' : ''}`}>{took ? '+' : '−'} {rupees(Math.abs(Number(e.amount)))}{e.bill && <Icon name="chev" size={20} />}</div></>
-          return e.bill ? <a key={i} className="cx-row" href={'/b/' + e.bill} aria-label={B.see}>{inner}</a> : <div key={i} className="cx-row">{inner}</div>
+          return e.bill ? <a key={i} className="cx-row" href={href('/b/' + e.bill)} aria-label={B.see}>{inner}</a> : <div key={i} className="cx-row">{inner}</div>
         })}
       </section>
       <CxBrand />

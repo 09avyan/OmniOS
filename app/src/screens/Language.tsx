@@ -7,7 +7,7 @@ import { Onboard } from './Onboard'
 export function Language({ onDone, current }: { onDone: (l: Lang) => void; current?: Lang }) {
   const { setLang } = useT()
   return (
-    <Onboard title="भाषा चुनें" sub="Bhasha chuno · Choose language">
+    <Onboard title="भाषा चुनें" sub="Bhasha chuno / Choose language">
       <div className="vc">
         {LANGS.map((l) => (
           <Tap key={l.id} className="vrow" style={{ minHeight: 80 }} onClick={() => { setLang(l.id); onDone(l.id) }}>

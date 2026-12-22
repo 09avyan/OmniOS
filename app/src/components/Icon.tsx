@@ -34,7 +34,7 @@ const P: Record<string, string> = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4"/>',
   cloudOff: '<path d="M3 3l18 18M9.5 5.4A6 6 0 0 1 17.7 9.2 4.5 4.5 0 0 1 20.5 17M16 19H7a5 5 0 0 1-2.9-9.1"/>',
-  spark: '<path d="M3 12h3l3-8 6 16 3-8h3"/>',
+  spark: '<path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>',
   send: '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
   receipt: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6"/>',
   more: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>',
@@ -43,6 +43,8 @@ const P: Record<string, string> = {
   bksp: '<path d="M21 5H9l-6 7 6 7h12zM12 9l6 6M18 9l-6 6"/>',
   vol: '<path d="M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/>',
   alert: '<path d="M12 3l10 18H2zM12 10v4M12 17h.01"/>',
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff: '<path d="M3 3l18 18M10 5.2A9.6 9.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 3.900M6.5 6.8A16.500 16.500 0 0 0 2 12s3.6 7 10 7a9.500 9.500 0 0 0 4.6-1.2M9.900 9.900a3 3 0 0 0 4.200 4.200"/>',
   tools: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 }
 export function Icon({ name, size = 24, stroke = 1.8, color }: { name: keyof typeof P | string; size?: number; stroke?: number; color?: string }) {

@@ -4,11 +4,13 @@ import { supabase } from '../lib/supabase'
 import { loadShop, invalidateShop, type Shop, type ShopMatchable } from '../lib/shop'
 import { isSure, matchName } from '../voice/match'
 import { searchItems } from '../voice/draft'
-import { navigate } from '../lib/router'
-import { askText, HomeBtn, LoadError, Sheet, Tap, toast, TopBar } from '../components/ui'
+import { navigate, UI2 } from '../lib/router'
+import { EmptyText, askText, HomeBtn, LoadError, Sheet, Tap, toast, TopBar } from '../components/ui'
+import { Lid } from '../ui2/Lid'
 import { NumberSheet } from '../components/Pad'
 import { Icon } from '../components/Icon'
 import { successFx, errorFx } from '../lib/feedback'
+import { dayWord } from '../lib/when'
 
 // Supplier parchi photo -> Gemini reads rows -> owner fixes unclear ones -> ✓ -> stock + supplier due.
 // Works without AI too: if reading fails, the owner adds rows by typing.
@@ -106,7 +108,7 @@ export function Receipt() {
     <main className="screen v2 has-foot">
       <TopBar back="/maal" title={t('rcTitle')} />
       <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => onFile(e.target.files?.[0])} />
-      <div className="vempty"><Icon name="camera" size={56} /></div>
+      <div className="vempty"><Icon name="camera" size={56} /><h2>{t('rcHowT')}</h2><p>{t('rcHowB')}</p></div>
       <div className="vfoot flat">
         <Tap className="btn primary" disabled={!shop} onClick={() => fileRef.current?.click()}><Icon name="camera" size={26} />{t('rcTake')}</Tap>
         <Tap className="btn outline s" onClick={() => setPhase('review')}><Icon name="box" size={22} />{t('rcNoPhoto')}</Tap>
@@ -157,7 +159,7 @@ export function Receipt() {
       <div className="fbar">
         <div className="sum"><small>{t('total')}</small><b>{rupees(total)}</b></div>
         {pending ? <Tap className="btn outline" onClick={() => (pending.match && pending.sure ? setNum({ line: pending, field: 'qty' }) : setPick(pending))}>{t('rcFixFirst')}</Tap>
-          : <Tap className="btn primary" disabled={busy || !lines.length} onClick={save}><Icon name="tick" size={26} stroke={3} />{busy ? t('loading') : `${t('rcSave')} · ${lines.length}`}</Tap>}
+          : <Tap className="btn primary" disabled={busy || !lines.length} onClick={save}><Icon name="tick" size={26} stroke={3} />{busy ? t('loading') : `${t('rcSave')}, ${lines.length}`}</Tap>}
       </div>
       <Sheet open={!!pick} onClose={() => setPick(null)}>
         {pick && <ItemPicker line={pick} shop={shop!} nm={nm} onPick={(m) => { set(pick.key, { match: m, sure: true }); setPick(null) }} />}
@@ -184,7 +186,8 @@ function ItemPicker({ line, shop, nm, onPick }: { line: RLine; shop: Shop; nm: (
 
 // Supplier dues list (from Hisaab): who we owe, and "Paise diye".
 export function Suppliers() {
-  const { t } = useT()
+  const { t, lang } = useT()
+  const L2 = (hg: string, hi: string, en: string) => (lang === 'en' ? en : lang === 'hi' ? hi : hg)
   const [list, setList] = useState<Sup[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [payTo, setPayTo] = useState<Sup | null>(null)
@@ -193,18 +196,20 @@ export function Suppliers() {
   return (
     <main className="screen v2 has-bar">
       <TopBar back="/hisaab" title={t('supTitle')} />
+      <Lid place="supplier" label={L2('Supplier ko dena hai', 'सप्लायर को देना है', 'You owe suppliers')} value={list ? rupees(list.reduce((s, x) => s + Math.max(0, x.due), 0)) : failed ? '–' : undefined} />
       {failed ? <LoadError onRetry={() => { setList(null); load() }} /> : !list ? <div className="vc">{[0, 1, 2, 3].map((k) => <div key={k} className="vrow"><span className="t"><i className="vsk" style={{ width: 150, height: 20 }} /><i className="vsk" style={{ width: 100, height: 18, marginTop: 6 }} /></span><i className="vsk" style={{ width: 56, height: 20 }} /></div>)}</div>
-        : !list.length ? <div className="vempty"><h2>{t('supNone')}</h2></div> : (
+        : !list.length ? <div className="vempty"><EmptyText s={t('supNone')} /></div> : (
         <div className="vc">{list.map((s) => (
           <div key={s.id} className="vrow pl-sup">
-            <span className="t"><b>{s.name}</b><span>{s.due > 0 ? t('rcDue') : t('supClear')}</span></span>
-            <span className={`a ${s.due > 0 ? 'ud' : ''}`}>{rupees(s.due)}</span>
+            <span className="t"><b>{s.name}</b>{UI2 && s.due > 0 ? <strong>{rupees(s.due)}</strong> : <span>{s.due > 0 ? t('rcDue') : t('supClear')}</span>}</span>
+            {!(UI2 && s.due > 0) && <span className={`a ${s.due > 0 ? 'ud' : ''}`}>{rupees(s.due)}</span>}
             {s.due > 0 && <Tap className="btn outline s" onClick={() => setPayTo(s)}><Icon name="cash" size={22} />{t('supPay')}</Tap>}
           </div>
         ))}</div>
       )}
-      {!!list?.length && <Tap className="btn outline" style={{ marginTop: 16 }} onClick={() => navigate('/receipt')}><Icon name="camera" size={24} />{t('rcTitle')}</Tap>}
-      <NumberSheet open={!!payTo} title={`${payTo?.name ?? ''} — ${t('supPay')}`} initial={null} onClose={() => setPayTo(null)} onDone={async (n) => {
+      {!!list?.length && (UI2 ? <Tap className="btn outline" style={{ marginTop: 16 }} onClick={() => navigate('/receipts')}><Icon name="receipt" size={24} />{t('rowReceipts')}</Tap>
+        : <Tap className="btn outline" style={{ marginTop: 16 }} onClick={() => navigate('/receipt')}><Icon name="camera" size={24} />{t('rcTitle')}</Tap>)}
+      <NumberSheet open={!!payTo} title={`${payTo?.name ?? ''}, ${t('supPay')}`} unit="₹" initial={null} onClose={() => setPayTo(null)} onDone={async (n) => {
         const s = payTo!; setPayTo(null)
         const { error } = await supabase.rpc('pay_supplier', { p_supplier: s.id, p_amount: n })
         if (error) { errorFx(); toast({ text: t('saveFailed') }); return }
@@ -229,11 +234,11 @@ export function AllReceipts() {
     <main className="screen v2 has-bar">
       <TopBar back="/settings" title={t('rowReceipts')} />
       {failed ? <LoadError onRetry={() => { setList(null); load() }} /> : !list ? <div className="vc">{[0, 1, 2, 3].map((k) => <div key={k} className="vrow"><span className="t"><i className="vsk" style={{ width: 150, height: 20 }} /><i className="vsk" style={{ width: 100, height: 18, marginTop: 6 }} /></span><i className="vsk" style={{ width: 56, height: 20 }} /></div>)}</div>
-        : !list.length ? <div className="vempty"><h2>{t('rcNone')}</h2><Tap className="btn primary pl-one" onClick={() => navigate('/receipt')}><Icon name="camera" size={24} />{t('rcTitle')}</Tap></div> : (
+        : !list.length ? <div className="vempty"><EmptyText s={t('rcNone')} /><Tap className="btn primary pl-one" onClick={() => navigate('/receipt')}><Icon name="camera" size={24} />{t('rcTitle')}</Tap></div> : (
         <div className="vc">{list.map((r) => (
           <div key={r.id}>
             <button className="vrow" style={{ width: '100%' }} aria-expanded={open === r.id} onClick={() => setOpen(open === r.id ? null : r.id)}>
-              <span className="t"><b>{r.suppliers?.name ?? t('rcNoSup')}</b><span>{new Date(r.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}{r.lines ? ` · ${r.lines} ${t('rcItems')}` : ''}</span></span>
+              <span className="t"><b>{r.suppliers?.name ?? t('rcNoSup')}</b><span>{dayWord(r.created_at, lang)}{r.lines ? `, ${r.lines} ${t('rcItems')}` : ''}</span></span>
               <span className="a">{rupees(r.amount)}</span>
             </button>
             {open === r.id && (

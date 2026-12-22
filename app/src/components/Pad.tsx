@@ -40,7 +40,7 @@ export function NumberSheet({ open, title, initial, unit, decimals = true, zero 
   return (
     <Sheet open={open} onClose={onClose}>
       <h2 className="h2 padt">{title}</h2>
-      <div className="padv" aria-live="polite">{unit === '₹' ? <span className="rs">₹</span> : null}{v || '0'}{unit && unit !== '₹' ? <span className="u">{unit}</span> : null}</div>
+      <div className="padv" aria-live="polite">{unit === '₹' ? <span className="rs">₹</span> : null}{unit === '₹' ? v.replace(/^\d+/, (d) => Number(d).toLocaleString('en-IN')) || '0' : v || '0'}{unit && unit !== '₹' ? <span className="u">{unit}</span> : null}</div>
       <div className="vk">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', decimals ? '.' : '', '0', '⌫'].map((k, i) =>
           k ? <Tap key={i} className={k === '.' ? 'q' : ''} onClick={() => press(k)} aria-label={k === '⌫' ? 'delete' : k}>{k === '⌫' ? <Icon name="bksp" size={26} /> : k}</Tap> : <div key={i} />)}

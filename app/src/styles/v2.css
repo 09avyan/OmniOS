@@ -314,6 +314,8 @@ button.vrow:active{background:var(--press)}
 /* fixed footer for flow screens */
 .vfoot{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:480px;bottom:0;z-index:12;background:var(--bg);box-shadow:0 -1px 0 var(--line);padding:16px 16px calc(16px + var(--safe-b));display:grid;gap:12px}
 .vfoot.flat{box-shadow:none}
+/* a page that has both a save button and the bottom bar: the button stands above the bar (it was hidden behind it) */
+.app.bar .vfoot:not(.pl-foot){bottom:calc(72px + var(--safe-b));padding:10px 16px 40px}.app.bar .screen.v2.has-foot{padding-bottom:calc(220px + var(--safe-b))}
 .vfoot .why{text-align:center;color:var(--ink2);font:600 18px/24px var(--font)}
 .vgrid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .vgrid2.w{grid-template-columns:1fr 1.4fr}
@@ -590,7 +592,7 @@ button.vrow:active{background:var(--press)}
 .adm .ad-bars{display:flex;align-items:flex-end;gap:3px;height:140px}.adm .ad-bars i{flex:1;background:var(--ink);opacity:.75;border-radius:2px 2px 0 0}
 .adm .ad-scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:50;display:flex;justify-content:flex-end}
 .adm .ad-drawer{width:min(560px,100%);height:100%;overflow-y:auto;background:var(--bg);padding:16px 24px 48px;display:flex;flex-direction:column;gap:8px;box-shadow:-1px 0 0 var(--line)}
-.adm .ad-x{align-self:flex-end}.adm .ad-dh{font:800 24px/32px var(--font);letter-spacing:-.02em}
+.adm .ad-drawer>*{flex-shrink:0}.adm .ad-x{align-self:flex-end}.adm .ad-dh{font:800 24px/32px var(--font);letter-spacing:-.02em}
 .adm .ad-h3{font:700 16px/24px var(--font);margin-top:16px;padding-bottom:4px;border-bottom:1px solid var(--line)}
 .adm .ad-drawer .ad-line2{padding:8px 0;border-top:0;border-bottom:1px solid var(--line)}
 .adm .ad-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
@@ -827,7 +829,7 @@ button.vrow:active{background:var(--press)}
 .dk-tab.on{color:var(--ink)}
 .dk-tab.on::before{content:"";position:absolute;top:0;left:50%;width:32px;height:3px;margin-left:-16px;border-radius:0 0 3px 3px;background:var(--ink)}
 .dk-mic{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:8px;font:700 18px/20px var(--font);color:var(--vt);min-height:72px}
-.dk-mic i{position:absolute;top:-24px;left:12px;width:64px;height:64px;border-radius:50%;background:var(--vf);color:#fff;display:grid;place-items:center;font-style:normal;box-shadow:0 0 0 6px var(--s),0 8px 20px -6px rgba(13,92,85,.55)}
+.dk-mic i{position:absolute;top:-31px;left:12px;width:64px;height:64px;border-radius:50%;background:var(--vf);color:#fff;display:grid;place-items:center;font-style:normal;box-shadow:0 0 0 6px var(--s),0 8px 20px -6px rgba(13,92,85,.55)}
 .dk-mic.listening i{animation:breathe 1.4s ease-in-out infinite}
 .screen.v2.has-bar{padding-bottom:calc(72px + 32px + var(--safe-b))}
 
@@ -852,6 +854,7 @@ button.vrow:active{background:var(--press)}
 .pl-acts .btn,.pl-acts2 .btn{width:100%;padding:0 12px}
 .pl-acts{margin-top:16px}
 .pl-note{text-align:center;margin-top:4px}
+.pl-card{box-shadow:inset 0 0 0 1px var(--line)}.pl-card.mine{box-shadow:inset 0 0 0 2px var(--ok)}.pl-cardh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.pl-cardh>*{font:700 22px/30px var(--font)}.pl-cardh b{white-space:nowrap}
 .pl-phone{margin-bottom:12px;min-height:64px}
 .pl-callrow{display:flex;gap:12px;align-items:stretch}
 .pl-callrow .pl-phone{flex:1;min-width:0}
@@ -997,6 +1000,7 @@ button.vrow:active{background:var(--press)}
 .fl-st{display:flex;align-items:center;justify-content:space-between;height:64px;margin-right:-8px}
 .fl-st h1{font:700 20px/28px var(--font);letter-spacing:-.01em}
 .fl-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px 0 24px}
+.fl-slip{display:contents}
 .fl-tick{width:96px;height:96px;border-radius:50%;background:var(--oksoft);color:var(--ok);display:grid;place-items:center;animation:stamp .26s cubic-bezier(.3,1.4,.5,1) both}
 .fl-h1{font:800 32px/40px var(--font);letter-spacing:-.025em;margin-top:24px}
 .fl-pill{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;margin-top:16px;border-radius:999px;background:var(--s2);color:var(--ink);font:700 20px/24px var(--font);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1175,3 +1179,4 @@ a.btn.wa,.btn.wa{white-space:normal;text-align:center;height:auto;min-height:64p
 .pl-acts2 .btn{white-space:normal;line-height:24px;text-align:center}
 .fl-add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .fl-add .btn{white-space:normal;line-height:22px;text-align:center;height:auto;min-height:56px}
+.setnote{margin:8px 4px 0}

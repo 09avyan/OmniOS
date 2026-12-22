@@ -2,7 +2,7 @@ import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from '
 import { createPortal } from 'react-dom'
 import { Icon } from './Icon'
 import { tapFx } from '../lib/feedback'
-import { goBack, navigate } from '../lib/router'
+import { goBack, navigate, UI2 } from '../lib/router'
 import { useT } from '../lib/i18n'
 
 // Every tappable thing goes through Tap: instant press state + vibration + soft click.
@@ -10,6 +10,12 @@ export function Tap({ className = '', onClick, children, ...rest }: ButtonHTMLAt
   return (
     <button {...rest} className={`tap ${className}`} onClick={(e) => { tapFx(); onClick?.(e) }}>{children}</button>
   )
+}
+
+/** An empty screen's message: the first sentence is the headline, the rest tells what to do. */
+export function EmptyText({ s }: { s: string }) {
+  const i = s.search(/[.।]\s/)
+  return i < 0 ? <h2>{s}</h2> : <><h2>{s.slice(0, i)}</h2><p>{s.slice(i + 1).trim()}</p></>
 }
 
 /** v2 top bar: back icon (optional), title, right-side icon buttons. */
@@ -52,11 +58,21 @@ const TABS: { id: TabId; icon: string; key: 'tabHome' | 'tabBill' | 'tabMaal' | 
 ]
 
 // Bottom of every main screen (v3 "one dock"): Ghar · Bills · [raised Bolo mic] · Udhaar · Maal. Nothing else is stacked above it.
-export function BottomBar({ active, flow = false, micLabel, listening = false, onMic }: {
-  active?: TabId; flow?: boolean; micLabel?: string; listening?: boolean; onMic: () => void
+export function BottomBar({ active, flow = false, micLabel, listening = false, onMic, away = false }: {
+  active?: TabId; flow?: boolean; micLabel?: string; listening?: boolean; onMic: () => void; /** version 2 Home: hidden while the tin (the same places) is on screen */ away?: boolean
 }) {
   const { t } = useT()
   if (flow) return <FlowBar mic={{ listening, micLabel, onMic }} />
+  if (UI2) {
+    const b = (x: (typeof TABS)[number]) => <Tap key={x.id} className={active === x.id ? 'on' : ''} onClick={() => navigate(x.path, true)} aria-current={active === x.id ? 'page' : undefined}><span className="ic"><Icon name={x.icon} size={26} stroke={2} /></span>{t(x.key)}</Tap>
+    return (
+      <nav className={`d2 ${away ? 'away' : ''}`} aria-label="tabs" aria-hidden={away}>
+        {b(TABS[0])}{b(TABS[1])}
+        <Tap className="mic" onClick={onMic} aria-label={t('mic')}><i><Icon name="mic" size={34} stroke={2.2} /></i>{t('mic')}</Tap>
+        {b(TABS[2])}{b(TABS[3])}
+      </nav>
+    )
+  }
   const tab = (x: (typeof TABS)[number]) => (
     <Tap key={x.id} className={`dk-tab ${active === x.id ? 'on' : ''}`} onClick={() => navigate(x.path, true)} aria-current={active === x.id ? 'page' : undefined}>
       <Icon name={x.icon} size={24} />{t(x.key)}

@@ -21,7 +21,7 @@ function Daily({ days }: { days: An['daily'] }) {
   const s = hi == null ? null : days[hi]
   const at = (e: { clientX: number; currentTarget: Element }) => { const r = e.currentTarget.getBoundingClientRect(); setHi(Math.min(days.length - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * days.length)))) }
   return <div className="ad-chart">
-    <div className="ad-chart-tip">{s ? <><b>{n(s.bills)} bills</b> · {n(s.active_shops)} shops · {inr(s.sales)} · {dd(s.day)}</> : <span>Bars: bills. Line: shops active. Touch a day.</span>}</div>
+    <div className="ad-chart-tip">{s ? <><b>{n(s.bills)} bills</b>, {n(s.active_shops)} shops, {inr(s.sales)}, {dd(s.day)}</> : <span>Bars: bills. Line: shops active. Touch a day.</span>}</div>
     <svg className="ad-an-svg" viewBox="0 0 100 60" preserveAspectRatio="none" role="img" aria-label="Bills and active shops per day, last 30 days" onPointerMove={at} onPointerDown={at} onPointerLeave={() => setHi(null)}>
       {days.map((d, i) => <rect key={d.day} x={i * w + w * .15} width={w * .7} y={60 - (n(d.bills) / mb) * 56} height={(n(d.bills) / mb) * 56} className={`ad-an-bar ${hi === i ? 'on' : ''}`} />)}
       <path d={line} className="ad-an-ln" vectorEffect="non-scaling-stroke" />
@@ -43,11 +43,11 @@ export function Analytics() {
       </div>
       <section className="ad-card"><h2>Bills per day <small>last 30 days</small></h2>{days.length && days.some((x) => n(x.bills)) ? <Daily days={days} /> : <p className="ad-empty">No data yet</p>}</section>
       <section className="ad-card"><h2>Adoption <small>% of {shops} shops</small></h2>
-        {shops === 0 ? <p className="ad-empty">No data yet</p> : STEPS.map(([k, l]) => { const v = n(f[k]), p = Math.round((v / fs) * 100); return <div key={k} className="ad-an-fr"><span>{l}</span><i><u style={{ width: `${p}%` }} /></i><b className="n">{v} · {p}%</b></div> })}</section>
+        {shops === 0 ? <p className="ad-empty">No data yet</p> : STEPS.map(([k, l]) => { const v = n(f[k]), p = Math.round((v / fs) * 100); return <div key={k} className="ad-an-fr"><span>{l}</span><i><u style={{ width: `${p}%` }} /></i><b className="n">{v}, {p}%</b></div> })}</section>
       <section className="ad-card"><h2>How customers pay <small>share of sales, 30 days</small></h2>
         {mixTot === 0 ? <p className="ad-empty">No data yet</p> : <>
           <div className="ad-an-mix" role="img" aria-label="Payment mix">{mix.filter((x) => x.sales > 0).map((x) => <i key={x.k} style={{ flex: x.sales, background: x.c }} />)}</div>
-          <div className="ad-an-leg">{mix.map((x) => <span key={x.k}><s style={{ background: x.c }} />{x.l} <b>{Math.round((x.sales / mixTot) * 100)}%</b> · {x.bills} bills · {inrShort(x.sales)}</span>)}</div></>}</section>
+          <div className="ad-an-leg">{mix.map((x) => <span key={x.k}><s style={{ background: x.c }} />{x.l} <b>{Math.round((x.sales / mixTot) * 100)}%</b>, {x.bills} bills, {inrShort(x.sales)}</span>)}</div></>}</section>
       <Deep />
       <section className="ad-card ad-flush"><h2 className="ad-pad">Feature use <small>last 30 days</small></h2>
         <div className="ad-th"><span>Feature</span><span className="n">Times</span><span className="n">Shops</span></div>
@@ -72,7 +72,7 @@ function Heat({ cells }: { cells: A2['weekday_hour'] }) {
   if (!cells.length) return <p className="ad-empty">No data yet</p>
   return <div className="ad-heat" role="img" aria-label="Bills by weekday and hour">
     <div className="ad-heat-h"><span />{Array.from({ length: 24 }, (_, h) => <span key={h}>{h % 6 === 0 ? hr(h) : ''}</span>)}</div>
-    {DAYS.map(([l, d]) => <div key={l} className="ad-heat-r"><span>{l}</span>{Array.from({ length: 24 }, (_, h) => { const v = g.get(`${d}-${h}`) ?? 0; return <i key={h} title={`${l} ${hr(h)} · ${v} bills`} style={{ opacity: v ? 0.12 + (v / max) * 0.88 : 0.05 }} /> })}</div>)}
+    {DAYS.map(([l, d]) => <div key={l} className="ad-heat-r"><span>{l}</span>{Array.from({ length: 24 }, (_, h) => { const v = g.get(`${d}-${h}`) ?? 0; return <i key={h} title={`${l} ${hr(h)}, ${v} bills`} style={{ opacity: v ? 0.12 + (v / max) * 0.88 : 0.05 }} /> })}</div>)}
   </div>
 }
 
@@ -95,7 +95,7 @@ function Deep() {
         <section className="ad-card"><h2>Voice quality</h2>
           {fixPct == null ? <p className="ad-empty">No voice bills yet</p> : <><div className="ad-big"><b>{fixPct}%</b><span>of voice lines fixed by the owner</span></div><p className="ad-meta">{n(v.fixed_lines)} of {n(v.lines)} lines across {n(v.saved)} saved voice bills. Lower is better.</p></>}</section>
         <section className="ad-card"><h2>Branded bags</h2>
-          <div className="ad-big"><b>{inrShort(n(bg.revenue))}</b><span>revenue</span></div><p className="ad-meta">{n(bg.orders)} orders · {n(bg.open)} still open</p></section>
+          <div className="ad-big"><b>{inrShort(n(bg.revenue))}</b><span>revenue</span></div><p className="ad-meta">{n(bg.orders)} orders, {n(bg.open)} still open</p></section>
       </div>
       <section className="ad-card"><h2>New shops per week</h2>
         {gr.length === 0 ? <p className="ad-empty">No data yet</p> : <><div className="ad-bars">{gr.map((x) => <i key={x.week} title={`Week of ${dd(x.week)}: ${n(x.shops)} new shops`} style={{ height: `${Math.max(3, (n(x.shops) / gmax) * 100)}%` }} />)}</div>
@@ -103,7 +103,7 @@ function Deep() {
       <section className="ad-card"><h2>Udhaar aging <small>how long dues have been open</small></h2>
         {agTot === 0 ? <p className="ad-empty">No udhaar outstanding.</p> : <>
           <div className="ad-age" role="img" aria-label="Udhaar by age">{ag.filter((x) => n(x.amount) > 0).map((x, i) => <i key={x.bucket} style={{ flex: n(x.amount), opacity: 0.35 + Math.min(i, 3) * 0.2 }} title={`${x.bucket}: ${inr(x.amount)}`} />)}</div>
-          <div className="ad-an-leg">{ag.map((x, i) => <span key={x.bucket}><s style={{ background: 'var(--ud)', opacity: 0.35 + Math.min(i, 3) * 0.2 }} />{x.bucket} <b>{inrShort(n(x.amount))}</b> · {n(x.customers)} customers</span>)}</div></>}</section>
+          <div className="ad-an-leg">{ag.map((x, i) => <span key={x.bucket}><s style={{ background: 'var(--ud)', opacity: 0.35 + Math.min(i, 3) * 0.2 }} />{x.bucket} <b>{inrShort(n(x.amount))}</b>, {n(x.customers)} customers</span>)}</div></>}</section>
       <section className="ad-card ad-flush"><h2 className="ad-pad">Shop leaderboard <small>30 days</small></h2>
         <div className="ad-th"><span>Shop</span><span className="n">Bills</span><span className="n">Sales</span><span className="n ad-hide">Udhaar</span></div>
         {lb.length === 0 ? <p className="ad-empty">No data yet</p> : lb.map((x) => <div key={x.code} className="ad-row"><span className="g"><b>{x.code}</b> {x.name}<i className="ad-meter"><u style={{ width: `${(n(x.sales) / top) * 100}%` }} /></i></span><span className="n">{n(x.bills)}</span><b className="n">{inrShort(n(x.sales))}</b><span className="n ad-hide">{inr(x.udhaar_outstanding)}</span></div>)}</section>

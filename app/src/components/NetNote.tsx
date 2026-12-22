@@ -23,7 +23,7 @@ export function NetNote() {
         {!online && offlineOk() && L('Net nahi. Bill aur udhaar chalu hain, net aate hi jud jayenge.', 'नेट नहीं। बिल और उधार चालू हैं, नेट आते ही जुड़ जाएँगे।', 'No internet. Bills and udhaar still work and sync when it is back.')}
         {wait > 0 && <b>{' '}{L(`${wait} judna baaki.`, `${wait} जुड़ने बाकी।`, `${wait} waiting to sync.`)}</b>}
         {old && <>{' '}{L('Daam 1 din se purane ho sakte hain.', 'दाम 1 दिन से पुराने हो सकते हैं।', 'Prices may be over a day old.')}</>}
-        {stuck > 0 && <Tap className="net-retry" onClick={() => void retryStuck()}>{L(`${stuck} nahi jude — dobara bhejein`, `${stuck} नहीं जुड़े — दोबारा भेजें`, `${stuck} did not sync — send again`)}</Tap>}
+        {stuck > 0 && <Tap className="net-retry" onClick={() => void retryStuck()}>{L(`${stuck} nahi jude, dobara bhejein`, `${stuck} नहीं जुड़े, दोबारा भेजें`, `${stuck} did not sync, send again`)}</Tap>}
       </span>
     </div>
   )

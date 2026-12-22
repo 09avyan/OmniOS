@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { parse } from '../parse'
 import { isNumberWord, readNumber } from '../numbers'
-import { lineFrom, mergeSaid, saidPrice, type Line } from '../draft'
+import { dropSaid, lineFrom, mergeSaid, saidPrice, type Line } from '../draft'
 import { fullShop, type TestShop } from './fullIndex'
 import type { Shop } from '../../lib/shop'
 
@@ -55,6 +55,18 @@ describe('on the bill', () => {
     const cur: Line[] = [{ ...line('2 kilo cheeni'), price: 45 }]
     const out = mergeSaid(cur, parse('cheeni ka rate 48', shop.index, []).items, sh())
     expect(out).toHaveLength(1); expect(out[0]).toMatchObject({ qty: 2, price: 48, priceSure: true })
+  })
+  it('a packet item with an amount that is not whole packets: the amount is its price', () => {
+    const maggi = { ...line('4 maggi'), price: 14, priceSure: true }
+    const said = (s: string) => mergeSaid([maggi], parse(s, shop.index, []).items, sh())
+    expect(said('maggi 13 rupaye')).toHaveLength(1)
+    expect(said('maggi 13 rupaye')[0]).toMatchObject({ qty: 4, price: 13, priceSaid: true })
+    expect(said('maggi 28 rupaye ki')[0]).toMatchObject({ qty: 2, price: 14 })
+  })
+  it('"parle g hatao" takes that line off and nothing else', () => {
+    const cur = [line('2 kilo cheeni'), line('ek parle g')], drop = (s: string) => dropSaid(cur, parse(s, shop.index, []).items, sh())
+    expect(drop('parle g').map((l) => l.match?.id)).toEqual([cur[0].match?.id])
+    expect(drop('surf excel')).toBe(cur)
   })
   it('saying the item again with a new quantity keeps the price', () => {
     const out = mergeSaid([{ ...line('2 kilo cheeni'), price: 45 }], parse('3 kilo cheeni', shop.index, []).items, sh())

@@ -51,14 +51,14 @@ export function Plans() {
             const base = BASE[x.id] ? shown.find((y) => y.id === BASE[x.id]) : undefined
             const feats = x.features.filter((f) => FEAT[f] && !base?.features.includes(f))
             const mine = x.id === p.plan, asked = p.request?.plan === x.id
-            return <div key={x.id} className="vc vblock" style={{ boxShadow: mine ? 'inset 0 0 0 2px var(--ok)' : 'inset 0 0 0 1px var(--line)' }}>
-              <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
-                <h2 style={{ font: '700 22px/30px var(--font)' }}>{x.name}</h2>
-                <b style={{ font: '700 22px/30px var(--font)', whiteSpace: 'nowrap' }}>{x.month === 0 ? '₹0' : rs(x.month) + L(['/mahina', '/महीना', '/month'])}</b>
+            return <div key={x.id} className={`vc vblock pl-card ${mine ? 'mine' : ''}`}>
+              <div className="pl-cardh">
+                <h2>{x.name}</h2>
+                <b>{x.month === 0 ? '₹0' : rs(x.month) + L(['/mahina', '/महीना', '/month'])}</b>
               </div>
               <ul style={{ margin: '8px 0 0', padding: 0, listStyle: 'none' }}>
                 <Li>{base ? L([`${base.name} ka sab kuch, aur:`, `${base.name} का सब कुछ, और:`, `Everything in ${base.name}, plus:`]) : L(['Bill, udhaar, stock, online dukaan, supplier khata', 'बिल, उधार, स्टॉक, ऑनलाइन दुकान, सप्लायर खाता', 'Bills, udhaar, stock, online shop, supplier book'])}</Li>
-                {(!base || x.limits.phones !== base.limits.phones) && <Li>{L([`${x.limits.phones} phone`, `${x.limits.phones} फ़ोन`, `${x.limits.phones} phones`])}</Li>}
+                {(!base || x.limits.phones !== base.limits.phones) && <Li>{L([`${x.limits.phones} phone`, `${x.limits.phones} फ़ोन`, `${x.limits.phones} phone${x.limits.phones === 1 ? '' : 's'}`])}</Li>}
                 <Li>{x.limits.history_days ? L([`${x.limits.history_days} din ka hisaab (udhaar hamesha pura)`, `${x.limits.history_days} दिन का हिसाब (उधार हमेशा पूरा)`, `${x.limits.history_days} days of history (udhaar always in full)`]) : L(['Pura purana hisaab', 'पूरा पुराना हिसाब', 'All your history'])}</Li>
                 <Li>{x.limits.asks_day ? L([`Roz ${x.limits.asks_day} sawaal bolkar`, `रोज़ ${x.limits.asks_day} सवाल बोलकर`, `${x.limits.asks_day} questions a day by voice`]) : L(['Jitne chahein sawaal bolkar', 'जितने चाहें सवाल बोलकर', 'As many voice questions as you like'])}</Li>
                 {(!base || x.limits.receipts_month !== base.limits.receipts_month) && <Li>{L([`${x.limits.receipts_month} raseed photo/mahina`, `${x.limits.receipts_month} रसीद फ़ोटो/महीना`, `${x.limits.receipts_month} receipt photos/month`])}</Li>}

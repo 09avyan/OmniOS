@@ -10,7 +10,7 @@ import { isOffline, pendingEffects } from './offlineQueue'
 export type ShopItem = { id: string; catalog_id: string | null; name: string; name_hi: string | null; unit: string; loose: boolean; price: number | null; learned_price: number | null; stock: number; stock_known: boolean; hidden_online: boolean }
 export type Customer = { id: string; name: string; tag: string | null; phone: string | null; balance: number; /** owes since (first udhaar after the khata was last clear) */ since?: string | null }
 /** 'Sharma ji · gali 4' — tag tells same-name customers apart */
-export const custLabel = (c: { name: string; tag?: string | null }) => c.tag ? `${c.name} · ${c.tag}` : c.name
+export const custLabel = (c: { name: string; tag?: string | null }) => c.tag ? `${c.name}, ${c.tag}` : c.name
 
 // One matchable per thing the shop can sell: catalogue items merged with the shop's own items + learned names.
 export type ShopMatchable = Matchable & { shop?: ShopItem; lastPrice?: number }

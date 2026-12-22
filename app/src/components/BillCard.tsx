@@ -2,6 +2,7 @@ import { rupees } from '../lib/i18n'
 import { Icon } from './Icon'
 import { CATALOG } from '../voice/catalog'
 import { norm } from '../lib/universe'
+import { clock } from '../lib/when'
 
 // One bill design used everywhere: customer's WhatsApp page, "Bill ban gaya" screen and bill detail.
 // Modern-card style (like a UPI receipt): shop on top, big total with a status badge, items below.
@@ -38,15 +39,14 @@ export function BillCard({ b, lang, brand = true, letterhead = true }: { b: Bill
   const d = new Date(b.at)
   const loc = lang === 'hi' ? 'hi-IN' : 'en-IN'
   const date = d.toLocaleDateString(loc, { day: 'numeric', month: 'short' })
-  const time = d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: false })
   const rows = b.lines
-  const chip = removed ? { c: '', t: L.removed } : ud ? { c: 'ud', t: L.udhaar } : { c: 'ok', t: `${L.paid} · ${b.pay === 'upi' ? 'UPI' : 'Cash'}` }
+  const chip = removed ? { c: '', t: L.removed } : ud ? { c: 'ud', t: L.udhaar } : { c: 'ok', t: `${L.paid}, ${b.pay === 'upi' ? 'UPI' : 'Cash'}` }
   return (
     <article className={`cx-card cx-bill ${removed ? 'cx-off' : ''}`}>
       {letterhead && <div className="cx-lh" style={{ padding: '0 0 12px', textAlign: 'left' }}><div className="t"><h1>{b.store}</h1>{b.area && <span>{b.area}</span>}</div></div>}
       <span className={`cx-chip ${chip.c}`}>{!removed && !ud && <Icon name="tick" size={20} stroke={3} />}{chip.t}</span>
       <div className="cx-total"><span className="rs">₹</span>{Math.round(Number(b.total)).toLocaleString('en-IN')}</div>
-      <div className="cx-sub">{L.bill}{b.no ? ` #${b.no}` : ''} · {date}, {time}</div>
+      <div className="cx-sub">{L.bill}{b.no ? ` #${b.no}` : ''}, {date}, {clock(b.at)}</div>
       <hr className="cx-dash" />
       <div className="cx-lines">
         {rows.map((l, i) => (

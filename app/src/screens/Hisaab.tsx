@@ -1,9 +1,10 @@
+import { Lid } from '../ui2/Lid'
 import { Icon } from '../components/Icon'
 import { useEffect, useRef, useState } from 'react'
 import { useT, rupees } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
 import { useStore } from '../lib/store'
-import { navigate } from '../lib/router'
+import { navigate, UI2 } from '../lib/router'
 import { HomeBtn, LoadError, Tap, TopBar } from '../components/ui'
 import { NumberSheet } from '../components/Pad'
 import { itemName } from '../components/BillCard'
@@ -109,7 +110,7 @@ function SalesChart({ pts, period }: { pts: Pt[]; period: Period }) {
         </svg>
       </div>
       <div className="hs-axis"><span>{short(bars[0])}</span>{n > 4 && <span>{short(bars[Math.floor(n / 2)])}</span>}<span>{n > 1 ? short(bars[n - 1]) : ''}</span></div>
-      <div className="hs-read" aria-live="polite">{b ? <><b>{label(b)}</b><span><i className="n">{rupees(Math.round(b.sales))}</i> · {b.bills} {t('billsWord')}</span></> : <span>{t('hsTapBar')}</span>}</div>
+      <div className="hs-read" aria-live="polite">{b ? <><b>{label(b)}</b><span><i className="n">{rupees(Math.round(b.sales))}</i>, {b.bills} {t('billsWord')}</span></> : <span>{t('hsTapBar')}</span>}</div>
     </div>
   )
 }
@@ -147,15 +148,19 @@ export function Hisaab() {
   const { s, failed, retry } = useSummary(from, to)
   const prev = useSummary(prevFrom, prevTo, period.key !== 'all').s
   // series: the database allows 366 days; for "all time" that is the last year
-  const sFrom = n > 366 ? iso(ms(to) - 365 * 86400e3) : from
+  const sFrom = n > 366 ? iso(ms(to) - 365 * 86400e3) : n === 1 ? iso(ms(to) - 6 * 86400e3) : from
   const ser = useRpc<Pt[]>(`hs:ser:${sFrom}:${to}`, () => supabase.rpc('day_series', { p_from: sFrom, p_to: to }), (d) => (d as Pt[]).map((x) => ({ day: x.day, sales: +x.sales, bills: +x.bills })))
   const empty = !!s && s.bills === 0
 
+  const pct = s && prev && prev.sales > 0 && period.key !== 'all' ? Math.round(((s.sales - prev.sales) / prev.sales) * 100) : null
+  // rupees, not a percentage: "kal se ₹2,436 zyada" is how a shopkeeper says it, and the same words as Home
+  const diff = s && prev ? Math.round(s.sales - prev.sales) : 0
+  const than = n === 1 ? t('hsVs1') : t('hsVsN').replace('{n}', String(n))
+  const gap = pct == null || !diff ? '' : lang === 'en' ? `${rupees(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} ${than}` : `${than} ${rupees(Math.abs(diff))} ${diff > 0 ? (lang === 'hi' ? 'ज़्यादा' : 'zyada') : lang === 'hi' ? 'कम' : 'kam'}`
   let hero = null as React.ReactNode
   if (s) {
     const R = Math.round(s.sales)
-    const pct = prev && prev.sales > 0 && period.key !== 'all' ? Math.round(((s.sales - prev.sales) / prev.sales) * 100) : null
-    hero = (
+    hero = UI2 ? null : (
       <div className="vc hs-hero">
         <div className="vlab">{t('totalSales')}</div>
         <div className="vbig n">{rupees(R)}</div>
@@ -176,6 +181,8 @@ export function Hisaab() {
   return (
     <main className="screen v2 has-bar">
       <TopBar back="/" title={t('hisaabTitle')} />
+      <Lid place="hisaab" label={t('totalSales')} value={s ? rupees(Math.round(s.sales)) : failed ? '–' : undefined}
+        sub={s && s.bills > 0 ? <>{s.bills} {t('billsWord')}, {t('avgBill')} {rupees(Math.round(s.sales / s.bills))}{gap && <><br />{gap}</>}</> : undefined} />
       <PeriodBar value={period} onChange={setPeriod} />
       {failed ? <LoadError onRetry={retry} /> : !s ? (
         <div className="vstack"><Sk h={150} /><Sk h={250} /><Sk h={210} /><Sk h={140} /></div>
@@ -209,7 +216,7 @@ export function Hisaab() {
           {s.suppliers > 0 && <Tap className="vrow vc" style={{ minHeight: 64 }} onClick={() => navigate('/suppliers')}><Icon name="truck" size={24} /><span className="t"><b>{t('supTitle')}</b></span><span className="a n">{rupees(Math.round(+(s.supplier_due ?? 0)))}</span><Icon name="chev" size={22} /></Tap>}
         </div>
       )}
-      {period.key === 'today' && !failed && s && <Tap className="btn primary" style={{ marginTop: 16 }} onClick={() => navigate('/galla')}><Icon name="cash" size={24} />{t('rowGalla')}</Tap>}
+      {!UI2 && period.key === 'today' && !failed && s && <Tap className="btn primary" style={{ marginTop: 16 }} onClick={() => navigate('/galla')}><Icon name="cash" size={24} />{t('rowGalla')}</Tap>}
     </main>
   )
 }
@@ -328,7 +335,7 @@ export function Galla() {
       )}
       <div style={{ marginTop: 16 }} />
       <HomeBtn />
-      <NumberSheet open={pad === 'count'} title={t('gallaAsk')} initial={said} decimals={false} zero onClose={() => setPad(null)} onDone={(n) => { setSaid(Math.round(n)); setPad(null); log(Math.round(n), 'type') }} />
+      <NumberSheet open={pad === 'count'} title={t('gallaAsk')} unit="₹" initial={said} decimals={false} zero onClose={() => setPad(null)} onDone={(n) => { setSaid(Math.round(n)); setPad(null); log(Math.round(n), 'type') }} />
       <NumberSheet open={pad === 'open'} title={L('Subah galle mein kitna tha?', 'सुबह गल्ले में कितना था?', 'How much was in the drawer this morning?')} unit="₹" initial={open || null} decimals={false} zero onClose={() => setPad(null)} onDone={(n) => { setOpening(Math.round(n)); setPad(null) }} />
     </main>
   )

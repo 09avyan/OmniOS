@@ -25,19 +25,19 @@ export function MonthKhata() {
   const text = (r: KRow) => {
     const link = `${location.origin}/k/${r.share_token}`, mn = monthName(m)
     const rows: [string, number][] = [[L('Pehle ka baaki', 'पहले का बाकी', 'Balance before'), +r.opening], [L('Is mahine udhaar', 'इस महीने उधार', 'Udhaar this month'), +r.given], [L('Aapne diya', 'आपने दिया', 'You paid'), +r.paid]]
-    return `${L('Namaste', 'नमस्ते', 'Namaste')} ${r.name},\n${store?.name ?? ''} · ${L(`${mn} ka khata`, `${mn} का खाता`, `khata for ${mn}`)}\n${rows.map(([a, b]) => `${a}: ${rupees(b)}`).join('\n')}\n*${L('Kul baaki', 'कुल बाकी', 'Total due')}: ${rupees(+r.closing)}*\n${link}`
+    return `${L('Namaste', 'नमस्ते', 'Namaste')} ${r.name},\n${store?.name ?? ''}, ${L(`${mn} ka khata`, `${mn} का खाता`, `khata for ${mn}`)}\n${rows.map(([a, b]) => `${a}: ${rupees(b)}`).join('\n')}\n*${L('Kul baaki', 'कुल बाकी', 'Total due')}: ${rupees(+r.closing)}*\n${link}`
   }
   return (
     <ToolPage feature="month_khata" data={data}>{({ rows }) => (
       <div className="vstack">
         <div className="vseg vseg3" role="group" style={{ gridTemplateColumns: '1fr 1fr' }}>{[istMonth(1), istMonth(0)].map((x) => <button key={x} aria-pressed={m === x} onClick={() => pickMonth(x)}>{monthName(x)}</button>)}</div>
         {!rows.length ? <div className="vempty"><h2>{L('Is mahine koi udhaar nahi', 'इस महीने कोई उधार नहीं', 'No udhaar this month')}</h2></div> : <>
-          <div className="vc pt-sum"><span className="vlab">{L(`${rows.length} grahak ka khata`, `${rows.length} ग्राहक का खाता`, `Khata of ${rows.length} ${rows.length === 1 ? 'customer' : 'customers'}`)}</span><b className="vbig ud">{rupees(rows.reduce((a, r) => a + Math.max(0, +r.closing), 0))}</b><span className="vlab">{L(`${rows.filter((r) => sent.includes(r.id)).length} ko bheja`, `${rows.filter((r) => sent.includes(r.id)).length} को भेजा`, `Sent to ${rows.filter((r) => sent.includes(r.id)).length}`)}</span></div>
+          <div className="vc pt-sum"><span className="vlab">{L(`${rows.length} grahak ka khata`, `${rows.length} ग्राहक का खाता`, `Khata of ${rows.length} ${rows.length === 1 ? 'customer' : 'customers'}`)}</span><b className="vbig ud">{rupees(rows.reduce((a, r) => a + Math.max(0, +r.closing), 0))}</b><span className="vlab">{rows.some((r) => sent.includes(r.id)) ? L(`${rows.filter((r) => sent.includes(r.id)).length} ko bheja`, `${rows.filter((r) => sent.includes(r.id)).length} को भेजा`, `Sent to ${rows.filter((r) => sent.includes(r.id)).length}`) : L('Abhi kisi ko nahi bheja', 'अभी किसी को नहीं भेजा', 'Not sent to anyone yet')}</span></div>
           <section className="vc">
             {rows.map((r) => (
               <div key={r.id} className="pt-kh">
                 <Tap className="pt-kh-t" onClick={() => navigate('/udhaar/' + r.id)}><b>{custLabel(r)}</b><b className="ud">{rupees(+r.closing)}</b></Tap>
-                <p>{L(`Liya ${rupees(+r.given)}, diya ${rupees(+r.paid)}`, `लिया ${rupees(+r.given)}, दिया ${rupees(+r.paid)}`, `Took ${rupees(+r.given)}, paid ${rupees(+r.paid)}`)}{!r.phone && <>. {L('Phone number nahi hai', 'फ़ोन नंबर नहीं है', 'No phone number')}</>}</p>
+                <p>{L(`Liya ${rupees(+r.given)}, diya ${rupees(+r.paid)}`, `लिया ${rupees(+r.given)}, दिया ${rupees(+r.paid)}`, `Took ${rupees(+r.given)}, paid ${rupees(+r.paid)}`)}{!r.phone && <>. {L('Number nahi hai, WhatsApp mein naam chunein', 'नंबर नहीं है, WhatsApp में नाम चुनें', 'No number, pick the name in WhatsApp')}</>}</p>
                 <a className="btn outline s tap" href={waTo(r.phone, text(r))} target="_blank" rel="noreferrer" onClick={() => { const x = [...new Set([...sent, r.id])]; setSent(x); try { localStorage.setItem(SENT, JSON.stringify(x)) } catch { /* full */ } }}><Icon name={sent.includes(r.id) ? 'tick' : 'wa'} size={22} />{sent.includes(r.id) ? L('Bheja, dobara bhejein', 'भेजा, दोबारा भेजें', 'Sent, send again') : L('WhatsApp par bhejein', 'WhatsApp पर भेजें', 'Send on WhatsApp')}</a>
               </div>
             ))}
@@ -82,8 +82,8 @@ export function Gullak() {
               <div className="pt-hints">{words.map((w) => { const x = lang === 'en' ? w[2] : lang === 'hi' ? w[1] : w[0]; return <Tap key={x} className="hs-ch" aria-pressed={f.name === x} onClick={() => setForm({ ...f, name: x })}>{x}</Tap> })}
                 <Tap className="hs-ch" aria-pressed={!!f.name && !words.some((w) => w.includes(f.name))} onClick={async () => { const v = await askText({ title: L('Kis kaam ke liye?', 'किस काम के लिए?', 'What for?') }); if (v) setForm({ ...f, name: v.slice(0, 60) }) }}>{f.name && !words.some((w) => w.includes(f.name)) ? f.name : L('Kuch aur', 'कुछ और', 'Something else')}</Tap></div>
             </section>
-            <section className="vc hs-q"><p>{L('Kitna chahiye?', 'कितना चाहिए?', 'How much do you need?')}</p><Tap className="hs-count" onClick={() => { setForm(f); setPad('goal') }}><span>{L('Bolo ya likhein', 'बोलो या लिखें', 'Say or type')}</span><b className="n">{f.goal ? rupees(f.goal) : '₹ –'}</b></Tap></section>
-            <section className="vc hs-q"><p>{L('Kab tak?', 'कब तक?', 'By when?')}</p><div className="pt-hints">{[1, 3, 6, 12].map((k) => <Tap key={k} className="hs-ch" aria-pressed={f.months === k} onClick={() => setForm({ ...f, months: k })}>{L(`${k} mahine`, `${k} महीने`, k === 1 ? '1 month' : `${k} months`)}</Tap>)}</div></section>
+            <section className="vc hs-q"><p>{L('Kitna chahiye?', 'कितना चाहिए?', 'How much do you need?')}</p><Tap className={`hs-count ${f.goal ? 'has' : ''}`} onClick={() => { setForm(f); setPad('goal') }}><span>{L('Bolo ya likhein', 'बोलो या लिखें', 'Say or type')}</span><b className="n">{f.goal ? rupees(f.goal) : '₹ –'}</b></Tap></section>
+            <section className="vc hs-q"><p>{L('Kab tak?', 'कब तक?', 'By when?')}</p><div className="pt-hints">{[1, 3, 6, 12].map((k) => <Tap key={k} className="hs-ch" aria-pressed={f.months === k} onClick={() => setForm({ ...f, months: k })}>{L(k === 1 ? '1 mahina' : `${k} mahine`, k === 1 ? '1 महीना' : `${k} महीने`, k === 1 ? '1 month' : `${k} months`)}</Tap>)}</div></section>
             {each > 0 && <div className="vc pt-sum"><span className="vlab">{L('Roz lagbhag', 'रोज़ लगभग', 'About, every day')}</span><b className="vbig">{rupees(each)}</b></div>}
             <Tap className="btn primary" disabled={!f.name || !f.goal} onClick={save}><Icon name="tick" size={22} stroke={2.6} />{L('Gullak shuru karein', 'गुल्लक शुरू करें', 'Start the box')}</Tap>
             {form && g && <Tap className="btn quiet" onClick={() => setForm(null)}>{L('Rehne do', 'रहने दो', 'Cancel')}</Tap>}
@@ -98,7 +98,7 @@ export function Gullak() {
             <span className="vlab">{g.name}</span>
             <b className="vbig">{rsPaise(g.saved_paise)}</b>
             <div className="pt-bar" role="img" aria-label={`${pct}%`}><i style={{ width: `${pct}%` }} /></div>
-            <span className="vlab">{L(`${rsPaise(g.goal_paise)} mein se · ${day(g.target_on)} tak`, `${rsPaise(g.goal_paise)} में से · ${day(g.target_on)} तक`, `of ${rsPaise(g.goal_paise)}, by ${day(g.target_on)}`)}</span>
+            <span className="vlab">{L(`${rsPaise(g.goal_paise)} mein se, ${day(g.target_on)} tak`, `${rsPaise(g.goal_paise)} में से, ${day(g.target_on)} तक`, `of ${rsPaise(g.goal_paise)}, by ${day(g.target_on)}`)}</span>
           </section>
           {done ? <div className="vbanner"><Icon name="tick" size={26} stroke={3} /><b>{L('Poora ho gaya. Shabaash!', 'पूरा हो गया। शाबाश!', 'Goal reached. Well done!')}</b></div>
             : left > 0 ? <Tap className="btn primary" onClick={() => put(left / 100)}><Icon name="plus" size={24} stroke={2.6} />{L(`Aaj ke ${rsPaise(left)} rakh diye`, `आज के ${rsPaise(left)} रख दिए`, `Put aside today's ${rsPaise(left)}`)}</Tap>

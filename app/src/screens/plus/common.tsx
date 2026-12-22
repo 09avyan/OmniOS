@@ -142,7 +142,12 @@ export function ItemCatcher({ withQty = false, first, eg, saveLabel, onSave }: {
   const [pad, setPad] = useState<Caught | null>(null)
   const stop = useRef<{ stop(): void } | null>(null)
   useEffect(() => () => stop.current?.stop(), [])
+  const [reading, setReading] = useState(false)
   const add = async (said: string) => {
+    setReading(true); setMiss(false)
+    try { await read(said) } finally { setReading(false) }
+  }
+  const read = async (said: string) => {
     const s = shop ?? await loadShop().catch(() => null)
     if (!s) { setMiss(true); return }
     setShop(s)
@@ -168,8 +173,8 @@ export function ItemCatcher({ withQty = false, first, eg, saveLabel, onSave }: {
         </div>
       ))}
       {rows.length > 0 && <Tap className="btn primary" disabled={busy} onClick={async () => { setBusy(true); const ok = await onSave(rows); setBusy(false); if (ok) setRows([]) }}><Icon name="tick" size={22} stroke={2.6} />{saveLabel(rows.length)}</Tap>}
-      {speechSupported() && <Tap className={`btn ${rows.length ? 'outline' : 'vo'} ${live ? 'on' : ''}`} onClick={mic}><Icon name="mic" size={24} />{live ? L('Sun raha hoon…', 'सुन रहा हूँ…', 'Listening…') : rows.length ? L('Aur bolo', 'और बोलो', 'Say more') : L('Bolo', 'बोलो', 'Say it')}</Tap>}
-      <p className="hs-hint" role="status">{live && heard ? `“${heard}”` : miss ? L('Samajh nahi aaya. Dobara bolein ya neeche likhein.', 'समझ नहीं आया। दोबारा बोलें या नीचे लिखें।', 'Did not get that. Say it again or type below.') : eg}</p>
+      {speechSupported() && <Tap className={`btn ${rows.length ? 'outline' : 'vo'} ${live ? 'on' : ''}`} onClick={mic}><Icon name="mic" size={24} />{live ? L('Sun raha hoon…', 'सुन रहा हूँ…', 'Listening…') : rows.length ? L('Aur bolo', 'और बोलो', 'Say more') : L('Bolkar jodein', 'बोलकर जोड़ें', 'Speak to add')}</Tap>}
+      <p className="hs-hint" role="status">{live && heard ? `“${heard}”` : reading ? L('Dekh raha hoon…', 'देख रहा हूँ…', 'Looking it up…') : miss ? L('Samajh nahi aaya. Dobara bolein ya neeche likhein.', 'समझ नहीं आया। दोबारा बोलें या नीचे लिखें।', 'Did not get that. Say it again or type below.') : eg}</p>
       <form className="pt-type" onSubmit={(e) => { e.preventDefault(); if (text.trim()) { void add(text); setText('') } }}>
         <input className="input" value={text} onChange={(e) => setText(e.target.value)} aria-label={L('Saaman likhein', 'सामान लिखें', 'Type an item')} placeholder={L('Ya yahan likhein', 'या यहाँ लिखें', 'Or type here')} />
         <Tap type="submit" className="btn outline s" disabled={!text.trim()}>{L('Jodein', 'जोड़ें', 'Add')}</Tap>

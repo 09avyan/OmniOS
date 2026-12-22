@@ -12,7 +12,7 @@ export function Spark({ days }: { days: { day: string; sales: number; bills: num
   const sel = hi == null ? null : days[hi]
   return (
     <div className="ad-chart">
-      <div className="ad-chart-tip">{sel ? <><b>{inr(sel.sales)}</b> · {sel.bills} bills · {dd(sel.day)}</> : <span>Touch the line for a day</span>}</div>
+      <div className="ad-chart-tip">{sel ? <><b>{inr(sel.sales)}</b>, {sel.bills} bills, {dd(sel.day)}</> : <span>Touch the line for a day</span>}</div>
       <svg viewBox="0 0 1000 190" preserveAspectRatio="none" role="img" aria-label="Daily sales, last 30 days"
         onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setHi(Math.min(days.length - 1, Math.max(0, Math.round(((e.clientX - r.left) / r.width) * (days.length - 1))))) }} onPointerLeave={() => setHi(null)}>
         <path d={`${line} L1000 190 L0 190Z`} className="ad-area" />
@@ -45,7 +45,7 @@ export function Overview({ open, go, sh }: { open: (id: string) => void; go: (v:
         return (
         <>
           <div className="ad-kpis">
-            <div className="ad-kpi"><span>Shops</span><b>{d.shops_total}</b><em>{d.shops_active} active · {d.shops_paused} paused · +{d.new_shops_30d} in 30 days</em></div>
+            <div className="ad-kpi"><span>Shops</span><b>{d.shops_total}</b><em>{d.shops_active} active, {d.shops_paused} paused, +{d.new_shops_30d} in 30 days</em></div>
             <div className="ad-kpi"><span>Sales today</span><b>{inrShort(Number(d.sales_today))}</b>{yest ? <Delta now={Number(today?.sales ?? 0)} before={Number(yest.sales)} what="vs yesterday" /> : <em>30 days {inrShort(Number(d.sales_30d))}</em>}</div>
             <div className="ad-kpi"><span>Sales, 7 days</span><b>{inrShort(Number(d.sales_7d))}</b>{prev7.length === 7 ? <Delta now={sum(last7, 'sales')} before={sum(prev7, 'sales')} what="vs the 7 days before" /> : <em>30 days {inrShort(Number(d.sales_30d))}</em>}</div>
             <div className="ad-kpi"><span>Bills, 7 days</span><b>{d.bills_7d}</b>{prev7.length === 7 ? <Delta now={sum(last7, 'bills')} before={sum(prev7, 'bills')} what="vs the 7 days before" /> : <em>today {d.bills_today}</em>}</div>
@@ -77,14 +77,14 @@ function Attention({ open, go, sh }: { open: (id: string) => void; go: (v: strin
       const recent = d.rows.filter((r) => Date.now() - new Date(r.at).getTime() < 7 * DAY), by = new Map<string, number>()
       recent.forEach((r) => by.set(r.store_id, (by.get(r.store_id) ?? 0) + 1))
       const code = (id: string) => sh.data?.find((s) => s.id === id)?.code ?? '…'
-      return by.size === 0 ? <p className="ad-empty">No wrong-PIN lockouts in the last 7 days.</p> : <div className="ad-grp"><div className="ad-lab">Wrong-PIN lockouts, 7 days · {recent.length}</div>
+      return by.size === 0 ? <p className="ad-empty">No wrong-PIN lockouts in the last 7 days.</p> : <div className="ad-grp"><div className="ad-lab">Wrong-PIN lockouts, 7 days, {recent.length}</div>
         {[...by].slice(0, 6).map(([id, c]) => <button key={id} className="ad-row" onClick={() => open(id)}><b>{code(id)}</b><span className="g">{sh.data?.find((s) => s.id === id)?.name ?? ''}</span><span className="n">{c} lockout{c > 1 ? 's' : ''}</span></button>)}</div>
     }}</Load>
     <Load s={sh} rows={2}>{(list) => {
       const quiet = list.filter(idle), nophone = list.filter((s) => s.status === 'active' && s.phones === 0), paused = list.filter((s) => s.status !== 'active')
       const groups: [string, Shop[]][] = [['No activity for 7+ days', quiet], ['No phone logged in', nophone], ['Paused', paused]]
       return groups.every(([, a]) => !a.length) ? <p className="ad-empty">All shops look healthy.</p> : <>{groups.filter(([, a]) => a.length).map(([t, a]) => (
-        <div key={t} className="ad-grp"><div className="ad-lab">{t} · {a.length}</div>
+        <div key={t} className="ad-grp"><div className="ad-lab">{t}, {a.length}</div>
           {a.slice(0, 5).map((s) => <button key={s.id} className="ad-row" onClick={() => open(s.id)}><b>{s.code}</b><span className="g">{s.name}</span><span className="n">{ago(s.last_active)}</span></button>)}
           {a.length > 5 && <button className="ad-link" onClick={() => go('shops')}>and {a.length - 5} more in Shops</button>}</div>))}</>
     }}</Load>
@@ -116,7 +116,7 @@ export function Shops({ open, q, setQ, create, sh }: { open: (id: string) => voi
               {COLS.map(([k, l, c]) => <button key={k} className={`n ${c}`} aria-label={`Sort by ${l}`} onClick={() => pick(k)}>{l}{sort.k === k ? (sort.asc ? ' ↑' : ' ↓') : ''}</button>)}</div>
             {s.length === 0 ? <p className="ad-empty">No shops match.</p> : s.map((x) => (
               <button key={x.id} className="ad-row ad-shop" onClick={() => open(x.id)}>
-                <span className="g"><b>{x.code}</b> {x.name}<small>{x.area ?? ''}{x.status !== 'active' ? ' · paused' : idle(x) ? ' · idle' : ''}</small></span>
+                <span className="g"><b>{x.code}</b> {x.name}<small>{x.area ?? ''}{x.status !== 'active' ? ', paused' : idle(x) ? ', idle' : ''}</small></span>
                 <span className="n">{x.bills_30d}</span><b className="n">{inrShort(Number(x.sales_30d))}</b><span className="n ad-hide">{x.phones}</span><span className="n ad-hide">{inr(x.udhaar_outstanding)}</span><span className="n ad-hide">{ago(x.last_active)}</span>
               </button>))}
           </section></>
@@ -141,8 +141,8 @@ export function ShopDrawer({ id, close, act }: { id: string; close: () => void; 
           if (!p) return <p className="ad-empty">Shop not found.</p>
           const live = x.phones.filter((v) => !v.revoked)
           return <>
-            <h2 className="ad-dh">{p.name}<small>{p.code} · {p.status}</small></h2>
-            <p className="ad-meta">{[p.owner_name, p.phone, p.area].filter(Boolean).join(' · ') || 'No contact saved'} · joined {dd(p.created_at)}</p>
+            <h2 className="ad-dh">{p.name}<small>{p.code}, {p.status}</small></h2>
+            <p className="ad-meta">{[p.owner_name, p.phone, p.area].filter(Boolean).join(', ') || 'No contact saved'}, joined {dd(p.created_at)}</p>
             <div className="ad-acts">
               <button className="ad-b" onClick={() => setPanel(panel === 'pin' ? '' : 'pin')}>Reset PIN</button>
               <button className="ad-b" onClick={() => run(() => call('set_status', { store_id: p.id, status: p.status === 'active' ? 'paused' : 'active' }), `${p.code} ${p.status === 'active' ? 'paused' : 'resumed'}.`)}>{p.status === 'active' ? 'Pause' : 'Resume'}</button>
@@ -163,7 +163,7 @@ export function ShopDrawer({ id, close, act }: { id: string; close: () => void; 
             <h3 className="ad-h3">Top items, 30 days</h3>
             {x.top_items.length === 0 ? <p className="ad-empty">No sales yet.</p> : x.top_items.map((t) => <div key={t.name} className="ad-line2"><span className="g">{t.name}</span><span className="n">{Number(t.qty)}</span><b className="n">{inr(t.amount)}</b></div>)}
             <h3 className="ad-h3">Last bills</h3>
-            {x.last_bills.length === 0 ? <p className="ad-empty">No bills yet.</p> : x.last_bills.map((b) => <div key={b.id} className="ad-line2"><span className="g">{b.customer ?? 'Walk-in'}<small>{dt(b.at)} · {b.pay}{b.status !== 'saved' ? ` · ${b.status}` : ''}</small></span><b className="n">{inr(b.total)}</b></div>)}
+            {x.last_bills.length === 0 ? <p className="ad-empty">No bills yet.</p> : x.last_bills.map((b) => <div key={b.id} className="ad-line2"><span className="g">{b.customer ?? 'Walk-in'}<small>{dt(b.at)}, {b.pay}{b.status !== 'saved' ? `, ${b.status}` : ''}</small></span><b className="n">{inr(b.total)}</b></div>)}
           </>
         }}</Load>
       </aside>

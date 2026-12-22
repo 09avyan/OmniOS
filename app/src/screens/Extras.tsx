@@ -56,7 +56,7 @@ export function Bags() {
         <p className="vlab" style={{ margin: '0 4px 12px' }}>{t('bagsBrand')}</p>
         {!prods ? <RowSk /> : <div className="vc">{prods.map((p) => (
           <div key={p.id} className="vpick">
-            <span className="n">{nm(p)}{p.size && !hasWord(nm(p), p.size) ? ` · ${p.size}` : ''}</span>
+            <span className="n">{nm(p)}{p.size && !hasWord(nm(p), p.size) ? `, ${p.size}` : ''}</span>
             <span className="vchip">{p.pack_qty} {t('bagsWord')}</span>
             <span className="p"><b className="vfig" style={{ color: 'var(--ink)' }}>{rupees(p.price)}</b> {t('bagsPer')}</span>
             <div className="vqty" style={{ gridColumn: '1/-1', justifySelf: 'start' }}>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parse, rangeOf, plan } from '../assistant'
+import { EXAMPLES, parse, rangeOf, plan } from '../assistant'
 
 const NOW = new Date(2026, 10, 27) // Fri 27 Nov 2026
 const q = (s: string) => parse(s, NOW)
@@ -31,6 +31,14 @@ describe('assistant parse', () => {
     ['online order aaye kya', 'online_orders'],
     ['गुप्ता जी का हिसाब', 'customer_history'],
     ['आज कितना बिका', 'sales'],
+    ['शर्मा जी का उधार कितना है', 'customer_balance'],
+    ['क्या क्या ख़त्म हो रहा है', 'low_stock'],
+    ['किस किस का उधार बाकी है', 'top_debtors'],
+    ['मैगी का भाव क्या है', 'last_price'],
+    ['चीनी का स्टॉक कितना है', 'item_stock'],
+    ['कौन सा माल नहीं बिका', 'slow_items'],
+    ['सप्लायर को कितना देना है', 'supplier_due'],
+    ['आज कितने बिल बने', 'bill_count'],
     ['supplier ko kitna dena hai', 'supplier_due'],
   ]
   for (const [text, intent, name] of cases) {
@@ -49,4 +57,11 @@ describe('assistant parse', () => {
   })
   it('last N days', () => { expect(rangeOf('aakhri tees dino me kitna bika', NOW)).toMatchObject({ from: '2026-10-29', to: '2026-11-27', label: 'days' }); expect(rangeOf('pichle 7 din', NOW)).toMatchObject({ from: '2026-11-21' }) })
   it('plan', () => expect(plan(q('Aaj kitna bika')!)).toEqual({ fn: 'ask_sales', args: { p_from: '2026-11-27', p_to: '2026-11-27' } }))
+})
+
+describe('example questions', () => {
+  it.each(EXAMPLES.hinglish.map((x, i) => [x, EXAMPLES.hi[i], EXAMPLES.en[i]]))('"%s" means the same in Hindi and English', (hg, hi, en) => {
+    const a = q(hg)!
+    for (const x of [q(hi), q(en)]) expect([x?.intent, !!x?.name === !!a.name]).toEqual([a.intent, true])
+  })
 })

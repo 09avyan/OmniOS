@@ -52,9 +52,9 @@ export function Sponsored({ act }: { act: Act }) {
       {d.campaigns.map((c) => <div key={c.id}>
         <div className="ad-row">
           <span className={`ad-pill ${STATUS_PILL[c.status]}`}>{STATUS_TXT[c.status]}</span>
-          <span className="g"><b>{c.brand}</b> · {c.name}
-            <small>{dd(c.starts_on)} to {dd(c.ends_on)} · {c.items.length} item{c.items.length === 1 ? '' : 's'} · {targetText(c.target)} · price {rupees(c.price_paise)}, paid {rupees(c.paid_paise)}</small>
-            <small>{c.views} views · {c.adds} adds · {c.orders} orders</small></span>
+          <span className="g"><b>{c.brand}</b>, {c.name}
+            <small>{dd(c.starts_on)} to {dd(c.ends_on)}, {c.items.length} item{c.items.length === 1 ? '' : 's'}, {targetText(c.target)}, price {rupees(c.price_paise)}, paid {rupees(c.paid_paise)}</small>
+            <small>{c.views} views, {c.adds} adds, {c.orders} orders</small></span>
           {c.status === 'draft' || c.status === 'paused' ? <button className="ad-b pri" onClick={() => act(() => call('sponsor_status', { id: c.id, status: 'live' }), 'Live.').then(l.silent)}>{c.status === 'draft' ? 'Go live' : 'Resume'}</button> : null}
           {c.status === 'live' && <button className="ad-b" onClick={() => act(() => call('sponsor_status', { id: c.id, status: 'paused' }), 'Paused.').then(l.silent)}>Pause</button>}
           {c.status !== 'ended' && <button className="ad-b" onClick={() => { cat.load(); setEdit(c) }}>Edit</button>}
@@ -66,7 +66,7 @@ export function Sponsored({ act }: { act: Act }) {
     </section>
     <section className="ad-card ad-flush"><h2 className="ad-pad">Shops that switched it off <small>{d.optouts.length}</small></h2>
       {d.optouts.length === 0 && <p className="ad-pad ad-meta">None.</p>}
-      {d.optouts.map((o) => <div key={o.store_id} className="ad-row"><b>{o.code}</b><span className="g">{o.name}<small>by {o.by === 'shop' ? 'the shop' : 'you'} · {dd(o.at)}</small></span>
+      {d.optouts.map((o) => <div key={o.store_id} className="ad-row"><b>{o.code}</b><span className="g">{o.name}<small>by {o.by === 'shop' ? 'the shop' : 'you'}, {dd(o.at)}</small></span>
         {o.by === 'admin' && <button className="ad-b" onClick={() => act(() => call('sponsor_optout', { store_id: o.store_id, on: true }), 'Switched back on.').then(l.silent)}>Switch back on</button>}</div>)}
     </section>
   </>}</Load>
@@ -75,7 +75,7 @@ export function Sponsored({ act }: { act: Act }) {
 function targetText(t: Campaign['target']) {
   if (t.all) return 'all shops'
   const p = [t.cities?.length ? t.cities.join(', ') : '', t.pincodes?.length ? 'PIN ' + t.pincodes.join(', ') : ''].filter(Boolean)
-  return p.join(' · ') || 'no shops'
+  return p.join(', ') || 'no shops'
 }
 
 function CampaignForm({ c, brands, cat, act, done }: { c: Campaign | null; brands: Brand[]; cat: ReturnType<typeof useCatalogue>; act: Act; done: () => void }) {
@@ -118,7 +118,7 @@ function CampaignForm({ c, brands, cat, act, done }: { c: Campaign | null; brand
     <div className="ad-chips ad-filter keep" role="group" aria-label="Where it shows"><button className={where === 'all' ? 'on' : ''} aria-pressed={where === 'all'} onClick={() => setWhere('all')}>All shops</button><button className={where === 'area' ? 'on' : ''} aria-pressed={where === 'area'} onClick={() => setWhere('area')}>Some areas</button></div>
     {where === 'area' && <div className="ad-form"><label>Cities (comma between)<input className="ad-in" value={cities} onChange={(e) => setCities(e.target.value)} placeholder="Indore" /></label>
       <label>PIN codes (comma between)<input className="ad-in" value={pins} onChange={(e) => setPins(e.target.value)} placeholder="452001, 452010" /></label></div>}
-    <h3 className="ad-h3">Items <small className="ad-meta">{items.length}/20 · the shop must stock it to show</small></h3>
+    <h3 className="ad-h3">Items <small className="ad-meta">{items.length}/20, the shop must stock it to show</small></h3>
     {items.map((it, k) => <div key={it.catalog_id} className="ad-row"><span className="g">{nameOf(cat.all, it.catalog_id)}<small>{it.catalog_id}</small></span>
       <input className="ad-in" style={{ maxWidth: 220 }} maxLength={40} value={it.offer ?? ''} placeholder="Offer line (optional)" onChange={(e) => setItems(items.map((x, j) => j === k ? { ...x, offer: e.target.value || null } : x))} />
       <button className="ad-b" onClick={() => setItems(items.filter((_, j) => j !== k))}>Remove</button></div>)}
@@ -155,7 +155,7 @@ function CampaignReport({ c, cat, act, reload }: { c: Campaign; cat: Pick[] | nu
       <label>Amount (₹)<input className="ad-in" inputMode="decimal" value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} /></label>
       <label>Paid by<select className="ad-in" value={pay.method} onChange={(e) => setPay({ ...pay, method: e.target.value })}><option value="upi">UPI</option><option value="cash">Cash</option><option value="bank">Bank</option></select></label>
       <label>Reference<input className="ad-in" value={pay.ref} onChange={(e) => setPay({ ...pay, ref: e.target.value })} /></label>
-      <button className="ad-b pri" disabled={!(toPaise(pay.amount) > 0)} onClick={() => act(() => call('record_other_payment', { p: { source: 'sponsor', campaign_id: c.id, amount_paise: toPaise(pay.amount), method: pay.method, reference: pay.ref.trim(), note: `${c.brand} · ${c.name}` } }), 'Payment recorded.').then(() => { setPay({ amount: '', method: 'upi', ref: '' }); reload() })}>Record</button>
+      <button className="ad-b pri" disabled={!(toPaise(pay.amount) > 0)} onClick={() => act(() => call('record_other_payment', { p: { source: 'sponsor', campaign_id: c.id, amount_paise: toPaise(pay.amount), method: pay.method, reference: pay.ref.trim(), note: `${c.brand}, ${c.name}` } }), 'Payment recorded.').then(() => { setPay({ amount: '', method: 'upi', ref: '' }); reload() })}>Record</button>
     </div>
   </div>
 }

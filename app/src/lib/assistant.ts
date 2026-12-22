@@ -13,10 +13,17 @@ const pad = (n: number) => String(n).padStart(2, '0')
 export const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 const addDays = (d: Date, n: number) => { const x = new Date(d); x.setDate(x.getDate() + n); return x }
 
+// devToLatin drops the "h" in ध/ख/भ and spells English words by sound, so the words the rules below look for are named here.
+const HI: Record<string, string> = Object.fromEntries(('उधार udhaar,उधारी udhari,खत्म khatam,खतम khatam,खाता khata,खाते khate,वसूली vasooli,वसूल vasool,भीड़ bheed,भाव bhav,दाम daam,रेट rate,'
+  + 'आखिरी akhri,आखरी akhri,ऑनलाइन online,ऑर्डर order,आर्डर order,ऑर्डर्स orders,सप्लायर supplier,सप्लायर्स suppliers,स्टॉक stock,बिल bill,बिल्स bills,कैश cash,ढूंढो dhundo,ढूँढो dhundo,दिखाओ dikhao,'
+  + 'धंधा dhandha,मंगवाना mangwana,मँगवाना mangwana,मंगाना mangana,नहीं nahi,नही nahi,नए naye,आए aaye,आया aaya,प्रॉफिट profit,प्रोफिट profit,मार्जिन margin,साठ saath,तीस tees,चालीस chalis,पचास pachas,'
+  + 'है hai,हैं hain,वक्त waqt,टाइम time,सेल sale,हिस्ट्री history,बैलेंस balance,लिस्ट list').split(',').map((x) => x.split(' ')))
+const hi = (w: string) => HI[w.normalize('NFD').replace(/़/g, '').normalize('NFC')] ?? HI[w]
+
 /** Lower-case Latin words; Devanagari is turned into rough Latin so one rule set serves Hindi, Hinglish and English. */
 export function norm(text: string): string {
-  const t = text.toLowerCase().replace(/[?.!,;:"“”']/g, ' ')
-  return t.split(/\s+/).filter(Boolean).map((w) => (/[ऀ-ॿ]/.test(w) ? devToLatin(w) : w)).join(' ')
+  const t = text.toLowerCase().replace(/[?.!,;:"“”'।]/g, ' ')
+  return t.split(/\s+/).filter(Boolean).map((w) => (/[ऀ-ॿ]/.test(w) ? hi(w) ?? devToLatin(w) : w)).join(' ')
 }
 
 const NUMW: Record<string, number> = { ek: 1, do: 2, teen: 3, char: 4, chaar: 4, panch: 5, paanch: 5, chhe: 6, chah: 6, saat: 7, aath: 8, nau: 9, das: 10, gyarah: 11, barah: 12, terah: 13, chaudah: 14, pandrah: 15, pandra: 15, solah: 16, satrah: 17, atharah: 18, unnis: 19, bees: 20, bis: 20, pachis: 25, tees: 30, tis: 30, chalis: 40, pachas: 50, panchas: 50, saath: 60, sath: 60, sattar: 70, assi: 80, nabbe: 90, sau: 100 }
@@ -57,7 +64,7 @@ const STOP = new Set(('ka ki ke ko se me mein pe par hai hain tha the kitna kitn
   + 'batao bata do dikhao dikha de dena dedo mujhe mera meri mere hamara total sab sabse zyada jyada kam bacha bachi bache baki baaki bakaya '
   + 'the a an of for to in on my me how much many what is are was show tell give udhaar udhar udhari khata khate hisaab hisab balance history '
   + 'stock maal item items bill bills price rate bhav bhaav last latest hafte week mahine month pichle is hafta mahina ji bhai '
-  + 'bika biki bike bik gaye gayi gaya becha bechi sold sale sales bikri kul aj kl').split(' '))
+  + 'bika biki bike bik gaye gayi gaya becha bechi sold sale sales bikri kul aj kl today yesterday this most').split(' '))
 
 const SALUTE = new Set(['ji', 'bhai', 'bhaiya', 'sahab', 'sahib', 'madam', 'mam', 'aunty', 'uncle', 'didi'])
 
@@ -136,7 +143,9 @@ export function plan(p: Parsed): { fn: string; args: Record<string, unknown> } {
   }
 }
 
-export const EXAMPLES = [
-  'Aaj kitna bika?', 'Aaj kitni cheeni biki?', 'Sharma ji ka udhaar?', 'Kya kya khatam ho raha hai?', 'Cheeni kitni bachi?',
-  'Sabse zyada kya bika is hafte?', 'Galla mein kitna hona chahiye?', 'Kis kis ka udhaar baaki hai?', 'Maggi ka last rate?',
-]
+/** Shown under "Aise poochhein". The same six questions in each language; a test keeps them understood. */
+export const EXAMPLES = {
+  hinglish: ['Aaj kitna bika?', 'Aaj kitni cheeni biki?', 'Sharma ji ka udhaar?', 'Kya kya khatam ho raha hai?', 'Cheeni kitni bachi?', 'Sabse zyada kya bika is hafte?'],
+  hi: ['आज कितना बिका?', 'आज कितनी चीनी बिकी?', 'शर्मा जी का उधार?', 'क्या क्या खत्म हो रहा है?', 'चीनी कितनी बची?', 'सबसे ज़्यादा क्या बिका इस हफ़्ते?'],
+  en: ['How much sold today?', 'How much sugar sold today?', 'Udhaar of Sharma ji?', 'What is running out?', 'How much sugar in stock?', 'Most sold items this week?'],
+}

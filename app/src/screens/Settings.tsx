@@ -54,7 +54,7 @@ export function Settings() {
             <span className="t"><b>{t('sponTitle')}</b><span>{spon.by_admin ? t('sponAdmin') : spon.items.length ? spon.items.map((i) => `${i.brand}: ${i.name}`).join(', ') : t('sponNone')}</span></span>
             <span className={`pl-sw ${spon.on ? 'on' : ''}`}>{spon.on ? t('on') : t('off')}</span></Tap>}
         </div>
-        {spon && <p className="lab" style={{ margin: '8px 4px 0' }}>{t('sponNote')}</p>}
+        {spon && <p className="lab setnote">{t('sponNote')}</p>}
 
         <h2 className="pl-sec">{t('language')}</h2>
         <div className="vseg vseg3" role="group" aria-label={t('language')}>

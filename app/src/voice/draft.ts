@@ -49,6 +49,10 @@ export function qtyFor(p: ParsedItem, m: ShopMatchable | null, price: number | n
   return p.qty
 }
 
+/** "maggi 13 rupaye": a packet cannot be cut, so an amount that is not a whole number of packets is the price of one. */
+const packetRate = (p: ParsedItem, m: ShopMatchable | null, price: number | null): ParsedItem =>
+  p.rupees != null && !p.rate && m && !m.loose && price && p.rupees % price !== 0 ? { ...p, rupees: null, rate: { value: p.rupees, each: true } } : p
+
 /** Tie-break by this shop's own history: the top guess is something the shop has sold before and the runner-up is not -> no question. */
 /** The shop's own sales settle it: the guess is something it sells, and nothing else in the top 3 sells a third as often. */
 export function soldBefore(match: ShopMatchable | null, cands: ShopMatchable[], shop: Pick<Shop, 'flavour' | 'top'>): boolean {
@@ -72,12 +76,13 @@ export function saidPrice(rate: ParsedItem['rate'], qty: number | null, known: n
   return (known ? off(total) < off(rate.value) : q < 1) ? Math.round(total * 100) / 100 : rate.value
 }
 
-export function lineFrom(p: ParsedItem, shop: Shop): Line {
-  const candidates = toMatchables(p.candidates, shop)
+export function lineFrom(said0: ParsedItem, shop: Shop): Line {
+  const candidates = toMatchables(said0.candidates, shop)
   // several flavours/sizes of one product: pick this shop's favourite (else the Universe default) without asking; "badlo" stays one tap away
-  const flavour = candidates[0] ? chooseFlavour(candidates[0], p.said, shop, shop.flavour) : null
+  const flavour = candidates[0] ? chooseFlavour(candidates[0], said0.said, shop, shop.flavour) : null
   const match = flavour?.match ?? candidates[0] ?? null
   const { price, sure: priceSure } = match ? priceOf(match) : { price: null, sure: false }
+  const p = packetRate(said0, match, price)
   // "50 rupaye ka dhaniya": with a shop price the qty follows from it; without one the line IS the amount (1 x Rs 50)
   const amountLine = p.rupees != null && price == null
   const qty = amountLine ? 1 : qtyFor(p, match, price), said = saidPrice(p.rate, qty, price)
@@ -113,12 +118,24 @@ export function buildDraft(parsed: Parsed, shop: Shop): Draft {
 /** More words while reviewing a bill: the same item again changes its quantity and/or price ("cheeni ka rate 48"); a new item is added. */
 export function mergeSaid(cur: Line[], items: ParsedItem[], shop: Shop): Line[] {
   const lines = [...cur]
-  for (const p of items) {
-    const nl = lineFrom(p, shop)
-    const i = lines.findIndex((l) => l.match && nl.match && (l.match.id === nl.match.id || (p.rate && l.match.family && l.match.family === nl.match.family)))
+  for (const p0 of items) {
+    const nl = lineFrom(p0, shop)
+    const i = lines.findIndex((l) => l.match && nl.match && (l.match.id === nl.match.id || ((p0.rate || nl.priceSaid) && l.match.family && l.match.family === nl.match.family)))
     if (i < 0) { if (nl.match || nl.qty != null) lines.push(nl); continue }
-    const l = lines[i], qty = p.qty == null && p.rupees == null ? l.qty : nl.qty ?? l.qty, price = saidPrice(p.rate, qty, l.price)
+    const p = packetRate(p0, lines[i].match, lines[i].price)
+    const l = lines[i], qty = p.rupees != null ? qtyFor(p, l.match, l.price) ?? l.qty : p.qty == null ? l.qty : nl.qty ?? l.qty, price = saidPrice(p.rate, qty, l.price)
     lines[i] = { ...l, qty, ...(price != null ? { price, priceSure: true, priceSaid: true } : {}) }
+  }
+  return lines
+}
+
+/** Take the items just named off the bill ("parle g hatao"); the same lines back = nothing by that name on it. */
+export function dropSaid(cur: Line[], items: ParsedItem[], shop: Shop): Line[] {
+  let lines = cur
+  for (const p of items) {
+    const ids = new Set(toMatchables(p.candidates, shop).flatMap((m) => [m.id, m.family ?? m.id]))
+    const hit = lines.findIndex((l) => l.match && (ids.has(l.match.id) || (!!l.match.family && ids.has(l.match.family))))
+    if (hit >= 0) lines = lines.filter((_, i) => i !== hit)
   }
   return lines
 }

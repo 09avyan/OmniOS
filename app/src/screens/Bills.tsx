@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react'
 import { useT, rupees } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
-import { navigate } from '../lib/router'
+import { navigate, UI2 } from '../lib/router'
 import { invalidateShop } from '../lib/shop'
 import { errorFx, successFx } from '../lib/feedback'
+import { Lid } from '../ui2/Lid'
 import { askText, HomeBtn, LoadError, Tap, toast, TopBar } from '../components/ui'
 import { canUndo } from '../lib/prefs'
 import { Icon } from '../components/Icon'
 import { PeriodBar, periodOf, rangeInstants, type Period } from '../components/Period'
 import { swr } from '../lib/swr'
 import { billMessage, itemName } from '../components/BillCard'
+import { clock, dayWord } from '../lib/when'
 
 type BillRow = { id: string; total: number; pay: 'cash' | 'upi' | 'udhaar'; status: string; created_at: string; share_token: string; customers: { id: string; name: string; phone: string | null } | null; order_id?: string | null; bill_lines: { returned_qty?: number; name: string; variant?: string | null; variant_hi?: string | null; qty: number; unit: string; price: number; amount: number; items: { catalog_id: string | null; name_hi: string | null } | null }[]; subtotal: number; discount: number }
-const clock = (s: string) => new Date(s).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: false })
 
 const initials = (n: string) => n.trim().slice(0, 2).toUpperCase()
 const ArtBills = () => (
@@ -53,13 +54,14 @@ export function Bills() {
   }
   const multiDay = period.from !== period.to
   const payLabel = (p: BillRow['pay']) => p === 'udhaar' ? t('udhaar') : p === 'upi' ? 'UPI' : 'Cash'
-  const dayLabel = (s: string) => new Date(s).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short' })
+  const dayLabel = (s: string) => dayWord(s, lang)
   return (
     <main className="screen v2 has-bar">
-      <TopBar title={t('tabBill')} right={<Tap className="pl-topbtn" onClick={() => navigate('/bolo?manual=1')}><Icon name="plus" size={22} />{t('plNew')}</Tap>} />
+      <TopBar title={t('tabBill')} right={!UI2 && <Tap className="pl-topbtn" onClick={() => navigate('/bolo?manual=1')}><Icon name="plus" size={22} />{t('plNew')}</Tap>} />
+      {!failed && <Lid place="bill" label={sum ? `${sum.bills} ${t('billsWord')}` : t('billsWord')} value={sum ? rupees(sum.sales) : undefined} />}
       <PeriodBar value={period} onChange={setPeriod} />
       {failed ? <LoadError onRetry={load} />
-        : !bills ? <><div className="pl-hero"><i className="vsk" style={{ height: 20, width: 90 }} /><i className="vsk" style={{ height: 48, width: 180, marginTop: 8 }} /></div><div className="vc">{[0, 1, 2, 3].map((k) => <div key={k} className="vrow"><i className="vsk" style={{ width: 44, height: 44, borderRadius: 22 }} /><span className="t"><i className="vsk" style={{ width: 140, height: 20 }} /><i className="vsk" style={{ width: 90, height: 18, marginTop: 6 }} /></span><i className="vsk" style={{ width: 56, height: 20 }} /></div>)}</div></>
+        : !bills ? <>{!UI2 && <div className="pl-hero"><i className="vsk" style={{ height: 20, width: 90 }} /><i className="vsk" style={{ height: 48, width: 180, marginTop: 8 }} /></div>}<div className="vc">{[0, 1, 2, 3].map((k) => <div key={k} className="vrow"><i className="vsk" style={{ width: 44, height: 44, borderRadius: 22 }} /><span className="t"><i className="vsk" style={{ width: 140, height: 20 }} /><i className="vsk" style={{ width: 90, height: 18, marginTop: 6 }} /></span><i className="vsk" style={{ width: 56, height: 20 }} /></div>)}</div></>
         : bills.length === 0 ? (
           <div className="vempty">
             <ArtBills />
@@ -70,17 +72,17 @@ export function Bills() {
           </div>
         ) : (
           <>
-            <div className="pl-hero">
+            {!UI2 && <div className="pl-hero">
               <div className="vlab">{(sum?.bills ?? bills.filter((b) => b.status === 'saved').length)} {t('billsWord')}</div>
               {sum ? <div className="vbig">{rupees(sum.sales)}</div> : <i className="vsk" style={{ height: 48, width: 180, marginTop: 8 }} />}
-            </div>
+            </div>}
             <div className="vc">
               {bills.map((b) => {
                 const back = b.status === 'saved' && b.bill_lines.reduce((a, l) => a + Number(l.returned_qty ?? 0), 0) > 0
                 return (
                   <Tap key={b.id} className="vrow" style={b.status === 'saved' ? undefined : { opacity: .55 }} onClick={() => navigate('/bill/' + b.id)}>
-                    <span className="vav">{b.customers?.name ? initials(b.customers.name) : '—'}</span>
-                    <span className="t"><b>{b.customers?.name ?? t('walkInShort')}</b><span>{multiDay ? dayLabel(b.created_at) + ' · ' : ''}{clock(b.created_at)} · {b.status !== 'saved' ? t('removedWord') : payLabel(b.pay)}{back ? ' · ' + (lang === 'en' ? 'returns' : 'wapas') : ''}</span></span>
+                    <span className={`vav ${UI2 && b.pay === 'udhaar' ? 'ud' : ''}`}>{UI2 ? <Icon name={b.pay === 'cash' ? 'cash' : b.pay === 'upi' ? 'qr' : 'book'} size={24} /> : b.customers?.name ? initials(b.customers.name) : '—'}</span>
+                    <span className="t"><b>{b.customers?.name ?? t('walkInShort')}</b><span>{multiDay ? dayLabel(b.created_at) + ', ' : ''}{clock(b.created_at)}, {b.status !== 'saved' ? t('removedWord') : payLabel(b.pay)}{back ? ', ' + (lang === 'en' ? 'returns' : 'wapas') : ''}</span></span>
                     <span className={`a ${b.pay === 'udhaar' ? 'ud' : ''}`} style={b.status === 'saved' ? undefined : { textDecoration: 'line-through' }}>{rupees(b.total)}</span>
                   </Tap>)
               })}
@@ -111,8 +113,7 @@ export function BillDetail({ id }: { id: string }) {
   const wa = `https://wa.me/${ph ? (ph.length === 10 ? '91' + ph : ph) : ''}?text=${encodeURIComponent(billMessage('', lang, b.total, lines.map((l) => ({ name: itemName(l, lang), qty: l.qty, amount: l.amount })), link))}`
   const removed = b.status !== 'saved'
   const undoOk = !removed && canUndo(b.created_at)
-  const d = new Date(b.created_at)
-  const when = `${d.toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short' })}, ${clock(b.created_at)}`
+  const when = `${dayWord(b.created_at, lang)}, ${clock(b.created_at)}`
   async function remove() {
     if (!canUndo(b!.created_at)) { toast({ text: t('undoGone') }); load(); return }
     const { error } = await supabase.rpc('undo_bill', { p_bill: b!.id })
@@ -122,13 +123,13 @@ export function BillDetail({ id }: { id: string }) {
   const gross = lines.reduce((x, l) => x + l.amount, 0)
   const retVal = lines.reduce((x, l) => x + (Number(l.returned_qty ?? 0) > 0 && Number(l.qty) > 0 ? Math.round(Number(l.returned_qty) * l.amount / Number(l.qty)) : 0), 0)
   const disc = Number(b.discount) > 0 ? Math.round(Number(b.discount)) : 0
-  const quiet = [retVal > 0 || disc > 0 ? `${t('plBill')} ${rupees(gross)}` : '', retVal > 0 ? `${t('plWapasWord')} −${rupees(retVal)}` : '', disc > 0 ? `${t('plChhoot')} −${rupees(disc)}` : ''].filter(Boolean).join(' · ')
+  const quiet = [retVal > 0 || disc > 0 ? `${t('plBill')} ${rupees(gross)}` : '', retVal > 0 ? `${t('plWapasWord')} −${rupees(retVal)}` : '', disc > 0 ? `${t('plChhoot')} −${rupees(disc)}` : ''].filter(Boolean).join(', ')
   const payLabel = removed ? t('removedWord') : b.pay === 'udhaar' ? t('udhaar') : b.pay === 'upi' ? 'UPI' : 'Cash'
   return (
     <main className="screen v2 has-bar">
       <TopBar back="/bill" title={`${t('billWord')} #${b.share_token.slice(0, 4).toUpperCase()}`} />
       <div className="pl-hero" style={{ opacity: removed ? .7 : 1 }}>
-        <div className="vlab">{b.customers?.name ?? t('walkInShort')} · {when}</div>
+        <div className="vlab">{b.customers?.name ?? t('walkInShort')}, {when}</div>
         <div className="vbig" style={{ textDecoration: removed ? 'line-through' : undefined }}>{rupees(Number(b.total))}</div>
         <div className="pl-meta"><span className={`vchip ${b.pay === 'udhaar' ? 'ud' : ''}`}>{payLabel}</span>{quiet && <span className="vlab">{quiet}</span>}</div>
       </div>
@@ -137,7 +138,7 @@ export function BillDetail({ id }: { id: string }) {
           const r = Number(l.returned_qty ?? 0), q = Number(l.qty)
           const net = r > 0 ? l.amount - Math.round(r * (q > 0 ? l.amount / q : 0)) : l.amount
           return (
-            <div key={i} className="vrow"><span className="t"><b>{itemName(l, lang)}</b><span>{+q.toFixed(3)} × {rupees(Number(l.price))}{r > 0 ? ` · ${+r.toFixed(3)} ${t('plWapasWord')}` : ''}</span></span>
+            <div key={i} className="vrow"><span className="t"><b>{itemName(l, lang)}</b><span>{+q.toFixed(3)} × {rupees(Number(l.price))}{r > 0 ? `, ${+r.toFixed(3)} ${t('plWapasWord')}` : ''}</span></span>
               <span className="a">{r > 0 && <s className="pl-was">{rupees(l.amount)}</s>}{rupees(net)}</span></div>)
         })}
       </div>

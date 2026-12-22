@@ -17,6 +17,7 @@ import { Icon } from '../../components/Icon'
 import { useNewOrders } from '../Orders'
 import { istDay, vsYesterday, weekBars } from './homeLogic'
 import type { DayPt } from './homeLogic'
+import { clock } from '../../lib/when'
 
 // v2 Home: every part of the shop on one screen, real data only.
 // Taps open today's working screens until each one is redone for v2.
@@ -40,7 +41,6 @@ type T = ReturnType<typeof useT>['t']
 
 const GREEN = '#3F6A35'
 const pickL = (lang: Lang): Say => (hg, hi, en) => (lang === 'en' ? en : lang === 'hi' ? hi : hg)
-const clock = (s: string) => new Date(s).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' })
 const num = (n: number) => n.toLocaleString('en-IN')
 const qty = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, '')).replace('-', '\u2212')
 const DAYS_HG = ['Ravivaar', 'Somvaar', 'Mangalvaar', 'Budhvaar', 'Guruvaar', 'Shukravaar', 'Shanivaar']

@@ -5,12 +5,14 @@ import { readCache, swr } from '../lib/swr'
 import { billTotal, enqueuePay, isOffline, isTmp, newClientKey, pendingEffects, useQueued, type Queued } from '../lib/offlineQueue'
 import { offlineOk } from '../lib/plan'
 import { useStore } from '../lib/store'
-import { navigate } from '../lib/router'
+import { navigate, UI2 } from '../lib/router'
 import { custLabel, invalidateShop } from '../lib/shop'
 import { errorFx, successFx } from '../lib/feedback'
 import { LoadError, Sheet, Tap, toast, TopBar } from '../components/ui'
+import { Lid } from '../ui2/Lid'
 import { NumberSheet } from '../components/Pad'
 import { Icon } from '../components/Icon'
+import { clock, dayWord } from '../lib/when'
 
 type Cust = { id: string; name: string; tag: string | null; phone: string | null; share_token: string; balance: number; last_at: string | null }
 type Entry = { id: number; amount: number; kind: string; created_at: string; bill_id: string | null }
@@ -20,14 +22,13 @@ function withPending(list: Cust[], q: Queued[]): Cust[] {
   const fx = pendingEffects(q)
   return [...fx.added.map((c) => ({ ...c, share_token: '', last_at: null })), ...list.map((c) => ({ ...c, balance: c.balance + (fx.balance.get(c.id) ?? 0) }))]
 }
-const ago = (s: string | null) => s ? new Date(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : ''
 /** one letter, like the order cards ("Pandey ji" and "Pappu" both used to read "PA") */
 const initials = (n: string) => (Array.from(n.trim())[0] ?? '•').toUpperCase()
 const RowSk = () => <div className="vc">{[0, 1, 2, 3].map((k) => <div key={k} className="vrow"><i className="vsk" style={{ width: 44, height: 44, borderRadius: 22 }} /><span className="t"><i className="vsk" style={{ width: 140, height: 20 }} /><i className="vsk" style={{ width: 90, height: 18, marginTop: 6 }} /></span><i className="vsk" style={{ width: 56, height: 20 }} /></div>)}</div>
 
 // Udhaar tab: who owes how much, biggest first.
 export function UdhaarList() {
-  const { t } = useT()
+  const { t, lang } = useT()
   const [raw, setList] = useState<Cust[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [find, setQ] = useState('')
@@ -44,19 +45,20 @@ export function UdhaarList() {
   const shown = (list ?? []).filter((c) => (find ? c.name.toLowerCase().includes(find.toLowerCase()) : c.balance !== 0))
   return (
     <main className="screen v2 has-bar">
-      <TopBar title={t('tabUdhaar')} right={<Tap className="pl-topbtn" aria-label={t('addPerson')} onClick={() => setAdding(true)}><Icon name="plus" size={22} />{t('plNew')}</Tap>} />
+      <TopBar title={t('tabUdhaar')} right={!UI2 && <Tap className="pl-topbtn" aria-label={t('addPerson')} onClick={() => setAdding(true)}><Icon name="plus" size={22} />{t('plNew')}</Tap>} />
       {failed ? <LoadError onRetry={load} /> : <>
-        <div className="pl-hero">
-          <div className="vlab">{t('udhaarOut')}{list ? ` · ${owing.length} ${t('peopleOwe')}` : ''}</div>
+        {!UI2 && <div className="pl-hero">
+          <div className="vlab">{t('udhaarOut')}{list ? `, ${owing.length} ${t('peopleOwe')}` : ''}</div>
           {list ? <div className="vbig ud">{rupees(total)}</div> : <i className="vsk" style={{ height: 48, width: 200, marginTop: 8 }} />}
-        </div>
+        </div>}
+        <Lid place="udhaar" label={`${t('udhaarOut')}${list ? `, ${owing.length} ${t('peopleOwe')}` : ''}`} value={list ? rupees(total) : undefined} add={() => setAdding(true)} />
         <div className="vstick"><label className="pl-search"><Icon name="search" size={22} /><input type="search" enterKeyHint="search" placeholder={t('searchName')} aria-label={t('searchName')} value={find} onChange={(e) => setQ(e.target.value)} />{find && <Tap className="od-clr" aria-label={t('back')} onClick={() => setQ('')}><Icon name="x" size={22} /></Tap>}</label></div>
         {!list ? <RowSk />
           : shown.length === 0 ? <div className="vempty"><h2>{find ? t('noMatch') : t('noUdhaar')}</h2>{!find && <Tap className="btn outline pl-one" onClick={() => setAdding(true)}><Icon name="plus" size={22} />{t('addPerson')}</Tap>}</div>
           : <div className="vc">{shown.map((c) => (
             <Tap key={c.id} className="vrow" onClick={() => navigate('/udhaar/' + c.id)}>
-              <span className="vav">{initials(c.name)}</span>
-              <span className="t"><b>{custLabel(c)}</b>{ago(c.last_at) && <span>{ago(c.last_at)}</span>}</span>
+              {!UI2 && <span className="vav">{initials(c.name)}</span>}
+              <span className="t"><b>{custLabel(c)}</b>{c.last_at && <span>{dayWord(c.last_at, lang)}</span>}</span>
               {c.balance > 0 ? <span className="a ud">{rupees(c.balance)}</span>
                 : <span className="a adv">{rupees(-c.balance)}<small>{t('advance')}</small></span>}
             </Tap>))}</div>}
@@ -96,7 +98,7 @@ export function UdhaarCustomer({ id }: { id: string }) {
   const waiting = q.filter((x) => (x.kind === 'pay' ? x.payload.customer_id === id : x.payload.pay === 'udhaar' && (x.payload.customer_id === id || 'tmp:' + x.key === id)))
   if (failed && !base) return <main className="screen v2 has-bar"><TopBar back="/udhaar" /><LoadError onRetry={() => { setC(undefined); load() }} /></main>
   if (base === undefined) return <main className="screen v2 has-bar"><TopBar back="/udhaar" /><div className="pl-hero"><i className="vsk" style={{ height: 20, width: 120 }} /><i className="vsk" style={{ height: 48, width: 200, marginTop: 8 }} /></div><RowSk /></main>
-  if (!base) return <main className="screen v2 has-bar"><TopBar back="/udhaar" /><div className="vempty"><h2>{t('noMatch')}</h2></div></main>
+  if (!base) return <main className="screen v2 has-bar"><TopBar back="/udhaar" title={UI2 ? t('tabUdhaar') : undefined} /><div className="vempty"><h2>{t('noMatch')}</h2></div></main>
   const cu = added ? base : withPending([base], q)[0]
 
   const link = `${location.origin}/k/${cu.share_token}`
@@ -111,11 +113,11 @@ export function UdhaarCustomer({ id }: { id: string }) {
     if (payKey.current?.amount !== amount) payKey.current = { amount, key: newClientKey() }
     const p = { customer_id: id, amount, client_key: payKey.current.key }
     // no internet (or a person added offline, not on the server yet): the payment waits on this phone and goes later
-    const later = () => { if (!offlineOk() && !isTmp(id)) { errorFx(); toast({ text: t('noNetKeep') }); return } payKey.current = null; enqueuePay(p); successFx(); invalidateShop(); toast({ text: `${t('paySaved')} · ${rupees(amount)} · ${t('syncLater')}` }) }
+    const later = () => { if (!offlineOk() && !isTmp(id)) { errorFx(); toast({ text: t('noNetKeep') }); return } payKey.current = null; enqueuePay(p); successFx(); invalidateShop(); toast({ text: `${t('paySaved')}, ${rupees(amount)}, ${t('syncLater')}` }) }
     if (isTmp(id) || navigator.onLine === false) return later()
     const { error } = await supabase.rpc('pay_udhaar', { p })
     if (error) { if (isOffline(error)) return later(); errorFx(); toast({ text: t('saveFailed') }); return }
-    payKey.current = null; successFx(); invalidateShop(); toast({ text: `${t('paySaved')} · ${rupees(amount)}` }); load()
+    payKey.current = null; successFx(); invalidateShop(); toast({ text: `${t('paySaved')}, ${rupees(amount)}` }); load()
   }
   async function savePhone(n: number) {
     const p = String(Math.round(n))
@@ -124,14 +126,15 @@ export function UdhaarCustomer({ id }: { id: string }) {
     successFx(); load()
   }
   const label: Record<string, string> = { bill: t('udhaarGiven'), payment: t('paySaved'), undo: t('removedWord'), return: t('plWapasWord') }
-  const day = (x: string) => new Date(x).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short' })
+  const day = (x: string) => dayWord(x, lang)
   const groups: { d: string; list: Entry[] }[] = []
-  for (const e of entries) { const d = day(e.created_at); const g = groups[groups.length - 1]; if (g && g.d === d) g.list.push(e); else groups.push({ d, list: [e] }) }
+  if (UI2 && entries.length) groups.push({ d: '', list: entries }) // one ruled khata page; each row carries its own date
+  else for (const e of entries) { const d = day(e.created_at); const g = groups[groups.length - 1]; if (g && g.d === d) g.list.push(e); else groups.push({ d, list: [e] }) }
   return (
     <main className="screen v2 has-bar">
       <TopBar back="/udhaar" title={cu.name} />
       <div className="pl-hero">
-        <div className="vlab">{cu.balance >= 0 ? t('balanceNow') : t('advance')}{cu.tag ? ` · ${cu.tag}` : ''}</div>
+        <div className="vlab">{cu.balance >= 0 ? t('balanceNow') : t('advance')}{cu.tag ? `, ${cu.tag}` : ''}</div>
         <div className={`vbig ${cu.balance > 0 ? 'ud' : ''}`}>{rupees(Math.abs(cu.balance))}</div>
       </div>
       <div className={cu.balance > 0 ? 'pl-acts2' : 'pl-acts'}>
@@ -148,19 +151,19 @@ export function UdhaarCustomer({ id }: { id: string }) {
         <div className="pl-grp">{t('syncLater')}</div>
         <div className="vc">{waiting.map((x) => {
           const amt = x.kind === 'pay' ? -Number(x.payload.amount) : billTotal(x.payload)
-          return <div key={x.key} className="vrow"><span className="t"><b>{x.kind === 'pay' ? t('paySaved') : t('udhaarGiven')}</b><span>{new Date(x.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: false })}</span></span><span className={`a ${amt > 0 ? 'ud' : ''}`}>{amt > 0 ? '+' : '−'}{rupees(Math.abs(amt))}</span></div>
+          return <div key={x.key} className="vrow"><span className="t"><b>{x.kind === 'pay' ? t('paySaved') : t('udhaarGiven')}</b><span>{clock(x.at)}</span></span><span className={`a ${amt > 0 ? 'ud' : ''}`}>{amt > 0 ? '+' : '−'}{rupees(Math.abs(amt))}</span></div>
         })}</div>
       </section>}
       {entries.length === 0 && !waiting.length ? <div className="vempty" style={{ paddingTop: 16 }}><p>{t('noUdhaar')}</p></div> : groups.map((g) => (
         <section key={g.d}>
-          <div className="pl-grp">{g.d}</div>
+          {g.d && <div className="pl-grp">{g.d}</div>}
           <div className="vc">{g.list.map((e) => {
             const given = Number(e.amount) > 0
-            const inner = <><span className="t"><b>{label[e.kind] ?? e.kind}</b><span>{new Date(e.created_at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: false })}</span></span><span className={`a ${given ? 'ud' : ''}`}>{given ? '+' : '−'}{rupees(Math.abs(Number(e.amount)))}</span></>
+            const inner = <><span className="t"><b>{label[e.kind] ?? e.kind}</b><span>{UI2 && day(e.created_at) + ', '}{clock(e.created_at)}</span></span><span className={`a ${given ? 'ud' : ''}`}>{given ? '+' : '−'}{rupees(Math.abs(Number(e.amount)))}</span></>
             return e.bill_id ? <Tap key={e.id} className="vrow" onClick={() => navigate('/bill/' + e.bill_id)}>{inner}</Tap> : <div key={e.id} className="vrow">{inner}</div>
           })}</div>
         </section>))}
-      <NumberSheet open={pay} title={`${cu.name} — ${t('amount')}`} initial={null} unit="₹" onClose={() => setPay(false)} onDone={collect} />
+      <NumberSheet open={pay} title={t('gaveHow').replace('{x}', cu.name)} initial={null} unit="₹" onClose={() => setPay(false)} onDone={collect} />
       <NumberSheet open={phoneOpen} title={t('addPhone')} initial={cu.phone ? Number(cu.phone) : null} decimals={false} onClose={() => setPhoneOpen(false)} onDone={savePhone} />
     </main>
   )

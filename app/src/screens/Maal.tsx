@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react'
 import { useT, rupees } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
 import { swr } from '../lib/swr'
-import { navigate } from '../lib/router'
+import { navigate, UI2 } from '../lib/router'
 import { invalidateShop, type ShopItem } from '../lib/shop'
 import { CATALOG } from '../voice/catalog'
 import { errorFx, successFx } from '../lib/feedback'
-import { LoadError, Sheet, Tap, toast, TopBar } from '../components/ui'
+import { EmptyText, LoadError, Sheet, Tap, toast, TopBar } from '../components/ui'
+import { Lid } from '../ui2/Lid'
 import { NumberSheet } from '../components/Pad'
 import { Icon } from '../components/Icon'
 import { ForecastCard } from './Forecast'
@@ -22,7 +23,7 @@ export function Maal() {
   const [items, setItems] = useState<ShopItem[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [q, setQ] = useState('')
-  const [flt, setFlt] = useState<'all' | 'low' | 'out'>('all')
+  const [flt, setFlt] = useState<'all' | 'low' | 'out'>(() => (new URLSearchParams(location.search).get('f') === 'low' ? 'low' : 'all'))
   const [open, setOpen] = useState<ShopItem | null>(null)
   const [priceOpen, setPriceOpen] = useState(false)
   const [countOpen, setCountOpen] = useState(false)
@@ -42,15 +43,16 @@ export function Maal() {
   const price = (i: ShopItem) => i.price ?? i.learned_price
   return (
     <main className="screen v2 has-bar">
-      <TopBar title={t('tabMaal')} right={<Tap className="pl-topbtn" onClick={() => navigate('/bolo?manual=stock')}><Icon name="plus" size={22} />{t('plMaalAaya')}</Tap>} />
+      <TopBar title={t('tabMaal')} right={!UI2 && <Tap className="pl-topbtn" onClick={() => navigate('/bolo?manual=stock')}><Icon name="plus" size={22} />{t('plMaalAaya')}</Tap>} />
       {failed ? <LoadError onRetry={() => { setItems(null); load() }} />
         : !items ? <><div className="pl-hero"><i className="vsk" style={{ height: 20, width: 160 }} /><i className="vsk" style={{ height: 40, width: 200, marginTop: 8 }} /></div><i className="vsk" style={{ height: 56, borderRadius: 14 }} /><div className="vc" style={{ marginTop: 12 }}>{[0, 1, 2, 3].map((k) => <div key={k} className="vrow"><span className="t"><i className="vsk" style={{ width: 150, height: 20 }} /><i className="vsk" style={{ width: 80, height: 18, marginTop: 6 }} /></span><i className="vsk" style={{ width: 48, height: 20 }} /></div>)}</div></>
-        : items.length === 0 ? <div className="vempty"><h2>{t('noItems')}</h2><Tap className="btn vo pl-one" onClick={() => navigate('/bolo?stock=1')}><Icon name="mic" size={24} />{t('stockByVoice')}</Tap></div>
+        : items.length === 0 ? <div className="vempty"><EmptyText s={t('noItems')} /><Tap className="btn vo pl-one" onClick={() => navigate('/bolo?stock=1')}><Icon name="mic" size={24} />{t('stockByVoice')}</Tap></div>
         : <>
-          <div className="pl-hero">
+          {!UI2 && <div className="pl-hero">
             <div className="vlab">{items.length} {t('itemsWord')}</div>
             <div className="pl-n">{lowCount > 0 ? <><span className="ud">{lowCount}</span> {t('lowStock')}</> : t('plAllGood')}</div>
-          </div>
+          </div>}
+          <Lid place="maal" label={`${items.length} ${t('itemsWord')}`} value={lowCount > 0 ? `${lowCount} ${t('lowStock')}` : t('plAllGood')} />
           <div className="vstick">
             <label className="pl-search"><Icon name="search" size={22} /><input type="search" enterKeyHint="search" placeholder={t('searchItem')} aria-label={t('searchItem')} value={q} onChange={(e) => setQ(e.target.value)} />{q && <Tap className="od-clr" aria-label={t('back')} onClick={() => setQ('')}><Icon name="x" size={22} /></Tap>}</label>
             <div className="vseg vseg3" role="group">
@@ -62,10 +64,10 @@ export function Maal() {
               <span className="t"><b>{nameOf(i)}</b><span>{price(i) != null ? `₹${Math.round(price(i)!)}${units[i.unit] ? '/' + units[i.unit] : ''}` : t('noPrice')}</span></span>
               <span className={`a ${low(i) ? 'ud' : ''}`}>{!i.stock_known ? '—' : i.stock <= 0 ? <span className="vchip out">{t('plOut')}</span> : `${fmt(i.stock)} ${units[i.unit]}`}</span>
             </Tap>))}</div>}
-          <div className="pl-ways">
+          {!UI2 && <div className="pl-ways">
             <Tap className="btn vo" onClick={() => navigate('/bolo?stock=1')}><Icon name="mic" size={26} />{t('stockByVoice')}</Tap>
             <Tap className="btn outline" onClick={() => navigate('/receipt')}><Icon name="camera" size={22} />{t('stockByPhoto')}</Tap>
-          </div>
+          </div>}
           <ForecastCard />
         </>}
 
@@ -81,9 +83,9 @@ export function Maal() {
           <Tap className="btn primary" style={{ marginTop: 16 }} onClick={() => setOpen(null)}><Icon name="tick" size={22} stroke={3} />{t('ok')}</Tap>
         </>}
       </Sheet>
-      <NumberSheet open={countOpen} title={`${open ? nameOf(open) : ''} — ${t('howManyNow')}`} initial={open?.stock_known ? Math.max(0, open.stock) : null} unit={open ? units[open.unit] : ''}
+      <NumberSheet open={countOpen} title={`${open ? nameOf(open) : ''}, ${t('howManyNow')}`} initial={open?.stock_known ? Math.max(0, open.stock) : null} unit={open ? units[open.unit] : ''}
         onClose={() => setCountOpen(false)} onDone={async (n) => { if (!open) return; const { error } = await supabase.rpc('set_stock', { p_item: open.id, p_qty: n }); if (error) { errorFx(); toast({ text: t('saveFailed') }); return } successFx(); invalidateShop(); setOpen({ ...open, stock: n, stock_known: true }); load() }} />
-      <NumberSheet open={priceOpen} title={`${open ? nameOf(open) : ''} — ${t('sellPrice')}`} initial={open ? price(open) : null} unit="₹"
+      <NumberSheet open={priceOpen} title={`${open ? nameOf(open) : ''}, ${t('sellPrice')}`} initial={open ? price(open) : null} unit="₹"
         onClose={() => setPriceOpen(false)} onDone={(n) => update({ price: n })} />
     </main>
   )

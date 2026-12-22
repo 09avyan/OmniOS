@@ -66,7 +66,7 @@ export function OrderList() {
                     <Tap className="ib" aria-label={L('Hatayein', 'हटाएँ', 'Remove')} onClick={() => edit({ gone: [...ed.gone, key(r)] })}><Icon name="x" size={22} /></Tap>
                   </div>
                 ))}
-                <div className="pt-act"><Tap className="btn primary" onClick={async () => {
+                <div className="pt-act"><Tap className="btn wa" onClick={async () => {
                   // the tab opens inside the tap itself when the number is known, or the phone blocks it
                   if (g.sup && !g.sup.phone) { const ph = await phoneFor(g.sup, L); if (ph) { edit({ sent: [...ed.sent, gk] }); data.load(); location.href = waTo(ph, text(g)) } return }
                   edit({ sent: [...ed.sent, gk] }); window.open(waTo(g.sup?.phone, text(g)), '_blank', 'noreferrer')
@@ -75,7 +75,7 @@ export function OrderList() {
             )
           })}
           <h2 className="pl-sec">{L('Aur kuch jodna hai?', 'और कुछ जोड़ना है?', 'Add something else?')}</h2>
-          <ItemCatcher withQty first={saidParam()} eg={L('Jaise: “10 Parle-G, 5 kilo besan”', 'जैसे: “10 पारले-जी, 5 किलो बेसन”', 'Like: “10 Parle-G, 5 kilo besan”')} saveLabel={(k) => L(`List mein jodein · ${k}`, `लिस्ट में जोड़ें · ${k}`, `Add to the list · ${k}`)}
+          <ItemCatcher withQty first={saidParam()} eg={L('Jaise: “10 Parle-G, 5 kilo besan”', 'जैसे: “10 पारले-जी, 5 किलो बेसन”', 'Like: “10 Parle-G, 5 kilo besan”')} saveLabel={(k) => L(`List mein jodein, ${k}`, `लिस्ट में जोड़ें, ${k}`, `Add to the list, ${k}`)}
             onSave={async (c) => { edit({ add: [...ed.add, ...c], gone: ed.gone.filter((g) => !c.some((x) => (x.item_id ?? x.name.toLowerCase()) === g)) }); successFx(); return true }} />
           {ed.gone.length > 0 && <Tap className="btn quiet" onClick={() => edit({ gone: [], qty: {} })}><Icon name="undo" size={22} />{L('Hataya hua wapas layein', 'हटाया हुआ वापस लाएँ', 'Bring back removed items')}</Tap>}
           <NumberSheet open={!!pad} title={pad ? nameIn(pad, lang) : ''} initial={pad?.qty ?? null} unit={pad && pad.unit !== 'pc' ? pad.unit : undefined} onClose={() => setPad(null)} onDone={(q) => edit({ qty: { ...ed.qty, [key(pad!)]: q } })} />
@@ -95,10 +95,10 @@ export function AskedList() {
       const week = rows.filter((r) => r.week > 0)
       return (
         <div className="vstack">
-          <ItemCatcher first={saidParam()} eg={L('Jaise: “Oreo manga tha, nahi tha”', 'जैसे: “ओरियो माँगा था, नहीं था”', 'Like: “Oreo manga tha, nahi tha”')} saveLabel={(k) => L(`Likh lo · ${k}`, `लिख लो · ${k}`, `Note it down · ${k}`)}
+          <ItemCatcher first={saidParam()} eg={L('Jaise: “Oreo manga tha, nahi tha”', 'जैसे: “ओरियो माँगा था, नहीं था”', 'Like: “Oreo manga tha, nahi tha”')} saveLabel={(k) => L(`Likh lo, ${k}`, `लिख लो, ${k}`, `Note it down, ${k}`)}
             onSave={async (c) => { const { ok } = await run('asked_add', { p: payloadOf(c) }, L); if (ok) data.load(); return ok }} />
           {rows.length > 0 && <>
-            <div className="vc pt-sum"><span className="vlab">{L('Is hafte', 'इस हफ़्ते', 'This week')}</span><b className="vmid">{L(`${week.length} cheezein maangi gayi`, `${week.length} चीज़ें माँगी गईं`, `${week.length} ${week.length === 1 ? 'thing' : 'things'} asked for`)}</b>{week[0] && <span className="vlab">{L(`Sabse zyada: ${week.reduce((a, b) => (b.week > a.week ? b : a)).name}`, `सबसे ज़्यादा: ${nameIn(week.reduce((a, b) => (b.week > a.week ? b : a)), lang)}`, `Most asked: ${week.reduce((a, b) => (b.week > a.week ? b : a)).name}`)}</span>}</div>
+            <div className="vc pt-sum"><span className="vlab">{L('Is hafte', 'इस हफ़्ते', 'This week')}</span><b className="vmid">{L(`${week.length} ${week.length === 1 ? 'cheez' : 'cheezein'} maangi gayi`, week.length === 1 ? '1 चीज़ माँगी गई' : `${week.length} चीज़ें माँगी गईं`, `${week.length} ${week.length === 1 ? 'thing' : 'things'} asked for`)}</b>{week[0] && <span className="vlab">{L(`Sabse zyada: ${week.reduce((a, b) => (b.week > a.week ? b : a)).name}`, `सबसे ज़्यादा: ${nameIn(week.reduce((a, b) => (b.week > a.week ? b : a)), lang)}`, `Most asked: ${week.reduce((a, b) => (b.week > a.week ? b : a)).name}`)}</span>}</div>
             <section className="vc">
               {rows.map((r) => (
                 <div key={r.name} className="pt-row">
@@ -134,7 +134,7 @@ export function Damage() {
           <div className="vgrid2" role="group" aria-label={L('Kya hua', 'क्या हुआ', 'What happened')}>
             {(['expiry', 'damage'] as const).map((w) => <Tap key={w} className="hs-ch" aria-pressed={why === w} onClick={() => setWhy(w)}>{whyWord(w)}</Tap>)}
           </div>
-          <ItemCatcher withQty first={said} eg={L('Jaise: “5 Maggi expire ho gayi”', 'जैसे: “5 मैगी एक्सपायर हो गई”', 'Like: “5 Maggi expire ho gayi”')} saveLabel={(k) => L(`List mein daalein · ${k}`, `लिस्ट में डालें · ${k}`, `Put on the list · ${k}`)}
+          <ItemCatcher withQty first={said} eg={L('Jaise: “5 Maggi expire ho gayi”', 'जैसे: “5 मैगी एक्सपायर हो गई”', 'Like: “5 Maggi expire ho gayi”')} saveLabel={(k) => L(`List mein daalein, ${k}`, `लिस्ट में डालें, ${k}`, `Put on the list, ${k}`)}
             onSave={async (c) => { const { ok } = await run('damage_add', { p: { why, lines: payloadOf(c) } }, L); if (ok) { invalidateShop(); data.load() } return ok }} />
           <p className="hs-hint">{L('Yeh maal stock se bhi kam ho jayega.', 'यह माल स्टॉक से भी कम हो जाएगा।', 'These also come off your stock.')}</p>
           {live.length > 0 && <div className="vc pt-sum"><span className="vlab">{L('Supplier se lena hai', 'सप्लायर से लेना है', 'To claim from suppliers')}</span><b className="vbig">{rsPaise(stuck)}</b>{noRate > 0 && <span className="vlab">{L(`${noRate} ka kharid rate nahi pata`, `${noRate} का ख़रीद रेट नहीं पता`, `Buying price not known for ${noRate}`)}</span>}</div>}
@@ -146,12 +146,12 @@ export function Damage() {
                 <div className="pt-gh"><Icon name="truck" size={24} /><h2>{g.sup?.name ?? L('Supplier pata nahi', 'सप्लायर पता नहीं', 'Supplier not known')}</h2></div>
                 {g.rows.map((r) => (
                   <div key={r.id} className="pt-row">
-                    <span className="t"><b>{nameIn(r, lang)} · {qtyText(r.qty, r.unit)}</b><span>{whyWord(r.why)}{r.value_paise != null ? ` · ${rsPaise(r.value_paise)}` : ''}{r.status === 'sent' ? ` · ${L('bata diya', 'बता दिया', 'told')}` : ''}</span></span>
+                    <span className="t"><b>{nameIn(r, lang)}, {qtyText(r.qty, r.unit)}</b><span>{whyWord(r.why)}{r.value_paise != null ? `, ${rsPaise(r.value_paise)}` : ''}{r.status === 'sent' ? `, ${L('bata diya', 'बता दिया', 'told')}` : ''}</span></span>
                     {r.status === 'open' && <Tap className="ib" aria-label={L('Galti se likha, hatayein', 'ग़लती से लिखा, हटाएँ', 'Entered by mistake, remove')} onClick={() => set([r], 'remove')}><Icon name="x" size={22} /></Tap>}
                   </div>
                 ))}
                 <div className="pt-act">
-                  {open.length > 0 && <Tap className="btn primary" onClick={async () => {
+                  {open.length > 0 && <Tap className="btn wa" onClick={async () => {
                     if (g.sup && !g.sup.phone) { const ph = await phoneFor(g.sup, L); if (ph) { await set(open, 'sent'); location.href = waTo(ph, text) } return }
                     window.open(waTo(g.sup?.phone, text), '_blank', 'noreferrer'); void set(open, 'sent')
                   }}><Icon name="wa" size={24} />{L('Supplier ko bhejein', 'सप्लायर को भेजें', 'Send to the supplier')}</Tap>}

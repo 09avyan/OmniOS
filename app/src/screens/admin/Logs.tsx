@@ -16,13 +16,13 @@ function say(e: Ev): string {
       const l = (m.lines as { id: string; said: string; fixed: boolean }[] | undefined) ?? []
       return `“${s(m.heard)}” → ${l.map((x) => x.id + (x.fixed ? ' (fixed)' : '')).join(', ') || 'no lines'}`
     }
-    case 'voice': return `${m.sure ? 'sure' : 'unsure'} · ${s(m.intent)}`
+    case 'voice': return `${m.sure ? 'sure' : 'unsure'}, ${s(m.intent)}`
     case 'bill': return m.voice ? 'by voice' : 'by hand'
     case 'return': return `refund ${inr(s(m.refund))}`
-    case 'galla': return `said ${inr(s(m.said))} · expected ${inr(s(m.expected))} · via ${s(m.via)}`
-    case 'stock_check': return `${s(m.items)} items · ${s(m.mismatch)} mismatch`
-    case 'receipt': return `${s(m.lines)} lines · total ${inr(s(m.total))}${m.photo ? ' · photo' : ''}`
-    case 'ai': return `${s(m.what)} · ${s(m.model)} · ${s(m.intent)}`
+    case 'galla': return `said ${inr(s(m.said))}, expected ${inr(s(m.expected))}, via ${s(m.via)}`
+    case 'stock_check': return `${s(m.items)} items, ${s(m.mismatch)} mismatch`
+    case 'receipt': return `${s(m.lines)} lines, total ${inr(s(m.total))}${m.photo ? ', photo' : ''}`
+    case 'ai': return `${s(m.what)}, ${s(m.model)}, ${s(m.intent)}`
     default: return m && Object.keys(m).length ? JSON.stringify(m).slice(0, 120) : ''
   }
 }
@@ -47,16 +47,16 @@ export function Logs({ shops, bump }: { shops: ShopRef[]; bump: number }) {
     <section className="ad-card">
       <h2>Voice accuracy <small>last {quality.bills} voice bills{shop ? ' of this shop' : ''}</small></h2>
       {quality.right == null ? <p className="ad-empty">No voice bills logged yet.</p>
-        : <p className="ad-meta"><b className="n" style={{ fontSize: 28 }}>{quality.right}%</b> of lines were right first time · {quality.fixed} of {quality.lines} lines had to be fixed by the shop. Open the “Voice bill” lines below to see what was heard and what it became.</p>}
+        : <p className="ad-meta"><b className="n" style={{ fontSize: 28 }}>{quality.right}%</b> of lines were right first time, {quality.fixed} of {quality.lines} lines had to be fixed by the shop. Open the “Voice bill” lines below to see what was heard and what it became.</p>}
     </section>
     <section className="ad-card ad-flush">
       <div className="ad-pad">
-        <h2>Activity log <small>{total ?? '…'} events{live ? ' · live' : ''}</small></h2>
+        <h2>Activity log <small>{total ?? '…'} events{live ? ', live' : ''}</small></h2>
         <div className="ad-acts" style={{ flexWrap: 'wrap' }}>
           {KINDS.map((k) => <button key={k} className={'ad-b' + (kind === k ? ' on' : '')} onClick={() => { setKind(k); setPage(0) }}>{k === 'all' ? 'All' : NAME[k]}</button>)}
         </div>
         <div className="ad-inline" style={{ marginTop: 8 }}>
-          <select className="ad-in" value={shop} onChange={(e) => { setShop(e.target.value); setPage(0) }}><option value="">All shops</option>{shops.map((x) => <option key={x.id} value={x.id}>{x.code} · {x.name}</option>)}</select>
+          <select className="ad-in" value={shop} onChange={(e) => { setShop(e.target.value); setPage(0) }}><option value="">All shops</option>{shops.map((x) => <option key={x.id} value={x.id}>{x.code}, {x.name}</option>)}</select>
           <input className="ad-in" placeholder="Search this page…" value={q} onChange={(e) => setQ(e.target.value)} />
           <button className={'ad-b' + (live ? ' on' : '')} onClick={() => setLive(!live)}>{live ? 'Live: on' : 'Live: off'}</button>
           <button className="ad-b" onClick={csv}>Download page</button>

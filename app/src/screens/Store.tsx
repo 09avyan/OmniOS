@@ -4,11 +4,11 @@ import { itemName, type L3 } from '../components/BillCard'
 import { visibleInterval } from '../lib/poll'
 import { LANGS, readLang, saveLang } from '../components/Cx'
 import { Icon } from '../components/Icon'
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { pub } from '../lib/supabase'
 import { rupees } from '../lib/i18n'
 import { CATALOG } from '../voice/catalog'
-import { navigate } from '../lib/router'
+import { navigate, UI2 } from '../lib/router'
 import { tapFx, successFx, errorFx } from '../lib/feedback'
 import { logoUrl } from '../lib/logo'
 
@@ -50,9 +50,9 @@ const CAT_ICON: Record<string, string> = {
 const CatIcon = ({ c, size = 24 }: { c: string; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: CAT_ICON[c] ?? CAT_ICON['frozen-misc'] }} />
 const catOf = (i: { catalog_id: string | null }) => { const c = i.catalog_id ? (CAT.get(i.catalog_id) as { category?: string } | undefined)?.category : undefined; return c && CATS[c] ? c : 'frozen-misc' }
 const T = {
-  hi: { search: 'सामान ढूँढें', clear: 'साफ़ करें', add: 'जोड़ें', out: 'खत्म है', ask: 'मँगवाएँ', asked: 'माँगा', cart: 'आपकी टोकरी', view: 'टोकरी देखें', order: 'ऑर्डर भेजें', sending: 'भेज रहे हैं…', name: 'आपका नाम', phone: 'मोबाइल नंबर', nameErr: 'नाम लिखें', phoneErr: '10 अंक का नंबर लिखें', closed: 'अभी ऑनलाइन ऑर्डर बंद है — सामान देख सकते हैं', pickup: 'दुकान से उठाना है · पैसे दुकान पर', pick: 'दुकान से उठाएँ', pay: 'पैसे दुकान पर दें', again: 'पिछला ऑर्डर दोबारा', tooMany: 'आपके 3 ऑर्डर पहले से चल रहे हैं', failed: 'ऑर्डर नहीं गया — दोबारा कोशिश करें', none: 'दुकान नहीं मिली', empty: 'दुकान ने अभी सामान नहीं डाला', total: 'कुल', items: 'सामान', call: 'दुकान को कॉल करें', minus: 'कम', plus: 'ज़्यादा', none2: 'कुछ नहीं मिला', askWhy: 'दुकान को पता चल जाएगा कि आपको यह चाहिए।', editing: 'ऑर्डर बदल रहे हैं', saveEdit: 'बदला हुआ ऑर्डर भेजें', close: 'बंद करें' },
-  hinglish: { search: 'Saaman dhoondhein', clear: 'Saaf karein', add: 'Jodein', out: 'Khatam hai', ask: 'Mangwayein', asked: 'Maanga', cart: 'Aapki tokri', view: 'Tokri dekhein', order: 'Order bhejein', sending: 'Bhej rahe hain…', name: 'Aapka naam', phone: 'Mobile number', nameErr: 'Naam likhein', phoneErr: '10 ank ka number likhein', closed: 'Abhi online order band hai — saaman dekh sakte hain', pickup: 'Dukaan se uthana hai · Paise dukaan par', pick: 'Dukaan se uthayein', pay: 'Paise dukaan par dein', again: 'Pichhla order dobara', tooMany: 'Aapke 3 order pehle se chal rahe hain', failed: 'Order nahi gaya — dobara koshish karein', none: 'Dukaan nahi mili', empty: 'Dukaan ne abhi saaman nahi daala', total: 'Kul', items: 'saaman', call: 'Dukaan ko call karein', minus: 'Kam', plus: 'Zyada', none2: 'Kuch nahi mila', askWhy: 'Dukaan ko pata chal jayega ki aapko yeh chahiye.', editing: 'Order badal rahe hain', saveEdit: 'Badla hua order bhejein', close: 'Band karein' },
-  en: { search: 'Search items', clear: 'Clear', add: 'Add', out: 'Out of stock', ask: 'Request', asked: 'Requested', cart: 'Your basket', view: 'View basket', order: 'Place order', sending: 'Sending…', name: 'Your name', phone: 'Mobile number', nameErr: 'Enter your name', phoneErr: 'Enter a 10-digit number', closed: 'Online orders are paused — you can still browse', pickup: 'Pick up at the shop · Pay at the shop', pick: 'Pick up at the shop', pay: 'Pay at the shop', again: 'Repeat last order', tooMany: 'You already have 3 open orders', failed: 'Order did not go through — try again', none: 'Shop not found', empty: 'This shop has not added items yet', total: 'Total', items: 'items', call: 'Call the shop', minus: 'Less', plus: 'More', none2: 'Nothing found', askWhy: 'The shop will see that you want this.', editing: 'Changing your order', saveEdit: 'Send the changed order', close: 'Close' },
+  hi: { search: 'सामान ढूँढें', clear: 'साफ़ करें', add: 'जोड़ें', out: 'खत्म है', ask: 'मँगवाएँ', asked: 'माँगा', cart: 'आपकी टोकरी', view: 'टोकरी देखें', order: 'ऑर्डर भेजें', sending: 'भेज रहे हैं…', name: 'आपका नाम', phone: 'मोबाइल नंबर', nameErr: 'नाम लिखें', phoneErr: '10 अंक का नंबर लिखें', closed: 'अभी ऑनलाइन ऑर्डर बंद है, सामान देख सकते हैं', pickup: 'दुकान से उठाना है, पैसे दुकान पर', pick: 'दुकान से उठाएँ', pay: 'पैसे दुकान पर दें', again: 'पिछला ऑर्डर दोबारा', tooMany: 'आपके 3 ऑर्डर पहले से चल रहे हैं', failed: 'ऑर्डर नहीं गया, दोबारा कोशिश करें', none: 'दुकान नहीं मिली', empty: 'दुकान ने अभी सामान नहीं डाला', total: 'कुल', items: 'सामान', call: 'दुकान को कॉल करें', minus: 'कम', plus: 'ज़्यादा', none2: 'कुछ नहीं मिला', askWhy: 'दुकान को पता चल जाएगा कि आपको यह चाहिए।', editing: 'ऑर्डर बदल रहे हैं', saveEdit: 'बदला हुआ ऑर्डर भेजें', close: 'बंद करें' },
+  hinglish: { search: 'Saaman dhoondhein', clear: 'Saaf karein', add: 'Jodein', out: 'Khatam hai', ask: 'Mangwayein', asked: 'Maanga', cart: 'Aapki tokri', view: 'Tokri dekhein', order: 'Order bhejein', sending: 'Bhej rahe hain…', name: 'Aapka naam', phone: 'Mobile number', nameErr: 'Naam likhein', phoneErr: '10 ank ka number likhein', closed: 'Abhi online order band hai, saaman dekh sakte hain', pickup: 'Dukaan se uthana hai, Paise dukaan par', pick: 'Dukaan se uthayein', pay: 'Paise dukaan par dein', again: 'Pichhla order dobara', tooMany: 'Aapke 3 order pehle se chal rahe hain', failed: 'Order nahi gaya, dobara koshish karein', none: 'Dukaan nahi mili', empty: 'Dukaan ne abhi saaman nahi daala', total: 'Kul', items: 'saaman', call: 'Dukaan ko call karein', minus: 'Kam', plus: 'Zyada', none2: 'Kuch nahi mila', askWhy: 'Dukaan ko pata chal jayega ki aapko yeh chahiye.', editing: 'Order badal rahe hain', saveEdit: 'Badla hua order bhejein', close: 'Band karein' },
+  en: { search: 'Search items', clear: 'Clear', add: 'Add', out: 'Out of stock', ask: 'Request', asked: 'Requested', cart: 'Your basket', view: 'View basket', order: 'Place order', sending: 'Sending…', name: 'Your name', phone: 'Mobile number', nameErr: 'Enter your name', phoneErr: 'Enter a 10-digit number', closed: 'Online orders are paused, you can still browse', pickup: 'Pick up at the shop, Pay at the shop', pick: 'Pick up at the shop', pay: 'Pay at the shop', again: 'Repeat last order', tooMany: 'You already have 3 open orders', failed: 'Order did not go through, try again', none: 'Shop not found', empty: 'This shop has not added items yet', total: 'Total', items: 'items', call: 'Call the shop', minus: 'Less', plus: 'More', none2: 'Nothing found', askWhy: 'The shop will see that you want this.', editing: 'Changing your order', saveEdit: 'Send the changed order', close: 'Close' },
 }
 const ERR: Record<Lang, [string, string]> = { hi: ['नेट नहीं चल रहा', 'दोबारा'], hinglish: ['Net nahi chal raha', 'Dobara'], en: ['No connection', 'Retry'] }
 const get = (k: string, d = '') => { try { return localStorage.getItem(k) ?? d } catch { return d } }
@@ -61,17 +61,22 @@ const price = (n: number) => '₹' + Number(n).toLocaleString('en-IN', { maximum
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** the page owns the whole screen: the shop's navy band runs up into the phone's top bar */
+const itemsWord = (n: number, lang: Lang, many: string) => (lang === 'en' && n === 1 ? 'item' : many)
+// version 2: an aisle keeps one colour in the chips and in its heading
+const AISLE = ['#A8410F', '#17613F', '#1D4683', '#5B2C70', '#6F4A29', '#2B2E35']
+const aisle = (i: number) => (UI2 ? ({ '--c': AISLE[i % 6] } as CSSProperties) : undefined)
+
 function usePoDoc() {
   useEffect(() => {
     const h = document.documentElement, metas = [...document.querySelectorAll('meta[name="theme-color"]')]
     const prev = metas.map((m) => m.getAttribute('content'))
-    h.classList.add('po-doc'); metas.forEach((m) => m.setAttribute('content', '#14244A'))
+    h.classList.add('po-doc'); metas.forEach((m) => m.setAttribute('content', UI2 ? '#A8410F' : '#14244A'))
     return () => { h.classList.remove('po-doc'); metas.forEach((m, i) => m.setAttribute('content', prev[i] ?? '')) }
   }, [])
 }
 
 /** the shop's band: logo + name + area, call and profile on top; children (facts / closed notice) under the name */
-function Head({ name, area, logo, phone, call, me, onMe, children }: { name?: string; area?: string | null; logo?: string | null; phone?: string | null; call?: string; me?: string; onMe?: () => void; children?: ReactNode }) {
+function Head({ gone, name, area, logo, phone, call, me, onMe, children }: { gone?: boolean; name?: string; area?: string | null; logo?: string | null; phone?: string | null; call?: string; me?: string; onMe?: () => void; children?: ReactNode }) {
   const src = logoUrl(logo)
   const [shown, setShown] = useState<'wait' | 'ok' | 'bad'>('wait')
   return (
@@ -83,7 +88,7 @@ function Head({ name, area, logo, phone, call, me, onMe, children }: { name?: st
       {name ? <div className="po-id">
         <span className="po-logo">{shown !== 'ok' && <Icon name="store" size={30} />}{src && shown !== 'bad' && <img src={src} alt="" className={shown} onLoad={() => setShown('ok')} onError={() => setShown('bad')} />}</span>
         <div><h1>{name}</h1>{area && <p className="po-area"><Icon name="pin" size={16} />{area}</p>}</div>
-      </div> : <div className="po-id"><span className="po-logo sk" /><div><i className="po-skl" /><i className="po-skl s" /></div></div>}
+      </div> : !gone && <div className="po-id"><span className="po-logo sk" /><div><i className="po-skl" /><i className="po-skl s" /></div></div>}
       {children}
     </header>
   )
@@ -146,7 +151,7 @@ function MeSheet({ lang, onLang, onClose, onSaved }: { lang: Lang; onLang: (l: L
       <h3 className="po-h3"><Icon name="receipt" size={20} />{L.orders}</h3>
       {mine.length === 0 ? <p className="po-why">{L.noOrders}</p> : <ul className="po-list po-mine">{mine.map((m) => {
         const s = st[m.t]
-        return <li key={m.t}><button onClick={() => navigate('/o/' + m.t)}><div className="t"><b>{m.n}</b><span>{new Date(m.at).toLocaleString(loc, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} · {m.c} {L.items} · <span className="n">{rupees(m.amt)}</span></span></div>{s && <span className={`po-tag${OPEN.has(s) ? ' on' : ''}`}>{L.st[s] ?? s}</span>}<Icon name="chev" size={20} /></button></li>
+        return <li key={m.t}><button onClick={() => navigate('/o/' + m.t)}><div className="t"><b>{m.n}</b><span>{new Date(m.at).toLocaleString(loc, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}, {m.c} {itemsWord(m.c, lang, L.items)}, <span className="n">{rupees(m.amt)}</span></span></div>{s && <span className={`po-tag${OPEN.has(s) ? ' on' : ''}`}>{L.st[s] ?? s}</span>}<Icon name="chev" size={20} /></button></li>
       })}</ul>}
       <h3 className="po-h3"><Icon name="globe" size={20} />{L.lang}</h3>
       <div className="po-seg" role="group" aria-label={L.lang}>{LANGS.map((x) => <button key={x.id} aria-pressed={lang === x.id} onClick={() => onLang(x.id)}>{x.label}</button>)}</div>
@@ -305,27 +310,27 @@ export function StorePage({ slug }: { slug: string }) {
       {head}
       <div className="po-body">
       {editTok && <p className="po-note"><Icon name="doc" size={20} />{L.editing}</p>}
-      {!editTok && lastLines.length > 0 && d.online_on && <button className="po-btn line po-again" onClick={() => { setCart(Object.fromEntries(lastLines.map((l) => [l.item_id, l.qty]))); open('cart') }}><Icon name="undo" size={20} />{L.again} · {lastLines.length} {L.items}</button>}
+      {!editTok && lastLines.length > 0 && d.online_on && <button className="po-btn line po-again" onClick={() => { setCart(Object.fromEntries(lastLines.map((l) => [l.item_id, l.qty]))); open('cart') }}><Icon name="undo" size={20} />{L.again}, {lastLines.length} {itemsWord(lastLines.length, lang, L.items)}</button>}
       {d.items.length === 0 ? <div className="po-empty"><Icon name="box" size={40} /><h2>{L.empty}</h2>{d.phone && <a className="po-btn line" href={'tel:' + d.phone}><Icon name="phone" size={20} />{L.call}</a>}</div> : <>
         <div className="po-stick">
           <label className="po-find"><Icon name="search" size={22} /><input type="search" enterKeyHint="search" placeholder={L.search} aria-label={L.search} value={q} onChange={(e) => setQ(e.target.value)} />{q && <button aria-label={L.clear} onClick={() => setQ('')}><Icon name="x" size={20} /></button>}</label>
-          {groups.length > 1 && <div className="po-chips" ref={chipsRef}>{groups.map(([c]) => <button key={c} data-c={c} aria-current={spy === c} onClick={() => { setSpy(c); document.getElementById('sec-' + c)?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }) }}>{catLabel(c)}</button>)}</div>}
+          {groups.length > 1 && <div className="po-chips" ref={chipsRef}>{groups.map(([c], i) => <button key={c} data-c={c} style={aisle(i)} aria-current={spy === c} onClick={() => { setSpy(c); document.getElementById('sec-' + c)?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }) }}>{UI2 && <i><CatIcon c={c} size={30} /></i>}{catLabel(c)}</button>)}</div>}
         </div>
-        {!qq && spon.length > 0 && <section ref={sponRef} className="po-spon" aria-labelledby="h-spon"><h2 id="h-spon">Sponsored · प्रायोजित</h2><ul className="po-list">{spon.map((s) => row(byId.get(s.item_id)!, s.offer))}</ul></section>}
+        {!qq && spon.length > 0 && <section ref={sponRef} className="po-spon" aria-labelledby="h-spon"><h2 id="h-spon">Sponsored / प्रायोजित</h2><ul className="po-list">{spon.map((s) => row(byId.get(s.item_id)!, s.offer))}</ul></section>}
         {groups.length === 0 && <div className="po-empty"><Icon name="search" size={36} /><h2>{L.none2}</h2><button className="po-btn line" onClick={() => setQ('')}>{L.clear}</button></div>}
-        {groups.map(([c, list]) => <section key={c} id={'sec-' + c} className="po-sec" aria-labelledby={'h-' + c}><h2 id={'h-' + c}><span className="po-th"><CatIcon c={c} size={22} /></span>{catLabel(c)}</h2><ul className="po-list">{list.map((i) => row(i))}</ul></section>)}
+        {groups.map(([c, list], i) => <section key={c} id={'sec-' + c} className="po-sec" style={aisle(i)} aria-labelledby={'h-' + c}><h2 id={'h-' + c}><span className="po-th"><CatIcon c={c} size={22} /></span>{catLabel(c)}</h2><ul className="po-list">{list.map((x) => row(x))}</ul></section>)}
       </>}
       <Brand />
       </div>
       {meSheet}
-      {showBar && <div className="po-bar"><button ref={barRef} onClick={() => open('cart')}><span className="c"><Icon name="bag" size={24} /><b className="n">{count}</b></span><span className="m"><span className="n">{rupees(total)}</span><small>{count} {L.items}</small></span><span className="go">{L.view}<Icon name="chev" size={20} /></span></button></div>}
+      {showBar && <div className="po-bar"><button ref={barRef} onClick={() => open('cart')}><span className="c"><Icon name="bag" size={24} /><b className="n">{count}</b></span><span className="m"><span className="n">{rupees(total)}</span><small>{count} {itemsWord(count, lang, L.items)}</small></span><span className="go">{L.view}<Icon name="chev" size={20} /></span></button></div>}
       {sheet && <>
         <div className="po-scrim" onClick={close} />
         <section className="po-sheet" role="dialog" aria-modal="true" aria-labelledby="po-sh-t">
           <header><h2 id="po-sh-t" tabIndex={-1} ref={headRef}>{sheet === 'cart' ? (editTok ? L.editing : L.cart) : nm(sheet)}</h2><button className="po-x" aria-label={L.close} onClick={close}><Icon name="x" size={22} /></button></header>
           {sheet === 'cart' ? <>
             <ul className="po-cl">{lines.map(([id, n]) => { const i = byId.get(id)!; return <li key={id}><div className="t"><b>{nm(i)}</b><small><span className="n">{price(i.price)}</span>{units[i.unit] ? ' / ' + units[i.unit] : ''}</small></div><Stepper n={n} label={nm(i)} less={L.minus} more={L.plus} onLess={() => add(id, -1)} onMore={() => add(id, 1)} /><span className="a n">{rupees(n * Number(i.price))}</span></li> })}</ul>
-            <div className="po-tot"><span>{L.total} · {count} {L.items}</span><b className="n">{rupees(total)}</b></div>
+            <div className="po-tot"><span>{L.total}, {count} {itemsWord(count, lang, L.items)}</span><b className="n">{rupees(total)}</b></div>
             <p className="po-note"><Icon name="store" size={20} />{L.pickup}</p>
             {fields}
             {err && <p className="po-note warn" role="alert"><Icon name="alert" size={20} />{err}</p>}
@@ -344,9 +349,9 @@ export function StorePage({ slug }: { slug: string }) {
 
 // Order status page (/o/<token>): each step is a postmark; the current one is stamped in red. A declined order says nothing is owed.
 const S = {
-  hi: { steps: ['भेजा', 'मान लिया', 'पैक हो रहा', 'तैयार है'], heads: ['ऑर्डर दुकान को भेज दिया', 'दुकान ने ऑर्डर मान लिया', 'आपका सामान पैक हो रहा है'], ready: 'आपका सामान तैयार है! दुकान से ले लें।', done: 'हो गया · धन्यवाद', cancelled: 'आपने यह ऑर्डर रद्द किया', rejected: 'दुकान यह ऑर्डर नहीं ले पाई', oos: 'सामान स्टॉक में नहीं है', nothing: 'आपको कुछ नहीं देना है', which: 'दुकान ने नहीं बताया कौन सा सामान नहीं था — कॉल करके पूछ लें।', cancel: 'रद्द करें', sure: 'पक्का यह ऑर्डर रद्द करना है?', yes: 'हाँ, रद्द करें', no: 'नहीं', failed: 'नहीं हो पाया — दोबारा कोशिश करें', na: 'नहीं मिला', total: 'कुल', bill: 'बिल देखें', back: 'दुकान पर वापस', again: 'दोबारा ऑर्डर करें', call: 'दुकान को कॉल करें', edit: 'ऑर्डर बदलें', order: 'ऑर्डर', why: 'कारण', live: 'यह पेज अपने आप बदलता रहता है' },
-  hinglish: { steps: ['Bheja', 'Maan liya', 'Pack ho raha', 'Taiyaar hai'], heads: ['Order dukaan ko bhej diya', 'Dukaan ne order maan liya', 'Aapka saaman pack ho raha hai'], ready: 'Aapka saaman taiyaar hai! Dukaan se le lein.', done: 'Ho gaya · Dhanyavaad', cancelled: 'Aapne yeh order radd kiya', rejected: 'Dukaan yeh order nahi le payi', oos: 'Saaman stock mein nahi hai', nothing: 'Aapko kuch nahi dena hai', which: 'Dukaan ne nahi bataya kaunsa saaman nahi tha — call karke poochh lein.', cancel: 'Radd karein', sure: 'Pakka yeh order radd karna hai?', yes: 'Haan, radd karein', no: 'Nahi', failed: 'Nahi ho paya — dobara koshish karein', na: 'Nahi mila', total: 'Kul', bill: 'Bill dekhein', back: 'Dukaan par wapas', again: 'Dobara order karein', call: 'Dukaan ko call karein', edit: 'Order badlein', order: 'Order', why: 'Kaaran', live: 'Yeh page apne aap badalta rehta hai' },
-  en: { steps: ['Sent', 'Accepted', 'Packing', 'Ready'], heads: ['Order sent to the shop', 'The shop accepted your order', 'Your items are being packed'], ready: 'Your order is ready! Pick it up at the shop.', done: 'Done · Thank you', cancelled: 'You cancelled this order', rejected: 'The shop could not take this order', oos: 'Items are out of stock', nothing: 'You owe nothing', which: 'The shop did not say which item was missing — please call to ask.', cancel: 'Cancel', sure: 'Cancel this order?', yes: 'Yes, cancel', no: 'No', failed: 'That did not work — try again', na: 'Not available', total: 'Total', bill: 'See bill', back: 'Back to shop', again: 'Order again', call: 'Call the shop', edit: 'Change order', order: 'Order', why: 'Reason', live: 'This page updates by itself' },
+  hi: { none: ['ऑर्डर नहीं मिला', 'यह लिंक ग़लत या पुराना है। दुकान से पूछ लें।'], steps: ['भेजा', 'मान लिया', 'पैक हो रहा', 'तैयार है'], heads: ['ऑर्डर दुकान को भेज दिया', 'दुकान ने ऑर्डर मान लिया', 'आपका सामान पैक हो रहा है'], ready: 'आपका सामान तैयार है! दुकान से ले लें।', done: 'हो गया, धन्यवाद', cancelled: 'आपने यह ऑर्डर रद्द किया', rejected: 'दुकान यह ऑर्डर नहीं ले पाई', oos: 'सामान स्टॉक में नहीं है', nothing: 'आपको कुछ नहीं देना है', which: 'दुकान ने नहीं बताया कौन सा सामान नहीं था, कॉल करके पूछ लें।', cancel: 'रद्द करें', sure: 'पक्का यह ऑर्डर रद्द करना है?', yes: 'हाँ, रद्द करें', no: 'नहीं', failed: 'नहीं हो पाया, दोबारा कोशिश करें', na: 'नहीं मिला', total: 'कुल', bill: 'बिल देखें', back: 'दुकान पर वापस', again: 'दोबारा ऑर्डर करें', call: 'दुकान को कॉल करें', edit: 'ऑर्डर बदलें', order: 'ऑर्डर', why: 'कारण', live: 'यह पेज अपने आप बदलता रहता है' },
+  hinglish: { none: ['Order nahi mila', 'Yeh link galat ya purana hai. Dukaan se poochh lein.'], steps: ['Bheja', 'Maan liya', 'Pack ho raha', 'Taiyaar hai'], heads: ['Order dukaan ko bhej diya', 'Dukaan ne order maan liya', 'Aapka saaman pack ho raha hai'], ready: 'Aapka saaman taiyaar hai! Dukaan se le lein.', done: 'Ho gaya, Dhanyavaad', cancelled: 'Aapne yeh order radd kiya', rejected: 'Dukaan yeh order nahi le payi', oos: 'Saaman stock mein nahi hai', nothing: 'Aapko kuch nahi dena hai', which: 'Dukaan ne nahi bataya kaunsa saaman nahi tha, call karke poochh lein.', cancel: 'Radd karein', sure: 'Pakka yeh order radd karna hai?', yes: 'Haan, radd karein', no: 'Nahi', failed: 'Nahi ho paya, dobara koshish karein', na: 'Nahi mila', total: 'Kul', bill: 'Bill dekhein', back: 'Dukaan par wapas', again: 'Dobara order karein', call: 'Dukaan ko call karein', edit: 'Order badlein', order: 'Order', why: 'Kaaran', live: 'Yeh page apne aap badalta rehta hai' },
+  en: { none: ['Order not found', 'This link is wrong or old. Please ask the shop.'], steps: ['Sent', 'Accepted', 'Packing', 'Ready'], heads: ['Order sent to the shop', 'The shop accepted your order', 'Your items are being packed'], ready: 'Your order is ready! Pick it up at the shop.', done: 'Done, Thank you', cancelled: 'You cancelled this order', rejected: 'The shop could not take this order', oos: 'Items are out of stock', nothing: 'You owe nothing', which: 'The shop did not say which item was missing, please call to ask.', cancel: 'Cancel', sure: 'Cancel this order?', yes: 'Yes, cancel', no: 'No', failed: 'That did not work, try again', na: 'Not available', total: 'Total', bill: 'See bill', back: 'Back to shop', again: 'Order again', call: 'Call the shop', edit: 'Change order', order: 'Order', why: 'Reason', live: 'This page updates by itself' },
 }
 const MARK_ICONS = ['send', 'tick', 'box', 'bag']
 type OS = { store: string; slug: string; phone: string | null; logo?: string | null; status: string; reason: string | null; name: string; at: string; bill: string | null; area?: string | null; lines: { item_id: string; name: string; catalog_id: string | null; name_hi: string | null; unit: string; qty: number; price: number; available: boolean }[] }
@@ -375,7 +380,7 @@ export function OrderPage({ token }: { token: string }) {
   const bare = <Head me={M[lang].title} onMe={() => setMe(true)} />
   if (failed && o === undefined) return <main className="po">{bare}<div className="po-body"><Fail lang={lang} onRetry={() => { setFailed(false); load() }} /></div>{meSheet}</main>
   if (o === undefined) return <main className="po">{bare}<div className="po-body"><Wait /></div></main>
-  if (!o) return <main className="po">{bare}<div className="po-body"><div className="po-empty"><Icon name="doc" size={40} /><h2>—</h2></div><Brand /></div>{meSheet}</main>
+  if (!o) return <main className="po"><Head gone me={M[lang].title} onMe={() => setMe(true)} /><div className="po-body"><div className="po-empty"><Icon name="doc" size={40} /><h2>{L.none[0]}</h2><p>{L.none[1]}</p></div><Brand /></div>{meSheet}</main>
   const idx = { new: 0, accepted: 1, packing: 2, ready: 3, billing: 3, done: 4 }[o.status as 'new'] ?? -1
   const closed = o.status === 'rejected' || o.status === 'cancelled'
   const total = o.lines.filter((l) => l.available).reduce((s, l) => s + l.qty * l.price, 0)
@@ -390,7 +395,7 @@ export function OrderPage({ token }: { token: string }) {
       {meSheet}
       <div className="po-body">
       <section className="po-card" aria-live="polite">
-        <p className="po-meta">{L.order} · {when}{!closed && <> · <span className="n">{rupees(total)}</span></>}</p>
+        <p className="po-meta">{L.order}, {when}{!closed && <>, <span className="n">{rupees(total)}</span></>}</p>
         <h2 className="po-state">{state}</h2>
         {!closed && idx >= 0 && <ol className="po-marks">{L.steps.map((st, i) => {
           const k = i < idx ? 'past' : i === idx ? 'now' : 'next'
@@ -403,7 +408,7 @@ export function OrderPage({ token }: { token: string }) {
       </section>
       <ul className={`po-list po-ol${closed ? ' gone' : ''}`}>
         {o.lines.map((l) => <li key={l.item_id} className={`po-it${l.available ? '' : ' out'}`}>
-          <div className="t"><b>{itemName({ ...l, amount: 0 }, lang)}</b><span>{+l.qty}{units[l.unit] ? ' ' + units[l.unit] : ''} × <span className="n">{price(l.price)}</span>{!l.available && ' · ' + L.na}</span></div>
+          <div className="t"><b>{itemName({ ...l, amount: 0 }, lang)}</b><span>{+l.qty}{units[l.unit] ? ' ' + units[l.unit] : ''} × <span className="n">{price(l.price)}</span>{!l.available && ', ' + L.na}</span></div>
           <span className={`a n${l.available && !closed ? '' : ' x'}`}>{rupees(l.qty * l.price)}</span>
         </li>)}
       </ul>

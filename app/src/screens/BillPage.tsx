@@ -1,3 +1,4 @@
+import { href } from '../lib/router'
 import { useCallback, useEffect, useState } from 'react'
 import { pub } from '../lib/supabase'
 import { Icon } from '../components/Icon'
@@ -44,9 +45,9 @@ export function BillPage({ token }: { token: string }) {
           <Letterhead name={bill.store} area={bill.area} phone={bill.phone} callLabel={L.call} />
           <BillCard lang={lang} b={{ ...bill, no: String(bill.no) }} letterhead={false} brand={false} />
           <div className="cx-acts">
-            {bill.pay === 'udhaar' && bill.khata && <a className="btn primary" href={'/k/' + bill.khata}><Icon name="book" size={22} />{L.khata}</a>}
-            <button className="btn wa" onClick={share}><Icon name="wa" size={22} />{L.share} · WhatsApp</button>
-            {bill.slug && <a className="btn outline" href={'/s/' + bill.slug}><Icon name="cart" size={22} />{L.order}</a>}
+            {bill.pay === 'udhaar' && bill.khata && <a className="btn primary" href={href('/k/' + bill.khata)}><Icon name="book" size={22} />{L.khata}</a>}
+            <button className="btn wa" onClick={share}><Icon name="wa" size={22} />{lang === 'en' ? 'Share on WhatsApp' : lang === 'hi' ? 'WhatsApp पर भेजें' : 'WhatsApp par bhejein'}</button>
+            {bill.slug && <a className="btn outline" href={href('/s/' + bill.slug)}><Icon name="cart" size={22} />{L.order}</a>}
           </div>
           <CxBrand />
         </>}
