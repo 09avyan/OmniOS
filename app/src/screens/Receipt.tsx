@@ -6,7 +6,6 @@ import { isSure, matchName } from '../voice/match'
 import { searchItems } from '../voice/draft'
 import { navigate, UI2 } from '../lib/router'
 import { EmptyText, askText, HomeBtn, LoadError, Sheet, Tap, toast, TopBar } from '../components/ui'
-import { Lid } from '../ui2/Lid'
 import { NumberSheet } from '../components/Pad'
 import { Icon } from '../components/Icon'
 import { successFx, errorFx } from '../lib/feedback'
@@ -196,13 +195,13 @@ export function Suppliers() {
   return (
     <main className="screen v2 has-bar">
       <TopBar back="/hisaab" title={t('supTitle')} />
-      <Lid place="supplier" label={L2('Supplier ko dena hai', 'सप्लायर को देना है', 'You owe suppliers')} value={list ? rupees(list.reduce((s, x) => s + Math.max(0, x.due), 0)) : failed ? '–' : undefined} />
+      {UI2 && !!list?.length && <div className="pl-hero"><div className="vlab">{L2('Supplier ko dena hai', 'सप्लायर को देना है', 'You owe suppliers')}</div><div className="vbig">{rupees(list.reduce((s, x) => s + Math.max(0, x.due), 0))}</div></div>}
       {failed ? <LoadError onRetry={() => { setList(null); load() }} /> : !list ? <div className="vc">{[0, 1, 2, 3].map((k) => <div key={k} className="vrow"><span className="t"><i className="vsk" style={{ width: 150, height: 20 }} /><i className="vsk" style={{ width: 100, height: 18, marginTop: 6 }} /></span><i className="vsk" style={{ width: 56, height: 20 }} /></div>)}</div>
         : !list.length ? <div className="vempty"><EmptyText s={t('supNone')} /></div> : (
         <div className="vc">{list.map((s) => (
           <div key={s.id} className="vrow pl-sup">
-            <span className="t"><b>{s.name}</b>{UI2 && s.due > 0 ? <strong>{rupees(s.due)}</strong> : <span>{s.due > 0 ? t('rcDue') : t('supClear')}</span>}</span>
-            {!(UI2 && s.due > 0) && <span className={`a ${s.due > 0 ? 'ud' : ''}`}>{rupees(s.due)}</span>}
+            <span className="t"><b>{s.name}</b>{UI2 ? <span>{s.due > 0 ? rupees(s.due) : t('supClear')}</span> : <span>{s.due > 0 ? t('rcDue') : t('supClear')}</span>}</span>
+            {!UI2 && <span className={`a ${s.due > 0 ? 'ud' : ''}`}>{rupees(s.due)}</span>}
             {s.due > 0 && <Tap className="btn outline s" onClick={() => setPayTo(s)}><Icon name="cash" size={22} />{t('supPay')}</Tap>}
           </div>
         ))}</div>

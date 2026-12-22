@@ -9,7 +9,6 @@ import { navigate, UI2 } from '../lib/router'
 import { custLabel, invalidateShop } from '../lib/shop'
 import { errorFx, successFx } from '../lib/feedback'
 import { LoadError, Sheet, Tap, toast, TopBar } from '../components/ui'
-import { Lid } from '../ui2/Lid'
 import { NumberSheet } from '../components/Pad'
 import { Icon } from '../components/Icon'
 import { clock, dayWord } from '../lib/when'
@@ -45,19 +44,18 @@ export function UdhaarList() {
   const shown = (list ?? []).filter((c) => (find ? c.name.toLowerCase().includes(find.toLowerCase()) : c.balance !== 0))
   return (
     <main className="screen v2 has-bar">
-      <TopBar title={t('tabUdhaar')} right={!UI2 && <Tap className="pl-topbtn" aria-label={t('addPerson')} onClick={() => setAdding(true)}><Icon name="plus" size={22} />{t('plNew')}</Tap>} />
+      <TopBar title={t('tabUdhaar')} right={<Tap className="pl-topbtn" aria-label={t('addPerson')} onClick={() => setAdding(true)}><Icon name="plus" size={22} />{t('plNew')}</Tap>} />
       {failed ? <LoadError onRetry={load} /> : <>
-        {!UI2 && <div className="pl-hero">
+        <div className="pl-hero">
           <div className="vlab">{t('udhaarOut')}{list ? `, ${owing.length} ${t('peopleOwe')}` : ''}</div>
           {list ? <div className="vbig ud">{rupees(total)}</div> : <i className="vsk" style={{ height: 48, width: 200, marginTop: 8 }} />}
-        </div>}
-        <Lid place="udhaar" label={`${t('udhaarOut')}${list ? `, ${owing.length} ${t('peopleOwe')}` : ''}`} value={list ? rupees(total) : undefined} add={() => setAdding(true)} />
+        </div>
         <div className="vstick"><label className="pl-search"><Icon name="search" size={22} /><input type="search" enterKeyHint="search" placeholder={t('searchName')} aria-label={t('searchName')} value={find} onChange={(e) => setQ(e.target.value)} />{find && <Tap className="od-clr" aria-label={t('back')} onClick={() => setQ('')}><Icon name="x" size={22} /></Tap>}</label></div>
         {!list ? <RowSk />
           : shown.length === 0 ? <div className="vempty"><h2>{find ? t('noMatch') : t('noUdhaar')}</h2>{!find && <Tap className="btn outline pl-one" onClick={() => setAdding(true)}><Icon name="plus" size={22} />{t('addPerson')}</Tap>}</div>
           : <div className="vc">{shown.map((c) => (
             <Tap key={c.id} className="vrow" onClick={() => navigate('/udhaar/' + c.id)}>
-              {!UI2 && <span className="vav">{initials(c.name)}</span>}
+              <span className="vav">{initials(c.name)}</span>
               <span className="t"><b>{custLabel(c)}</b>{c.last_at && <span>{dayWord(c.last_at, lang)}</span>}</span>
               {c.balance > 0 ? <span className="a ud">{rupees(c.balance)}</span>
                 : <span className="a adv">{rupees(-c.balance)}<small>{t('advance')}</small></span>}

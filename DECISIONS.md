@@ -80,4 +80,5 @@
 
 ## Second look at /v2 (22 Dec 2026, owner)
 - A full second design lives at `/v2` for the shop, the customer pages and the admin. `/` keeps the current look; neither is final until real shops have tried both.
+- The first `/v2` (masala dabba) was rejected by the owner as too loud. Rebuilt from zero the same day: white, teal, pale teal and a little amber in golden-ratio shares, 3 tabs + Aur, the bill on one screen. Rules in DESIGN-v2.md.
 - Links and QR codes already shared (`/b/`, `/k/`, `/s/`, `/o/`) keep their address and current look. `/v2/...` must also keep working for good once shared.

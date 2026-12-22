@@ -38,6 +38,7 @@ const P: Record<string, string> = {
   send: '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
   receipt: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6"/>',
   more: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>',
+  menu: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
   moon: '<path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/>',
   store: '<path d="M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6"/>',
   bksp: '<path d="M21 5H9l-6 7 6 7h12zM12 9l6 6M18 9l-6 6"/>',

@@ -147,3 +147,47 @@ Four heading typefaces were compared on real screens; IBM Plex Sans Devanagari w
 | Arjun (designer) | not asked | 8.5 | Admin is plainer than the shop side |
 
 **These scores cannot go further.** The same person drew the design, played the owners and gave the marks. The next useful number is a real shop saving a real udhaar bill without help.
+
+---
+
+# `/v2` rebuilt from zero (22 Dec 2026)
+
+**The one real opinion so far:** the owner said the masala-dabba version was "very bad, too loud" after it had scored 8 to 9 here. So the simulated scores above were wrong, and the ones below deserve the same doubt.
+
+**Simulated again:** the same five made-up owners and two made-up designers, all played by the builder [guessing]. "Measured" is fact, from a test browser.
+
+## Round 1: three quiet sketches
+| | A "Khata page" | B "Two big buttons" | C "Only the mic" |
+|---|---|---|---|
+| Idea | Today's sale, two quick buttons, what needs you, today's bills | Bill and udhaar fill the screen | A blank page with a mic |
+| Picked by | Ramesh, Sunita, Gupta ji, Meera, Arjun | Imran | Kavita |
+
+**Chosen: A.** Also asked: 3 or 4 tabs → **3 and a list called Aur**; items and payment on two screens or one → **one**.
+
+## Round 2 and 3: objections and fixes
+| Objection | Fix |
+|---|---|
+| Ramesh: the small line under a name is hard to read | 16 → 17px |
+| Ramesh: Aur is a wall of words | An icon on every row, arrows removed |
+| Imran: why a second screen to say cash | Cash, UPI, Udhaar are on the bill and save it; "Bill wapas lein" undoes it |
+| Sunita: "Cash" is in English on my Hindi Home | नकद |
+| Gupta ji: "Aur" breaks onto two lines in the date row | Fixed |
+| Meera: at 200% zoom two rows pass the edge; focus hides under the bottom bar | Both fixed |
+| Arjun: a gap after ₹ before a 1 | Fixed |
+
+### Measured
+| | First `/v2` | Now |
+|---|---|---|
+| Strongly coloured part of Home | 15.8% | **4.0%** |
+| Things to tap on Home's first screen | about 20 | **14** |
+| Pale teal : teal : amber on Home (target 62 : 24 : 14) | not used | **60 : 25 : 15** |
+| Spoken bill, from the bill screen to saved | 1 tap | 1 tap |
+| Typed cash bill, from the bill screen to saved | 2 taps | **1 tap** |
+| Tap targets under 44px, contrast failures, past the edge at 320px (24 screens) | none | none |
+
+### Scores [guessing]
+| Ramesh | Sunita | Imran | Gupta ji | Kavita | Meera | Arjun |
+|---|---|---|---|---|---|---|
+| 8 | 8.5 | 8.5 | 8 | 8 | 8.5 | 8 |
+
+**No more simulated rounds.** They passed a design the owner rejected. The next step is a real shop.

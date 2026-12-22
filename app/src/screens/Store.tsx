@@ -4,7 +4,7 @@ import { itemName, type L3 } from '../components/BillCard'
 import { visibleInterval } from '../lib/poll'
 import { LANGS, readLang, saveLang } from '../components/Cx'
 import { Icon } from '../components/Icon'
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { pub } from '../lib/supabase'
 import { rupees } from '../lib/i18n'
 import { CATALOG } from '../voice/catalog'
@@ -62,15 +62,12 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** the page owns the whole screen: the shop's navy band runs up into the phone's top bar */
 const itemsWord = (n: number, lang: Lang, many: string) => (lang === 'en' && n === 1 ? 'item' : many)
-// version 2: an aisle keeps one colour in the chips and in its heading
-const AISLE = ['#A8410F', '#17613F', '#1D4683', '#5B2C70', '#6F4A29', '#2B2E35']
-const aisle = (i: number) => (UI2 ? ({ '--c': AISLE[i % 6] } as CSSProperties) : undefined)
 
 function usePoDoc() {
   useEffect(() => {
     const h = document.documentElement, metas = [...document.querySelectorAll('meta[name="theme-color"]')]
     const prev = metas.map((m) => m.getAttribute('content'))
-    h.classList.add('po-doc'); metas.forEach((m) => m.setAttribute('content', UI2 ? '#A8410F' : '#14244A'))
+    h.classList.add('po-doc'); metas.forEach((m) => m.setAttribute('content', UI2 ? '#FFFFFF' : '#14244A'))
     return () => { h.classList.remove('po-doc'); metas.forEach((m, i) => m.setAttribute('content', prev[i] ?? '')) }
   }, [])
 }
@@ -314,11 +311,11 @@ export function StorePage({ slug }: { slug: string }) {
       {d.items.length === 0 ? <div className="po-empty"><Icon name="box" size={40} /><h2>{L.empty}</h2>{d.phone && <a className="po-btn line" href={'tel:' + d.phone}><Icon name="phone" size={20} />{L.call}</a>}</div> : <>
         <div className="po-stick">
           <label className="po-find"><Icon name="search" size={22} /><input type="search" enterKeyHint="search" placeholder={L.search} aria-label={L.search} value={q} onChange={(e) => setQ(e.target.value)} />{q && <button aria-label={L.clear} onClick={() => setQ('')}><Icon name="x" size={20} /></button>}</label>
-          {groups.length > 1 && <div className="po-chips" ref={chipsRef}>{groups.map(([c], i) => <button key={c} data-c={c} style={aisle(i)} aria-current={spy === c} onClick={() => { setSpy(c); document.getElementById('sec-' + c)?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }) }}>{UI2 && <i><CatIcon c={c} size={30} /></i>}{catLabel(c)}</button>)}</div>}
+          {groups.length > 1 && <div className="po-chips" ref={chipsRef}>{groups.map(([c]) => <button key={c} data-c={c} aria-current={spy === c} onClick={() => { setSpy(c); document.getElementById('sec-' + c)?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }) }}>{catLabel(c)}</button>)}</div>}
         </div>
         {!qq && spon.length > 0 && <section ref={sponRef} className="po-spon" aria-labelledby="h-spon"><h2 id="h-spon">Sponsored / प्रायोजित</h2><ul className="po-list">{spon.map((s) => row(byId.get(s.item_id)!, s.offer))}</ul></section>}
         {groups.length === 0 && <div className="po-empty"><Icon name="search" size={36} /><h2>{L.none2}</h2><button className="po-btn line" onClick={() => setQ('')}>{L.clear}</button></div>}
-        {groups.map(([c, list], i) => <section key={c} id={'sec-' + c} className="po-sec" style={aisle(i)} aria-labelledby={'h-' + c}><h2 id={'h-' + c}><span className="po-th"><CatIcon c={c} size={22} /></span>{catLabel(c)}</h2><ul className="po-list">{list.map((x) => row(x))}</ul></section>)}
+        {groups.map(([c, list]) => <section key={c} id={'sec-' + c} className="po-sec" aria-labelledby={'h-' + c}><h2 id={'h-' + c}><span className="po-th"><CatIcon c={c} size={22} /></span>{catLabel(c)}</h2><ul className="po-list">{list.map((x) => row(x))}</ul></section>)}
       </>}
       <Brand />
       </div>

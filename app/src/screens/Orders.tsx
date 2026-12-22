@@ -5,10 +5,9 @@ import { useT, rupees } from '../lib/i18n'
 import { visibleInterval } from '../lib/poll'
 import { supabase } from '../lib/supabase'
 import { useStore } from '../lib/store'
-import { navigate, href, UI2 } from '../lib/router'
+import { navigate, href } from '../lib/router'
 import { errorFx, notifyFx, successFx } from '../lib/feedback'
 import { EmptyText, HomeBtn, LoadError, Sheet, Tap, toast, TopBar } from '../components/ui'
-import { Lid } from '../ui2/Lid'
 import { Icon } from '../components/Icon'
 import { itemName } from '../components/BillCard'
 import { dayWord } from '../lib/when'
@@ -119,7 +118,6 @@ export function Orders() {
   const inTab = (o: Order) => groups[tab].includes(o.status)
   const shown = (orders ?? []).filter(inTab).filter((o) => !qq || o.customer_name.toLowerCase().includes(qq) || o.phone.includes(qq))
   const count = (k: 'new' | 'active' | 'done') => (orders ?? []).filter((o) => groups[k].includes(o.status)).length
-  const lidTab = count('new') || !count('active') ? 'new' : 'active' // nothing new: show the orders being packed instead of a lone 0
   const totalShown = shown.filter((o) => o.status !== 'cancelled' && o.status !== 'rejected').reduce((s, o) => s + sumW(o), 0)
   const byItem = Object.values(reqs.reduce<Record<string, { item_id: string; name: string; status: string; people: Req[] }>>((a, r) => {
     (a[r.item_id] ??= { item_id: r.item_id, name: r.name, status: r.status, people: [] }).people.push(r); return a }, {}))
@@ -143,9 +141,7 @@ export function Orders() {
   const label = tab === 'new' ? t('odNaye') : tab === 'active' ? t('odChal') : t('odHo')
   return (
     <main className="screen v2 has-bar">
-      <TopBar back="/" title={t('rowOrders')} right={!UI2 && <Tap className="ib b" aria-label={t('myStore')} onClick={() => navigate('/dukaan')}><Icon name="store" size={24} /></Tap>} />
-      <Lid place="online" label={orders && count(lidTab) ? `${count(lidTab)} ${lidTab === 'active' ? t('ordActive') : t(count('new') === 1 ? 'odNewOne' : 'odNewWord')}` : t('ordNew')}
-        value={orders ? (count(lidTab) ? money(orders.filter((o) => groups[lidTab].includes(o.status)).reduce((s, o) => s + sumW(o), 0)) : '0') : failed ? '–' : undefined} />
+      <TopBar back="/" title={t('rowOrders')} right={<Tap className="ib b" aria-label={t('myStore')} onClick={() => navigate('/dukaan')}><Icon name="store" size={24} /></Tap>} />
       <div className="vstick"><div className="od-tabs" role="group">
         {(['new', 'active', 'done'] as const).map((k) => <button key={k} aria-pressed={tab === k && !showReq} onClick={() => { setTab(k); setShowReq(false) }}>
           <b>{orders ? count(k) : '–'}</b><span>{t(k === 'new' ? 'ordNew' : k === 'active' ? 'ordActive' : 'ordDone')}</span></button>)}
@@ -164,10 +160,9 @@ export function Orders() {
         </div>))}</div>
       : failed && !orders ? <LoadError onRetry={() => { setFailed(false); load() }} />
       : !orders ? <Sk />
-      : shown.length === 0 ? <div className="vempty"><EmptyText s={empty} />{!UI2 && <div style={{ marginTop: 24, width: '100%' }}><HomeBtn /></div>}</div>
+      : shown.length === 0 ? <div className="vempty"><EmptyText s={empty} /><div style={{ marginTop: 24, width: '100%' }}><HomeBtn /></div></div>
       : <>
-        {/* v2: the header already says it when it is the same list */}
-        {(!UI2 || tab !== lidTab || !!qq) && <p className="od-sum"><b>{shown.length} {label}</b>{totalShown > 0 && <>, {money(totalShown)}</>}</p>}
+        <p className="od-sum"><b>{shown.length} {label}</b>{totalShown > 0 && <>, {money(totalShown)}</>}</p>
         <div className="od-list">{shown.map((o) => {
           const lines = o.order_lines
           const names = lines.slice(0, 2).map((l) => lname(l, lang)).join(', ')
@@ -178,7 +173,7 @@ export function Orders() {
           return (
             <article key={o.id} className={`od-card b-${BAR[o.status] ?? 'act'}`}>
               <Tap className="od-main" onClick={open}>
-                {!UI2 && <i className="od-av" aria-hidden>{initials(o.customer_name)}</i>}
+                <i className="od-av" aria-hidden>{initials(o.customer_name)}</i>
                 <span className="od-who"><b>{o.customer_name}</b><span>{o.phone ? `••${o.phone.slice(-4)}, ` : ''}{ago(o.created_at)}</span></span>
                 <span className="od-items">{names}{more > 0 ? ` +${more}` : ''}</span>
                 <span className="od-ft"><span className={`od-amt ${dead ? 'dead' : ''}`}>{money(sumW(o))}</span>
@@ -236,7 +231,7 @@ export function OrderDetail({ id }: { id: string }) {
       <section className="od-sec">
         <h3 className="od-h">{t('odGrahak')}</h3>
         <div className="od-cust vc">
-          {!UI2 && <i className="od-av big" aria-hidden>{initials(o.customer_name)}</i>}
+          <i className="od-av big" aria-hidden>{initials(o.customer_name)}</i>
           <span className="t"><b>{o.customer_name}</b><span>{o.phone}</span><span className="ago">{ago(o.created_at)}</span></span>
         </div>
         <div className="vgrid2">
@@ -258,7 +253,7 @@ export function OrderDetail({ id }: { id: string }) {
                 <Tap className="od-chk" disabled={!canPack || !l.available} aria-pressed={ok} aria-label={lname(l, lang)} onClick={() => togglePack(l)}>
                   <i className={tick ? 'on' : ''}>{tick && <Icon name="tick" size={22} stroke={3} />}</i>
                   <span className="t"><b>{lname(l, lang)}</b>
-                    <span>{UI2 && /^(pc|pcs|nag)$/i.test(l.unit ?? '') ? +l.qty : `${+l.qty} ${l.unit}`} × {money(l.price)}</span>
+                    <span>{/^(pc|pcs|nag)$/i.test(l.unit ?? '') ? +l.qty : `${+l.qty} ${l.unit}`} × {money(l.price)}</span>
                     <em>{l.available ? money(lineTot(l)) : t('notAvail')}</em></span>
                 </Tap>
                 {canEdit && <Tap className="od-no" aria-pressed={!l.available} onClick={() => toggle(l)}><Icon name={l.available ? 'x' : 'undo'} size={20} />{l.available ? t('notAvail') : t('odBack')}</Tap>}

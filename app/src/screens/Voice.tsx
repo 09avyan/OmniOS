@@ -477,7 +477,7 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
   // ---------- UPI: the QR, nothing else ----------
   if (isBill && step === 'upi') {
     const upiId = store?.upi_id ?? null
-    const back = () => { setDraft({ ...draft, pay: null }); setStep('pay') }
+    const back = () => { setDraft({ ...draft, pay: null }); setStep(UI2 ? 'check' : 'pay') }
     return (
       <div className="app">
         <main className="screen v2 fl-pg fl-upi">
@@ -502,7 +502,7 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
   // ---------- PAY ----------
   if (isBill && step === 'pay') {
     const nmc = who
-    const help = !draft.pay ? (UI2 ? '' : t('flPayHelp')) : udhaarBlocked ? t('udhaarNeedsName') : ''
+    const help = !draft.pay ? t('flPayHelp') : udhaarBlocked ? t('udhaarNeedsName') : ''
     return (
       <div className="app">
         <main className="screen v2 fl-pg">
@@ -527,7 +527,7 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
           {noNetNote}
           {nmc && (
             <div className="fl-card fl-cust">
-              <div className="fl-crow">{!UI2 && <span className="fl-av" aria-hidden="true">{Array.from(nmc.trim())[0]?.toUpperCase()}</span>}
+              <div className="fl-crow"><span className="fl-av" aria-hidden="true">{Array.from(nmc.trim())[0]?.toUpperCase()}</span>
                 <span className="t"><b>{nmc}</b><span>{draft.pay === 'udhaar' ? `${rupees(prevBal)} → ${rupees(prevBal + net)}` : t('prevUdhaar')}</span></span>
                 {draft.pay !== 'udhaar' && prevBal > 0 && <span className="a ud">{rupees(prevBal)}</span>}</div>
               {draft.pay !== 'upi' && <div className="fl-crow ph">
@@ -550,20 +550,28 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
   // ---------- CHECK ----------
   const quickPay = draft.orderId ? null : draft.pay === 'udhaar' ? (udhaarBlocked ? null : 'udhaar') : draft.pay ?? (draft.customerName ? null : 'cash')
   const n = draft.lines.length
+  const L2 = (hg: string, hi: string, en: string) => (lang === 'en' ? en : lang === 'hi' ? hi : hg)
   const nStr = n === 0 ? '' : n === 1 ? t('itemsN1') : t('itemsN').replace('{n}', String(n)) // 0: the status line already says "no items yet"
+  // version 2 has no separate payment page: the three ways to pay are the save buttons, and the likely one is filled
+  const likely = quickPay ?? (draft.pay === 'udhaar' || (draft.customerName && !draft.orderId) ? 'udhaar' : null)
+  const payNow = (p: 'cash' | 'upi' | 'udhaar') => {
+    if (p === 'upi') return choose(p)
+    if (p === 'udhaar' && !draft.customerName) { setDraft({ ...draft, pay: p }); setCustOpen(true); return }
+    void save(p)
+  }
   const askName = async () => { const tg = await askText({ title: t('tagAsk') }) ?? ''; setDraft({ ...draft, customer: null, newCustomer: true, tag: tg.trim() || undefined, customerSure: true }) }
   return (
     <div className={`app ${isBill ? '' : 'at-maal'}`}>
       <main className="screen v2 fl-pg">
-        <TopBar title={isBill ? t('flCheck') : n === 0 ? t('plMaalAaya') : t('stockInTitle')} back="/" />
-        <div className="fl-meta">
+        <TopBar title={isBill ? (UI2 ? who ?? L2('Naya bill', 'नया बिल', 'New bill') : t('flCheck')) : n === 0 ? t('plMaalAaya') : t('stockInTitle')} back="/" right={UI2 && isBill && <Tap className="pl-topbtn" onClick={() => setCustOpen(true)}>{draft.customerName ? t('change') : t('addName')}</Tap>} />
+        {!UI2 && <><div className="fl-meta">
           <span className="m">{isBill ? who ?? t('walkInShort') : nStr}</span>
           {isBill && <Tap className="fl-chip" onClick={() => setCustOpen(true)}><Icon name="user" size={20} /><u>{draft.customerName ? t('change') : t('addName')}</u></Tap>}
         </div>
         <div className="fl-hero">
           {isBill && <div className="fl-tot" aria-label={t('flTotal')}>{rupees(net)}</div>}
           <p className={`fl-stat ${ready ? 'ok' : ''}`} aria-live="polite">{isBill && nStr ? `${nStr}${lang === 'hi' ? '। ' : '. '}` : ''}{status}</p>
-        </div>
+        </div></>}
         {noNetNote}
         {dueCard}
         {isBill && draft.customerName && !draft.customer && draft.customerOthers.length > 1 && !draft.customerSure && (
@@ -616,7 +624,15 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
       </main>
       <div className="fl-foot">
         {ready
-          ? (isBill
+          ? (isBill && UI2
+              ? <>
+                  <div className="fl-sumr">
+                    <span>{nStr}<Tap className="ulink" onClick={() => setDiscOpen(true)}>{disc > 0 ? `${t('flChhoot')} − ${rupees(disc)}` : t('flChhoot')}</Tap></span>
+                    <strong aria-label={t('flTotal')}>{rupees(net)}</strong>
+                  </div>
+                  <div className="fl-pays">{(['cash', 'upi', 'udhaar'] as const).map((p) => <Tap key={p} className={`btn ${p === likely ? 'primary' : 'outline'}`} disabled={busy} onClick={() => payNow(p)}><Icon name={p === 'cash' ? 'cash' : p === 'upi' ? 'qr' : 'book'} size={22} />{t(p)}</Tap>)}</div>
+                </>
+              : isBill
               ? (quickPay
                   // the way of paying was said ("Sharma ji ... udhaar"), or a walk-in with no name (mostly cash): one tap saves it. Aage still offers the rest.
                   ? <div className="fl-r"><Tap className="btn outline fl-back" onClick={goPay}>{t('next')}<Icon name="chev" size={22} stroke={2.6} /></Tap>

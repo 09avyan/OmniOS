@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { I18nProvider, savedLang, useT } from './lib/i18n'
 import { StoreProvider, useStore } from './lib/store'
-import { navigate, placeOf, UI2, usePath } from './lib/router'
+import { navigate, UI2, usePath } from './lib/router'
 import { AskHost, BottomBar, Tap, ToastHost } from './components/ui'
 import { Language } from './screens/Language'
 import { Login } from './screens/Login'
@@ -45,19 +45,10 @@ const RateAlerts = lazy(() => import('./screens/plus/Stock').then((m) => ({ defa
 const MonthKhata = lazy(() => import('./screens/plus/Money').then((m) => ({ default: m.MonthKhata })))
 const Gullak = lazy(() => import('./screens/plus/Money').then((m) => ({ default: m.Gullak })))
 const HomeV2 = lazy(() => UI2 ? import('./ui2/Home').then((m) => ({ default: m.Home2 })) : import('./screens/v2/Home').then((m) => ({ default: m.HomeV2 })))
-
-/** Version 2: the place's colour is on <html>, so the whole screen and the phone's status bar match it. */
-const LID: Record<string, string> = { home: '#0C3B33', bill: '#0F6E4A', udhaar: '#6B2C82', maal: '#1B55A8', supplier: '#7E4D25', online: '#B8420B', hisaab: '#2A2F3A' }
-function paint(path: string) {
-  const p = placeOf(path, location.search), h = document.documentElement
-  if (h.dataset.place === p) return
-  h.dataset.place = p
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', LID[p])
-}
+const Aur = lazy(() => import('./ui2/Aur').then((m) => ({ default: m.Aur })))
 
 export default function App() {
   const path = usePath()
-  if (UI2) paint(path)
   const wait = <main className="screen" />
   if (path.startsWith('/admin')) return <Suspense fallback={wait}><Admin /><ToastHost /></Suspense>
   if (path.startsWith('/b/')) return <Suspense fallback={wait}><BillPage token={path.slice(3)} /></Suspense>
@@ -95,9 +86,11 @@ function Owner({ path }: { path: string }) {
   if (path === '/wapas') return <Suspense fallback={wait}><Wapas /></Suspense>
   if (path === '/poochho') return <Suspense fallback={wait}><Poochho /></Suspense>
   const tab = path === '/v1' ? 'home' : path.startsWith('/bill') ? 'bill' : path.startsWith('/maal') ? 'maal' : path.startsWith('/udhaar') ? 'udhaar' : undefined
+  const bar = UI2 && tab !== 'udhaar' ? 'more' : tab
   let screen
   switch (path) {
     case '/v1': screen = <Home />; break // the previous Home, kept but no longer the default
+    case '/aur': screen = <Aur />; break
     case '/settings': screen = <Settings />; break
     case '/bill': screen = <Bills />; break
     case '/maal': screen = <Maal />; break
@@ -130,7 +123,7 @@ function Owner({ path }: { path: string }) {
     <div className="app bar" key={path}>
       {tab !== 'home' && <NetNote />}
       <Suspense fallback={<main className="screen v2" />}>{screen}</Suspense>
-      <BottomBar active={tab} onMic={() => navigate('/bolo')} />
+      <BottomBar active={bar} onMic={() => navigate('/bolo')} />
     </div>
   )
 }

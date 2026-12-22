@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useT, rupees } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
-import { navigate, UI2 } from '../lib/router'
+import { navigate } from '../lib/router'
 import { invalidateShop } from '../lib/shop'
 import { errorFx, successFx } from '../lib/feedback'
-import { Lid } from '../ui2/Lid'
 import { askText, HomeBtn, LoadError, Sheet, Tap, toast, TopBar } from '../components/ui'
 import { canUndo } from '../lib/prefs'
 import { Icon } from '../components/Icon'
@@ -57,11 +56,10 @@ export function Bills() {
   const dayLabel = (s: string) => dayWord(s, lang)
   return (
     <main className="screen v2 has-bar">
-      <TopBar title={t('tabBill')} right={!UI2 && <Tap className="pl-topbtn" onClick={() => navigate('/bolo?manual=1')}><Icon name="plus" size={22} />{t('plNew')}</Tap>} />
-      {!failed && <Lid place="bill" label={sum ? `${sum.bills} ${t('billsWord')}` : t('billsWord')} value={sum ? rupees(sum.sales) : undefined} />}
+      <TopBar title={t('tabBill')} right={<Tap className="pl-topbtn" onClick={() => navigate('/bolo?manual=1')}><Icon name="plus" size={22} />{t('plNew')}</Tap>} />
       <PeriodBar value={period} onChange={setPeriod} />
       {failed ? <LoadError onRetry={load} />
-        : !bills ? <>{!UI2 && <div className="pl-hero"><i className="vsk" style={{ height: 20, width: 90 }} /><i className="vsk" style={{ height: 48, width: 180, marginTop: 8 }} /></div>}<div className="vc">{[0, 1, 2, 3].map((k) => <div key={k} className="vrow"><i className="vsk" style={{ width: 44, height: 44, borderRadius: 22 }} /><span className="t"><i className="vsk" style={{ width: 140, height: 20 }} /><i className="vsk" style={{ width: 90, height: 18, marginTop: 6 }} /></span><i className="vsk" style={{ width: 56, height: 20 }} /></div>)}</div></>
+        : !bills ? <><div className="pl-hero"><i className="vsk" style={{ height: 20, width: 90 }} /><i className="vsk" style={{ height: 48, width: 180, marginTop: 8 }} /></div><div className="vc">{[0, 1, 2, 3].map((k) => <div key={k} className="vrow"><i className="vsk" style={{ width: 44, height: 44, borderRadius: 22 }} /><span className="t"><i className="vsk" style={{ width: 140, height: 20 }} /><i className="vsk" style={{ width: 90, height: 18, marginTop: 6 }} /></span><i className="vsk" style={{ width: 56, height: 20 }} /></div>)}</div></>
         : bills.length === 0 ? (
           <div className="vempty">
             <ArtBills />
@@ -72,16 +70,16 @@ export function Bills() {
           </div>
         ) : (
           <>
-            {!UI2 && <div className="pl-hero">
+            <div className="pl-hero">
               <div className="vlab">{(sum?.bills ?? bills.filter((b) => b.status === 'saved').length)} {t('billsWord')}</div>
               {sum ? <div className="vbig">{rupees(sum.sales)}</div> : <i className="vsk" style={{ height: 48, width: 180, marginTop: 8 }} />}
-            </div>}
+            </div>
             <div className="vc">
               {bills.map((b) => {
                 const back = b.status === 'saved' && b.bill_lines.reduce((a, l) => a + Number(l.returned_qty ?? 0), 0) > 0
                 return (
                   <Tap key={b.id} className="vrow" style={b.status === 'saved' ? undefined : { opacity: .55 }} onClick={() => navigate('/bill/' + b.id)}>
-                    <span className={`vav ${UI2 && b.pay === 'udhaar' ? 'ud' : ''}`}>{UI2 ? <Icon name={b.pay === 'cash' ? 'cash' : b.pay === 'upi' ? 'qr' : 'book'} size={24} /> : b.customers?.name ? initials(b.customers.name) : '—'}</span>
+                    <span className="vav">{b.customers?.name ? initials(b.customers.name) : '—'}</span>
                     <span className="t"><b>{b.customers?.name ?? t('walkInShort')}</b><span>{multiDay ? dayLabel(b.created_at) + ', ' : ''}{clock(b.created_at)}, {b.status !== 'saved' ? t('removedWord') : payLabel(b.pay)}{back ? ', ' + (lang === 'en' ? 'returns' : 'wapas') : ''}</span></span>
                     <span className={`a ${b.pay === 'udhaar' ? 'ud' : ''}`} style={b.status === 'saved' ? undefined : { textDecoration: 'line-through' }}>{rupees(b.total)}</span>
                   </Tap>)

@@ -1,10 +1,9 @@
-import { Lid } from '../ui2/Lid'
 import { Icon } from '../components/Icon'
 import { useEffect, useRef, useState } from 'react'
 import { useT, rupees } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
 import { useStore } from '../lib/store'
-import { navigate, UI2 } from '../lib/router'
+import { navigate } from '../lib/router'
 import { HomeBtn, LoadError, Tap, TopBar } from '../components/ui'
 import { NumberSheet } from '../components/Pad'
 import { itemName } from '../components/BillCard'
@@ -153,14 +152,10 @@ export function Hisaab() {
   const empty = !!s && s.bills === 0
 
   const pct = s && prev && prev.sales > 0 && period.key !== 'all' ? Math.round(((s.sales - prev.sales) / prev.sales) * 100) : null
-  // rupees, not a percentage: "kal se ₹2,436 zyada" is how a shopkeeper says it, and the same words as Home
-  const diff = s && prev ? Math.round(s.sales - prev.sales) : 0
-  const than = n === 1 ? t('hsVs1') : t('hsVsN').replace('{n}', String(n))
-  const gap = pct == null || !diff ? '' : lang === 'en' ? `${rupees(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} ${than}` : `${than} ${rupees(Math.abs(diff))} ${diff > 0 ? (lang === 'hi' ? 'ज़्यादा' : 'zyada') : lang === 'hi' ? 'कम' : 'kam'}`
   let hero = null as React.ReactNode
   if (s) {
     const R = Math.round(s.sales)
-    hero = UI2 ? null : (
+    hero = (
       <div className="vc hs-hero">
         <div className="vlab">{t('totalSales')}</div>
         <div className="vbig n">{rupees(R)}</div>
@@ -181,8 +176,6 @@ export function Hisaab() {
   return (
     <main className="screen v2 has-bar">
       <TopBar back="/" title={t('hisaabTitle')} />
-      <Lid place="hisaab" label={t('totalSales')} value={s ? rupees(Math.round(s.sales)) : failed ? '–' : undefined}
-        sub={s && s.bills > 0 ? <>{s.bills} {t('billsWord')}, {t('avgBill')} {rupees(Math.round(s.sales / s.bills))}{gap && <><br />{gap}</>}</> : undefined} />
       <PeriodBar value={period} onChange={setPeriod} />
       {failed ? <LoadError onRetry={retry} /> : !s ? (
         <div className="vstack"><Sk h={150} /><Sk h={250} /><Sk h={210} /><Sk h={140} /></div>
@@ -216,7 +209,7 @@ export function Hisaab() {
           {s.suppliers > 0 && <Tap className="vrow vc" style={{ minHeight: 64 }} onClick={() => navigate('/suppliers')}><Icon name="truck" size={24} /><span className="t"><b>{t('supTitle')}</b></span><span className="a n">{rupees(Math.round(+(s.supplier_due ?? 0)))}</span><Icon name="chev" size={22} /></Tap>}
         </div>
       )}
-      {!UI2 && period.key === 'today' && !failed && s && <Tap className="btn primary" style={{ marginTop: 16 }} onClick={() => navigate('/galla')}><Icon name="cash" size={24} />{t('rowGalla')}</Tap>}
+      {period.key === 'today' && !failed && s && <Tap className="btn primary" style={{ marginTop: 16 }} onClick={() => navigate('/galla')}><Icon name="cash" size={24} />{t('rowGalla')}</Tap>}
     </main>
   )
 }

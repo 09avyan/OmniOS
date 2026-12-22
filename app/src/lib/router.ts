@@ -32,11 +32,3 @@ export function usePath() {
   }, [])
   return path
 }
-
-// Every shop screen belongs to one of six places; version 2 gives each place its own colour.
-export type Place = 'home' | 'bill' | 'udhaar' | 'maal' | 'supplier' | 'online' | 'hisaab'
-const PLACES: [Place, RegExp][] = [
-  ['supplier', /^\/(receipt|receipts|suppliers|mangwana|kharab|rate)$/], ['maal', /^\/(maal|check|ruka|mangi)$/], ['bill', /^\/(bill|bolo|wapas)(\/|$)/],
-  ['udhaar', /^\/(udhaar|mahina)(\/|$)/], ['online', /^\/(orders|dukaan|bags)(\/|$)/], ['hisaab', /^\/(hisaab|galla|gullak|poochho)$/],
-]
-export const placeOf = (path: string, search = ''): Place => (path === '/bolo' && search.includes('stock') ? 'maal' : PLACES.find(([, re]) => re.test(path))?.[0] ?? 'home')
