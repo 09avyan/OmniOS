@@ -5,7 +5,7 @@ import { navigate, UI2 } from '../lib/router'
 import { invalidateShop } from '../lib/shop'
 import { errorFx, successFx } from '../lib/feedback'
 import { Lid } from '../ui2/Lid'
-import { askText, HomeBtn, LoadError, Tap, toast, TopBar } from '../components/ui'
+import { askText, HomeBtn, LoadError, Sheet, Tap, toast, TopBar } from '../components/ui'
 import { canUndo } from '../lib/prefs'
 import { Icon } from '../components/Icon'
 import { PeriodBar, periodOf, rangeInstants, type Period } from '../components/Period'
@@ -97,6 +97,7 @@ export function Bills() {
 export function BillDetail({ id }: { id: string }) {
   const { t, lang } = useT()
   const [b, setB] = useState<BillRow | null | undefined>(undefined)
+  const [sure, setSure] = useState(false)
   const [failed, setFailed] = useState(false)
   // variant columns come with migration 0012; until it is applied, fall back to the old column list so bills still open
   const sel = (v: boolean) => `id,total,subtotal,discount,pay,status,created_at,share_token,order_id,customers(id,name,phone),bill_lines(name,${v ? 'variant,variant_hi,' : ''}qty,returned_qty,unit,price,amount,items(catalog_id,name_hi))`
@@ -115,6 +116,7 @@ export function BillDetail({ id }: { id: string }) {
   const undoOk = !removed && canUndo(b.created_at)
   const when = `${dayWord(b.created_at, lang)}, ${clock(b.created_at)}`
   async function remove() {
+    setSure(false)
     if (!canUndo(b!.created_at)) { toast({ text: t('undoGone') }); load(); return }
     const { error } = await supabase.rpc('undo_bill', { p_bill: b!.id })
     if (error) { errorFx(); toast({ text: t('saveFailed') }); return }
@@ -148,8 +150,14 @@ export function BillDetail({ id }: { id: string }) {
         <div className="pl-acts">
           <a className="btn wa tap" style={{ textDecoration: 'none' }} href={wa} target="_blank" rel="noreferrer"><Icon name="wa" size={22} />WhatsApp</a>
           <Tap className="btn outline" onClick={() => navigate('/wapas?bill=' + b.id)}><Icon name="undo" size={22} />{lang === 'en' ? 'Return items' : lang === 'hi' ? 'सामान वापस' : 'Saaman wapas'}</Tap>
-          {undoOk ? <Tap className="btn quiet" onClick={remove}><Icon name="x" size={22} />{t('removeBill')}</Tap> : <p className="vlab pl-note">{t('undoGone')}</p>}
+          {undoOk ? <Tap className="btn quiet" onClick={() => setSure(true)}><Icon name="x" size={22} />{t('removeBill')}</Tap> : <p className="vlab pl-note">{t('undoGone')}</p>}
         </div>)}
+      <Sheet open={sure} onClose={() => setSure(false)}>
+        <h2 className="h2">{t('removeSure').replace('{x}', rupees(b.total))}</h2><div className="gap8" />
+        <p>{t(b.pay === 'udhaar' ? 'removeSureU' : 'removeSureS')}</p><div className="gap16" />
+        <Tap className="btn primary" onClick={remove}><Icon name="x" size={22} />{t('removeBill')}</Tap><div className="gap8" />
+        <Tap className="btn quiet" onClick={() => setSure(false)}>{t('back')}</Tap>
+      </Sheet>
     </main>
   )
 }

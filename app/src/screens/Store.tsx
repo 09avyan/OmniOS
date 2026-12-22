@@ -281,7 +281,7 @@ export function StorePage({ slug }: { slug: string }) {
   }
 
   const facts = d && (d.online_on ? <ul className="po-facts"><li><Icon name="store" size={18} />{L.pick}</li><li><Icon name="cash" size={18} />{L.pay}</li></ul> : <p className="po-shut"><Icon name="alert" size={18} />{L.closed}</p>)
-  const head = <Head name={d?.name} area={d?.area} logo={d?.logo} phone={d?.phone} call={L.call} me={M[lang].title} onMe={() => setMe(true)}>{facts}</Head>
+  const head = <Head gone={d === null} name={d?.name} area={d?.area} logo={d?.logo} phone={d?.phone} call={L.call} me={M[lang].title} onMe={() => setMe(true)}>{facts}</Head>
   const meSheet = me && <MeSheet lang={lang} onLang={pickLang} onClose={() => setMe(false)} onSaved={() => setWho({ name: get('omni-cust-name'), phone: get('omni-cust-phone') })} />
   if (failed) return <main className="po">{head}<div className="po-body"><Fail lang={lang} onRetry={load} /></div>{meSheet}</main>
   if (d === undefined) return <main className="po">{head}<div className="po-body"><Wait /></div></main>

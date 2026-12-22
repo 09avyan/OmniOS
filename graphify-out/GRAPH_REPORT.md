@@ -1,17 +1,17 @@
 # Graph Report - OmniOS  (2026-12-22)
 
 ## Corpus Check
-- 197 files · ~208,060 words
+- 197 files · ~208,182 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: .woff2 6, (none) 5, .ico 1)
 
 ## Summary
-- 2130 nodes · 6162 edges · 104 communities (86 shown, 18 thin omitted)
+- 2130 nodes · 6164 edges · 103 communities (85 shown, 18 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 35 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `343e4162`
+- Built from commit: `2b1b35f1`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -23,7 +23,7 @@
 - successFx
 - universe.ts
 - anon
-- ui.tsx
+- Icon
 - Hisaab.tsx
 - Money.tsx
 - v2/Home.tsx
@@ -53,11 +53,11 @@
 - compilerOptions
 - shop.ts
 - package.json
-- Settings.tsx
+- i18n.tsx
 - compilerOptions
 - call
-- useT
-- Hisaab
+- Receipt.tsx
+- Extras.tsx
 - PLAN.md — Digi Udyog: idea, phases and plan (updated 21 Dec 2026)
 - admin/index.ts
 - Pricing plan (draft, 30 Nov 2026) — to be confirmed by the owner
@@ -101,9 +101,8 @@
 - vercel.json
 - V2-CLASSES.md
 - pickBest.ts
-- Udhaar.tsx
 - universeMatchables
-- screens/Home.tsx
+- Bills.tsx
 - useBrief
 - NumberSheet
 - prefs.ts
@@ -127,17 +126,17 @@
   docs/offline-plan.md → app/src/lib/shop.ts
 - `toggle()` --indirect_call--> `KEY()`  [INFERRED]
   app/src/screens/Admin.tsx → app/src/voice/flavour.ts
-- `public.set_store_slug()` --writes_to--> `public.stores`  [EXTRACTED]
-  supabase/live-only-functions.sql → supabase/migrations/0001_stores_auth.sql
+- `TERMS` --calls--> `useT()`  [EXTRACTED]
+  app/src/screens/Extras.tsx → app/src/lib/i18n.tsx
 - `gapText()` --calls--> `rupees()`  [EXTRACTED]
   app/src/screens/Hisaab.tsx → app/src/lib/i18n.tsx
-- `PlanCard` --indirect_call--> `p()`  [INFERRED]
-  app/src/screens/plus/HomeTools.tsx → app/src/screens/plus/plus.test.ts
+- `cancel()` --calls--> `errorFx()`  [EXTRACTED]
+  app/src/screens/Store.tsx → app/src/lib/feedback.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (104 total, 18 thin omitted)
+## Communities (103 total, 18 thin omitted)
 
 ### Community 0 - "public.bills"
 Cohesion: 0.06
@@ -156,8 +155,8 @@ Cohesion: 0.08
 Nodes (51): public.stores, payments_campaign_idx, payments_paid_on_idx, payments_store_idx, public.app_settings, public.audit_log, public.discounts, public.next_receipt_no() (+43 more)
 
 ### Community 4 - "successFx"
-Cohesion: 0.12
-Nodes (51): toast(), errorFx(), successFx(), makeLogo(), enqueuePay(), isOffline(), isTmp(), newClientKey() (+43 more)
+Cohesion: 0.10
+Nodes (57): toast(), errorFx(), successFx(), makeLogo(), enqueuePay(), isOffline(), isTmp(), newClientKey() (+49 more)
 
 ### Community 5 - "universe.ts"
 Cohesion: 0.12
@@ -167,9 +166,9 @@ Nodes (21): fetchFile(), fetchPointer(), formsCache, formsOf(), mm, norm(), Pack
 Cohesion: 0.07
 Nodes (36): public.admins, public.is_admin(), public.my_store_id(), public.store_users, public.usage_events, public.device_ping(), public.device_revoke(), public.login_attempts (+28 more)
 
-### Community 7 - "ui.tsx"
-Cohesion: 0.07
-Nodes (38): Logo(), P, Period, PeriodKey, rangeInstants(), Ask, EmptyText(), push() (+30 more)
+### Community 7 - "Icon"
+Cohesion: 0.09
+Nodes (45): Icon(), Ask, AskHost(), BottomBar(), tab(), EmptyText(), FlowBar(), HomeBtn() (+37 more)
 
 ### Community 8 - "Hisaab.tsx"
 Cohesion: 0.09
@@ -181,7 +180,7 @@ Nodes (42): dd(), Billing, CYCLE, Due, LIMITS, OPEN_LIMIT, PAID_PLANS, PaidRow (
 
 ### Community 10 - "v2/Home.tsx"
 Cohesion: 0.08
-Nodes (56): BillCard(), Icon(), AskHost(), BottomBar(), tab(), FlowBar(), Tap(), UpiSheet() (+48 more)
+Nodes (47): rupees(), depth(), goBack(), navigate(), Place, PLACES, Flag, Say (+39 more)
 
 ### Community 11 - "Voice.tsx"
 Cohesion: 0.07
@@ -196,8 +195,8 @@ Cohesion: 0.06
 Nodes (46): AiOut, BRAND_RE, BRANDS, CASE_WORDS, CaseWord, correct(), dec(), DV_C (+38 more)
 
 ### Community 14 - "App.tsx"
-Cohesion: 0.06
-Nodes (67): Admin, AllReceipts, App(), AskedList, Bags, BalancePage, BillDetail, BillPage (+59 more)
+Cohesion: 0.05
+Nodes (68): Admin, AllReceipts, App(), AskedList, Bags, BalancePage, BillDetail, BillPage (+60 more)
 
 ### Community 15 - "Stock.tsx"
 Cohesion: 0.13
@@ -221,7 +220,7 @@ Nodes (16): Fixed today, Measured, Measured (facts), Measured (facts), Merchant 
 
 ### Community 20 - "Orders.tsx"
 Cohesion: 0.11
-Nodes (28): itemName(), nm(), BAR, initials(), lineTot(), lname(), money(), OLine (+20 more)
+Nodes (30): BillCard(), itemName(), nm(), BAR, initials(), lineTot(), lname(), money() (+22 more)
 
 ### Community 21 - "main.tsx"
 Cohesion: 0.15
@@ -264,8 +263,8 @@ Cohesion: 0.13
 Nodes (17): addSegment(), combineAlternatives(), key(), listen(), all(), commit(), finish(), startOne() (+9 more)
 
 ### Community 31 - "Poochho.tsx"
-Cohesion: 0.21
-Nodes (13): plan(), historyFrom(), Answer, format(), when(), hour(), J, num() (+5 more)
+Cohesion: 0.11
+Nodes (25): plan(), Lang, historyFrom(), clock(), dayWord(), keepSize(), TODAY, YDAY (+17 more)
 
 ### Community 32 - "assistant.ts"
 Cohesion: 0.09
@@ -287,9 +286,9 @@ Nodes (27): findCustomer(), CATALOG, catalogIndex(), bigrams(), buildIndex(), co
 Cohesion: 0.13
 Nodes (20): dependencies, @fontsource/hanken-grotesk@^5.3.0, @fontsource/ibm-plex-sans-devanagari@^5.3.1, @fontsource/martel-sans@^5.3.1, @fontsource/palanquin@^5.3.1, preact@^11.3.0, qrcode@^1.5.4, @supabase/postgrest-js@^2.119.2 (+12 more)
 
-### Community 37 - "Settings.tsx"
-Cohesion: 0.18
-Nodes (13): ToastHost(), buzz(), notifyFx(), setSound(), soundEnabled(), tapFx(), tone(), clearPlanCache() (+5 more)
+### Community 37 - "i18n.tsx"
+Cohesion: 0.09
+Nodes (26): Logo(), P, buzz(), notifyFx(), setSound(), soundEnabled(), tapFx(), tone() (+18 more)
 
 ### Community 38 - "compilerOptions"
 Cohesion: 0.11
@@ -299,13 +298,13 @@ Nodes (18): compilerOptions, allowImportingTsExtensions, erasableSyntaxOnly, lib
 Cohesion: 0.09
 Nodes (28): dt(), Load(), useLoad(), Bags(), CreateStore(), Demand(), Export(), get() (+20 more)
 
-### Community 40 - "useT"
-Cohesion: 0.08
-Nodes (39): askText(), HomeBtn(), LoadError(), pushAsk(), TopBar(), Key, useT(), BillDetail() (+31 more)
+### Community 40 - "Receipt.tsx"
+Cohesion: 0.17
+Nodes (14): askText(), pushAsk(), AiReceipt, amt(), ItemPicker(), Rcpt, Receipt(), addLine() (+6 more)
 
-### Community 41 - "Hisaab"
-Cohesion: 0.20
-Nodes (12): back(), PeriodBar(), periodOf(), ArtBills(), Bills(), dayLabel(), load(), page() (+4 more)
+### Community 41 - "Extras.tsx"
+Cohesion: 0.19
+Nodes (10): Key, BagOrder, BagProduct, Bags(), load(), loadOrders(), nm(), plain() (+2 more)
 
 ### Community 42 - "PLAN.md — Digi Udyog: idea, phases and plan (updated 21 Dec 2026)"
 Cohesion: 0.12
@@ -455,17 +454,13 @@ Nodes (21): LANGS, logoUrl(), AISLE, CAT, CAT_ICON, CAT_ORDER, CATS, ERR (+13 mo
 Cohesion: 0.17
 Nodes (16): Shop, Best, isOwn(), pickBest(), PickContext, recentOf(), recentSet, scoreParsed() (+8 more)
 
-### Community 94 - "Udhaar.tsx"
-Cohesion: 0.16
-Nodes (17): clock(), dayWord(), keepSize(), TODAY, YDAY, ymd(), Cust, Entry (+9 more)
-
 ### Community 95 - "universeMatchables"
 Cohesion: 0.25
 Nodes (11): autoHi(), build(), findInUniverse(), parentNames(), slug(), spokenAliases(), universeItem(), universeMatchables() (+3 more)
 
-### Community 96 - "screens/Home.tsx"
-Cohesion: 0.12
-Nodes (23): offerFor(), PlanInfo, refreshPlan(), subs, trialLeft(), usePlan(), Home(), HomeSkeleton() (+15 more)
+### Community 96 - "Bills.tsx"
+Cohesion: 0.09
+Nodes (35): back(), Period, PeriodBar(), PeriodKey, periodOf(), rangeInstants(), offerFor(), PlanInfo (+27 more)
 
 ### Community 100 - "NumberSheet"
 Cohesion: 0.25
@@ -489,16 +484,16 @@ Nodes (5): isSure(), extendsOnly(), line(), lineOf(), same()
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Icon()` connect `v2/Home.tsx` to `successFx`, `ui.tsx`, `Hisaab.tsx`, `Voice.tsx`, `App.tsx`, `Stock.tsx`, `registry.tsx`, `Orders.tsx`, `BillCard.tsx`, `common.tsx`, `Poochho.tsx`, `Settings.tsx`, `useT`, `Hisaab`, `BillCard.tsx`, `Voice`, `HomeTools.tsx`, `plus/Money.tsx`, `StorePage`, `Store.tsx`, `Udhaar.tsx`, `screens/Home.tsx`, `NumberSheet`, `Wapas`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+- **Why does `vitest` connect `pickBest.ts` to `shop.ts`, `Money.tsx`, `v2/Home.tsx`, `Voice.tsx`, `normalize.ts`, `App.tsx`, `registry.tsx`, `listen`, `Poochho.tsx`, `assistant.ts`, `shop.ts`, `package.json`, `devDependencies`, `Voice`, `universe.test.ts`, `HomeTools.tsx`, `vite.config.ts`?**
+  _High betweenness centrality (0.025) - this node is a cross-community bridge._
 - **Should `public.bills` be split into smaller, more focused modules?**
   _Cohesion score 0.06255012028869286 - nodes in this community are weakly interconnected._
-- **Why does `vitest` connect `pickBest.ts` to `shop.ts`, `Money.tsx`, `v2/Home.tsx`, `Voice.tsx`, `normalize.ts`, `App.tsx`, `registry.tsx`, `listen`, `assistant.ts`, `shop.ts`, `package.json`, `devDependencies`, `Voice`, `universe.test.ts`, `HomeTools.tsx`, `vite.config.ts`, `Udhaar.tsx`?**
-  _High betweenness centrality (0.030) - this node is a cross-community bridge._
+- **Why does `Icon()` connect `Icon` to `successFx`, `Hisaab.tsx`, `v2/Home.tsx`, `Voice.tsx`, `App.tsx`, `Stock.tsx`, `registry.tsx`, `Orders.tsx`, `BillCard.tsx`, `common.tsx`, `Poochho.tsx`, `i18n.tsx`, `Receipt.tsx`, `Extras.tsx`, `BillCard.tsx`, `Voice`, `HomeTools.tsx`, `plus/Money.tsx`, `StorePage`, `Store.tsx`, `Bills.tsx`, `NumberSheet`, `Wapas`?**
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
 - **Should `live-only-functions.sql` be split into smaller, more focused modules?**
   _Cohesion score 0.07301587301587302 - nodes in this community are weakly interconnected._
-- **Why does `Tap()` connect `v2/Home.tsx` to `successFx`, `ui.tsx`, `Hisaab.tsx`, `Voice.tsx`, `App.tsx`, `Stock.tsx`, `Orders.tsx`, `common.tsx`, `Poochho.tsx`, `Settings.tsx`, `useT`, `Hisaab`, `Voice`, `HomeTools.tsx`, `plus/Money.tsx`, `Udhaar.tsx`, `screens/Home.tsx`, `NumberSheet`, `Wapas`?**
-  _High betweenness centrality (0.016) - this node is a cross-community bridge._
+- **Why does `listen()` connect `listen` to `Icon`, `Hisaab.tsx`, `Voice.tsx`, `common.tsx`, `Poochho.tsx`, `Voice`, `NumberSheet`?**
+  _High betweenness centrality (0.017) - this node is a cross-community bridge._
 - **Should `shop.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.0951219512195122 - nodes in this community are weakly interconnected._
 - **Should `public.stores` be split into smaller, more focused modules?**
