@@ -22,7 +22,7 @@ The voice, AI and login functions each make **one** database call before doing w
 - Every paid tool starts with `_need('<feature>')`, which raises `plan` (42501) when the shop's plan lacks it. The app only hides; the database decides. Exception: the history limit (21 or 14 days) is applied on screen only.
 - Tools: `day_close`, `order_list`, `month_khata`, `damage_*`, `dead_stock`, `gullak_*`, `rate_alerts_*`, `asked_*`, `tools_today`.
 - Checks: `docs/plan-checks.sql` (29) and `docs/tools-checks.sql` (24), rolled back.
-- `supabase/live-only-functions.sql` holds functions that exist on the live project but in no migration. Apply it after the migrations when rebuilding from zero.
+- `supabase/live-only-functions.sql` holds functions that exist on the live project but in no migration. When rebuilding from zero: after 0011 (later files need it) and once more after the last migration (it also holds the newer live versions of three functions). On 22 Dec every function, column and access rule was compared with live: the same.
 
 ## Offline sync (0039, 21 Dec)
 - `save_bill` takes `made_at` (phone time, trusted within 48 h) and returns `customer_id`; offline sales below zero stock or to a name that already exists add a `sync_flags` row.

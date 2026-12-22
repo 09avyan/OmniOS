@@ -242,3 +242,24 @@ grant execute on function public.bill_customer(jsonb), public.request_bags(integ
 grant execute on function public.add_customer(text,text,text,numeric), public.day_summary(date,date), public.briefing(), public.order_action(uuid,text,text), public.order_line_available(uuid,boolean), public.customer_edit_order(text,jsonb,boolean),
   public.pay_supplier(uuid,numeric), public.public_balance(text), public.request_item(text,uuid,text,text), public.request_status(uuid,text), public.set_stock(uuid,numeric), public.set_store_slug(uuid,text), public.stock_check(jsonb), public.want_feature(text) to authenticated, service_role;
 grant execute on function public.customer_edit_order(text,jsonb,boolean), public.public_balance(text), public.request_item(text,uuid,text,text) to anon;
+
+-- ---------- newer on live than in the migrations (found 22 Dec 2026 by comparing every function) ----------
+-- 0002, 0003 and 0022 hold older versions of these, so run this file once more after the last migration.
+create or replace function public._customer(p_store uuid, p_name text) returns uuid language plpgsql security definer set search_path = '' as $$
+declare v uuid;
+begin
+  if nullif(trim(p_name),'') is null then return null; end if;
+  select id into v from public.customers where store_id = p_store and lower(name) = lower(trim(p_name)) and tag is null limit 1;
+  if v is null then select id into v from public.customers where store_id = p_store and lower(name) = lower(trim(p_name)) order by created_at limit 1; end if;
+  if v is null then insert into public.customers (store_id, name) values (p_store, trim(p_name)) returning id into v; end if;
+  return v;
+end $$;
+create or replace function public.set_bill_lang(p_token text, p_lang text) returns void language sql security definer set search_path = '' as $$
+  update public.customers c set lang = p_lang from public.bills b
+  where b.share_token = p_token and length(p_token) >= 10 and c.id = b.customer_id and p_lang in ('hi','hinglish','en')
+$$;
+-- return_items: live refunds whole rupees, 0022 refunded paise. Same function otherwise.
+do $$ begin
+  execute replace(pg_get_functiondef('public.return_items(jsonb)'::regprocedure), 'round(q * per, 2)', 'round(q * per)');
+exception when undefined_function then null; end $$;   -- first run, before 0022
+revoke all on function public._customer(uuid, text), public.bill_customer(jsonb) from public, anon, authenticated;

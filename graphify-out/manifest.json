@@ -966,9 +966,9 @@
     "semantic_hash": ""
   },
   "docs/backend.md": {
-    "mtime": 1797940884.537793,
-    "seen": 1797941059.1618848,
-    "ast_hash": "2ff556dafc4268e4a483bca2d0d88df2",
+    "mtime": 1797946431.304153,
+    "seen": 1797946485.034564,
+    "ast_hash": "865de6c882b69d2beeb8c622ef5d9342",
     "semantic_hash": ""
   },
   "docs/distributor.md": {
@@ -1218,9 +1218,9 @@
     "semantic_hash": ""
   },
   "supabase/live-only-functions.sql": {
-    "mtime": 1797937621.7712202,
-    "seen": 1797941059.1617534,
-    "ast_hash": "e0923eecd9e1411a795aea5ed66688a7",
+    "mtime": 1797946350.9001346,
+    "seen": 1797946485.0345163,
+    "ast_hash": "074698c78b4ba2529fdb009495470fc3",
     "semantic_hash": ""
   },
   "supabase/migrations/0040_pilot_plans.sql": {
