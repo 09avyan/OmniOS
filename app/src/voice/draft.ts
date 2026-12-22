@@ -1,4 +1,5 @@
-import type { Parsed, ParsedItem } from './parse'
+import type { Parsed, ParsedItem, Rate } from './parse'
+import { isCase, type CaseWord } from './normalize'
 import { matchName, type Candidate } from './match'
 import { chooseFlavour, type FlavourChoice } from './flavour'
 import { priceOf, findCustomer, type Shop, type ShopMatchable, type Customer } from '../lib/shop'
@@ -16,6 +17,7 @@ export type Line = {
   /** said as money ("50 rupaye ka dhaniya") and the shop has no price yet: the line is that amount (qty 1 x price) */ rupees?: number
   /** flavour engine: the variants of this product + the "Kaunsa?" one-tap choices (only if this shop sells a mix). Never blocks. */
   flavour?: FlavourChoice<ShopMatchable> | null
+  /** said in sacks/cartons ("2 bori"): n of them; the quantity stays empty until we know what one holds */ cases?: { n: number; word: CaseWord; rate: Rate | null }
   /** the owner said this price: choosing another item or flavour for the line keeps it */ priceSaid?: boolean
   /** the owner chose / confirmed / edited this line: later speech never swaps its item */ locked?: boolean
 }
@@ -42,6 +44,7 @@ const toMatchables = (c: Candidate[], shop: Shop) => c.map((x) => shop.byMatchId
 export function qtyFor(p: ParsedItem, m: ShopMatchable | null, price: number | null): number | null {
   if (p.rupees != null) return price ? Math.round((p.rupees / price) * 1000) / 1000 : null
   if (p.qty == null) return m ? 1 : null
+  if (isCase(p.unit)) return null // sacks: see openCases
   const unit = m?.unit
   if (p.unit === 'g' && unit === 'kg') return p.qty / 1000
   if (p.unit === 'ml' && unit === 'l') return p.qty / 1000
@@ -76,12 +79,36 @@ export function saidPrice(rate: ParsedItem['rate'], qty: number | null, known: n
   return (known ? off(total) < off(rate.value) : q < 1) ? Math.round(total * 100) / 100 : rate.value
 }
 
+// What one sack/carton of an item holds, as this shop told us once.
+// shortcut: kept on this phone only, move to the items table when shops use a second phone for stock
+const CASES = 'omni-cases'
+const readCases = (): Record<string, number> => { try { return JSON.parse(localStorage.getItem(CASES) ?? '{}') as Record<string, number> } catch { return {} } }
+export const caseSize = (m: ShopMatchable | null, word: CaseWord): number | null => (m ? readCases()[`${m.id}:${word}`] ?? null : null)
+export function rememberCase(m: ShopMatchable, word: CaseWord, size: number) { try { localStorage.setItem(CASES, JSON.stringify({ ...readCases(), [`${m.id}:${word}`]: size })) } catch { /* full: asked again next time */ } }
+
+/** "2 bori", now that one bori is known to hold `size`: the real quantity, and the price of one kilo/piece from what was said for a bori or for all of it. */
+export function openCases(l: Pick<Line, 'cases' | 'price' | 'priceSure'>, size: number): Partial<Line> {
+  const { n: count, rate } = l.cases!, qty = Math.round(count * size * 1000) / 1000
+  if (!rate) return { qty }
+  const known = l.price, all = rate.value / qty, one = rate.value / size
+  const off = (p: number) => Math.abs(Math.log(p / known!))
+  const price = rate.each ? (rate.per ? one : rate.value) : known ? [all, one, rate.value].reduce((a, b) => (off(b) < off(a) ? b : a)) : all
+  return { qty, price: +price.toFixed(6), priceSure: true, priceSaid: true } // not cut to paise: 10 bori at 1000 must come to 10000, not 9999
+}
+
 export function lineFrom(said0: ParsedItem, shop: Shop): Line {
   const candidates = toMatchables(said0.candidates, shop)
   // several flavours/sizes of one product: pick this shop's favourite (else the Universe default) without asking; "badlo" stays one tap away
   const flavour = candidates[0] ? chooseFlavour(candidates[0], said0.said, shop, shop.flavour) : null
   const match = flavour?.match ?? candidates[0] ?? null
   const { price, sure: priceSure } = match ? priceOf(match) : { price: null, sure: false }
+  if (isCase(said0.unit)) {
+    const u = match?.unit, h = said0.holds
+    const size = h ? ((h.unit === 'g' && u === 'kg') || (h.unit === 'ml' && u === 'l') ? h.value / 1000 : h.value) : caseSize(match, said0.unit)
+    const l: Line = { key: 'l' + ++n, said: said0.said, match, candidates, sure: (said0.sure || ((said0.candidates[0]?.score ?? 0) >= 0.8 && soldBefore(match, candidates, shop))) && !!match, qty: null, price, priceSure, flavour, cases: { n: said0.qty ?? 1, word: said0.unit, rate: said0.rate ?? null } }
+    if (match && size && h) rememberCase(match, said0.unit, size)
+    return size ? { ...l, ...openCases(l, size) } : l
+  }
   const p = packetRate(said0, match, price)
   // "50 rupaye ka dhaniya": with a shop price the qty follows from it; without one the line IS the amount (1 x Rs 50)
   const amountLine = p.rupees != null && price == null
@@ -122,6 +149,7 @@ export function mergeSaid(cur: Line[], items: ParsedItem[], shop: Shop): Line[] 
     const nl = lineFrom(p0, shop)
     const i = lines.findIndex((l) => l.match && nl.match && (l.match.id === nl.match.id || ((p0.rate || nl.priceSaid) && l.match.family && l.match.family === nl.match.family)))
     if (i < 0) { if (nl.match || nl.qty != null) lines.push(nl); continue }
+    if (nl.cases) { lines[i] = { ...lines[i], ...nl, key: lines[i].key, match: lines[i].match, sure: lines[i].sure }; continue }
     const p = packetRate(p0, lines[i].match, lines[i].price)
     const l = lines[i], qty = p.rupees != null ? qtyFor(p, l.match, l.price) ?? l.qty : p.qty == null ? l.qty : nl.qty ?? l.qty, price = saidPrice(p.rate, qty, l.price)
     lines[i] = { ...l, qty, ...(price != null ? { price, priceSure: true, priceSaid: true } : {}) }

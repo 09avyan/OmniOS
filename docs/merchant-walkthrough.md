@@ -82,3 +82,68 @@ The last "Cash mila — save" tap was not pressed in the test, so no fake bill w
 1. **Real merchants** — five shop visits would replace all of the guesses above. [certain]
 2. **Real-phone mic test** for Sarvam on Android.
 3. **Wholesale quantities** (bags, cartons) for Gupta ji.
+
+---
+
+# Second look at `/v2`: three rounds (21–22 Dec 2026)
+
+**Simulated again.** Five made-up owners plus two made-up designers, all played by the builder. The scores are the builder's own judgement [guessing]. The numbers under "Measured" are facts from a test browser.
+
+**The designers:** Meera (12 years on money apps for first-time phone users), Arjun (brand and visual design).
+
+## Round 1: three ideas, pick one
+| | A "Counter" | B "Dabba" | C "Baat" |
+|---|---|---|---|
+| Idea | Tap pad of daily items first | A masala tin: six places round the mic | A chat-like feed, everything by voice |
+| Picked by | Imran | Ramesh, Sunita, Gupta ji, Meera, Arjun | Kavita (B second) |
+
+**Chosen: B, with the best of the others:** A's daily-items pad and C's feed ("Abhi abhi").
+
+| Asked for | Done |
+|---|---|
+| Gupta ji: customers can see my sales number | An eye button hides it |
+| Meera: a colour must mean the same thing everywhere | One colour per place; green is money in, purple is udhaar |
+| Arjun: six colours will look like a toy | Neutral everywhere else; yellow only for the mic |
+
+## Round 2: the finish
+Four heading typefaces were compared on real screens; IBM Plex Sans Devanagari won because its Hindi and its numbers have the same weight. Curved headers, pills and floating cards were removed: everything sits on one 16px line.
+
+## Round 3: every screen, real tasks
+| Objection | Fix |
+|---|---|
+| Ramesh: "33 din se baaki" is shown twice, I read it twice | Shown once, next to "Jama karein" |
+| Ramesh: an old bill says I can return items, then says I can't | Rewritten: the whole bill for 30 minutes, items after that |
+| Sunita: I already said udhaar, why ask again | One tap saves it (was three) |
+| Imran: Home jumps while it loads and I tap the wrong thing | Jump 0.115 → 0.001 |
+| Gupta ji: "2 bori cheeni 2,100 rupaye bori" is not understood | Works. Asks once what a bori holds, then remembers. Darjan, katta, peti and carton too |
+| Kavita: the balance after the bill is what I tell the customer | Printed on the slip |
+| Meera: focus lands under the bottom bar; two dark-theme contrasts are low | Both fixed |
+| Arjun: one button passes the edge line; a white hairline splits a header | Both fixed |
+
+### Measured
+| | Current look (19 Dec) | `/v2` |
+|---|---|---|
+| Walk-in cash bill, 1 item | 3 taps for 2 items | **2 taps** |
+| Spoken udhaar bill | not measured | **2 taps** |
+| Spoken payment | not measured | **2 taps** |
+| Accept an online order | not measured | **2 taps** |
+| Smallest text, shop screens | 17px | 17px |
+| Tap targets under 44px, 30 screens | none | none |
+| Contrast failures, light and dark | not measured | none |
+| Past the edge at 320px, Hindi, dark, 21 screens | not measured | none |
+| Home ready, slow phone and slow net (first / again) | 1.7 s / 0.5 s | 2.15 s / 0.9 s |
+
+`/v2` Home is about half a second slower than the current one on a slow phone. That is its real cost.
+
+### Scores [guessing]
+| | Current look | `/v2` | What still holds it back |
+|---|---|---|---|
+| Ramesh (62) | 7 | 8 | Six places is a lot on day one |
+| Sunita (48) | 8.5 | 9 | |
+| Imran (busy) | 8 | 8.5 | Half a second slower to open |
+| Gupta ji (58) | 7 | 8 | The size of a bori is kept on one phone only |
+| Kavita (45) | 8 | 8.5 | |
+| Meera (designer) | not asked | 8.5 | Never tried with a screen reader or a real old phone |
+| Arjun (designer) | not asked | 8.5 | Admin is plainer than the shop side |
+
+**These scores cannot go further.** The same person drew the design, played the owners and gave the marks. The next useful number is a real shop saving a real udhaar bill without help.

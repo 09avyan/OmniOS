@@ -12,7 +12,7 @@ import { custLabel, invalidateShop, loadShop, type Customer, type Shop, type Sho
 import { parse, parseItems } from '../voice/parse'
 import { tokenize } from '../voice/normalize'
 import { askAi, needsAi } from '../voice/ai'
-import { billLinePayload, buildDraft, draftTotal, lineFrom, lineTotal, linesReady, dropSaid, mergeSaid, netOf, searchItems, withVariant, type Draft, type Line } from '../voice/draft'
+import { billLinePayload, buildDraft, draftTotal, lineFrom, lineTotal, linesReady, dropSaid, mergeSaid, netOf, searchItems, withVariant, type Draft, type Line, caseSize, openCases, rememberCase } from '../voice/draft'
 import { chooseFlavour, recordSales } from '../voice/flavour'
 import { correctionRest, removeRest, isConfirm } from '../voice/correction'
 import { command } from '../voice/commands'
@@ -366,7 +366,7 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
 }) {
   const { t, lang } = useT()
   const [pick, setPick] = useState<Line | null>(null)
-  const [pad, setPad] = useState<{ line: Line; field: 'qty' | 'price' } | null>(null)
+  const [pad, setPad] = useState<{ line: Line; field: 'qty' | 'price' | 'case' } | null>(null)
   const [disc, setDisc] = useState(0)
   const [discOpen, setDiscOpen] = useState(false)
   const [custOpen, setCustOpen] = useState(false)
@@ -418,8 +418,9 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
   const choose = (p: 'cash' | 'upi' | 'udhaar') => { setDraft({ ...draft, pay: p }); if (p === 'upi') { setStep('upi'); window.scrollTo(0, 0) } }
   // the owner picked this item for a row (from "Yahi wali?" or the full list): price comes from the shop, flavour is chosen by the engine
   const applyMatch = (line: Line, m: ShopMatchable) => {
+    const size = line.cases ? caseSize(m, line.cases.word) : null
     const pr = m.shop?.price ?? m.shop?.learned_price ?? m.lastPrice ?? null
-    const patch = { match: m, sure: true, ...(line.priceSaid ? {} : { price: pr, priceSure: m.shop?.price != null || m.shop?.learned_price != null }), qty: line.qty ?? 1, flavour: chooseFlavour(m, '', shop, shop.flavour) }
+    const patch = { match: m, sure: true, ...(line.priceSaid ? {} : { price: pr, priceSure: m.shop?.price != null || m.shop?.learned_price != null }), qty: line.cases ? line.qty : line.qty ?? 1, flavour: chooseFlavour(m, '', shop, shop.flavour), ...(size ? openCases({ ...line, price: line.priceSaid ? line.price : pr }, size) : {}) }
     if (line.key === 'new') setDraft({ ...draft, lines: [...draft.lines, { key: 'n' + Date.now(), said: '', candidates: [m], price: pr, priceSure: false, ...patch }] })
     else fix(line)(patch)
   }
@@ -435,8 +436,9 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
   const nm = (l: Line) => (l.match ? itemLabel(l.match, lang) : l.said || '?')
   const unsure = draft.lines.find((l) => !l.sure || !l.match)
   const noPrice = isBill ? draft.lines.find((l) => l.match && l.price == null) : undefined
-  const status = draft.lines.length === 0 ? t('flEmpty') : custPending ? t('flCustPend') : unsure ? sub1(t('flSurePend'), nm(unsure)) : noPrice ? sub1(t('flPricePend'), nm(noPrice)) : !ready ? t('fixFirst') : t('flOk')
-  const lockWhy = draft.lines.length === 0 ? t('flFirstAdd') : custPending ? t('flFirstCust') : unsure ? sub1(t('flFirstSure'), nm(unsure)) : noPrice ? sub1(t('flFirstPrice'), nm(noPrice)) : t('flFirstFix')
+  const noSize = draft.lines.find((l) => l.match && l.sure && l.cases && l.qty == null) // "2 bori": what does one hold?
+  const status = draft.lines.length === 0 ? t('flEmpty') : custPending ? t('flCustPend') : unsure ? sub1(t('flSurePend'), nm(unsure)) : noSize ? `${nm(noSize)}: ${caseAsk(noSize, t)}` : noPrice ? sub1(t('flPricePend'), nm(noPrice)) : !ready ? t('fixFirst') : t('flOk')
+  const lockWhy = draft.lines.length === 0 ? t('flFirstAdd') : custPending ? t('flFirstCust') : unsure ? sub1(t('flFirstSure'), nm(unsure)) : noSize ? caseAsk(noSize, t) : noPrice ? sub1(t('flFirstPrice'), nm(noPrice)) : t('flFirstFix')
 
   // the counter reminder: they are standing here, so say what is still owed (no phone number needed)
   const c0 = isBill && draft.customerSure ? draft.customer : null
@@ -560,7 +562,7 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
         </div>
         <div className="fl-hero">
           {isBill && <div className="fl-tot" aria-label={t('flTotal')}>{rupees(net)}</div>}
-          <p className={`fl-stat ${ready ? 'ok' : ''}`} aria-live="polite">{isBill && nStr ? `${nStr}, ` : ''}{status}</p>
+          <p className={`fl-stat ${ready ? 'ok' : ''}`} aria-live="polite">{isBill && nStr ? `${nStr}${lang === 'hi' ? '। ' : '. '}` : ''}{status}</p>
         </div>
         {noNetNote}
         {dueCard}
@@ -626,15 +628,19 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
 
       <ItemPicker open={!!pick} line={pick} shop={shop} counts={counts} onClose={() => setPick(null)}
         onPick={(m) => { if (!pick) return; if (pick.key === 'new') addOne(m); else { applyMatch(pick, m); setPick(null) } }} />
-      <NumberSheet open={!!pad} title={pad?.field === 'price' ? `${pad.line.match?.hinglish ?? ''}, ${t('priceAsk')}` : `${pad?.line.match?.hinglish ?? ''}, ${t('qtyAsk')}`}
-        initial={pad ? (pad.field === 'price' ? pad.line.price : pad.line.qty) : null} unit={pad?.field === 'qty' ? unitLabel(pad.line.match?.unit) : '₹'}
-        onClose={() => setPad(null)} onDone={(n) => pad && fix(pad.line)(pad.field === 'price' ? { price: n, priceSure: true } : { qty: n })} />
+      <NumberSheet open={!!pad} title={pad?.field === 'case' ? `${pad.line.match ? itemLabel(pad.line.match, lang) : ''}: ${caseAsk(pad.line, t)}` : pad?.field === 'price' ? `${pad.line.match?.hinglish ?? ''}, ${t('priceAsk')}` : `${pad?.line.match?.hinglish ?? ''}, ${t('qtyAsk')}`}
+        initial={pad ? (pad.field === 'case' ? caseSize(pad.line.match, pad.line.cases!.word) : pad.field === 'price' ? pad.line.price && +pad.line.price.toFixed(2) : pad.line.qty) : null} unit={pad && pad.field !== 'price' ? unitLabel(pad.line.match?.unit) : '₹'}
+        onClose={() => setPad(null)} onDone={(n) => pad && fix(pad.line)(pad.field === 'case' ? opened(pad.line, n) : pad.field === 'price' ? { price: n, priceSure: true } : { qty: n })} />
       {pickers}
     </div>
   )
 }
 
-function LineRow({ l, isBill, onPick, onChoose, onPad, fix, onRemove }: { l: Line; isBill: boolean; onPick: () => void; onChoose: (m: ShopMatchable) => void; onPad: (f: 'qty' | 'price') => void; fix: (p: Partial<Line>) => void; onRemove: () => void }) {
+type T = ReturnType<typeof useT>['t']
+const caseAsk = (l: Line, t: T) => t('caseAsk').replace('{w}', t(`case_${l.cases!.word}`)).replace('{u}', unitLabel(l.match?.shop?.unit ?? l.match?.unit) || t('casePc'))
+const opened = (l: Line, size: number): Partial<Line> => { if (l.match) rememberCase(l.match, l.cases!.word, size); return openCases(l, size) }
+
+function LineRow({ l, isBill, onPick, onChoose, onPad, fix, onRemove }: { l: Line; isBill: boolean; onPick: () => void; onChoose: (m: ShopMatchable) => void; onPad: (f: 'qty' | 'price' | 'case') => void; fix: (p: Partial<Line>) => void; onRemove: () => void }) {
   const { t, lang } = useT()
   const [flOpen, setFlOpen] = useState(false)
   const unit = l.match?.shop?.unit ?? l.match?.unit
@@ -655,7 +661,7 @@ function LineRow({ l, isBill, onPick, onChoose, onPad, fix, onRemove }: { l: Lin
     const opts = [l.match, ...l.candidates.filter((c) => c.id !== l.match!.id)].slice(0, 2)
     return (
       <div className="fl-it q">
-        <b className="fl-n">{name}<span className="fl-qn">, {fmtQty(l.qty, unit)}</span></b><span className="fl-a">?</span>
+        <b className="fl-n">{name}<span className="fl-qn">, {l.cases ? `${+l.cases.n} ${t(`case_${l.cases.word}`)}` : fmtQty(l.qty, unit)}</span></b><span className="fl-a">?</span>
         <p className="fl-qt">{t('flYahi')}</p>
         <div className="fl-ch">
           {opts.map((m) => <Tap key={m.id} className="fl-opt" onClick={() => (m.id === l.match!.id ? fix({ sure: true }) : onChoose(m))}>{opt(m)}</Tap>)}
@@ -665,6 +671,18 @@ function LineRow({ l, isBill, onPick, onChoose, onPad, fix, onRemove }: { l: Lin
       </div>
     )
   }
+  // "2 bori": one tap says what a bori holds; it is remembered for this item
+  if (l.cases && l.qty == null) return (
+    <div className="fl-it q">
+      <b className="fl-n">{name}<span className="fl-qn">, {+l.cases.n} {t(`case_${l.cases.word}`)}</span></b><span className="fl-a">?</span>
+      <p className="fl-qt">{caseAsk(l, t)}</p>
+      <div className="fl-ch fl-ch4">
+        {(unit === 'kg' ? { bori: [50, 30, 25], katta: [25, 30, 50], peti: [10, 20, 25], carton: [10, 20, 25] }[l.cases.word] : [12, 24, 48]).map((x) => <Tap key={x} className="fl-opt" onClick={() => fix(opened(l, x))}>{x}</Tap>)}
+        <Tap className="btn s outline" onClick={() => onPad('case')}>{t('caseOther')}</Tap>
+      </div>
+    </div>
+  )
+  const inOne = l.cases ? caseSize(l.match, l.cases.word) : null
   const priceTxt = l.price == null ? t('priceAsk') : `₹${+l.price.toFixed(2)} ${unitLabel(unit) ? '/ ' + unitLabel(unit) : ''}`.trim()
   return (
     <div className="fl-it">
@@ -678,6 +696,7 @@ function LineRow({ l, isBill, onPick, onChoose, onPad, fix, onRemove }: { l: Lin
         <Tap aria-label="quantity" className="qv" onClick={() => onPad('qty')}><b>{fmtQty(l.qty, unit)}</b></Tap>
         <Tap aria-label="plus" onClick={() => fix({ qty: +((l.qty ?? 0) + step).toFixed(3) })}><Icon name="plus" size={22} /></Tap>
       </div>
+      {l.cases && inOne && l.qty === l.cases.n * inOne && <Tap className="fl-case" onClick={() => onPad('case')}>{t('caseIn').replace('{n}', String(+l.cases.n)).replace('{w}', t(`case_${l.cases.word}`)).replace('{x}', fmtQty(inOne, unit) + (unit === 'pc' ? ' ' + t('casePc') : ''))}</Tap>}
       {l.flavour && l.match && (
         // flavour engine: never a blocking question. Auto-picked flavour shown as a small chip; a shop that really sells a mix gets the top few as one-tap choices.
         <div className="fl-flv">

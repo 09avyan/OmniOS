@@ -1,10 +1,12 @@
-# Next steps (updated 21 Dec 2026)
+# Next steps (updated 22 Dec 2026)
 
 ## Where things stand (21 Dec)
 - Done since 1 Dec: rename to Digi Udyog; v2 look on every screen; customer online shop and khata pages; shop logo upload; plans and manual payments (Pilot free, Pilot Pro ₹99/month, 2 phones each); sponsored items; Sarvam speech within the ₹100 credit; speed work for old phones (front end and back end); a full detail pass on every screen.
 - Done 21 Dec: money docs and checks (`docs/plan-checks.sql`, 20 checks pass).
 - Done 21 Dec: offline version: bills and udhaar (bills, payments, new people) work with no net for up to a day, also after a restart, and sync once with the sale time; other screens say they need internet; a "Yeh dekh lein" card on Home when two phones clash (`docs/offline-plan.md`).
-- Next: real-shop pilots.
+- Done 22 Dec: pilot plans (Pilot free, Pilot Plus ₹149/month) with limits and a free week; 10 shop tools; prices and wholesale words by voice; admin collections; second look at `/v2`.
+- **Next: 3 to 5 real shops, one week, `/v2` next to the current look.** The design has had several rounds against made-up owners; another round will not teach us more. Watch three things: can they save a spoken udhaar bill unaided, do they come back on day 3, which look do they ask to keep.
+- Then: fix what they hit. Distributor side about 4 months after the pilot starts ([distributor.md](distributor.md)).
 - Items below marked done are kept for history; prices in the "Owner-only" line are the retired 30 Nov ones.
 
 

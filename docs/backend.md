@@ -1,14 +1,14 @@
 # Backend notes (Supabase)
 
-## Status (21 Dec 2026)
-All migrations up to 0038 are applied to the live project (`msqmuvqhbxyrhogbhtta`, Singapore) and all four functions are deployed. The history below explains each part.
+## Status (22 Dec 2026)
+All migrations up to 0041 are applied to the live project (`msqmuvqhbxyrhogbhtta`, Singapore) and all four functions are deployed. The history below explains each part.
 
 ## Money (0032–0037)
 - Tables: `plans`, `discounts`, `store_subscriptions` (one active per shop; old ones `replaced`), `payments` (paise, receipt numbers per financial year), `plan_requests`, `audit_log`, sponsor tables. RLS on all; shops read only through RPCs.
 - `effective_plan(store)`: active paid subscription (including 7 grace days) → Pilot if the shop is a pilot → Free. Computed on read.
 - `plan_check(store, what)`: `phone`, `receipt`, `ai`, `hear` against the plan's limits. Shop app: `my_plan()`, `request_plan()`.
 - Admin (service role, via the admin function, every change audited): `admin_record_payment`, `admin_void_payment`, `admin_extend`, `admin_mark_pilot`, `admin_set_plan`, `admin_revenue`, sponsor functions (0037).
-- Checks: `docs/plan-checks.sql` (20 checks; rolls itself back).
+- Checks: `docs/plan-checks.sql` (now 29 checks; rolls itself back).
 
 ## Fast gates (0038, 21 Dec)
 The voice, AI and login functions each make **one** database call before doing work, instead of 4–6:
@@ -16,6 +16,13 @@ The voice, AI and login functions each make **one** database call before doing w
 - `login_finish(...)` (service role only) clears wrong-PIN counts, finds the shop, checks the phone limit (`{result:'phones'}` at the limit unless the owner chooses to replace the oldest phone), records the phone and returns the shop.
 - Usage rows are written in the background after the answer is sent. If the gate itself fails, `hear` and `understand` answer 503 (busy) rather than run without a check.
 - Log out ends only that phone's session (`scope=local`); the shop's other phone stays signed in.
+
+## Pilot plans and tools (0040, 0041, 22 Dec)
+- `my_plan()` returns the plan, where it came from (`paid`, `trial`, `pilot`, `free`), limits, features and today's use. `store_trials` holds the one free week.
+- Every paid tool starts with `_need('<feature>')`, which raises `plan` (42501) when the shop's plan lacks it. The app only hides; the database decides. Exception: the history limit (21 or 14 days) is applied on screen only.
+- Tools: `day_close`, `order_list`, `month_khata`, `damage_*`, `dead_stock`, `gullak_*`, `rate_alerts_*`, `asked_*`, `tools_today`.
+- Checks: `docs/plan-checks.sql` (29) and `docs/tools-checks.sql` (24), rolled back.
+- `supabase/live-only-functions.sql` holds functions that exist on the live project but in no migration. Apply it after the migrations when rebuilding from zero.
 
 ## Offline sync (0039, 21 Dec)
 - `save_bill` takes `made_at` (phone time, trusted within 48 h) and returns `customer_id`; offline sales below zero stock or to a name that already exists add a `sync_flags` row.

@@ -31,7 +31,7 @@ export function Home2() {
   const fresh = useNewOrders()
   const tools = useToolsToday()
   const [h, setH] = useState<HD | null | undefined>(undefined)
-  const [quick, setQuick] = useState<ShopMatchable[]>([])
+  const [quick, setQuick] = useState<ShopMatchable[] | undefined>(undefined) // undefined = still loading: its place is kept, so nothing below jumps
   const [hide, setHide] = useState(() => { try { return localStorage.getItem(HIDE) === '1' } catch { return false } })
   const [tinSeen, setTinSeen] = useState(true)
   const tin = useRef<HTMLDivElement>(null)
@@ -42,7 +42,7 @@ export function Home2() {
   }, [])
   useEffect(load, [load])
   // the billing screen and the shop's own items, ready before the first tap
-  useEffect(() => { const id = setTimeout(() => { loadShop().then((s) => setQuick(topItems(s, 6)), () => {}) }, 300); return () => clearTimeout(id) }, [])
+  useEffect(() => { const id = setTimeout(() => { loadShop().then((s) => setQuick(topItems(s, 6)), () => setQuick([])) }, 300); return () => clearTimeout(id) }, [])
   useEffect(() => {
     if (!tin.current || typeof IntersectionObserver === 'undefined') return
     const o = new IntersectionObserver(([e]) => setTinSeen(e.isIntersecting), { rootMargin: '-90px 0px 0px' })
@@ -108,10 +108,10 @@ export function Home2() {
 
       <main className="hb">
         <NetNote />
-        {quick.length >= 3 && <>
+        {(!quick || quick.length >= 3) && <>
           <h2>{L('Roz ka maal', 'रोज़ का माल', 'Everyday items')}</h2>
           <div className="quick">
-            {quick.map((m) => { const p = price(m); return <Tap key={m.id} onClick={() => navigate('/bolo?manual=1&add=' + encodeURIComponent(m.id))}><span>{label(m)}</span><b>{p != null ? `₹${+p.toFixed(2)}` : '+'}</b></Tap> })}
+            {!quick ? [0, 1, 2, 3, 4, 5].map((k) => <button key={k} disabled aria-hidden="true"><i className="vsk" style={{ width: '80%', height: 18 }} /><i className="vsk" style={{ width: 44, height: 20 }} /></button>) : quick.map((m) => { const p = price(m); return <Tap key={m.id} onClick={() => navigate('/bolo?manual=1&add=' + encodeURIComponent(m.id))}><span>{label(m)}</span><b>{p != null ? `₹${+p.toFixed(2)}` : '+'}</b></Tap> })}
           </div>
         </>}
         <CheckList L={L} />
@@ -137,10 +137,10 @@ export function Home2() {
               </Tap>
             })}</div>}
         </>}
-        <div className="hm-end">
+        {h !== undefined && <div className="hm-end">
           <Tap className="btn quiet s" onClick={() => navigate('/plans')}><Icon name="spark" size={22} />{L('Mera plan', 'मेरा प्लान', 'My plan')}</Tap>
           <Tap className="btn quiet s" onClick={() => navigate('/settings')}><Icon name="gear" size={22} />{t('settings')}</Tap>
-        </div>
+        </div>}
       </main>
       <BottomBar active="home" away={tinSeen} onMic={() => navigate('/bolo')} />
     </div>

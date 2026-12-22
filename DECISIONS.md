@@ -56,7 +56,7 @@
 
 ## Money (20–21 Dec 2026, owner)
 - Payments are manual: the shop pays the owner by UPI or cash; the owner records it in Admin → Money and the plan starts at once. Discounts at the owner's discretion (codes or a lower amount; the note keeps list price and discount).
-- Shops see only Pilot (free, 2 phones) and Pilot Pro (₹99/month, 2 phones). Plus and Pro stay hidden; admin can switch them on. "I want this" sends the owner a request in Admin.
+- (Replaced on 22 Dec, see below) Shops saw Pilot and Pilot Pro ₹99/month.
 - Forecast stays on the paid plans; for now it shows a "coming soon" nudge (the more accurately the shop records, the better the forecast).
 - 7 grace days after paid-till; then the shop drops to Pilot (pilot shops) or Free, computed on read (no scheduled job). Paying early extends from the paid-till date.
 - Money is integer paise; dates are India time. Receipts are numbered per financial year (DU/2026-27/0001).
@@ -68,3 +68,16 @@
 - Two phones offline together: keep everything, then show a "Yeh dekh lein" check list on Home (stock below zero, same payment twice, same new name).
 - Same new name on two phones: the bill joins the existing person and is flagged (names stay unique per shop).
 - Offline sale times from the phone are trusted only within the last 48 hours (else the server time is used).
+
+## Pilot plans and tools (22 Dec 2026, owner)
+- Two plans in the pilot: Pilot (₹0) and Pilot Plus (₹149/month, monthly only, no half price). At launch: Free, Plus ₹249/₹649, Pro ₹399/₹999 (month/quarter). The owner decides when the pilot ends.
+- Offline and the better voice are paid only. Known risk: a free shop cannot save a bill while the net is down.
+- The core stays free: bills, udhaar, stock, online shop, supplier book, counter reminder.
+- Udhaar is never closed by itself after a UPI payment; the merchant does it.
+- The pilot must cost nothing to run beyond the voice credit (up to ₹500, more if it goes well). Anything with a real running cost (WhatsApp agents, automatic sends) waits for launch.
+- Launch agents ask the owner first; each can be set to auto, ask or never.
+- Spoken prices, removing an item by voice, and wholesale words (darjan, bori, katta, peti, carton) work in a bill and in stock-in. What one bori holds is asked once per item and kept on that phone.
+
+## Second look at /v2 (22 Dec 2026, owner)
+- A full second design lives at `/v2` for the shop, the customer pages and the admin. `/` keeps the current look; neither is final until real shops have tried both.
+- Links and QR codes already shared (`/b/`, `/k/`, `/s/`, `/o/`) keep their address and current look. `/v2/...` must also keep working for good once shared.

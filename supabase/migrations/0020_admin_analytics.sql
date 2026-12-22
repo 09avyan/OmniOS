@@ -1,8 +1,8 @@
 -- 0020: one read-only report for the admin Analytics tab (service role only, called by the admin edge function).
 create or replace function public.admin_analytics() returns jsonb language sql stable security definer set search_path = '' as $$
-with d as (select generate_series((now() at time zone 'Asia/Kolkata')::date - 29, (now() at time zone 'Asia/Kolkata')::date, interval '1 day')::date day),
+with d as (select generate_series((now() at time zone 'Asia/Kolkata')::date - 29, (now() at time zone 'Asia/Kolkata')::date, interval '1 day')::date as day),
 b as (select b.store_id, b.total, b.pay, (b.created_at at time zone 'Asia/Kolkata') ist from public.bills b where b.status = 'saved' and b.created_at > now() - interval '31 days'),
-u as (select e.store_id, e.kind, (e.created_at at time zone 'Asia/Kolkata') ist from public.usage_events e where e.created_at > now() - interval '31 days')
+u as (select e.store_id, e.kind, (e.at at time zone 'Asia/Kolkata') ist from public.usage_events e where e.at > now() - interval '31 days')
 select jsonb_build_object(
  'daily', (select jsonb_agg(jsonb_build_object('day', d.day,
      'active_shops', (select count(distinct x.store_id) from (select store_id from b where ist::date = d.day union select store_id from u where ist::date = d.day) x),

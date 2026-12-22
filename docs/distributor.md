@@ -1,4 +1,18 @@
-# Distributor side: design (for approval, nothing built yet)
+# Distributor side: design (nothing built yet)
+
+> **22 Dec 2026, owner:** all distributor planning stays in this one file. Start about 4 months after the pilot begins, when there are shops whose orders are worth showing to a distributor. Not before: a distributor app with no ordering shops has nothing to offer.
+>
+> **Already built in the pilot, and what each one feeds here**
+> | Pilot tool | What it gives the distributor side |
+> |---|---|
+> | Order list by voice (sent on WhatsApp) | The restock order itself: step 4 becomes "send to the app" instead of WhatsApp |
+> | "Mangi par nahi thi" list | Demand a distributor cannot see today |
+> | Rate alert | A record of each item's buying rate over time, to compare price lists |
+> | Expiry and damage claims | The claim, with item, quantity and reason, ready to send |
+> | Supplier book | The ledger a linked distributor joins |
+> | Wholesale words (bori, peti, carton) | Case sizes per item, asked from the shop. Kept on the phone today; must move to the database first |
+>
+> **Decide with pilot data:** how many shops send an order list every week, and to how many different suppliers. Under half the shops, or one supplier each, and this is not worth building.
 
 ## Goal
 A distributor (wholesaler / agent / salesman's company) gets a simple app. Shops link to them, see their price list, and send a restock order from the Maal screen. The distributor sees orders, confirms, and marks them delivered.

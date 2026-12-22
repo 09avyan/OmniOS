@@ -11,7 +11,7 @@ html[data-ui="2"]{
 .po-hero{padding-bottom:18px}
 .po-by,.po-area{color:#FFE9DE}.po-by{font-size:16px}
 .po-tool{width:52px;height:52px;border-radius:12px;background:none;box-shadow:none}.po-tools{gap:0;margin-right:-14px}
-.po-id{margin-top:4px;gap:14px}.po-logo{width:72px;height:72px;border-radius:14px;color:var(--or)}.po-logo img{border-radius:14px;padding:8px}
+.po-id{min-height:93px;margin-top:4px;gap:14px}.po-logo{width:72px;height:72px;border-radius:14px;color:var(--or)}.po-logo img{border-radius:14px;padding:8px}
 .po-hero h1{font-size:28px;line-height:33px}.po-area{font-size:18px;margin-top:2px}
 .po-facts{gap:6px 18px;margin-top:14px}.po-facts li{min-height:28px;border-radius:0;padding:0;background:none;font-size:18px}
 .po-shut{border-radius:12px;padding:14px 16px;background:#fff;color:#161B1B;font-size:18px}

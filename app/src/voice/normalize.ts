@@ -1,7 +1,9 @@
 /* eslint-disable no-misleading-character-class -- the [\u0900-\u097f] ranges are the whole Devanagari block on purpose */
 import { devToAscii, readNumber } from './numbers'
 
-export type Unit = 'kg' | 'g' | 'l' | 'ml' | 'pc' | 'pack' | 'rs'
+/** A sack or a carton: how much is inside depends on the item, so the check screen asks once and remembers. */
+export type CaseWord = 'bori' | 'katta' | 'peti' | 'carton'
+export type Unit = 'kg' | 'g' | 'l' | 'ml' | 'pc' | 'pack' | 'rs' | 'dz' | CaseWord
 
 // Spoken unit words -> unit. "pav" (250 g) is handled as a fraction in numbers.ts.
 const UNIT_WORDS: Record<string, Unit> = {
@@ -11,8 +13,13 @@ const UNIT_WORDS: Record<string, Unit> = {
   ml: 'ml', mls: 'ml', millilitre: 'ml', millilitres: 'ml', mili: 'ml', 'एमएल': 'ml',
   piece: 'pc', pieces: 'pc', pc: 'pc', pcs: 'pc', nag: 'pc', 'नग': 'pc', 'पीस': 'pc',
   packet: 'pack', packets: 'pack', pack: 'pack', packs: 'pack', pkt: 'pack', paket: 'pack', 'पैकेट': 'pack', 'पाकेट': 'pack',
+  darjan: 'dz', darzan: 'dz', darjun: 'dz', dozen: 'dz', dozens: 'dz', 'दर्जन': 'dz', 'डज़न': 'dz', 'डजन': 'dz', 'दर्ज़न': 'dz',
+  bori: 'bori', boriya: 'bori', boriyan: 'bori', bora: 'bori', 'बोरी': 'bori', 'बोरा': 'bori', 'बोरियां': 'bori', 'बोरियाँ': 'bori', katta: 'katta', katte: 'katta', 'कट्टा': 'katta', 'कट्टे': 'katta',
+  peti: 'peti', petiya: 'peti', petiyan: 'peti', 'पेटी': 'peti', 'पेटियां': 'peti', 'पेटियाँ': 'peti', carton: 'carton', cartons: 'carton', cartan: 'carton', karton: 'carton', 'कार्टन': 'carton', 'कार्टून': 'carton',
   rupaye: 'rs', rupay: 'rs', rupee: 'rs', rupees: 'rs', rupye: 'rs', rs: 'rs', 'रुपये': 'rs', 'रुपए': 'rs', 'रूपए': 'rs', 'रुपया': 'rs',
 }
+const CASE_WORDS = new Set<string>(['bori', 'katta', 'peti', 'carton'])
+export const isCase = (u: Unit | null | undefined): u is CaseWord => !!u && CASE_WORDS.has(u)
 export const unitOf = (w: string): Unit | null => UNIT_WORDS[w] ?? null
 
 // Words that carry no meaning for items ("de do", "chahiye", "ka", "wala").

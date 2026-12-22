@@ -186,7 +186,8 @@ body{font:500 18px/26px var(--font)}
 &[data-theme=dark] .at-maal{--pt:#9DC0F7}&[data-theme=dark] .at-bill{--pt:#7FD3AC}
 .fl-tot,.fl-tv,.fl-words,.fl-h1,.fl-a,.fl-tile,.fl-ud b,.fl-step button.qv,.fl-foot .btn{font-family:var(--disp);letter-spacing:0;font-weight:700}
 .screen.v2>.fl-meta,.screen.v2>.fl-hero,.screen.v2>.fl-upihead,.screen.v2>.fl-sum{margin:-12px -16px 0;padding:0 16px;background:var(--p);color:#fff;position:relative;z-index:21;border-radius:0;box-shadow:none}
-.screen.v2>.fl-meta+.fl-hero{margin-top:0}
+.screen.v2>.fl-meta+.fl-hero{margin-top:-1px;padding-top:1px} /* the overlap hides a hairline between the two on some widths */
+.fl-r2 .btn{flex:1 1 auto}.fl-stat{overflow:hidden}.fl-hero .fl-stat{margin-top:0;padding-top:2px}
 .screen.v2>.fl-hero,.screen.v2>.fl-upihead,.screen.v2>.fl-sum{border-radius:0;padding-bottom:18px;margin-bottom:12px}
 .fl-meta .m,.fl-hero .fl-stat,.fl-hero .fl-stat.ok,.fl-upihead .fl-sh,.fl-sum .fl-sh,.fl-sum .fl-sr,.fl-sum .fl-sr b{color:#fff}
 &[data-theme=dark] .fl-meta .fl-chip{background:rgba(0,0,0,.22)}.fl-meta .fl-chip{background:rgba(255,255,255,.17);color:#fff;border-radius:var(--rb);height:52px}.fl-meta .fl-chip u{text-decoration:none}.fl-meta .fl-chip:active{background:rgba(255,255,255,.32)}
@@ -229,6 +230,7 @@ body{font:500 18px/26px var(--font)}
 .pl-sup{flex-wrap:nowrap;min-height:88px}.pl-sup strong{display:block;font:700 22px/28px var(--disp);color:var(--pt)}.pl-sup .btn.s{width:auto!important;flex:none;margin:0;padding:0 16px}
 .setnote{margin:10px 0 0}
 .od-line{padding-left:8px}.od-line.ro{padding-right:8px}.od-line.ro .t{flex:1;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}.od-line.ro .t b{grid-column:1}.od-line.ro .t em{grid-column:2;grid-row:1/span 2;align-self:center;font:700 21px/28px var(--disp)}.od-sec:first-of-type{margin-top:22px}
+.fl-ch{grid-template-columns:repeat(2,minmax(0,1fr))}.fl-ch .btn{padding:0 8px}.fl-ch4{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr);gap:8px}.fl-ch4 .fl-opt{font:700 22px/28px var(--disp)}.fl-case{grid-column:1/-1;justify-self:start;padding:0;min-height:44px;margin-bottom:-8px;font:500 18px/24px var(--font);color:var(--ink2);text-decoration:underline dotted;text-underline-offset:4px}
 .fl-ud,.fl-note{border-radius:var(--r3)}.fl-note{background:var(--maal-s);color:var(--maal)}&[data-theme=dark] .fl-note{color:#9DC0F7}
 .fl-undo{border-radius:0;box-shadow:none;background:none;padding:14px 0}
 /* listening */

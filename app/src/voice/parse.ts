@@ -1,16 +1,20 @@
 import { readNumber, isNumberWord } from './numbers'
-import { FILLER, SEPARATORS, tokenize, unitOf, extractPay, type Unit, type PayWord } from './normalize'
+import { FILLER, SEPARATORS, tokenize, unitOf, isCase, extractPay, type Unit, type PayWord } from './normalize'
 import { dice, isSure, matchName, type Candidate, type Matchable, type MatchIndex } from './match'
 import { fold, phonKey } from './normalize'
 
 export type Intent = 'bill' | 'stock_in' | 'payment' | 'query' | 'galla' | 'unknown'
+/** each = per kilo/piece; per = the price of one whole sack, carton or dozen ("2100 rupaye bori") */
+export type Rate = { value: number; each: boolean; per?: Unit }
 export type ParsedItem = {
   said: string            // the words the owner used for the item
   qty: number | null      // null = not said (review card asks)
   unit: Unit | null       // unit as spoken (kg/g/l/ml/pc/pack), 'rs' = "₹50 ka dhaniya"
   rupees: number | null   // money-based item ("50 rupaye ka dhaniya")
   /** price said with the item. each = per kilo/piece ("45 rupaye kilo", "10 wali"); else it may be the rate or the line total ("2 kilo cheeni 90 rupaye") */
-  rate?: { value: number; each: boolean } | null
+  rate?: Rate | null
+  /** "2 bori cheeni 50 kilo": what one sack/carton holds, in the unit spoken */
+  holds?: { value: number; unit: Unit } | null
   candidates: Candidate[] // best guesses, best first
   sure: boolean           // false -> yellow "Yahi wali?" row
 }
@@ -198,12 +202,13 @@ const EACH = new Set(['per', 'prati', 'har', 'each', 'प्रति', 'हर'
 const WALA = new Set(['wala', 'wali', 'wale', 'vala', 'vali', 'वाला', 'वाली', 'वाले'])
 const OF = new Set(['ke', 'ka', 'ki', 'के', 'का', 'की'])
 const LINK = new Set(['ka', 'ki', 'ke', 'hai', 'se', 'का', 'की', 'के', 'है', 'से'])
-type Rate = { value: number; each: boolean; end: number }
+type RateAt = Rate & { end: number }
+const perOf = (w: string | undefined): { per?: Unit } => { const u = unitOf(w ?? ''); return u === 'dz' || isCase(u) ? { per: u } : {} }
 /**
  * A price said at toks[i], or null when the number is a quantity: "45 rupaye kilo", "14 rupaye wali", "45 ke bhav", "45 ke hisaab se",
  * and, after a finished item only (`done`), a bare "90 rupaye" that no new item follows ("50 rupaye ka dhaniya" stays an item).
  */
-function priceAt(toks: string[], i: number, done: boolean): Rate | null {
+function priceAt(toks: string[], i: number, done: boolean): RateAt | null {
   const n = readNumber(toks, i)
   if (!n || !(n.value > 0)) return null
   let j = i + n.used
@@ -212,11 +217,11 @@ function priceAt(toks: string[], i: number, done: boolean): Rate | null {
   const of = OF.has(toks[j] ?? '') ? 1 : 0
   if (RATE_WORD.has(toks[j + of] ?? '')) { j += of + 1; if (['se', 'mein', 'से', 'में'].includes(toks[j])) j++; return { value: n.value, each: true, end: j } }
   if (['hisaab', 'hisab', 'हिसाब'].includes(toks[j + of] ?? '')) { j += of + 1; if (toks[j] === 'se' || toks[j] === 'से') j++; return { value: n.value, each: true, end: j } }
-  if (of && unitOf(toks[j + 1] ?? '')) return { value: n.value, each: true, end: j + 2 }   // "45 ka kilo", "5 ka packet"
+  if (of && unitOf(toks[j + 1] ?? '')) return { value: n.value, each: true, ...perOf(toks[j + 1]), end: j + 2 }   // "45 ka kilo", "5 ka packet"
   if (WALA.has(toks[j] ?? '') && (rs || n.value >= 5)) return { value: n.value, each: true, end: j + 1 }   // "10 wala parle g"
   if (!rs) return null
-  if (EACH.has(toks[j] ?? '')) return { value: n.value, each: true, end: j + (unitOf(toks[j + 1] ?? '') ? 2 : 1) }
-  if (unitOf(toks[j] ?? '')) return { value: n.value, each: true, end: j + 1 }
+  if (EACH.has(toks[j] ?? '')) return { value: n.value, each: true, ...perOf(toks[j + 1]), end: j + (unitOf(toks[j + 1] ?? '') ? 2 : 1) }
+  if (unitOf(toks[j] ?? '')) return { value: n.value, each: true, ...perOf(toks[j]), end: j + 1 }
   if (!done) return null
   let k = j; while (k < toks.length && FILLER.has(toks[k]) && !SEPARATORS.has(toks[k])) k++
   return k >= toks.length || SEPARATORS.has(toks[k]) || isNumberWord(toks[k]) ? { value: n.value, each: false, end: k } : null
@@ -225,10 +230,11 @@ function priceAt(toks: string[], i: number, done: boolean): Rate | null {
 /** Items: "2 kilo cheeni 1 maggi", "cheeni 2 kilo, maggi ek", "50 rupaye ka dhaniya", with a price if one is said ("2 kilo cheeni 45 rupaye kilo"). */
 const WEAK = 0.8
 export function parseItems(toks: string[], idx: MatchIndex): ParsedItem[] {
-  type Draft = { words: string[]; qty: number | null; unit: Unit | null; rupees: number | null; size: Size | null; rate: { value: number; each: boolean } | null }
+  type Draft = { words: string[]; qty: number | null; unit: Unit | null; rupees: number | null; size: Size | null; rate: Rate | null }
   const fresh = (): Draft => ({ words: [], qty: null, unit: null, rupees: null, size: null, rate: null })
   const drafts: Draft[] = []
   let cur: Draft = fresh()
+  const rateOf = ({ value, each, per }: RateAt): Rate => (per ? { value, each, per } : { value, each })
   const push = () => { if (cleanName(cur.words) || cur.qty !== null) drafts.push(cur); cur = fresh() }
   const nextReal = (k: number) => { while (k < toks.length && FILLER.has(toks[k]) && !SEPARATORS.has(toks[k])) k++; return toks[k] }
 
@@ -237,7 +243,7 @@ export function parseItems(toks: string[], idx: MatchIndex): ParsedItem[] {
     if (SEPARATORS.has(t)) {
       // "2 kilo cheeni, 45 rupaye kilo": the price after a pause belongs to the item just said
       const r = cur.rate === null && cleanName(cur.words) && isNumberWord(toks[i + 1] ?? '') ? priceAt(toks, i + 1, cur.qty !== null) : null
-      if (r && (r.end >= toks.length || SEPARATORS.has(toks[r.end]) || isNumberWord(toks[r.end]))) { cur.rate = { value: r.value, each: r.each }; i = r.end - 1; continue }
+      if (r && (r.end >= toks.length || SEPARATORS.has(toks[r.end]) || isNumberWord(toks[r.end]))) { cur.rate = rateOf(r); i = r.end - 1; continue }
       push(); continue
     }
     // "cheeni ka rate 45", "bhav 45 rupaye kilo"
@@ -248,12 +254,12 @@ export function parseItems(toks: string[], idx: MatchIndex): ParsedItem[] {
         k += v.used; if (unitOf(toks[k] ?? '') === 'rs') k++
         if (EACH.has(toks[k] ?? '')) k++
         const u = unitOf(toks[k] ?? ''); if (u && u !== 'rs') k++
-        cur.rate = { value: v.value, each: true }; i = k - 1; continue
+        cur.rate = { value: v.value, each: true, ...(u ? perOf(toks[k - 1]) : {}) }; i = k - 1; continue
       }
     }
     const n = isNumberWord(t) ? readNumber(toks, i) : null
     const r = n && cur.rate === null && cur.rupees === null ? priceAt(toks, i, cur.qty !== null && !!cleanName(cur.words)) : null
-    if (r) { cur.rate = { value: r.value, each: r.each }; i = r.end - 1; continue }
+    if (r) { cur.rate = rateOf(r); i = r.end - 1; continue }
     if (n) {
       const nextUnit = unitOf(toks[i + n.used] ?? '')
       // "ek coke 750 ml": a size after the name, not a new item
@@ -298,7 +304,16 @@ export function parseItems(toks: string[], idx: MatchIndex): ParsedItem[] {
   return drafts.map((d) => {
     let said = cleanName(d.words)
     let candidates = said ? matchName(said, idx) : []
-    let qty = d.qty, unit = d.unit
+    let qty = d.qty, unit = d.unit, rate = d.rate
+    // a dozen is 12; "60 rupaye darjan" and "2 darjan ande 140 rupaye" both come down to one piece
+    if (unit === 'dz' && qty !== null) {
+      if (rate && (rate.per === 'dz' || !rate.each)) rate = { value: +(rate.value / (rate.per ? 12 : qty * 12)).toFixed(6), each: true }
+      qty *= 12; unit = 'pc'
+    }
+    if (isCase(unit)) {
+      const c = preferLoose(candidates, said)
+      return { said, qty, unit, rupees: null, candidates: c, sure: !!said && isSure(said, c, idx), ...(rate ? { rate } : {}), ...(d.size ? { holds: d.size } : {}) }
+    }
     const spoken: Size | null = d.size ?? (qty !== null && unit && SIZE_UNITS.has(unit) ? { value: qty, unit } : null)
     if (spoken) candidates = preferLoose(candidates, said)
     let sure = !!said && isSure(said, candidates, idx)
@@ -311,7 +326,7 @@ export function parseItems(toks: string[], idx: MatchIndex): ParsedItem[] {
         said = `${said} ${spoken.value}${spoken.unit}`   // the size is now part of what was asked for: the flavour engine keeps exactly this pack
       }
     }
-    return { said, qty, unit, rupees: d.rupees, candidates, sure, ...(d.rate ? { rate: d.rate } : {}) }
+    return { said, qty, unit, rupees: d.rupees, candidates, sure, ...(rate ? { rate } : {}) }
   }).filter((d) => d.said && !(d.qty === null && d.rupees === null && !d.rate && !d.sure && (d.candidates[0]?.score ?? 0) < WEAK))   // chatter / mishears with no quantity and no real match are dropped, not shown as bill lines
 }
 

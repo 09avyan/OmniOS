@@ -1,7 +1,7 @@
 # Monetisation plan: plans, payments, revenue, sponsored items
 
 Status: **BUILT and live** (20–21 Dec 2026, migrations 0032–0037; fast checks 0038). Written 20 Dec as the plan; kept as the record of why.
-What changed after this plan: only **Pilot** (free) and **Pilot Pro** (₹99/month, 2 phones) are shown to shops; Plus and Pro are hidden and switched on from admin; Forecast shows "coming soon" and stays on the paid plans. Live prices and limits: docs/pricing.md. Checks: docs/plan-checks.sql.
+What changed after this plan (22 Dec, migration 0040): shops see **Pilot** (free) and **Pilot Plus** (₹149/month, monthly only). Launch plans Free / Plus ₹249 / Pro ₹399 are stored but off. Everything below about ₹99 prices, yearly plans and PILOT50 is history. Live prices and limits: docs/pricing.md. Checks: docs/plan-checks.sql.
 
 ## 0. Owner answers (20 Dec) that change the brief
 | Brief said | Owner decided |
@@ -75,7 +75,7 @@ So the brief's `payment_claims` table and the shop "Pay by UPI" button are **dro
 4. Pilot: per pilot store, last 30 days: active days, bills/day, stock counts, receipts, "regular use" badge, Unlock forecast.
 5. Sponsored: brands, campaigns, create wizard (brand → items → targeting with live preview → dates → money → review → live), detail with per-shop/per-day tables, pause/resume/end, opt-outs, CSV brand report by area.
 
-## 5. Entitlement map (what is enforced today)
+## 5. Entitlement map (as built on 20 Dec; today's limits are in docs/pricing.md)
 | Gate | free | plus | pro | pilot | pilot_pro |
 |---|---|---|---|---|---|
 | Phones | 2 | 4 | 6 | 4 | 6 |

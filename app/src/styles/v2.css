@@ -1180,3 +1180,4 @@ a.btn.wa,.btn.wa{white-space:normal;text-align:center;height:auto;min-height:64p
 .fl-add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .fl-add .btn{white-space:normal;line-height:22px;text-align:center;height:auto;min-height:56px}
 .setnote{margin:8px 4px 0}
+.fl-ch4{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr);gap:8px}.fl-case{grid-column:1/-1;justify-self:start;min-height:44px;font:500 18px/24px var(--font);color:var(--ink2);text-decoration:underline dotted;text-underline-offset:4px}
