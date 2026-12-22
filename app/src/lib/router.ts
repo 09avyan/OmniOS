@@ -3,9 +3,15 @@ import { useEffect, useState } from 'react'
 // Tiny history router. Each in-app push stores its depth, so "Peeche" never leaves the app.
 const depth = () => (history.state as { d?: number } | null)?.d ?? 0
 
-// UI version 2 lives under /v2 with the same screens and data; '/' keeps the first look. Fixed for one page load.
-export const UI2 = typeof location !== 'undefined' && /^\/v2(\/|$)/.test(location.pathname)
-const BASE = UI2 ? '/v2' : ''
+/** Which address prefix and which look a page load gets: customer pages have one look (the new one) at every address,
+    the shop app has it only under /v2 (on trial; '/' keeps the first look), admin never. Same screens and data everywhere. */
+export function lookOf(pathname: string): { base: string; ui2: boolean } {
+  const base = /^\/v2(\/|$)/.test(pathname) ? '/v2' : ''
+  const path = pathname.slice(base.length)
+  return { base, ui2: /^\/[sobk]\//.test(path) || (!!base && !/^\/admin/.test(path)) }
+}
+const { base: BASE, ui2 } = lookOf(typeof location === 'undefined' ? '/' : location.pathname)
+export const UI2 = ui2
 /** The real address of an in-app path (adds /v2 while version 2 is open). */
 export const href = (path: string) => (BASE && path === '/' ? BASE : BASE + path)
 const here = () => location.pathname.slice(BASE.length) || '/'

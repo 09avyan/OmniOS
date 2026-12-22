@@ -1,5 +1,4 @@
 import { lazy, type ReactNode } from 'react'
-import { UI2 } from '../../lib/router'
 import type { Act, } from './core'
 import type { Shop } from './Parts'
 
@@ -8,7 +7,7 @@ import type { Shop } from './Parts'
 export type Ctx = { shops: Shop[]; rev: number; act: Act; open: (id: string) => void; go: (id: string) => void; q: string; setQ: (s: string) => void; sh: ReturnType<typeof import('./core').useLoad<Shop[]>> }
 export type Module = { id: string; label: string; icon: string; group: string; phase: 1 | 2 | 3; render?: (c: Ctx) => ReactNode; planned?: { vote: string; blurb: string; needs: string }; hidden?: boolean }
 
-const Overview = lazy(() => UI2 ? import('../../ui2/AdminHome').then((m) => ({ default: m.AdminHome })) : import('./Parts').then((m) => ({ default: m.Overview })))
+const Overview = lazy(() => import('./Parts').then((m) => ({ default: m.Overview })))
 const Shops = lazy(() => import('./Parts').then((m) => ({ default: m.Shops })))
 const Analytics = lazy(() => import('./Analytics').then((m) => ({ default: m.Analytics })))
 const Logs = lazy(() => import('./Logs').then((m) => ({ default: m.Logs })))

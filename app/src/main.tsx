@@ -39,8 +39,7 @@ if ('serviceWorker' in navigator) {
   else if (import.meta.env.PROD) window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).then((r) => setTimeout(() => r.active?.postMessage({ urls: performance.getEntriesByType('resource').map((x) => x.name) }), 1500)).catch(() => {}) })
 }
 const start = () => createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
-// version 2 (/v2): its own look, downloaded only there and in place before the first screen is drawn.
-// The shop's first-look styles are then switched off; admin keeps its layout and only changes its skin.
+// The new look (customer pages, and the shop app under /v2) is downloaded only there and in place before the first screen
+// is drawn; the first look's styles are then switched off.
 if (!UI2) start()
-else if (document.documentElement.hasAttribute('data-admin')) import('./ui2/admin').then(start, start)
 else { const old = [...document.styleSheets]; import('./ui2').then(() => { old.forEach((s) => { s.disabled = true }); start() }, start) }

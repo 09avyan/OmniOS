@@ -41,20 +41,21 @@ export function UdhaarList() {
   const list = raw && withPending(raw, q)
   const owing = (list ?? []).filter((c) => c.balance > 0)
   const total = owing.reduce((s, c) => s + c.balance, 0)
-  const shown = (list ?? []).filter((c) => (find ? c.name.toLowerCase().includes(find.toLowerCase()) : c.balance !== 0))
+  const paying = new URLSearchParams(location.search).has('pay') // opened from "Paisa mila": tap the person, the amount pad opens
+  const shown = (list ?? []).filter((c) => (find ? c.name.toLowerCase().includes(find.toLowerCase()) : paying ? c.balance > 0 : c.balance !== 0))
   return (
     <main className="screen v2 has-bar">
-      <TopBar title={t('tabUdhaar')} right={<Tap className="pl-topbtn" aria-label={t('addPerson')} onClick={() => setAdding(true)}><Icon name="plus" size={22} />{t('plNew')}</Tap>} />
+      <TopBar title={paying ? t('whoPaid') : t('tabUdhaar')} back={paying ? '/' : undefined} right={!paying && <Tap className="pl-topbtn" aria-label={t('addPerson')} onClick={() => setAdding(true)}><Icon name="plus" size={22} />{t('plNew')}</Tap>} />
       {failed ? <LoadError onRetry={load} /> : <>
-        <div className="pl-hero">
+        {!paying && <div className="pl-hero">
           <div className="vlab">{t('udhaarOut')}{list ? `, ${owing.length} ${t('peopleOwe')}` : ''}</div>
           {list ? <div className="vbig ud">{rupees(total)}</div> : <i className="vsk" style={{ height: 48, width: 200, marginTop: 8 }} />}
-        </div>
+        </div>}
         <div className="vstick"><label className="pl-search"><Icon name="search" size={22} /><input type="search" enterKeyHint="search" placeholder={t('searchName')} aria-label={t('searchName')} value={find} onChange={(e) => setQ(e.target.value)} />{find && <Tap className="od-clr" aria-label={t('back')} onClick={() => setQ('')}><Icon name="x" size={22} /></Tap>}</label></div>
         {!list ? <RowSk />
           : shown.length === 0 ? <div className="vempty"><h2>{find ? t('noMatch') : t('noUdhaar')}</h2>{!find && <Tap className="btn outline pl-one" onClick={() => setAdding(true)}><Icon name="plus" size={22} />{t('addPerson')}</Tap>}</div>
           : <div className="vc">{shown.map((c) => (
-            <Tap key={c.id} className="vrow" onClick={() => navigate('/udhaar/' + c.id)}>
+            <Tap key={c.id} className="vrow" onClick={() => navigate('/udhaar/' + c.id + (paying ? '?pay=1' : ''), paying)}>
               <span className="vav">{initials(c.name)}</span>
               <span className="t"><b>{custLabel(c)}</b>{c.last_at && <span>{dayWord(c.last_at, lang)}</span>}</span>
               {c.balance > 0 ? <span className="a ud">{rupees(c.balance)}</span>
@@ -73,7 +74,7 @@ export function UdhaarCustomer({ id }: { id: string }) {
   const [c, setC] = useState<Cust | null | undefined>(undefined)
   const [entries, setEntries] = useState<Entry[]>([])
   const [failed, setFailed] = useState(false)
-  const [pay, setPay] = useState(false)
+  const [pay, setPay] = useState(() => new URLSearchParams(location.search).has('pay'))
   const [phoneOpen, setPhoneOpen] = useState(false)
   const payKey = useRef<{ amount: number; key: string } | null>(null)
   const load = () => {
@@ -161,7 +162,7 @@ export function UdhaarCustomer({ id }: { id: string }) {
             return e.bill_id ? <Tap key={e.id} className="vrow" onClick={() => navigate('/bill/' + e.bill_id)}>{inner}</Tap> : <div key={e.id} className="vrow">{inner}</div>
           })}</div>
         </section>))}
-      <NumberSheet open={pay} title={t('gaveHow').replace('{x}', cu.name)} initial={null} unit="₹" onClose={() => setPay(false)} onDone={collect} />
+      <NumberSheet open={pay} title={t('gaveHow').replace('{x}', cu.name)} initial={null} unit="₹" onClose={() => { setPay(false); if (location.search) navigate('/udhaar/' + id, true) }} onDone={collect} />
       <NumberSheet open={phoneOpen} title={t('addPhone')} initial={cu.phone ? Number(cu.phone) : null} decimals={false} onClose={() => setPhoneOpen(false)} onDone={savePhone} />
     </main>
   )

@@ -13,7 +13,7 @@ A voice-first app that runs a kirana (neighbourhood grocery) shop, built for own
 - Stock in by voice or supplier-bill photo, udhaar payments, returns ("wapas"), galla (cash drawer) check, Poochho (ask anything about sales or stock), Hisaab by day/week/month.
 - Online shop for customers (pickup only) with orders the owner accepts and packs; customer bill and khata pages.
 - Plans: **Pilot** (free, 1 phone, 21 days of history) and **Pilot Plus** (₹149/month, 2 phones, offline, full history, 45 min of better voice, 10 shop tools). Launch plans (Free, Plus ₹249, Pro ₹399) are stored but switched off. Payments are manual (UPI or cash, recorded by the admin). Limits: [docs/pricing.md](docs/pricing.md).
-- **Second look at `/v2`** (shop, customer and admin): same data and logic, new design ([DESIGN-v2.md](DESIGN-v2.md)). The address without `/v2` keeps the current look.
+- **Two looks, one app and one database:** customer pages use the new design at every address; the merchant app uses it only under `/v2`, for testing; admin uses the first look ([DESIGN-v2.md](DESIGN-v2.md)).
 - Admin (English): shops, plans and payments, revenue, pilots, sponsored items, usage, logs, bags, CSV export.
 - Works on slow networks: small Preact build, cached data, service worker; bills made offline are queued and sent later.
 
@@ -22,7 +22,7 @@ A voice-first app that runs a kirana (neighbourhood grocery) shop, built for own
 |---|---|
 | App (Preact via React-compatible code, Vite, deployed on Vercel) | `app/` |
 | Voice understanding (rules first, AI only when needed) | `app/src/voice/` |
-| Screens | `app/src/screens/` (v2 Home in `screens/v2/`) |
+| Screens | `app/src/screens/` (new look in `app/src/ui2/`) |
 | Database tables and functions (Supabase, RLS on every table) | `supabase/migrations/` (order in `_apply_order.txt`) |
 | Server functions: login, hear (speech), understand (AI), admin | `supabase/functions/` |
 | Item catalogue + Universe (7,800+ items) | `supabase/seed/`, built into `app/public/universe/` |
