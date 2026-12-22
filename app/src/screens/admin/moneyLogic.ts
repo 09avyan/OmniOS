@@ -1,18 +1,18 @@
 // Pure helpers for the admin Money screens. Money is integer paise everywhere; dates are 'YYYY-MM-DD' (Asia/Kolkata).
 
-export type Eff = { plan: string; ends_on: string | null; in_grace: boolean; days_left: number | null; source: 'paid' | 'pilot' | 'free' }
-export type Status = 'paid' | 'due7' | 'grace' | 'expired' | 'free' | 'pilot' | 'pilot_pro'
+export type Eff = { plan: string; ends_on: string | null; in_grace: boolean; days_left: number | null; source: 'paid' | 'trial' | 'pilot' | 'free' }
+export type Status = 'paid' | 'due7' | 'grace' | 'expired' | 'free' | 'pilot' | 'trial'
 export type Discount = { id: string; code: string; kind: 'percent' | 'flat' | 'credit'; value: number; plan_ids: string[]; first_cycle_only: boolean; valid_from: string | null; valid_to: string | null; max_uses: number | null; used?: number; note: string | null; active: boolean }
 
-export const STATUS_LABEL: Record<Status, string> = { paid: 'Paid', due7: 'Due in 7 days', grace: 'In grace', expired: 'Expired', free: 'Free', pilot: 'Pilot', pilot_pro: 'Pilot Pro' }
-export const STATUS_ORDER: Status[] = ['grace', 'due7', 'expired', 'paid', 'pilot_pro', 'pilot', 'free']
+export const STATUS_LABEL: Record<Status, string> = { paid: 'Paid', due7: 'Due in 7 days', grace: 'In grace', expired: 'Expired', free: 'Free', pilot: 'Pilot', trial: 'Free week' }
+export const STATUS_ORDER: Status[] = ['grace', 'due7', 'expired', 'paid', 'trial', 'pilot', 'free']
 
 const day = (s: string) => Date.parse(s + 'T00:00:00Z') / 864e5
 
 // One chip per store. "Expired" = no paid plan now, but one ended in the last 30 days.
 export function statusOf(eff: Eff, lastEnds: string | null, today: string): Status {
+  if (eff.source === 'trial') return 'trial'
   if (eff.source === 'paid') {
-    if (eff.plan === 'pilot_pro') return eff.in_grace ? 'grace' : 'pilot_pro'
     if (eff.in_grace) return 'grace'
     if ((eff.days_left ?? 99) <= 7) return 'due7'
     return 'paid'
@@ -76,4 +76,15 @@ export function pilotChecks(r: PilotRow, now = Date.now()) {
     { label: 'Using it 90+ days', ok: days >= 90, got: r.first_bill ? `${Math.floor(days)} days` : 'no bill yet' },
   ]
   return { checks, regular: checks.every((c) => c.ok) }
+}
+
+/** A payment can be saved only when every detail is there. Returns what is missing, in plain words ('' = complete). */
+export function payMissing(o: { paise: number; cycle: string; until: string; reference: string; paidOn: string; method: string; short: boolean; why: string }) {
+  const miss: string[] = []
+  if (!(o.paise > 0)) miss.push('amount')
+  if (o.cycle === 'custom' && !o.until) miss.push('paid-till date')
+  if (o.reference.trim().length < 3) miss.push(o.method === 'cash' ? 'who gave the cash' : 'transaction number')
+  if (!o.paidOn) miss.push('payment date')
+  if (o.short && o.why.trim().length < 3) miss.push('reason for the lower amount')
+  return miss.join(', ')
 }

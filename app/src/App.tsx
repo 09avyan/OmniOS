@@ -37,6 +37,13 @@ const Receipt = lazy(() => import('./screens/Receipt').then((m) => ({ default: m
 const Suppliers = lazy(() => import('./screens/Receipt').then((m) => ({ default: m.Suppliers })))
 const AllReceipts = lazy(() => import('./screens/Receipt').then((m) => ({ default: m.AllReceipts })))
 const StockCheck = lazy(() => import('./screens/Briefing').then((m) => ({ default: m.StockCheck })))
+const OrderList = lazy(() => import('./screens/plus/Stock').then((m) => ({ default: m.OrderList })))
+const AskedList = lazy(() => import('./screens/plus/Stock').then((m) => ({ default: m.AskedList })))
+const Damage = lazy(() => import('./screens/plus/Stock').then((m) => ({ default: m.Damage })))
+const DeadStock = lazy(() => import('./screens/plus/Stock').then((m) => ({ default: m.DeadStock })))
+const RateAlerts = lazy(() => import('./screens/plus/Stock').then((m) => ({ default: m.RateAlerts })))
+const MonthKhata = lazy(() => import('./screens/plus/Money').then((m) => ({ default: m.MonthKhata })))
+const Gullak = lazy(() => import('./screens/plus/Money').then((m) => ({ default: m.Gullak })))
 const HomeV2 = lazy(() => import('./screens/v2/Home').then((m) => ({ default: m.HomeV2 })))
 
 export default function App() {
@@ -50,7 +57,7 @@ export default function App() {
   return <I18nProvider><StoreProvider><Owner path={path} /><ToastHost /><AskHost /></StoreProvider></I18nProvider>
 }
 
-const NEEDS_NET = new Set(['/receipt', '/wapas', '/poochho', '/galla', '/orders', '/dukaan', '/plans', '/receipts', '/suppliers', '/check', '/bags', '/hisaab'])
+const NEEDS_NET = new Set(['/receipt', '/wapas', '/poochho', '/galla', '/orders', '/dukaan', '/plans', '/receipts', '/suppliers', '/check', '/bags', '/hisaab', '/mangwana', '/mangi', '/kharab', '/ruka', '/rate', '/mahina', '/gullak'])
 
 function Owner({ path }: { path: string }) {
   const wait = <main className="screen v2" />
@@ -95,6 +102,13 @@ function Owner({ path }: { path: string }) {
     case '/receipts': screen = <AllReceipts />; break
     case '/suppliers': screen = <Suppliers />; break
     case '/check': screen = <StockCheck />; break
+    case '/mangwana': screen = <OrderList />; break
+    case '/mangi': screen = <AskedList />; break
+    case '/kharab': screen = <Damage />; break
+    case '/ruka': screen = <DeadStock />; break
+    case '/rate': screen = <RateAlerts />; break
+    case '/mahina': screen = <MonthKhata />; break
+    case '/gullak': screen = <Gullak />; break
     case '/terms': screen = <Terms />; break
     default:
       if (path.startsWith('/bill/')) { screen = <BillDetail id={path.slice(6)} />; break }

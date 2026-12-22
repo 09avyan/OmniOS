@@ -20,3 +20,5 @@ Then deploy: supabase functions deploy login ; supabase functions deploy admin
 0038_fast_gates.sql          hear_gate / ai_gate (one call, run as the shop) + login_finish (service role): voice, AI and login checks in one round trip
 Then deploy: supabase functions deploy hear ; supabase functions deploy understand ; supabase functions deploy login
 0039_offline_sync.sql         offline: save_bill made_at + customer_id, pay_udhaar (client_key), sync_flags + resolve_flag + open_flags (two-phone check list)
+0040_pilot_plans.sql          final pilot plans (Pilot, Pilot Plus ₹149/month), launch plans stored switched off, quarterly price, free week, ask_use(), _need(), PILOT50 off, admin money functions updated
+0041_pilot_tools.sql          Pilot Plus tools: day close, order list, month khata, damage claims, dead stock, gullak, rate alerts, asked-for list, tools_today; owe-since in shop_bootstrap

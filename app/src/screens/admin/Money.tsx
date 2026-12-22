@@ -1,16 +1,20 @@
 import { useState } from 'react'
 import { call, dd, csvCell, saveFile, useLoad, Load, type Act } from './core'
-import { STATUS_LABEL, STATUS_ORDER, discountProblem, pilotChecks, priceAfter, reminderText, rupees, statusOf, toPaise, waLink, type Discount, type Eff, type Status } from './moneyLogic'
+import { STATUS_LABEL, STATUS_ORDER, discountProblem, payMissing, pilotChecks, priceAfter, reminderText, rupees, statusOf, toPaise, waLink, type Discount, type Eff, type Status } from './moneyLogic'
 
 // Money group: Billing (who pays, record payments), Revenue, Plans (prices, discounts, settings), Pilot.
 // Every change goes through an admin_* SQL function that writes audit_log (migration 0034).
 
-type Plan = { id: string; name: string; month: number; year: number | null; limits: Record<string, number>; features: string[]; active: boolean }
+type Plan = { id: string; name: string; month: number; quarter: number | null; year: number | null; limits: Record<string, number | undefined>; features: string[]; active: boolean }
 type Sub = { id: string; plan: string; cycle: string; starts_on: string; ends_on: string; grace_days: number; price: number }
 type StoreRow = { id: string; code: string; name: string; area: string | null; city: string | null; pincode: string | null; phone: string | null; status: string; is_pilot: boolean; cluster: string | null
-  eff: Eff; sub: Sub | null; last_sub: { plan: string; ends_on: string; status: string } | null; request: { id: string; plan: string; cycle: string; at: string } | null; last_paid: string | null }
-type Settings = { contact?: { name: string | null; phone: string | null }; pay_upi?: { vpa: string | null; name: string | null }; pilot50_launch?: string | null }
-type Billing = { today: string; stores: StoreRow[]; plans: Plan[]; discounts: Discount[]; settings: Settings }
+  eff: Eff; sub: Sub | null; last_sub: { plan: string; ends_on: string; status: string } | null; request: { id: string; plan: string; cycle: string; at: string } | null; last_paid: string | null
+  trial: { starts_on: string; ends_on: string } | null; good_days: number | null; bills7: number; last_bill: string | null }
+type PaidRow = { id: string; store_id: string | null; store: string | null; code: string | null; source: string; amount: number; method: string; reference: string | null; paid_on: string; receipt_no: string; by: string }
+type Settings = { contact?: { name: string | null; phone: string | null }; pay_upi?: { vpa: string | null; name: string | null } }
+type Billing = { today: string; stores: StoreRow[]; plans: Plan[]; discounts: Discount[]; settings: Settings; payments: PaidRow[] }
+const CYCLE: Record<string, string> = { month: 'monthly', quarter: '3 months', year: 'yearly', custom: 'till a date', pilot: 'pilot' }
+const GOOD_DAYS = 14 // busy days that open the free week
 
 const PAID_PLANS = ['plus', 'pro', 'pilot_pro']
 const planName = (plans: Plan[], id: string) => plans.find((p) => p.id === id)?.name ?? id
@@ -31,10 +35,38 @@ export function Billing({ act }: { act: Act }) {
     const shown = rows.filter((r) => (!f || r.st === f) && (!ql || `${r.s.code} ${r.s.name} ${r.s.area ?? ''}`.toLowerCase().includes(ql)))
       .sort((a, b) => STATUS_ORDER.indexOf(a.st) - STATUS_ORDER.indexOf(b.st))
     const cur = d.stores.find((s) => s.id === openId)
+    const remind = (s: StoreRow) => {
+      const e = s.sub ?? null, plan = e?.plan ?? s.last_sub?.plan ?? 'pilot_pro', ends = e?.ends_on ?? s.last_sub?.ends_on
+      return ends ? waLink(s.phone, reminderText({ shop: s.name, planName: planName(d.plans, plan), endsOn: ends, amountPaise: d.plans.find((p) => p.id === plan)?.month ?? 0, vpa: d.settings.pay_upi?.vpa, graceUntil: s.eff.in_grace && e ? new Date(Date.parse(e.ends_on + 'T00:00:00Z') + e.grace_days * 864e5).toISOString().slice(0, 10) : null })) : ''
+    }
+    const of = (...k: Status[]) => rows.filter((r) => k.includes(r.st))
+    const month = d.today.slice(0, 7), got = d.payments.filter((p) => p.paid_on.slice(0, 7) === month)
+    const price = (r: typeof rows[number]) => d.plans.find((p) => p.id === (r.s.sub?.plan ?? r.s.last_sub?.plan))?.month ?? 0
+    const total = (x: typeof rows) => x.reduce((a, r) => a + price(r), 0)
+    const near = rows.filter((r) => r.st === 'pilot' && !r.s.trial && (r.s.good_days ?? 0) >= 7).sort((a, b) => (b.s.good_days ?? 0) - (a.s.good_days ?? 0))
+    const line = (r: typeof rows[number], note: string, amount?: number) => { const link = remind(r.s); return <div key={r.s.id} className="ad-row">
+      <b>{r.s.code}</b><span className="g">{r.s.name}<small>{note} · {r.s.bills7} bills this week{r.s.phone ? '' : ' · no phone saved'}</small></span>
+      {amount != null && <b className="n">{rupees(amount)}</b>}
+      {link && <a className="ad-b" href={link} target="_blank" rel="noreferrer">WhatsApp</a>}
+      <button className="ad-b pri" onClick={() => setOpen(r.s.id)}>Record payment</button></div> }
+    const due = of('grace', 'due7'), soon = of('trial')
     return <>
+      <div className="ad-kpis ad-coll">
+        <div className="ad-kpi"><span>Collected this month</span><b>{rupees(got.reduce((a, p) => a + p.amount, 0))}</b><em>{got.length} {got.length === 1 ? 'payment' : 'payments'}</em></div>
+        <button className="ad-kpi" onClick={() => setF('grace')}><span>Overdue</span><b>{rupees(total(of('grace')))}</b><em>{count('grace')} {count('grace') === 1 ? 'shop' : 'shops'}, still working in grace</em></button>
+        <button className="ad-kpi" onClick={() => setF('due7')}><span>Due in 7 days</span><b>{rupees(total(of('due7')))}</b><em>{count('due7')} {count('due7') === 1 ? 'shop' : 'shops'}</em></button>
+        <button className="ad-kpi" onClick={() => setF('paid')}><span>Paying shops</span><b>{count('paid') + count('due7') + count('grace')}</b><em>of {rows.length} · {count('trial')} on the free week</em></button>
+      </div>
+      <section className="ad-card ad-flush"><h2 className="ad-pad">To collect <small>overdue first</small></h2>
+        {due.length === 0 ? <p className="ad-empty">Nothing to collect in the next 7 days.</p> : due.sort((a, b) => (a.s.eff.ends_on ?? '').localeCompare(b.s.eff.ends_on ?? '')).map((r) => line(r, r.st === 'grace' ? `Ended ${dd(r.s.eff.ends_on)}` : `Ends ${dd(r.s.eff.ends_on)}`, price(r)))}
+      </section>
+      {(soon.length > 0 || near.length > 0) && <section className="ad-card ad-flush"><h2 className="ad-pad">Good time to call <small>on the free week, or close to it</small></h2>
+        {soon.map((r) => line(r, `Free week ends ${dd(r.s.eff.ends_on)}`))}
+        {near.map((r) => line(r, `${r.s.good_days} of ${GOOD_DAYS} busy days`))}
+      </section>}
       {asked.length > 0 && <section className="ad-card ad-flush"><h2 className="ad-pad">Asked for a plan <small>call them, then record the payment</small></h2>
         {asked.map(({ s }) => <div key={s.id} className="ad-row">
-          <b>{s.code}</b><span className="g">{s.name}<small>Wants {planName(d.plans, s.request!.plan)}, {s.request!.cycle === 'year' ? 'yearly' : 'monthly'} · asked {dd(s.request!.at)}</small></span>
+          <b>{s.code}</b><span className="g">{s.name}<small>Wants {planName(d.plans, s.request!.plan)}, {CYCLE[s.request!.cycle]} · asked {dd(s.request!.at)}</small></span>
           {s.phone && <a className="ad-b" href={`tel:${s.phone}`}>Call {s.phone}</a>}
           <button className="ad-b pri" onClick={() => setOpen(s.id)}>Record payment</button>
           <button className="ad-b" onClick={() => act(() => call('request_close', { id: s.request!.id, status: 'dropped' }), 'Request closed.').then(b.silent)}>Not now</button>
@@ -54,6 +86,10 @@ export function Billing({ act }: { act: Act }) {
           <span className="n"><Pill s={st} /></span><span className="n ad-hide">{s.eff.ends_on ? dd(s.eff.ends_on) : '—'}</span><span className="n ad-hide">{s.last_paid ? dd(s.last_paid) : '—'}</span>
         </button>)}
       </section>
+      <section className="ad-card ad-flush"><h2 className="ad-pad">Payments received <small>this month and last</small></h2>
+        {d.payments.length === 0 ? <p className="ad-empty">No payments yet.</p> : d.payments.slice(0, 40).map((p) => <button key={p.id} className="ad-row" disabled={!p.store_id} onClick={() => setOpen(p.store_id)}>
+          <b>{p.code ?? '—'}</b><span className="g">{p.store ?? p.source}<small>{dd(p.paid_on)} · {p.method} {p.reference} · {p.receipt_no}</small></span><b className="n">{rupees(p.amount)}</b></button>)}
+      </section>
       {cur && <StoreMoney key={cur.id} s={cur} d={d} act={act} close={() => setOpen(null)} reload={b.silent} />}
     </>
   }}</Load>
@@ -71,7 +107,7 @@ function StoreMoney({ s, d, act, close, reload }: { s: StoreRow; d: Billing; act
     <button className="ad-b ad-x" onClick={close}>Close</button>
     <h2 className="ad-dh">{s.name}<small> {s.code}</small></h2>
     <p><Pill s={st} />{STATUS_LABEL[st] === planName(d.plans, s.eff.plan) ? '' : ' ' + planName(d.plans, s.eff.plan)}{s.eff.ends_on ? `, paid till ${dd(s.eff.ends_on)}` : ''}{s.eff.in_grace ? ' (in grace)' : ''}</p>
-    {s.request && <p className="ad-ok">Asked for {planName(d.plans, s.request.plan)} ({s.request.cycle === 'year' ? 'yearly' : 'monthly'}) on {dd(s.request.at)}.</p>}
+    {s.request && <p className="ad-ok">Asked for {planName(d.plans, s.request.plan)} ({CYCLE[s.request.cycle]}) on {dd(s.request.at)}.</p>}
 
     <h3 className="ad-h3">Record a payment</h3>
     <PayForm s={s} d={d} act={act} done={done} />
@@ -81,7 +117,7 @@ function StoreMoney({ s, d, act, close, reload }: { s: StoreRow; d: Billing; act
       <label>Days (minus shortens)<input className="ad-in" inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value.replace(/[^\d-]/g, ''))} /></label>
       <button className="ad-b" disabled={!Number(days)} onClick={() => act(() => call('extend', { store_id: s.id, days: Number(days) }), `Paid-till moved ${days} days.`).then(done)}>Move date</button>
       <button className="ad-b" onClick={() => { if (confirm(`Stop ${s.name}'s paid plan now? They go back to ${s.is_pilot ? 'Pilot' : 'Free'}.`)) act(() => call('set_plan', { p: { store_id: s.id, plan_id: 'free' } }), 'Paid plan stopped.').then(done) }}>Stop paid plan</button>
-    </div> : <p className="ad-meta">No paid plan right now.</p>}
+    </div> : <p className="ad-meta">No paid plan right now.{s.trial ? ` Free week: ${dd(s.trial.starts_on)} to ${dd(s.trial.ends_on)}.` : s.good_days != null ? ` ${s.good_days} of ${GOOD_DAYS} busy days towards the free week.` : ''}</p>}
 
     <h3 className="ad-h3">Pilot and place</h3>
     <div className="ad-inline">
@@ -112,37 +148,39 @@ function StoreMoney({ s, d, act, close, reload }: { s: StoreRow; d: Billing; act
 function PayForm({ s, d, act, done }: { s: StoreRow; d: Billing; act: Act; done: () => void }) {
   const wantPlan = s.request?.plan && PAID_PLANS.includes(s.request.plan) ? s.request.plan : s.sub?.plan ?? (s.is_pilot ? 'pilot_pro' : 'plus')
   const [plan, setPlan] = useState(wantPlan)
-  const [cycle, setCycle] = useState<'month' | 'year' | 'custom'>(s.request?.cycle === 'year' ? 'year' : 'month')
+  const [cycle, setCycle] = useState<'month' | 'quarter' | 'year' | 'custom'>((['quarter', 'year'] as const).find((c) => c === s.request?.cycle) ?? 'month')
   const [until, setUntil] = useState('')
   const [code, setCode] = useState('')
   const [amount, setAmount] = useState<string | null>(null)
   const [why, setWhy] = useState('')
   const [method, setMethod] = useState('upi'), [ref, setRef] = useState(''), [paidOn, setPaidOn] = useState(d.today), [note, setNote] = useState('')
   const p = d.plans.find((x) => x.id === plan)
-  const list = !p ? 0 : cycle === 'custom' ? 0 : cycle === 'year' ? (p.year ?? p.month * 12) : p.month
+  const list = !p ? 0 : cycle === 'custom' ? 0 : cycle === 'year' ? p.year ?? p.month * 12 : cycle === 'quarter' ? p.quarter ?? p.month * 3 : p.month
   const disc = d.discounts.find((x) => x.code === code) ?? null
   const auto = priceAfter(list, disc)
   const paise = amount == null ? auto : toPaise(amount)
   const extra = list > 0 && paise < auto
-  const ok = !!p && paise > 0 && (cycle !== 'custom' || !!until) && (!extra || why.trim().length >= 3)
+  const miss = payMissing({ paise, cycle, until, reference: ref, paidOn, method, short: extra, why })
+  const ok = !!p && !miss
   const submit = () => act(() => call('record_payment', { p: { store_id: s.id, plan_id: plan, cycle, until: cycle === 'custom' ? until : null, amount_paise: paise, list_paise: list || null,
     discount_code: code || null, discount_note: extra ? why.trim() : null, method, reference: ref.trim(), paid_on: paidOn, note: note.trim() } }), `${rupees(paise)} recorded. ${s.name} is on ${p?.name}.`).then(done)
   return <>
     <div className="ad-form">
       <label>Plan<select className="ad-in" value={plan} onChange={(e) => { setPlan(e.target.value); setAmount(null) }}>{d.plans.filter((x) => PAID_PLANS.includes(x.id) && (x.active || x.id === plan)).map((x) => <option key={x.id} value={x.id}>{x.name} · {rupees(x.month)}/mo</option>)}</select></label>
       <label>For<select className="ad-in" value={cycle} onChange={(e) => { setCycle(e.target.value as typeof cycle); setAmount(null) }}>
-        <option value="month">1 month</option>{p?.year != null && <option value="year">1 year · {rupees(p.year)}</option>}<option value="custom">Till a date</option></select></label>
+        <option value="month">1 month</option>{p?.quarter != null && <option value="quarter">3 months · {rupees(p.quarter)}</option>}{p?.year != null && <option value="year">1 year · {rupees(p.year)}</option>}<option value="custom">Till a date</option></select></label>
       {cycle === 'custom' && <label>Paid till<input className="ad-in" type="date" min={d.today} value={until} onChange={(e) => setUntil(e.target.value)} /></label>}
       <label>Discount code<select className="ad-in" value={code} onChange={(e) => { setCode(e.target.value); setAmount(null) }}><option value="">None</option>
         {d.discounts.map((x) => { const why = discountProblem(x, plan, d.today); return <option key={x.id} value={x.code} disabled={!!why}>{x.code}{why ? ` (${why})` : ''}</option> })}</select></label>
       <label>Amount received (₹)<input className="ad-in" inputMode="decimal" value={amount ?? String(auto / 100)} onChange={(e) => setAmount(e.target.value)} /></label>
       {extra && <label>Why less than {rupees(auto)}?<input className="ad-in" value={why} onChange={(e) => setWhy(e.target.value)} placeholder="e.g. festival offer, old customer" /></label>}
       <label>Paid by<select className="ad-in" value={method} onChange={(e) => setMethod(e.target.value)}><option value="upi">UPI</option><option value="cash">Cash</option><option value="bank">Bank transfer</option></select></label>
-      <label>UPI ref / note (optional)<input className="ad-in" value={ref} onChange={(e) => setRef(e.target.value)} /></label>
+      <label>{method === 'cash' ? 'Cash given by' : 'Transaction number'}<input className="ad-in" value={ref} onChange={(e) => setRef(e.target.value)} /></label>
       <label>Paid on<input className="ad-in" type="date" max={d.today} value={paidOn} onChange={(e) => setPaidOn(e.target.value)} /></label>
       <label>Note (optional)<input className="ad-in" value={note} onChange={(e) => setNote(e.target.value)} /></label>
     </div>
     <p className="ad-meta">{list > 0 && `List price ${rupees(list)}. `}{s.sub?.plan === plan && !s.eff.in_grace ? `Adds to the current plan, after ${dd(s.sub.ends_on)}.` : 'Starts today.'} The shop gets the plan as soon as you save.</p>
+    {miss && <p className="ad-meta">Still needed: {miss}.</p>}
     <div className="ad-acts"><button className="ad-b pri" disabled={!ok} onClick={submit}>Save payment {Number.isFinite(paise) && paise > 0 ? rupees(paise) : ''}</button></div>
   </>
 }
@@ -173,7 +211,7 @@ export function Revenue({ act }: { act: Act }) {
         <div className="ad-kpi"><span>Monthly recurring</span><b>{rupees(d.mrr)}</b><em>yearly plans counted as 1/12</em></div>
         <div className="ad-kpi"><span>Collected this month</span><b>{rupees(total)}</b><em>plans {rupees(d.month.subscription)} · bags {rupees(d.month.bags)}</em></div>
         <div className="ad-kpi"><span>Paying shops</span><b>{Object.values(d.by_plan).reduce((a, b) => a + b, 0)}</b><em>{Object.entries(d.by_plan).map(([k, n]) => `${k} ${n}`).join(' · ') || 'none yet'}</em></div>
-        <div className="ad-kpi"><span>Pilot shops</span><b>{d.pilot.stores}</b><em>{d.pilot.pilot_pro} on Pilot Pro · {d.pilot.paid_other} on Plus/Pro</em></div>
+        <div className="ad-kpi"><span>Pilot shops</span><b>{d.pilot.stores}</b><em>{d.pilot.pilot_pro} on Pilot Plus · {d.pilot.paid_other} on Plus/Pro</em></div>
       </div>
       {list('Due in 7 days', d.due7, 'send a reminder', 'ends')}
       {list('In grace', d.grace, 'plan ended, still working', 'ended')}
@@ -197,7 +235,9 @@ export function Revenue({ act }: { act: Act }) {
 }
 
 // ---------------- Plans, discounts, settings ----------------
-const LIMITS: [string, string][] = [['phones', 'Phones'], ['receipts_month', 'Receipts / month'], ['sarvam_min_month', 'Better hearing min / month'], ['ai_day', 'AI / day']]
+const LIMITS: [string, string][] = [['phones', 'Phones'], ['history_days', 'Days of history'], ['asks_day', 'Voice questions / day'], ['receipts_month', 'Receipts / month'], ['sarvam_min_month', 'Better hearing min / month'], ['ai_day', 'AI / day']]
+// blank = no limit, for these two
+const OPEN_LIMIT = ['history_days', 'asks_day']
 
 export function Plans({ act }: { act: Act }) {
   const b = useLoad<Billing>(() => call('billing'))
@@ -210,17 +250,18 @@ export function Plans({ act }: { act: Act }) {
 }
 
 function PlanCard({ p, act, reload }: { p: Plan; act: Act; reload: () => void }) {
-  const [m, setM] = useState(String(p.month / 100)), [y, setY] = useState(p.year == null ? '' : String(p.year / 100))
-  const [lim, setLim] = useState<Record<string, string>>(Object.fromEntries(LIMITS.map(([k]) => [k, String(p.limits[k] ?? 0)])))
-  const save = () => act(() => call('plan_update', { id: p.id, p: { month: toPaise(m), ...(y === '' ? { year: null } : { year: toPaise(y) }), limits: Object.fromEntries(LIMITS.map(([k]) => [k, Number(lim[k]) || 0])) } }), `${p.name} saved.`).then(reload)
+  const [m, setM] = useState(String(p.month / 100)), [y, setY] = useState(p.year == null ? '' : String(p.year / 100)), [q, setQ] = useState(p.quarter == null ? '' : String(p.quarter / 100))
+  const [lim, setLim] = useState<Record<string, string>>(Object.fromEntries(LIMITS.map(([k]) => [k, p.limits[k] == null ? (OPEN_LIMIT.includes(k) ? '' : '0') : String(p.limits[k])])))
+  const save = () => act(() => call('plan_update', { id: p.id, p: { month: toPaise(m), quarter: q === '' ? null : toPaise(q), year: y === '' ? null : toPaise(y), limits: Object.fromEntries(LIMITS.map(([k]) => [k, lim[k] === '' && OPEN_LIMIT.includes(k) ? null : Number(lim[k]) || 0])) } }), `${p.name} saved.`).then(reload)
   return <section className="ad-card"><h2>{p.name} <small>{p.id}{p.active ? '' : ' · hidden'}</small></h2>
     <div className="ad-form">
       <label>₹ / month<input className="ad-in" inputMode="decimal" value={m} disabled={p.id === 'free'} onChange={(e) => setM(e.target.value)} /></label>
+      <label>₹ / 3 months (blank = none)<input className="ad-in" inputMode="decimal" value={q} disabled={p.id === 'free'} onChange={(e) => setQ(e.target.value)} /></label>
       <label>₹ / year (blank = none)<input className="ad-in" inputMode="decimal" value={y} disabled={p.id === 'free'} onChange={(e) => setY(e.target.value)} /></label>
-      {LIMITS.map(([k, label]) => <label key={k}>{label}<input className="ad-in" inputMode="numeric" value={lim[k]} onChange={(e) => setLim({ ...lim, [k]: e.target.value.replace(/\D/g, '') })} /></label>)}
+      {LIMITS.map(([k, label]) => <label key={k}>{label}{OPEN_LIMIT.includes(k) ? ' (blank = all)' : ''}<input className="ad-in" inputMode="numeric" value={lim[k]} onChange={(e) => setLim({ ...lim, [k]: e.target.value.replace(/\D/g, '') })} /></label>)}
     </div>
     <p className="ad-meta">{p.features.length ? p.features.map((f) => f.replace(/_/g, ' ')).join(' · ') : 'Basic features only'}</p>
-    <div className="ad-acts"><button className="ad-b pri" disabled={!(toPaise(m) >= 0) || (y !== '' && !(toPaise(y) >= 0))} onClick={save}>Save</button>
+    <div className="ad-acts"><button className="ad-b pri" disabled={!(toPaise(m) >= 0) || (y !== '' && !(toPaise(y) >= 0)) || (q !== '' && !(toPaise(q) >= 0))} onClick={save}>Save</button>
       {p.id !== 'free' && <button className="ad-b" onClick={() => act(() => call('plan_update', { id: p.id, p: { active: !p.active } }), p.active ? `${p.name} hidden from shops.` : `${p.name} shown to shops.`).then(reload)}>{p.active ? 'Hide from shops' : 'Show to shops'}</button>}</div>
   </section>
 }
@@ -248,7 +289,6 @@ function Discounts({ list, plans, act, reload }: { list: Discount[]; plans: Plan
 function SettingsCard({ s, act, reload }: { s: Settings; act: Act; reload: () => void }) {
   const [cn, setCn] = useState(s.contact?.name ?? ''), [cp, setCp] = useState(s.contact?.phone ?? '')
   const [vpa, setVpa] = useState(s.pay_upi?.vpa ?? ''), [vn, setVn] = useState(s.pay_upi?.name ?? '')
-  const [launch, setLaunch] = useState(s.pilot50_launch ?? '')
   return <section className="ad-card"><h2>Contact and payment <small>shown to shops on their Plans screen</small></h2>
     <div className="ad-form">
       <label>Your name<input className="ad-in" value={cn} onChange={(e) => setCn(e.target.value)} /></label>
@@ -260,10 +300,6 @@ function SettingsCard({ s, act, reload }: { s: Settings; act: Act; reload: () =>
       <label>Name on UPI<input className="ad-in" value={vn} onChange={(e) => setVn(e.target.value)} /></label>
     </div>
     <div className="ad-acts"><button className="ad-b pri" disabled={!/^[A-Za-z0-9._-]{2,}@[A-Za-z]{2,}$/.test(vpa)} onClick={() => act(() => call('settings_set', { key: 'pay_upi', value: { vpa, name: vn.trim() || null } }), 'UPI saved.').then(reload)}>Save UPI</button></div>
-    <div className="ad-inline" style={{ marginTop: 16 }}>
-      <label>PILOT50 launch date<input className="ad-in" type="date" value={launch} onChange={(e) => setLaunch(e.target.value)} /></label>
-      <button className="ad-b" disabled={!launch} onClick={() => act(() => call('settings_set', { key: 'pilot50_launch', value: launch }), 'PILOT50 runs for 30 days from that date.').then(reload)}>Set date</button>
-    </div>
   </section>
 }
 

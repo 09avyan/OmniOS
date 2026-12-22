@@ -9,6 +9,8 @@ export type ParsedItem = {
   qty: number | null      // null = not said (review card asks)
   unit: Unit | null       // unit as spoken (kg/g/l/ml/pc/pack), 'rs' = "₹50 ka dhaniya"
   rupees: number | null   // money-based item ("50 rupaye ka dhaniya")
+  /** price said with the item. each = per kilo/piece ("45 rupaye kilo", "10 wali"); else it may be the rate or the line total ("2 kilo cheeni 90 rupaye") */
+  rate?: { value: number; each: boolean } | null
   candidates: Candidate[] // best guesses, best first
   sure: boolean           // false -> yellow "Yahi wali?" row
 }
@@ -91,6 +93,7 @@ function headName(head: string[], idx: MatchIndex, known: string[]): (Split & { 
     if (k && sc > bestScore + 0.001) { bestLen = len; bestName = k; bestScore = sc }
   }
   if (bestName) return { customer: bestName, customerSure: true, rest: [], carry: dropTailStart(head.slice(bestLen)) }
+  if (head.some((w) => RATE_WORD.has(w))) return null   // "cheeni ka rate 45" is a price, not a person
   const trimmed = trimTail(head), name = trimmed.join(' ').trim()
   if (name && head.some((w) => HONORIFIC.has(w))) return { customer: titleName(name), customerSure: true, rest: [], carry: [] }
   const itemScore = matchName(cleanName(trimmed), idx, 1)[0]?.score ?? 0
@@ -190,11 +193,40 @@ function preferLoose(cands: Candidate[], said: string): Candidate[] {
   return loose ? [loose, ...cands.filter((c) => c !== loose)] : cands
 }
 
-/** Items: "2 kilo cheeni 1 maggi", "cheeni 2 kilo, maggi ek", "50 rupaye ka dhaniya". */
+const RATE_WORD = new Set(['rate', 'ret', 'reat', 'bhav', 'bhaav', 'bhao', 'daam', 'dam', 'price', 'keemat', 'kimat', 'रेट', 'भाव', 'दाम', 'कीमत', 'क़ीमत', 'प्राइस'])
+const EACH = new Set(['per', 'prati', 'har', 'each', 'प्रति', 'हर'])
+const WALA = new Set(['wala', 'wali', 'wale', 'vala', 'vali', 'वाला', 'वाली', 'वाले'])
+const OF = new Set(['ke', 'ka', 'ki', 'के', 'का', 'की'])
+const LINK = new Set(['ka', 'ki', 'ke', 'hai', 'se', 'का', 'की', 'के', 'है', 'से'])
+type Rate = { value: number; each: boolean; end: number }
+/**
+ * A price said at toks[i], or null when the number is a quantity: "45 rupaye kilo", "14 rupaye wali", "45 ke bhav", "45 ke hisaab se",
+ * and, after a finished item only (`done`), a bare "90 rupaye" that no new item follows ("50 rupaye ka dhaniya" stays an item).
+ */
+function priceAt(toks: string[], i: number, done: boolean): Rate | null {
+  const n = readNumber(toks, i)
+  if (!n || !(n.value > 0)) return null
+  let j = i + n.used
+  const rs = unitOf(toks[j] ?? '') === 'rs'
+  if (rs) j++
+  const of = OF.has(toks[j] ?? '') ? 1 : 0
+  if (RATE_WORD.has(toks[j + of] ?? '')) { j += of + 1; if (['se', 'mein', 'से', 'में'].includes(toks[j])) j++; return { value: n.value, each: true, end: j } }
+  if (['hisaab', 'hisab', 'हिसाब'].includes(toks[j + of] ?? '')) { j += of + 1; if (toks[j] === 'se' || toks[j] === 'से') j++; return { value: n.value, each: true, end: j } }
+  if (of && unitOf(toks[j + 1] ?? '')) return { value: n.value, each: true, end: j + 2 }   // "45 ka kilo", "5 ka packet"
+  if (WALA.has(toks[j] ?? '') && (rs || n.value >= 5)) return { value: n.value, each: true, end: j + 1 }   // "10 wala parle g"
+  if (!rs) return null
+  if (EACH.has(toks[j] ?? '')) return { value: n.value, each: true, end: j + (unitOf(toks[j + 1] ?? '') ? 2 : 1) }
+  if (unitOf(toks[j] ?? '')) return { value: n.value, each: true, end: j + 1 }
+  if (!done) return null
+  let k = j; while (k < toks.length && FILLER.has(toks[k]) && !SEPARATORS.has(toks[k])) k++
+  return k >= toks.length || SEPARATORS.has(toks[k]) || isNumberWord(toks[k]) ? { value: n.value, each: false, end: k } : null
+}
+
+/** Items: "2 kilo cheeni 1 maggi", "cheeni 2 kilo, maggi ek", "50 rupaye ka dhaniya", with a price if one is said ("2 kilo cheeni 45 rupaye kilo"). */
 const WEAK = 0.8
 export function parseItems(toks: string[], idx: MatchIndex): ParsedItem[] {
-  type Draft = { words: string[]; qty: number | null; unit: Unit | null; rupees: number | null; size: Size | null }
-  const fresh = (): Draft => ({ words: [], qty: null, unit: null, rupees: null, size: null })
+  type Draft = { words: string[]; qty: number | null; unit: Unit | null; rupees: number | null; size: Size | null; rate: { value: number; each: boolean } | null }
+  const fresh = (): Draft => ({ words: [], qty: null, unit: null, rupees: null, size: null, rate: null })
   const drafts: Draft[] = []
   let cur: Draft = fresh()
   const push = () => { if (cleanName(cur.words) || cur.qty !== null) drafts.push(cur); cur = fresh() }
@@ -202,8 +234,26 @@ export function parseItems(toks: string[], idx: MatchIndex): ParsedItem[] {
 
   for (let i = 0; i < toks.length; i++) {
     const t = toks[i]
-    if (SEPARATORS.has(t)) { push(); continue }
+    if (SEPARATORS.has(t)) {
+      // "2 kilo cheeni, 45 rupaye kilo": the price after a pause belongs to the item just said
+      const r = cur.rate === null && cleanName(cur.words) && isNumberWord(toks[i + 1] ?? '') ? priceAt(toks, i + 1, cur.qty !== null) : null
+      if (r && (r.end >= toks.length || SEPARATORS.has(toks[r.end]) || isNumberWord(toks[r.end]))) { cur.rate = { value: r.value, each: r.each }; i = r.end - 1; continue }
+      push(); continue
+    }
+    // "cheeni ka rate 45", "bhav 45 rupaye kilo"
+    if (RATE_WORD.has(t) && cur.rate === null && cleanName(cur.words)) {
+      let k = i + 1; while (LINK.has(toks[k])) k++
+      const v = isNumberWord(toks[k] ?? '') ? readNumber(toks, k) : null
+      if (v && v.value > 0) {
+        k += v.used; if (unitOf(toks[k] ?? '') === 'rs') k++
+        if (EACH.has(toks[k] ?? '')) k++
+        const u = unitOf(toks[k] ?? ''); if (u && u !== 'rs') k++
+        cur.rate = { value: v.value, each: true }; i = k - 1; continue
+      }
+    }
     const n = isNumberWord(t) ? readNumber(toks, i) : null
+    const r = n && cur.rate === null && cur.rupees === null ? priceAt(toks, i, cur.qty !== null && !!cleanName(cur.words)) : null
+    if (r) { cur.rate = { value: r.value, each: r.each }; i = r.end - 1; continue }
     if (n) {
       const nextUnit = unitOf(toks[i + n.used] ?? '')
       // "ek coke 750 ml": a size after the name, not a new item
@@ -216,7 +266,7 @@ export function parseItems(toks: string[], idx: MatchIndex): ParsedItem[] {
         if (!weightTail && (after === undefined || SEPARATORS.has(after) || isNumberWord(after))) { cur.size = { value: n.value, unit: nextUnit }; i += n.used; continue }
       }
       const hasQty = cur.qty !== null || cur.rupees !== null
-      if (hasQty || (cur.words.length && cleanName(cur.words) === '')) push()
+      if (hasQty || (cur.words.length && cleanName(cur.words) === '')) push()   // a price said before the name ("10 rupaye wala parle g 2") stays with its item
       else if (cur.words.length && !hasQty) {
         // name then number: "cheeni 2 kilo" — but if the number is followed by another name and no unit, it starts a new item
         const after = toks[i + n.used + (nextUnit ? 1 : 0)]
@@ -261,8 +311,8 @@ export function parseItems(toks: string[], idx: MatchIndex): ParsedItem[] {
         said = `${said} ${spoken.value}${spoken.unit}`   // the size is now part of what was asked for: the flavour engine keeps exactly this pack
       }
     }
-    return { said, qty, unit, rupees: d.rupees, candidates, sure }
-  }).filter((d) => d.said && !(d.qty === null && d.rupees === null && !d.sure && (d.candidates[0]?.score ?? 0) < WEAK))   // chatter / mishears with no quantity and no real match are dropped, not shown as bill lines
+    return { said, qty, unit, rupees: d.rupees, candidates, sure, ...(d.rate ? { rate: d.rate } : {}) }
+  }).filter((d) => d.said && !(d.qty === null && d.rupees === null && !d.rate && !d.sure && (d.candidates[0]?.score ?? 0) < WEAK))   // chatter / mishears with no quantity and no real match are dropped, not shown as bill lines
 }
 
 export function parse(text: string, idx: MatchIndex, knownCustomers: string[] = []): Parsed {
@@ -276,7 +326,7 @@ export function parse(text: string, idx: MatchIndex, knownCustomers: string[] = 
   const base = { text, customer: null, customerSure: true, items: [], amount: null, pay }
 
   // "Gupta ji ne 500 diye" / "Gupta ji se 500 mile"
-  const neIdx = toks.findIndex((t) => t === 'ne' || t === 'ने' || t === 'se' || t === 'से')
+  const neIdx = toks.findIndex((t, i) => t === 'ne' || t === 'ने' || ((t === 'se' || t === 'से') && !RATE_WORD.has(toks[i - 1]) && !['hisaab', 'hisab', 'हिसाब'].includes(toks[i - 1])))
   if (neIdx > 0 && has(toks, [...PAY_VERBS, 'mile', 'mila', 'मिले', 'मिला'])) {
     const amount = firstAmount(toks.slice(neIdx))
     const said = toks.slice(0, neIdx).join(' ')

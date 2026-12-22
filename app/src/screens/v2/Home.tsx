@@ -10,6 +10,7 @@ import { navigate } from '../../lib/router'
 import { NetNote } from '../../components/NetNote'
 import { useOnline } from '../../lib/offlineQueue'
 import { CheckList } from './CheckList'
+import { HomeTools, PlanCard } from '../plus/HomeTools'
 import { custLabel, loadShop } from '../../lib/shop'
 import { Tap } from '../../components/ui'
 import { Icon } from '../../components/Icon'
@@ -90,6 +91,9 @@ export function HomeV2() {
   const [sups, setSups] = useState<Slot<Sup[]>>(undefined)
   const [rows, setRows] = useState<Slot<Row[]>>(undefined)
   useStatusBar(GREEN)
+  // a real good moment today: udhaar that came back, or more sold than yesterday
+  const up = sum && brief ? sum.sales - +brief.yday.sales : 0
+  const win = sum && sum.udhaar_collected > 0 ? { kind: 'collected' as const, rs: sum.udhaar_collected } : up > 0 && brief && +brief.yday.sales > 0 ? { kind: 'sales' as const, rs: up } : null
 
   const load = useCallback(() => {
     const today = new Date(), day = istDay(today)
@@ -138,8 +142,10 @@ export function HomeV2() {
         )}
 
         <Actions L={L} />
+        <PlanCard win={win} />
         <Udhaar L={L} brief={brief} owing={owing} givenToday={sum ? sum.udhaar_given : 0} collectedToday={sum ? sum.udhaar_collected : 0} waMsg={t('waRemind')} />
         <Maal L={L} lang={lang} low={low} brief={brief} sups={sups} />
+        <HomeTools />
         <Bills L={L} t={t} rows={rows} count={sum ? sum.bills : null} />
         <More L={L} t={t} />
       </main>
@@ -221,7 +227,7 @@ function Actions({ L }: { L: Say }) {
     ['/bolo?stock=1', 'truck', L('Maal aaya', 'माल आया', 'Stock came in')],
     ['/receipt', 'camera', L('Parchi ki photo', 'पर्ची की फ़ोटो', 'Photo of a parchi')],
     ['/wapas', 'undo', L('Saaman wapas', 'सामान वापस', 'Item returned')],
-    ['/galla', 'cash', L('Galla ginein', 'गल्ला गिनें', 'Count the galla')],
+    ['/galla', 'cash', L('Din band karein', 'दिन बंद करें', 'Close the day')],
     ['/poochho', 'search', L('Kuch poochhein', 'कुछ पूछें', 'Ask a question')],
   ]
   return (

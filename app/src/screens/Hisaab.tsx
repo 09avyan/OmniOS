@@ -9,10 +9,13 @@ import { NumberSheet } from '../components/Pad'
 import { itemName } from '../components/BillCard'
 import { successFx } from '../lib/feedback'
 import { PeriodBar, periodOf, type Period } from '../components/Period'
-import { readCache, swr } from '../lib/swr'
+import { markDirty, readCache, swr } from '../lib/swr'
+import { historyFrom, usePlan } from '../lib/plan'
+import { errorFx } from '../lib/feedback'
+import { toast } from '../components/ui'
+import { PlusNote, rsPaise, useL, useTool } from './plus/common'
 import { listen, speechSupported } from '../lib/speech'
-import { tokenize } from '../voice/normalize'
-import { readNumber } from '../voice/numbers'
+import { numberIn } from '../voice/normalize'
 
 type Top = { name: string; catalog_id: string | null; name_hi: string | null; qty: number; unit: string; amount: number }
 type Sum = { supplier_due: number | null; suppliers: number; sales: number; cash: number; upi: number; udhaar_given: number; udhaar_collected: number; bills: number; days: number; busy_hour: number | null; top: Top[] }
@@ -137,6 +140,7 @@ function Split({ cash, upi, ud, total }: { cash: number; upi: number; ud: number
 export function Hisaab() {
   const { t, lang } = useT()
   const [period, setPeriod] = useState<Period>(() => periodOf(new URLSearchParams(location.search).get('r') === 'yday' ? 'yday' : 'today'))
+  const limited = !!historyFrom(usePlan().plan)
   const { from, to } = period
   const n = span(from, to)
   const prevTo = iso(ms(from) - 86400e3), prevFrom = iso(ms(from) - n * 86400e3)
@@ -180,7 +184,7 @@ export function Hisaab() {
           <Icon name="chart" size={40} />
           <h2>{t('hsEmptyH')}</h2>
           <p>{t('noBillsRange')}</p>
-          {period.key !== 'all' && <Tap className="btn outline" onClick={() => setPeriod(periodOf('all'))}><Icon name="chart" size={22} />{t('hsSeeAll')}</Tap>}
+          {period.key !== 'all' && !limited && <Tap className="btn outline" onClick={() => setPeriod(periodOf('all'))}><Icon name="chart" size={22} />{t('hsSeeAll')}</Tap>}
         </div>
       ) : (
         <div className="vstack">
@@ -210,21 +214,23 @@ export function Hisaab() {
   )
 }
 
-// First number heard in "Galla mein 4,200 hai" / "chaar hazaar do sau"
-const heardNumber = (text: string) => {
-  const toks = tokenize(text.replace(/(\d),(?=\d)/g, '$1'))
-  for (let i = 0; i < toks.length; i++) { const r = readNumber(toks, i); if (r && r.value > 0) return Math.round(r.value) }
-  return null
-}
-
-// Galla milao: expected cash = today's cash bills + udhaar collected in cash; count the drawer by keypad or voice.
+// Close the day: expected cash = (morning cash) + today's cash bills + udhaar collected in cash; count the drawer by keypad or voice.
+// Matching is free. Morning cash, saving the day and the last closes are part of Pilot Plus (day_close, migration 0041).
+type Close = { day: string; expected_paise: number; counted_paise: number }
+type CloseInfo = { day: string; supplier_paid: number; opening_paise: number | null; closed: (Close & { opening_paise: number; udhaar_cash: boolean }) | null; last: Close[] }
+const UDCASH = 'omni-udhaar-cash' // how udhaar usually comes in here; asked once, then remembered
 export function Galla() {
   const { t, lang } = useT()
+  const { L } = useL()
   const { store } = useStore()
   const { s, failed, retry } = useSummary(day(), day())
-  const [said, setSaid] = useState<number | null>(null)
-  const [pad, setPad] = useState(false)
-  const [ud, setUd] = useState<'cash' | 'upi' | null>(null)
+  const tool = useTool<CloseInfo>('day_close', 'day_close_info')
+  const plus = !tool.locked && !!tool.v
+  const [said, setSaid] = useState<number | null>(() => { const n = Number(new URLSearchParams(location.search).get('said')); return n > 0 ? Math.round(n) : null })
+  const [pad, setPad] = useState<'count' | 'open' | null>(null)
+  const [ud, setUd] = useState<'cash' | 'upi' | null>(() => { try { return (localStorage.getItem(UDCASH) as 'cash' | 'upi' | null) } catch { return null } })
+  const [opening, setOpening] = useState<number | null>(null)
+  const [busy, setBusy] = useState(false)
   const [live, setLive] = useState(false)
   const [heard, setHeard] = useState('')
   const [miss, setMiss] = useState(false)
@@ -233,8 +239,10 @@ export function Galla() {
   const cashBills = s ? Math.round(s.cash) : 0
   const col = s ? Math.round(s.udhaar_collected) : 0
   const ready = !!s && (col === 0 || ud != null)
-  const expected = cashBills + (ud === 'cash' ? col : 0)
+  const open = plus ? opening ?? Math.round((tool.v!.closed?.opening_paise ?? tool.v!.opening_paise ?? 0) / 100) : 0
+  const expected = open + cashBills + (ud === 'cash' ? col : 0)
   const gap = said != null && ready ? said - expected : null
+  const setWay = (w: 'cash' | 'upi') => { setUd(w); try { localStorage.setItem(UDCASH, w) } catch { /* private mode */ } }
   const log = (n: number, via: string) => {
     if (n === expected && ready) successFx()
     if (store && s) supabase.from('usage_events').insert({ store_id: store.id, kind: 'galla', meta: { said: n, cash: s.cash, expected, via } }).then(() => {})
@@ -246,20 +254,33 @@ export function Galla() {
     stop.current = listen({
       lang: lang === 'en' ? 'en-IN' : 'hi-IN', silenceMs: 1800,
       onWords: setHeard,
-      onDone: (tx) => { setLive(false); const n = heardNumber(tx); if (n) { setSaid(n); log(n, 'voice') } else setMiss(true) },
+      onDone: (tx) => { setLive(false); const n = numberIn(tx); if (n) { setSaid(Math.round(n)); log(Math.round(n), 'voice') } else setMiss(true) },
       onError: () => { setLive(false); setMiss(true) },
     })
   }
+  const save = async () => {
+    setBusy(true)
+    const { error } = await supabase.rpc('day_close', { p: { counted_paise: said! * 100, opening_paise: open * 100, udhaar_cash: ud === 'cash' } })
+    setBusy(false)
+    if (error) { errorFx(); toast({ text: t('saveFailed') }); return }
+    successFx(); markDirty(); tool.load(); toast({ text: L('Din band ho gaya', 'दिन बंद हो गया', 'Day closed') })
+  }
+  const closed = plus ? tool.v!.closed : null
+  const same = closed && said == null
+  const dm = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'short', day: 'numeric', month: 'short' })
+  const gapText = (c: Close) => { const g = Math.round((c.counted_paise - c.expected_paise) / 100); return g === 0 ? L('Barabar', 'बराबर', 'Matched') : g < 0 ? L(`${rupees(-g)} kam`, `${rupees(-g)} कम`, `${rupees(-g)} short`) : L(`${rupees(g)} zyada`, `${rupees(g)} ज़्यादा`, `${rupees(g)} extra`) }
   return (
     <main className="screen v2 has-bar">
-      <TopBar back="/hisaab" title={t('gallaTitle')} />
+      <TopBar back="/" title={L('Din band karein', 'दिन बंद करें', 'Close the day')} />
       {failed ? <LoadError onRetry={retry} /> : !s ? <div className="vstack"><Sk h={190} /><Sk h={140} /></div> : (
         <div className="vstack">
+          {same && <div className="vbanner" role="status"><Icon name="tick" size={26} stroke={3} /><b>{L('Aaj ka din band ho chuka hai', 'आज का दिन बंद हो चुका है', 'Today is already closed')}: {gapText(closed)}</b></div>}
           <div className="vc hs-hero">
             <div className="vlab">{t('hsGExpect')}</div>
             {ready ? <div className="vbig n">{rupees(expected)}</div> : <div className="vbig n hs-dash">₹ –</div>}
             <div className="hs-eq">
-              <div><span>{t('hsGCash')}</span><b className="n">{rupees(cashBills)}</b></div>
+              {plus && <div><Tap className="hs-open" onClick={() => setPad('open')}><span>{L('Subah galle mein tha', 'सुबह गल्ले में था', 'In the drawer this morning')}</span><b className="n">{rupees(open)}</b><Icon name="chev" size={20} /></Tap></div>}
+              <div><span>{plus ? '+ ' : ''}{t('hsGCash')}</span><b className="n">{rupees(cashBills)}</b></div>
               {ud === 'cash' && col > 0 && <div><span>+ {t('hsGUd')}</span><b className="n">{rupees(col)}</b></div>}
             </div>
           </div>
@@ -267,8 +288,8 @@ export function Galla() {
             <div className="vc hs-q">
               <p>{t('hsGUdQ').replace('{x}', rupees(col))}</p>
               <div className="vgrid2">
-                <Tap className="hs-ch" aria-pressed={ud === 'cash'} onClick={() => setUd('cash')}><Icon name="cash" size={22} />{t('hsGInCash')}</Tap>
-                <Tap className="hs-ch" aria-pressed={ud === 'upi'} onClick={() => setUd('upi')}><Icon name="qr" size={22} />{t('hsGInUpi')}</Tap>
+                <Tap className="hs-ch" aria-pressed={ud === 'cash'} onClick={() => setWay('cash')}><Icon name="cash" size={22} />{t('hsGInCash')}</Tap>
+                <Tap className="hs-ch" aria-pressed={ud === 'upi'} onClick={() => setWay('upi')}><Icon name="qr" size={22} />{t('hsGInUpi')}</Tap>
               </div>
             </div>
           )}
@@ -276,7 +297,7 @@ export function Galla() {
             <p>{t('gallaHow')}</p>
             <div className={`hs-count ${said != null ? 'has' : ''}`}><span>{t('hsGCounted')}</span><b className="n">{said != null ? rupees(said) : '₹ –'}</b></div>
             <div className="vgrid2">
-              <Tap className="btn outline" disabled={!ready} onClick={() => setPad(true)}><Icon name="plus" size={22} />{t('hsGType')}</Tap>
+              <Tap className="btn outline" disabled={!ready} onClick={() => setPad('count')}><Icon name="plus" size={22} />{t('hsGType')}</Tap>
               <Tap className={`btn outline ${live ? 'hs-live' : ''}`} disabled={!ready} onClick={mic}><Icon name="mic" size={22} />{live ? t('hsGListen') : t('hsGSay')}</Tap>
             </div>
             {!ready && <p className="hs-hint">{t('hsGPickFirst')}</p>}
@@ -286,13 +307,29 @@ export function Galla() {
           </div>
           {gap != null && (gap === 0
             ? <div className="vbanner hs-res ok" aria-live="polite"><Icon name="tick" size={26} stroke={3} /><b>{t('gallaMatch')}</b></div>
-            : <div className="hs-res off" aria-live="polite"><b className="n">{t(gap < 0 ? 'hsGShort' : 'hsGExtra').replace('{x}', rupees(Math.abs(gap)))}</b><span>{t(gap < 0 ? 'hsGShortWhy' : 'hsGExtraWhy')}</span><span>{t('gallaNote')}</span>
-              <Tap className="btn outline" onClick={() => setPad(true)}><Icon name="undo" size={22} />{t('hsGAgain')}</Tap></div>)}
+            : <div className="hs-res off" aria-live="polite"><b className="n">{t(gap < 0 ? 'hsGShort' : 'hsGExtra').replace('{x}', rupees(Math.abs(gap)))}</b><span>{t(gap < 0 ? 'hsGShortWhy' : 'hsGExtraWhy')}</span>{!plus && <span>{t('gallaNote')}</span>}
+              <Tap className="btn outline" onClick={() => setPad('count')}><Icon name="undo" size={22} />{t('hsGAgain')}</Tap></div>)}
+          {plus && <>
+            {gap != null && <Tap className="btn primary" disabled={busy} onClick={save}><Icon name="lock" size={22} />{closed ? L('Naya hisaab save karein', 'नया हिसाब सेव करें', 'Save the new count') : L('Din band karein', 'दिन बंद करें', 'Close the day')}</Tap>}
+            <div className="vc">
+              <div className="vrow" style={{ minHeight: 60 }}><span className="t"><b>{L('Aaj ki bikri', 'आज की बिक्री', "Today's sales")}</b></span><span className="a n">{rupees(Math.round(s.sales))}</span></div>
+              <div className="vrow" style={{ minHeight: 60 }}><span className="t"><b>{L('Udhaar diya', 'उधार दिया', 'Udhaar given')}</b></span><span className="a n ud">{rupees(Math.round(s.udhaar_given))}</span></div>
+              <div className="vrow" style={{ minHeight: 60 }}><span className="t"><b>{L('Udhaar wapas aaya', 'उधार वापस आया', 'Udhaar received')}</b></span><span className="a n">{rupees(col)}</span></div>
+              {tool.v!.supplier_paid > 0 && <div className="vrow" style={{ minHeight: 60 }}><span className="t"><b>{L('Supplier ko diya', 'सप्लायर को दिया', 'Paid to suppliers')}</b><span>{L('Cash mein diya ho to galla utna kam hoga', 'कैश में दिया हो तो गल्ला उतना कम होगा', 'If paid in cash, the drawer is lower by this')}</span></span><span className="a n">{rupees(+tool.v!.supplier_paid)}</span></div>}
+            </div>
+            {tool.v!.last.length > 0 && <>
+              <h2 className="pl-sec">{L('Pichhle din', 'पिछले दिन', 'Earlier days')}</h2>
+              <div className="vc">{tool.v!.last.map((c) => <div key={c.day} className="vrow" style={{ minHeight: 60 }}><span className="t"><b>{dm(c.day)}</b><span>{gapText(c)}</span></span><span className="a n">{rsPaise(c.counted_paise)}</span></div>)}</div>
+            </>}
+            <Tap className="btn outline" onClick={() => navigate('/gullak')}><Icon name="lock" size={22} />{L('Gullak mein kuch rakhein', 'गुल्लक में कुछ रखें', 'Put some in the savings box')}</Tap>
+          </>}
+          {tool.locked && <PlusNote>{L('Subah ka cash jodna, roz ka hisaab save karna aur pichhle 7 din dekhna Plus mein milta hai.', 'सुबह का कैश जोड़ना, रोज़ का हिसाब सेव करना और पिछले 7 दिन देखना Plus में मिलता है।', 'Adding the morning cash, saving each day and seeing the last 7 days come with Plus.')}</PlusNote>}
         </div>
       )}
       <div style={{ marginTop: 16 }} />
       <HomeBtn />
-      <NumberSheet open={pad} title={t('gallaAsk')} initial={said} decimals={false} zero onClose={() => setPad(false)} onDone={(n) => { setSaid(Math.round(n)); setPad(false); log(Math.round(n), 'type') }} />
+      <NumberSheet open={pad === 'count'} title={t('gallaAsk')} initial={said} decimals={false} zero onClose={() => setPad(null)} onDone={(n) => { setSaid(Math.round(n)); setPad(null); log(Math.round(n), 'type') }} />
+      <NumberSheet open={pad === 'open'} title={L('Subah galle mein kitna tha?', 'सुबह गल्ले में कितना था?', 'How much was in the drawer this morning?')} unit="₹" initial={open || null} decimals={false} zero onClose={() => setPad(null)} onDone={(n) => { setOpening(Math.round(n)); setPad(null) }} />
     </main>
   )
 }

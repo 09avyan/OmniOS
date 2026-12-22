@@ -1,19 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useT, rupees, type Key } from '../lib/i18n'
+import { useT, rupees } from '../lib/i18n'
 import { useStore } from '../lib/store'
 import { supabase } from '../lib/supabase'
 import { pickBest } from '../voice/pickBest'
-import { listen, speak, speechSupported, type ListenError } from '../lib/speech'
+import { listen, speechSupported, type ListenError } from '../lib/speech'
 import { hear, hearOn, markClash, record } from '../lib/sarvam'
 import { acceptSarvam, bestReading, rulesSure } from '../voice/route'
-import { canUndo, speakOn, speakRate } from '../lib/prefs'
+import { canUndo } from '../lib/prefs'
+import { offlineOk } from '../lib/plan'
 import { custLabel, invalidateShop, loadShop, type Customer, type Shop, type ShopMatchable } from '../lib/shop'
 import { parse, parseItems } from '../voice/parse'
 import { tokenize } from '../voice/normalize'
 import { askAi, needsAi } from '../voice/ai'
-import { billLinePayload, buildDraft, draftTotal, lineFrom, lineTotal, linesReady, netOf, searchItems, withVariant, type Draft, type Line } from '../voice/draft'
+import { billLinePayload, buildDraft, draftTotal, lineFrom, lineTotal, linesReady, mergeSaid, netOf, searchItems, withVariant, type Draft, type Line } from '../voice/draft'
 import { chooseFlavour, recordSales } from '../voice/flavour'
 import { correctionRest, isConfirm } from '../voice/correction'
+import { command } from '../voice/commands'
 import { parse as parseQuestion } from '../lib/assistant'
 import { goBack, navigate } from '../lib/router'
 import { errorFx, successFx } from '../lib/feedback'
@@ -192,17 +194,15 @@ export function Voice() {
       }
       const full = parse(text, s.index, s.customers.map((c) => c.name))
       const items = full.intent === 'bill' || full.intent === 'stock_in' ? full.items : parseItems(tokenize(text), s.index)
-      const lines = [...cur.lines]
       if (full.customer && !cur.customerName && cur.intent === 'bill') { cur.customerName = full.customer; cur.customerSure = full.customerSure; cur.customer = s.customers.find((c) => c.name === full.customer) ?? null }
-      for (const p of items) {
-        const nl = lineFrom(p, s)
-        const i = lines.findIndex((l) => l.match && nl.match && l.match.id === nl.match.id)
-        if (i >= 0) lines[i] = { ...lines[i], qty: nl.qty ?? lines[i].qty }; else if (nl.match || nl.qty != null) lines.push(nl)
-      }
+      const lines = mergeSaid(cur.lines, items, s)
       setDraft({ ...cur, lines }); setStage('review'); return
     }
     // "Sharma ji ne cheeni wapas ki": a return, not a bill
     if (/\b(wapas|vapas|wapis|return)\b|वापस|लौटा/i.test(text) && !new URLSearchParams(location.search).get('stock')) { navigate('/wapas?q=' + encodeURIComponent(text), true); return }
+    // "order bana do", "oreo manga tha, nahi tha", "5 maggi expire ho gayi": a tool, not a bill
+    const tool = new URLSearchParams(location.search).get('stock') ? null : command(text)
+    if (tool) { navigate(tool, true); return }
     let p = parse(text, s.index, s.customers.map((c) => c.name))
     // opened from the Maal tab: whatever is said is stock coming in
     if (new URLSearchParams(location.search).get('stock') && (p.intent === 'bill' || p.intent === 'unknown') && p.items.length) p = { ...p, intent: 'stock_in', customer: null, customerSure: true }
@@ -212,6 +212,7 @@ export function Voice() {
     if (!new URLSearchParams(location.search).get('stock') && (p.intent === 'bill' || p.intent === 'unknown' || p.intent === 'query') && (askWord || p.items.every((i) => i.qty == null && i.rupees == null)) && parseQuestion(text)) {
       navigate('/poochho?q=' + encodeURIComponent(text), true); return
     }
+    if (p.intent === 'galla') { navigate('/galla' + (p.amount != null ? `?said=${p.amount}` : ''), true); return }
     if (needsAi(p)) {
       setBusy(true)   // the owner's words stay on screen while the helper reads them
       const ai = await askAi(text, s.index, s.customers.map((c) => c.name))
@@ -222,7 +223,6 @@ export function Voice() {
     setDraft(d); setStage('review')
     if (d.intent === 'bill' && d.lines.length === 0) setTimeout(() => startRef.current(true), 400)
     if (store) supabase.from('usage_events').insert({ store_id: store.id, kind: 'voice', meta: { intent: p.intent, sure: p.sure } }).then(() => {})
-    if (d.intent === 'query' && speakOn()) speak(queryAnswer(d, t, lang), lang, speakRate())
   }
 
   const fix = (line: Line) => (patch: Partial<Line>) => draft && setDraft({ ...draft, lines: draft.lines.map((l) => l.key === line.key ? { ...l, ...patch, locked: true } : l) })
@@ -276,9 +276,8 @@ export function Voice() {
   if (!draft || !shop) return null
   const mic: MicProps = { listening, micLabel: listening ? t('micSpeaking') : t('micFix'), onMic: () => listening ? stopRef.current?.stop() : start(true) }
 
-  // ---------- REVIEW: question / galla / unknown ----------
+  // ---------- REVIEW: question / unknown ----------
   if (draft.intent === 'query') return <AnswerView draft={draft} mic={mic} />
-  if (draft.intent === 'galla') return <GallaView amount={draft.amount} mic={mic} />
   if (draft.intent === 'unknown' || (draft.intent !== 'payment' && draft.intent !== 'bill' && draft.lines.length === 0 && draft.heard !== '')) return (
     <div className="app">
       <main className="screen v2 fl-pg">
@@ -362,6 +361,8 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
   const [custOpen, setCustOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [step, setStep] = useState<'check' | 'pay' | 'upi'>('check')
+  const [noNet, setNoNet] = useState(false) // the save failed: no internet and no offline saving in this plan
+  const [due, setDue] = useState(false) // taking old udhaar from this customer, before the bill
   const clientKey = useRef(newClientKey()) // one key per bill: a double tap or a retry can never save it twice
   const { store } = useStore()
   const custPending = isBill && !draft.customerSure
@@ -370,7 +371,7 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
 
   async function save(pay: Draft['pay'] = draft.pay) {
     if (busy) return
-    setBusy(true)
+    setBusy(true); setNoNet(false)
     const lines = draft.lines.map(billLinePayload)
     const payload = { customer: draft.customerName, customer_id: draft.customer?.id ?? null, order_id: draft.orderId ?? null, new_customer: !!draft.newCustomer, tag: draft.tag ?? null, phone: draft.phone ?? draft.customer?.phone ?? null, pay, discount: disc, voice_text: draft.heard, lines, client_key: clientKey.current }
     // a person added offline is not on the server yet: this bill waits behind the one that adds them
@@ -380,6 +381,8 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
     if (res.error) {
       // no internet: keep the bill on this phone, it goes through when the net is back
       if (isBill && (later || isOffline(res.error))) {
+        // saving with the net down is a paid feature; the bill stays on screen, ready to save again (same key: never twice)
+        if (!offlineOk() && !isTmp(payload.customer_id)) { errorFx(); setNoNet(true); return }
         enqueueBill(payload); invalidateShop(); if (navigator.onLine !== false) void flushQueue()
         successFx()
         onSaved({ kind: 'bill', billId: '', token: '', queued: true, savedAt: Date.now(), total: net, discount: disc, fromOrder: !!draft.orderId, phone: '', customer: draft.customerName, pay: pay ?? 'cash', balance: null, unrecorded: false, lines: draft.lines })
@@ -405,8 +408,8 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
   // the owner picked this item for a row (from "Yahi wali?" or the full list): price comes from the shop, flavour is chosen by the engine
   const applyMatch = (line: Line, m: ShopMatchable) => {
     const pr = m.shop?.price ?? m.shop?.learned_price ?? m.lastPrice ?? null
-    const patch = { match: m, sure: true, price: pr, priceSure: m.shop?.price != null || m.shop?.learned_price != null, qty: line.qty ?? 1, flavour: chooseFlavour(m, '', shop, shop.flavour) }
-    if (line.key === 'new') setDraft({ ...draft, lines: [...draft.lines, { key: 'n' + Date.now(), said: '', candidates: [m], ...patch }] })
+    const patch = { match: m, sure: true, ...(line.priceSaid ? {} : { price: pr, priceSure: m.shop?.price != null || m.shop?.learned_price != null }), qty: line.qty ?? 1, flavour: chooseFlavour(m, '', shop, shop.flavour) }
+    if (line.key === 'new') setDraft({ ...draft, lines: [...draft.lines, { key: 'n' + Date.now(), said: '', candidates: [m], price: pr, priceSure: false, ...patch }] })
     else fix(line)(patch)
   }
   // one tap = one more of it: a new row, or +1 on the row already in the bill
@@ -424,8 +427,32 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
   const status = draft.lines.length === 0 ? t('flEmpty') : custPending ? t('flCustPend') : unsure ? sub1(t('flSurePend'), nm(unsure)) : noPrice ? sub1(t('flPricePend'), nm(noPrice)) : !ready ? t('fixFirst') : t('flOk')
   const lockWhy = draft.lines.length === 0 ? t('flFirstAdd') : custPending ? t('flFirstCust') : unsure ? sub1(t('flFirstSure'), nm(unsure)) : noPrice ? sub1(t('flFirstPrice'), nm(noPrice)) : t('flFirstFix')
 
+  // the counter reminder: they are standing here, so say what is still owed (no phone number needed)
+  const c0 = isBill && draft.customerSure ? draft.customer : null
+  const days = c0?.since ? Math.floor((Date.now() - new Date(c0.since).getTime()) / 86400e3) : 0
+  const dueKey = useRef('')
+  async function takeDue(n: number) {
+    if (!c0 || !(n > 0)) return
+    dueKey.current ||= newClientKey()
+    const p = { customer_id: c0.id, amount: n, client_key: dueKey.current }
+    const later = isTmp(c0.id) || (navigator.onLine === false && offlineOk())
+    const { error } = later ? { error: null } : await supabase.rpc('pay_udhaar', { p })
+    if (error) { errorFx(); toast({ text: isOffline(error) ? t('netDown') : t('saveFailed') }); return }
+    if (later) enqueuePay(p)
+    dueKey.current = ''; successFx(); invalidateShop(); toast({ text: `${t('paySaved')} · ${rupees(n)}` })
+    setDraft({ ...draft, customer: { ...c0, balance: c0.balance - n } })
+  }
+  const dueCard = c0 && prevBal > 0 && (
+    <section className="fl-due" role="note">
+      <span className="t"><b>{sub1(t('dueT').replace('{who}', custLabel(c0)), rupees(prevBal))}</b>{days >= 1 && <span>{days === 1 ? t('dueD1') : t('dueD').replace('{n}', String(days))}</span>}</span>
+      <Tap className="btn outline s" onClick={() => setDue(true)}><Icon name="cash" size={22} />{t('dueGot')}</Tap>
+    </section>
+  )
+  const noNetNote = noNet && <div className="vnote" role="alert"><b>{t('noNetKeep')}</b><Tap className="btn outline s" onClick={() => navigate('/plans')}>{t('phonesPlans')}</Tap></div>
+
   const pickers = (
     <>
+      <NumberSheet open={due} title={c0 ? `${custLabel(c0)}: ${t('dueGot')}` : ''} initial={prevBal > 0 ? prevBal : null} unit="₹" onClose={() => setDue(false)} onDone={(n) => void takeDue(n)} />
       <NumberSheet open={discOpen} title={t('discount')} initial={disc || null} unit="₹" onClose={() => setDiscOpen(false)} onDone={(n) => setDisc(Math.min(Math.round(n), total))} />
       <CustomerPicker open={custOpen} shop={shop} current={draft.customerName} onClose={() => setCustOpen(false)}
         onPick={(name, c) => { setDraft({ ...draft, customerName: name, customer: c, customerSure: true }); setCustOpen(false) }} />
@@ -448,6 +475,7 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
                 <UpiQr upi={upiId} name={store?.name ?? ''} amount={net} />
                 <p className="fl-upiid">{upiId}</p></>
             : <p className="fl-stat">{t('upiMissingBody')}</p>}
+          {noNetNote}
         </main>
         <div className="fl-foot"><div className="fl-r">
           <Tap className="btn outline fl-back" onClick={back}><Icon name="back" size={22} />{t('change')}</Tap>
@@ -483,6 +511,8 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
             ))}
           </div>
           {help && <p className="fl-help" aria-live="polite">{help}</p>}
+          {noNetNote}
+          {dueCard}
           {nmc && (
             <div className="fl-card fl-cust">
               <div className="fl-crow"><span className="fl-av" aria-hidden="true">{Array.from(nmc.trim())[0]?.toUpperCase()}</span>
@@ -521,6 +551,8 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
           {isBill && <div className="fl-tot" aria-label={t('flTotal')}>{rupees(net)}</div>}
           <p className={`fl-stat ${ready ? 'ok' : ''}`} aria-live="polite">{status}</p>
         </div>
+        {noNetNote}
+        {dueCard}
         {isBill && draft.customerName && !draft.customer && draft.customerOthers.length > 1 && !draft.customerSure && (
           <div className="fl-card fl-qc">
             <p className="fl-qt">{t('whichOne')}</p>
@@ -713,14 +745,16 @@ function PaymentView({ draft, shop, mic, onSaved }: { draft: Draft; shop: Shop; 
   const [amount, setAmount] = useState<number | null>(draft.amount)
   const [padOpen, setPadOpen] = useState(false)
   const [busy, setBusy] = useState(false)
+  const payKey = useRef(newClientKey()) // one key per payment: saving again after a lost reply never counts it twice
   const choices = cust ? [] : (draft.customerOthers.length ? draft.customerOthers : shop.customers.filter((c) => c.balance > 0).slice(0, 5))
   async function save() {
     if (!cust || !amount) return
     setBusy(true)
-    const p = { customer_id: cust.id, amount, client_key: newClientKey() }
+    const p = { customer_id: cust.id, amount, client_key: payKey.current }
     const later = isTmp(cust.id) || navigator.onLine === false
     const { data, error } = later ? { data: null, error: { message: 'offline' } } : await supabase.rpc('pay_udhaar', { p })
     setBusy(false)
+    if (error && (later || isOffline(error)) && !offlineOk() && !isTmp(cust.id)) { errorFx(); toast({ text: t('noNetKeep') }); return }
     if (error && (later || isOffline(error))) { enqueuePay(p); successFx(); invalidateShop(); if (!later) void flushQueue(); onSaved({ kind: 'payment', customer: cust.name, amount, balance: cust.balance - amount, queued: true }); return }
     if (error) { errorFx(); toast({ text: t('saveFailed') }); return }
     successFx(); invalidateShop()
@@ -752,14 +786,7 @@ function PaymentView({ draft, shop, mic, onSaved }: { draft: Draft; shop: Shop; 
   )
 }
 
-// ---------- "Cheeni kitni bachi?" ----------
-function queryAnswer(d: Draft, t: (k: Key) => string, lang: string): string {
-  const m = d.lines[0]?.match
-  if (!m) return t('notUnderstood')
-  const name = lang === 'hi' ? m.hi : m.shop?.name ?? m.hinglish
-  if (!m.shop?.stock_known) return `${name}: ${t('stockUnknown')}`
-  return `${name} ${fmtQty(Math.max(0, m.shop.stock), m.shop.unit)} ${t('stockLeft')}`
-}
+// ---------- "Cheeni kitni bachi?": the answer shows on screen, it is not read aloud ----------
 function AnswerView({ draft, mic }: { draft: Draft; mic: MicProps }) {
   const { t, lang } = useT()
   const m = draft.lines[0]?.match
@@ -774,34 +801,6 @@ function AnswerView({ draft, mic }: { draft: Draft; mic: MicProps }) {
             ? <><div className="vbig" style={{ marginTop: 8 }}>{fmtQty(Math.max(0, m.shop.stock), m.shop.unit)}</div><div className="vlab">{t('stockLeft')}</div></>
             : <p style={{ marginTop: 8 }}>{m ? t('stockUnknown') : t('notUnderstood')}</p>}
         </div>
-      </main>
-      <FlFoot mic={mic}><HomeBtn className="outline fl-home" /><Tap className="btn primary" onClick={() => goBack()}>{t('ok')}</Tap></FlFoot>
-    </div>
-  )
-}
-
-// ---------- "Galla mein 4,200 hai" ----------
-function GallaView({ amount, mic }: { amount: number | null; mic: MicProps }) {
-  const { t } = useT()
-  const { store } = useStore()
-  const [cash, setCash] = useState<number | null>(null)
-  useEffect(() => { supabase.rpc('today_summary').then(({ data }) => setCash(Number((data as { cash: number } | null)?.cash ?? 0))) }, [])
-  useEffect(() => { if (store && amount != null && cash != null) supabase.from('usage_events').insert({ store_id: store.id, kind: 'galla', meta: { said: amount, cash } }).then(() => {}) }, [store, amount, cash])
-  const gap = amount != null && cash != null ? amount - cash : null
-  return (
-    <div className="app">
-      <main className="screen v2 fl-pg">
-        <TopBar title={t('gallaTitle')} back="/" />
-        <div className="vc">
-          <div className="vrow"><span className="t"><b style={{ fontWeight: 600 }}>{t('gallaSaid')}</b></span><span className="a">{amount != null ? rupees(amount) : '?'}</span></div>
-          <div className="vrow"><span className="t"><b style={{ fontWeight: 600 }}>{t('gallaBills')}</b></span><span className="a">{cash != null ? rupees(cash) : '…'}</span></div>
-        </div>
-        {gap != null && (
-          <div className={gap === 0 ? 'vbanner' : 'vnote'} style={{ marginTop: 16, display: 'block' }}>
-            <div className="h2">{gap === 0 ? t('gallaMatch') : `${rupees(Math.abs(gap))} ${gap < 0 ? t('gallaLess') : t('gallaMore')}`}</div>
-            {gap !== 0 && <p style={{ marginTop: 4 }}>{t('gallaNote')}</p>}
-          </div>
-        )}
       </main>
       <FlFoot mic={mic}><HomeBtn className="outline fl-home" /><Tap className="btn primary" onClick={() => goBack()}>{t('ok')}</Tap></FlFoot>
     </div>

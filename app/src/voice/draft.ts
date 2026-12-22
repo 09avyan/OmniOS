@@ -16,6 +16,7 @@ export type Line = {
   /** said as money ("50 rupaye ka dhaniya") and the shop has no price yet: the line is that amount (qty 1 x price) */ rupees?: number
   /** flavour engine: the variants of this product + the "Kaunsa?" one-tap choices (only if this shop sells a mix). Never blocks. */
   flavour?: FlavourChoice<ShopMatchable> | null
+  /** the owner said this price: choosing another item or flavour for the line keeps it */ priceSaid?: boolean
   /** the owner chose / confirmed / edited this line: later speech never swaps its item */ locked?: boolean
 }
 export type Draft = {
@@ -59,6 +60,18 @@ export function soldBefore(match: ShopMatchable | null, cands: ShopMatchable[], 
   return mine > 0 && cands.filter((c) => c.id !== match.id).slice(0, 2).every((c) => fam(c) === fam(match) || n(c) * 3 <= mine)
 }
 
+/**
+ * The price per unit the owner said. "2 kilo cheeni 90 rupaye" can mean 90 a kilo or 90 for both: the shop's own price decides
+ * (whichever is closer); with no price yet, less than one unit ("aadha kilo paneer 160 rupaye") is the line total, else the rate.
+ */
+export function saidPrice(rate: ParsedItem['rate'], qty: number | null, known: number | null): number | null {
+  if (!rate) return null
+  const q = qty ?? 1, total = rate.value / q
+  if (rate.each || !(q > 0) || q === 1) return rate.value
+  const off = (p: number) => Math.abs(Math.log(p / known!))
+  return (known ? off(total) < off(rate.value) : q < 1) ? Math.round(total * 100) / 100 : rate.value
+}
+
 export function lineFrom(p: ParsedItem, shop: Shop): Line {
   const candidates = toMatchables(p.candidates, shop)
   // several flavours/sizes of one product: pick this shop's favourite (else the Universe default) without asking; "badlo" stays one tap away
@@ -67,10 +80,11 @@ export function lineFrom(p: ParsedItem, shop: Shop): Line {
   const { price, sure: priceSure } = match ? priceOf(match) : { price: null, sure: false }
   // "50 rupaye ka dhaniya": with a shop price the qty follows from it; without one the line IS the amount (1 x Rs 50)
   const amountLine = p.rupees != null && price == null
+  const qty = amountLine ? 1 : qtyFor(p, match, price), said = saidPrice(p.rate, qty, price)
   return {
     key: 'l' + ++n, said: p.said, match, candidates, sure: (p.sure || ((p.candidates[0]?.score ?? 0) >= 0.8 && soldBefore(match, candidates, shop))) && !!match,
-    qty: amountLine ? 1 : qtyFor(p, match, price), price: amountLine ? p.rupees : price, priceSure: amountLine ? true : priceSure, flavour,
-    ...(amountLine ? { rupees: p.rupees! } : {}),
+    qty, price: said ?? (amountLine ? p.rupees : price), priceSure: said != null || amountLine ? true : priceSure, flavour,
+    ...(amountLine ? { rupees: p.rupees! } : {}), ...(said != null ? { priceSaid: true } : {}),
   }
 }
 
@@ -78,7 +92,7 @@ export function lineFrom(p: ParsedItem, shop: Shop): Line {
 export function withVariant(l: Line, m: ShopMatchable): Partial<Line> {
   const { price, sure } = priceOf(m)
   const f = l.flavour
-  return { match: m, sure: true, price, priceSure: sure, flavour: f ? { ...f, match: m, ask: null, explicit: true, options: [m, ...f.options.filter((x) => x.id !== m.id)] } : f }
+  return { match: m, sure: true, ...(l.priceSaid ? {} : { price, priceSure: sure }), flavour: f ? { ...f, match: m, ask: null, explicit: true, options: [m, ...f.options.filter((x) => x.id !== m.id)] } : f }
 }
 
 export function buildDraft(parsed: Parsed, shop: Shop): Draft {
@@ -94,6 +108,19 @@ export function buildDraft(parsed: Parsed, shop: Shop): Draft {
     amount: parsed.amount,
     pay: parsed.pay ?? null,
   }
+}
+
+/** More words while reviewing a bill: the same item again changes its quantity and/or price ("cheeni ka rate 48"); a new item is added. */
+export function mergeSaid(cur: Line[], items: ParsedItem[], shop: Shop): Line[] {
+  const lines = [...cur]
+  for (const p of items) {
+    const nl = lineFrom(p, shop)
+    const i = lines.findIndex((l) => l.match && nl.match && (l.match.id === nl.match.id || (p.rate && l.match.family && l.match.family === nl.match.family)))
+    if (i < 0) { if (nl.match || nl.qty != null) lines.push(nl); continue }
+    const l = lines[i], qty = p.qty == null && p.rupees == null ? l.qty : nl.qty ?? l.qty, price = saidPrice(p.rate, qty, l.price)
+    lines[i] = { ...l, qty, ...(price != null ? { price, priceSure: true, priceSaid: true } : {}) }
+  }
+  return lines
 }
 
 /** Search for the "Doosri / kuch aur" picker: any catalogue or shop item by name. */

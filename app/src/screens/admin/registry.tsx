@@ -33,7 +33,7 @@ export const MODULES: Module[] = [
   { id: 'demand', label: 'Demand', icon: 'cart', group: 'Business', phase: 1, render: (c) => <Demand key={c.rev} act={c.act} /> },
   { id: 'bags', label: 'Bags', icon: 'bag', group: 'Business', phase: 1, render: (c) => <Bags key={c.rev} act={c.act} /> },
   // Money (migrations 0032-0034)
-  { id: 'billing', label: 'Billing', icon: 'cash', group: 'Money', phase: 1, render: (c) => <Billing key={c.rev} act={c.act} /> },
+  { id: 'billing', label: 'Collections', icon: 'cash', group: 'Money', phase: 1, render: (c) => <Billing key={c.rev} act={c.act} /> },
   { id: 'revenue', label: 'Revenue', icon: 'chart', group: 'Money', phase: 1, render: (c) => <Revenue key={c.rev} act={c.act} /> },
   { id: 'plans', label: 'Plans & prices', icon: 'doc', group: 'Money', phase: 1, render: (c) => <PlansAdmin key={c.rev} act={c.act} /> },
   { id: 'pilot', label: 'Pilot', icon: 'spark', group: 'Money', phase: 1, render: () => <Pilot /> },

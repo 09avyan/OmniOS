@@ -1,5 +1,5 @@
 /* eslint-disable no-misleading-character-class -- the [\u0900-\u097f] ranges are the whole Devanagari block on purpose */
-import { devToAscii } from './numbers'
+import { devToAscii, readNumber } from './numbers'
 
 export type Unit = 'kg' | 'g' | 'l' | 'ml' | 'pc' | 'pack' | 'rs'
 
@@ -199,3 +199,10 @@ export function phonKey(s: string): string {
 }
 /** Consonant skeleton of a phonetic key (first letter kept): maida/meda/mayda -> "md". Last-resort lookup only. */
 export function skelKey(p: string): string { return p.length ? p[0] + p.slice(1).replace(/[aeiu]/g, '') : '' }
+
+/** First number in "Galla mein 4,200 hai" / "chaar hazaar do sau" / "sadhe saat rupaye" (for the number pad's mic). */
+export function numberIn(text: string): number | null {
+  const toks = tokenize(text.replace(/(\d),(?=\d)/g, '$1'))
+  for (let i = 0; i < toks.length; i++) { const r = readNumber(toks, i); if (r && r.value > 0) return Math.round(r.value * 1000) / 1000 }
+  return null
+}

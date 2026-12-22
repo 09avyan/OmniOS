@@ -8,7 +8,7 @@ import { navigate } from '../lib/router'
 import { LoadError, Tap } from '../components/ui'
 import { Icon, Logo } from '../components/Icon'
 import { loadShop } from '../lib/shop'
-import { usePlan, isPaid } from '../lib/plan'
+import { usePlan } from '../lib/plan'
 import { useQueued } from '../lib/offlineQueue'
 
 type Sum = { sales: number; udhaar_given: number; bills: number; cash?: number; upi?: number }
@@ -105,7 +105,7 @@ export function Home() {
             {newOrders > 0 ? <span className="vchip" style={{ background: 'var(--ink)', color: 'var(--on-ac)' }}>{t('newOrdersN').replace('{n}', String(newOrders))}</span> : <Icon name="chev" size={22} />}
           </Tap>
           {/* 4b. plan row: hidden once a paid plan is active */}
-          {!isPaid(plan) && (
+          {plan?.source !== 'paid' && (
             <Tap className="vrow vc" style={{ minHeight: 64 }} onClick={() => navigate('/plans')}>
               <Icon name="tick" size={24} /><span className="t"><b>{lang === 'en' ? 'Plans' : lang === 'hi' ? 'प्लान' : 'Plan'}</b><span>{lang === 'en' ? 'Prices and what you get' : lang === 'hi' ? 'दाम और क्या मिलेगा' : 'Daam aur kya milega'}</span></span><Icon name="chev" size={22} />
             </Tap>

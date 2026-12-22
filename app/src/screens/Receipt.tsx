@@ -87,7 +87,7 @@ export function Receipt() {
     setBusy(true)
     const p = {
       supplier: supplier.trim(), total, paid, photo: !!photo,
-      lines: lines.map((l) => ({ item_id: l.match!.shop?.id ?? null, catalog_id: l.match!.id.startsWith('shop:') ? null : l.match!.id, name: l.match!.shop?.name ?? l.match!.hinglish, name_hi: l.match!.shop?.name_hi ?? l.match!.hi, unit: l.match!.shop?.unit ?? l.match!.unit, loose: l.match!.loose, said: l.said, qty: l.qty })),
+      lines: lines.map((l) => ({ item_id: l.match!.shop?.id ?? null, catalog_id: l.match!.id.startsWith('shop:') ? null : l.match!.id, name: l.match!.shop?.name ?? l.match!.hinglish, name_hi: l.match!.shop?.name_hi ?? l.match!.hi, unit: l.match!.shop?.unit ?? l.match!.unit, loose: l.match!.loose, said: l.said, qty: l.qty, rate: l.rate })),
     }
     const { error } = await supabase.rpc('save_receipt', { p })
     setBusy(false)

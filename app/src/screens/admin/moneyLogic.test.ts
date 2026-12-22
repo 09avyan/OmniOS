@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { discountProblem, pilotChecks, priceAfter, reminderText, statusOf, toPaise, upiLink, waLink, type Discount, type Eff } from './moneyLogic'
+import { discountProblem, payMissing, pilotChecks, priceAfter, reminderText, statusOf, toPaise, upiLink, waLink, type Discount, type Eff } from './moneyLogic'
 
 const eff = (o: Partial<Eff>): Eff => ({ plan: 'free', ends_on: null, in_grace: false, days_left: null, source: 'free', ...o })
-const d50: Discount = { id: '1', code: 'PILOT50', kind: 'percent', value: 50, plan_ids: ['plus', 'pro'], first_cycle_only: true, valid_from: '2026-12-01', valid_to: '2026-12-31', max_uses: null, used: 0, note: null, active: true }
+const d50: Discount = { id: '1', code: 'DIWALI50', kind: 'percent', value: 50, plan_ids: ['plus', 'pro'], first_cycle_only: true, valid_from: '2026-12-01', valid_to: '2026-12-31', max_uses: null, used: 0, note: null, active: true }
 
 describe('statusOf', () => {
   it('sorts paid stores by how close they are to lapsing', () => {
     expect(statusOf(eff({ plan: 'plus', source: 'paid', days_left: 20 }), null, '2026-12-20')).toBe('paid')
     expect(statusOf(eff({ plan: 'plus', source: 'paid', days_left: 7 }), null, '2026-12-20')).toBe('due7')
     expect(statusOf(eff({ plan: 'plus', source: 'paid', days_left: -2, in_grace: true }), null, '2026-12-20')).toBe('grace')
-    expect(statusOf(eff({ plan: 'pilot_pro', source: 'paid', days_left: 3 }), null, '2026-12-20')).toBe('pilot_pro')
+    expect(statusOf(eff({ plan: 'pilot_pro', source: 'paid', days_left: 3 }), null, '2026-12-20')).toBe('due7')
+    expect(statusOf(eff({ plan: 'pilot_pro', source: 'trial', days_left: 5 }), null, '2026-12-20')).toBe('trial')
   })
   it('expired only for 30 days after the last plan ended', () => {
     expect(statusOf(eff({}), '2026-12-01', '2026-12-20')).toBe('expired')
@@ -57,5 +58,16 @@ describe('pilotChecks', () => {
     expect(pilotChecks({ bill_days: 25, bills: 700, stock_weeks: 4, first_bill: '2026-08-01T00:00:00Z' }, now).regular).toBe(true)
     expect(pilotChecks({ bill_days: 25, bills: 500, stock_weeks: 4, first_bill: '2026-08-01T00:00:00Z' }, now).regular).toBe(false)
     expect(pilotChecks({ bill_days: 0, bills: 0, stock_weeks: 0, first_bill: null }, now).checks[3].got).toBe('no bill yet')
+  })
+})
+
+describe('payMissing', () => {
+  const full = { paise: 14900, cycle: 'month', until: '', reference: '412345678901', paidOn: '2026-12-20', method: 'upi', short: false, why: '' }
+  it('lets a payment be saved only when every detail is filled in', () => {
+    expect(payMissing(full)).toBe('')
+    expect(payMissing({ ...full, reference: ' ' })).toBe('transaction number')
+    expect(payMissing({ ...full, method: 'cash', reference: '', paidOn: '' })).toBe('who gave the cash, payment date')
+    expect(payMissing({ ...full, paise: NaN, cycle: 'custom' })).toBe('amount, paid-till date')
+    expect(payMissing({ ...full, short: true })).toBe('reason for the lower amount')
   })
 })

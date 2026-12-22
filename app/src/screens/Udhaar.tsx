@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useT, rupees } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
 import { readCache, swr } from '../lib/swr'
 import { billTotal, enqueuePay, isOffline, isTmp, newClientKey, pendingEffects, useQueued, type Queued } from '../lib/offlineQueue'
+import { offlineOk } from '../lib/plan'
 import { useStore } from '../lib/store'
 import { navigate } from '../lib/router'
 import { custLabel, invalidateShop } from '../lib/shop'
@@ -74,6 +75,7 @@ export function UdhaarCustomer({ id }: { id: string }) {
   const [failed, setFailed] = useState(false)
   const [pay, setPay] = useState(false)
   const [phoneOpen, setPhoneOpen] = useState(false)
+  const payKey = useRef<{ amount: number; key: string } | null>(null)
   const load = () => {
     setFailed(false)
     // kept on this phone too, so the khata opens offline; without a copy, the Udhaar list's row is used
@@ -105,13 +107,15 @@ export function UdhaarCustomer({ id }: { id: string }) {
   const wa = `https://wa.me/${phone ? (phone.length === 10 ? '91' + phone : phone) : ''}?text=${encodeURIComponent(msg)}`
 
   async function collect(amount: number) {
-    const p = { customer_id: id, amount, client_key: newClientKey() }
+    // the same amount tried again after a lost reply keeps its key, so it can never count twice
+    if (payKey.current?.amount !== amount) payKey.current = { amount, key: newClientKey() }
+    const p = { customer_id: id, amount, client_key: payKey.current.key }
     // no internet (or a person added offline, not on the server yet): the payment waits on this phone and goes later
-    const later = () => { enqueuePay(p); successFx(); invalidateShop(); toast({ text: `${t('paySaved')} · ${rupees(amount)} · ${t('syncLater')}` }) }
+    const later = () => { if (!offlineOk() && !isTmp(id)) { errorFx(); toast({ text: t('noNetKeep') }); return } payKey.current = null; enqueuePay(p); successFx(); invalidateShop(); toast({ text: `${t('paySaved')} · ${rupees(amount)} · ${t('syncLater')}` }) }
     if (isTmp(id) || navigator.onLine === false) return later()
     const { error } = await supabase.rpc('pay_udhaar', { p })
     if (error) { if (isOffline(error)) return later(); errorFx(); toast({ text: t('saveFailed') }); return }
-    successFx(); invalidateShop(); toast({ text: `${t('paySaved')} · ${rupees(amount)}` }); load()
+    payKey.current = null; successFx(); invalidateShop(); toast({ text: `${t('paySaved')} · ${rupees(amount)}` }); load()
   }
   async function savePhone(n: number) {
     const p = String(Math.round(n))

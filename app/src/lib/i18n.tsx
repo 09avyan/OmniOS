@@ -320,7 +320,6 @@ const S = {
 
   // settings
   language: { hinglish: 'Bhasha', hi: 'भाषा', en: 'Language' },
-  speakAns: { hinglish: 'Jawab bolkar sunayein', hi: 'जवाब बोलकर सुनाएँ', en: 'Read answers aloud' },
   sound: { hinglish: 'Button ki awaaz', hi: 'बटन की आवाज़', en: 'Tap sound' },
   on: { hinglish: 'Chalu', hi: 'चालू', en: 'On' },
   off: { hinglish: 'Band', hi: 'बंद', en: 'Off' },
@@ -423,16 +422,10 @@ const S = {
   stockLeft: { hinglish: 'bacha hai', hi: 'बचा है', en: 'left' },
   stockUnknown: { hinglish: 'Iska stock abhi likha nahi hai. "Maal aaya" bolkar jodein.', hi: 'इसका स्टॉक अभी लिखा नहीं है। "माल आया" बोलकर जोड़ें।', en: 'No stock recorded yet. Say "Maal aaya" to add it.' },
   gallaTitle: { hinglish: 'Galla milayein', hi: 'गल्ला मिलाएँ', en: 'Cash drawer check' },
-  gallaSaid: { hinglish: 'Galle mein', hi: 'गल्ले में', en: 'In drawer' },
-  gallaBills: { hinglish: 'Aaj ke cash bill', hi: 'आज के नकद बिल', en: "Today's cash bills" },
   gallaMatch: { hinglish: 'Galla mil gaya. Shabaash!', hi: 'गल्ला मिल गया। शाबाश!', en: 'Drawer matches. Well done!' },
-  gallaLess: { hinglish: 'kam hai. Kuch bill chhoot gaya?', hi: 'कम है। कुछ बिल छूट गया?', en: 'short. Did a bill get missed?' },
-  gallaMore: { hinglish: 'zyada hai. Koi bill do baar to nahi bana?', hi: 'ज़्यादा है। कोई बिल दो बार तो नहीं बना?', en: 'extra. Was a bill made twice?' },
   gallaNote: { hinglish: 'Subah ka khula paisa alag rakhein.', hi: 'सुबह का खुला पैसा अलग रखें।', en: 'Keep the morning change float aside.' },
   saving: { hinglish: 'Save ho raha hai…', hi: 'सेव हो रहा है…', en: 'Saving…' },
   saveFailed: { hinglish: 'Save nahi hua. Net check karke dobara dabaiye.', hi: 'सेव नहीं हुआ। नेट चेक करके दोबारा दबाइए।', en: 'Could not save. Check internet and tap again.' },
-  speakAnswers: { hinglish: 'Jawab bolkar sunayein', hi: 'जवाब बोलकर सुनाएँ', en: 'Speak answers aloud' },
-  speakSpeed: { hinglish: 'Bolne ki speed', hi: 'बोलने की रफ़्तार', en: 'Speaking speed' },
   slow: { hinglish: 'Dheere', hi: 'धीरे', en: 'Slow' },
   normal: { hinglish: 'Normal', hi: 'सामान्य', en: 'Normal' },
   understanding: { hinglish: 'Samajh raha hoon…', hi: 'समझ रहा हूँ…', en: 'Understanding…' },
@@ -523,6 +516,11 @@ const S = {
 
   // v2 additions
   prevUdhaar: { hinglish: 'Pichhla udhaar', hi: 'पिछला उधार', en: 'Earlier udhaar' },
+  dueT: { hinglish: '{who} ka {x} baaki hai', hi: '{who} का {x} बाकी है', en: '{who} owes {x}' },
+  dueD: { hinglish: '{n} din se', hi: '{n} दिन से', en: 'for {n} days' },
+  dueD1: { hinglish: 'Kal se', hi: 'कल से', en: 'since yesterday' },
+  dueGot: { hinglish: 'Jama karein', hi: 'जमा करें', en: 'Take payment' },
+  noNetKeep: { hinglish: 'Net nahi hai. Yahin rukein, net aate hi dobara save karein.', hi: 'नेट नहीं है। यहीं रुकें, नेट आते ही दोबारा सेव करें।', en: 'No internet. Stay on this screen and save again when it is back.' },
   netDown: { hinglish: 'Net nahi chal raha', hi: 'नेट नहीं चल रहा', en: 'No internet' },
   retry: { hinglish: 'Dobara try karein', hi: 'दोबारा कोशिश करें', en: 'Try again' },
   queueBanner: { hinglish: 'Net nahi — {n} bill save hone baaki', hi: 'नेट नहीं — {n} Bill सेव होने बाकी', en: 'No net — {n} bill(s) waiting to save' },

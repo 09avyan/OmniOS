@@ -1,5 +1,9 @@
 import { useState } from 'react'
 import { useT } from '../lib/i18n'
+import { navigate } from '../lib/router'
+import { historyFrom, usePlan } from '../lib/plan'
+import { Icon } from './Icon'
+import { Tap } from './ui'
 
 export type PeriodKey = 'today' | 'yday' | 'week' | 'month' | 'all' | 'custom'
 export type Period = { key: PeriodKey; from: string; to: string }
@@ -26,16 +30,21 @@ export function PeriodBar({ value, onChange }: { value: Period; onChange: (p: Pe
   const { lang } = useT()
   const L = (hi: string, hl: string, en: string) => (lang === 'hi' ? hi : lang === 'en' ? en : hl)
   const [open, setOpen] = useState(value.key === 'custom')
-  const chips: [PeriodKey, string][] = [['today', L('आज', 'Aaj', 'Today')], ['yday', L('कल', 'Kal', 'Yesterday')], ['week', L('7 दिन', '7 din', '7 days')], ['month', L('30 दिन', '30 din', '30 days')], ['all', L('पूरा', 'Pura', 'All time')], ['custom', L('तारीख़ चुनें', 'Date chunein', 'Pick dates')]]
+  // the free plan shows a set number of days; older bills are kept and come back with a paid plan
+  const { plan } = usePlan()
+  const min = historyFrom(plan), days = plan?.limits.history_days
+  const [locked, setLocked] = useState(false)
+  const chips: [PeriodKey, string][] = [['today', L('आज', 'Aaj', 'Today')], ['yday', L('कल', 'Kal', 'Yesterday')], ['week', L('7 दिन', '7 din', '7 days')], ['month', min ? L(`${days} दिन`, `${days} din`, `${days} days`) : L('30 दिन', '30 din', '30 days')], ['all', L('पूरा', 'Pura', 'All time')], ['custom', L('तारीख़ चुनें', 'Date chunein', 'Pick dates')]]
   const today = back(0)
   return (
     <div style={{ marginBottom: 12 }}>
       <div className="vseg vseg3" role="group">
-        {chips.map(([k, label]) => <button key={k} aria-pressed={value.key === k} onClick={() => { if (k === 'custom') { setOpen(true); onChange(periodOf('custom', value)) } else { setOpen(false); onChange(periodOf(k)) } }}>{label}</button>)}
+        {chips.map(([k, label]) => <button key={k} aria-pressed={value.key === k} onClick={() => { if (min && k === 'all') { setLocked(true); return } setLocked(false); if (min && k === 'month') { setOpen(false); onChange({ key: 'month', from: min, to: today }); return } if (k === 'custom') { setOpen(true); onChange(periodOf('custom', value)) } else { setOpen(false); onChange(periodOf(k)) } }}>{min && k === 'all' && <Icon name="lock" size={18} />}{label}</button>)}
       </div>
+      {locked && <div className="vc pt-plus" role="status" style={{ marginTop: 12 }}><p>{L(`आपके प्लान में ${days} दिन का हिसाब दिखता है। पुराना सब सुरक्षित है, Plus में पूरा दिखेगा।`, `Aapke plan mein ${days} din ka hisaab dikhta hai. Purana sab safe hai, Plus mein pura dikhega.`, `Your plan shows ${days} days. Everything older is safe, and Plus shows all of it.`)}</p><Tap className="btn outline s" onClick={() => navigate('/plans')}><Icon name="spark" size={22} />{L('प्लान देखें', 'Plan dekhein', 'See the plan')}</Tap></div>}
       {open && value.key === 'custom' && (
         <div className="vgrid2" style={{ marginTop: 12 }}>
-          <label className="vlab">{L('से', 'Se', 'From')}<input className="input" type="date" max={value.to || today} value={value.from} onChange={(e) => e.target.value && onChange({ key: 'custom', from: e.target.value, to: value.to < e.target.value ? e.target.value : value.to })} /></label>
+          <label className="vlab">{L('से', 'Se', 'From')}<input className="input" type="date" min={min ?? undefined} max={value.to || today} value={value.from} onChange={(e) => e.target.value && onChange({ key: 'custom', from: e.target.value, to: value.to < e.target.value ? e.target.value : value.to })} /></label>
           <label className="vlab">{L('तक', 'Tak', 'To')}<input className="input" type="date" min={value.from} max={today} value={value.to} onChange={(e) => e.target.value && onChange({ key: 'custom', from: value.from, to: e.target.value })} /></label>
         </div>
       )}

@@ -36,6 +36,21 @@ const UNITS: Record<string, number> = {
   assi: 80, eighty: 80, 'अस्सी': 80,
   nabbe: 90, nabbey: 90, ninety: 90, 'नब्बे': 90,
 }
+// 21..99: every number has its own word in Hindi, and prices need them all ("paintalis rupaye kilo" = 45). Sarvam writes numbers as words.
+const TENS = '21 ikkis ikis इक्कीस|22 bais bayis बाईस|23 teis tevis तेईस|24 chaubis चौबीस|26 chabbis छब्बीस|27 sattais satais सत्ताईस|28 atthais अट्ठाईस|29 untis unattis unatis उनतीस|31 ikattis iktis इकतीस|32 battis बत्तीस|33 taintis tetis taitis तैंतीस|34 chautis chauntis चौंतीस|35 paintis पैंतीस|36 chattis छत्तीस|37 saintis सैंतीस|38 adtis artis अड़तीस|39 untalis unchalis उनतालीस|41 iktalis इकतालीस|42 bayalis byalis बयालीस|43 taintalis taitalis तैंतालीस|44 chauvalis chavalis चौवालीस चवालीस|45 paintalis paitalis पैंतालीस|46 chiyalis chialis छियालीस|47 saintalis saitalis सैंतालीस|48 adtalis artalis अड़तालीस|49 unchas उनचास|51 ikyavan इक्यावन|52 bavan बावन|53 tirpan tarepan तिरपन|54 chauvan chavan चौवन|55 pachpan पचपन|56 chappan छप्पन|57 sattavan सत्तावन|58 atthavan अट्ठावन|59 unsath उनसठ|61 iksath इकसठ|62 basath बासठ|63 tirsath tiresath तिरसठ|64 chausath चौंसठ|65 painsath paisath पैंसठ|66 chiyasath छियासठ|67 sadsath sarsath सड़सठ|68 adsath arsath अड़सठ|69 unhattar उनहत्तर|71 ikhattar इकहत्तर|72 bahattar बहत्तर|73 tihattar तिहत्तर|74 chauhattar चौहत्तर|75 pachhattar pichattar पचहत्तर|76 chihattar छिहत्तर|77 satattar sathattar सतहत्तर|78 athhattar अठहत्तर|79 unasi unyasi उनासी उन्यासी|81 ikyasi इक्यासी|82 bayasi बयासी|83 tirasi तिरासी|84 chaurasi चौरासी|85 pachasi पचासी|86 chiyasi छियासी|87 sattasi सत्तासी|88 atthasi अट्ठासी|89 navasi नवासी|91 ikyanve इक्यानवे|92 banve bayanve बानवे|93 tiranve तिरानवे|94 chauranve चौरानवे|95 pachanve पचानवे|96 chiyanve छियानवे|97 sattanve सत्तानवे|98 atthanve अट्ठानवे|99 ninyanve निन्यानवे'
+// one key for all the ways a word is spelt: ee = i, aa = a, th = t, chh = ch, double letters, w = v; in Hindi script: no nukta or bindu, ii = i
+const numKey = (w: string) => /[a-z]/.test(w)
+  ? w.replace(/ee|ii|ea/g, 'i').replace(/aa/g, 'a').replace(/w/g, 'v').replace(/([cdt])h+/g, '$1').replace(/([a-z])\1+/g, '$1').replace(/v(e|ey|ay)$/, 've')
+  : w.normalize('NFD').replace(/[\u093c\u0901\u0902]/g, '').replace(/\u0940/g, '\u093f').replace(/\u0908/g, '\u0907').replace(/ठ/g, 'ट').replace(/(.)\u094d\1/g, '$1')
+const TENS_KEY = new Map(TENS.split('|').flatMap((g) => { const [n, ...ws] = g.split(' '); return ws.map((w) => [numKey(w), Number(n)] as const) }))
+const seen = new Map<string, number | undefined>()
+/** 0..99 as one word, else undefined */
+function small(w: string): number | undefined {
+  if (w in UNITS) return UNITS[w]
+  if (w === undefined || w.length < 4) return undefined
+  if (!seen.has(w)) { if (seen.size > 2000) seen.clear(); seen.set(w, TENS_KEY.get(numKey(w))) }
+  return seen.get(w)
+}
 const MULT: Record<string, number> = {
   sau: 100, so: 100, hundred: 100, 'सौ': 100,
   hazaar: 1000, hazar: 1000, hajar: 1000, thousand: 1000, 'हज़ार': 1000, 'हजार': 1000,
@@ -59,7 +74,7 @@ const PREFIX: Record<string, (n: number) => number> = {
 
 const ENG_TENS = new Set(['twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'])
 const ENG_ONES = new Set(['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'])
-export const isNumberWord = (w: string) => w in UNITS || w in MULT || w in FRACTION || w in PREFIX || /^\d+(\.\d+)?$/.test(w)
+export const isNumberWord = (w: string) => small(w) !== undefined || w in MULT || w in FRACTION || w in PREFIX || /^\d+(\.\d+)?$/.test(w)
 
 /**
  * Read a number starting at tokens[i]. Returns the value and how many tokens it used, or null.
@@ -71,7 +86,7 @@ export function readNumber(tokens: string[], i: number): { value: number; used: 
   if (tokens[j] in PREFIX) { mod = PREFIX[tokens[j]]; j++ }
   const w = tokens[j]
   // "sawa kilo" = 1.25, "paune kilo" = 0.75 (the prefix alone means one and a quarter / three quarters)
-  if (mod && (w === undefined || !(/^\d/.test(w) || w in UNITS || w in MULT))) {
+  if (mod && (w === undefined || !(/^\d/.test(w) || small(w) !== undefined || w in MULT))) {
     const first = tokens[i]
     return first === 'sawa' || first === 'sava' || first === 'सवा' || first === 'paune' || first === 'pone' || first === 'पौने' ? { value: mod(1), used: 1 } : null
   }
@@ -93,9 +108,9 @@ export function readNumber(tokens: string[], i: number): { value: number; used: 
     if (/^\d+(\.\d+)?$/.test(t)) {
       if (any && current !== 0) break // "2 3" are two numbers
       current += parseFloat(t); any = true; j++
-    } else if (t in UNITS) {
+    } else if (small(t) !== undefined) {
       if (any && current % 100 !== 0 && current !== 0 && !(ENG_TENS.has(tokens[j - 1]) && ENG_ONES.has(t))) break   // "twenty five" is one number, "do teen" is two
-      current += UNITS[t]; any = true; j++
+      current += small(t)!; any = true; j++
     } else if (t in MULT && any) {
       const m = MULT[t]
       // "saade teen sau" = 350: the prefix belongs to the number before the multiplier

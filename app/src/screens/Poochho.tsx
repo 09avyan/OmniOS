@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useT, rupees } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
-import { listen, speechSupported, speak } from '../lib/speech'
-import { speakOn, speakRate } from '../lib/prefs'
+import { listen, speechSupported } from '../lib/speech'
+import { command } from '../voice/commands'
+import { navigate } from '../lib/router'
+import { historyFrom, usePlan } from '../lib/plan'
+import { PlusNote } from './plus/common'
 import { EXAMPLES, parse, plan, type Parsed } from '../lib/assistant'
 import { HomeBtn, LoadError, Tap, TopBar } from '../components/ui'
 import { Icon } from '../components/Icon'
@@ -19,7 +22,7 @@ const when = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('en-IN', 
 const hour = (h: number) => `${h % 12 || 12}${h < 12 ? 'am' : 'pm'}`
 const qty = (n: number, u?: string) => `${+num(n).toFixed(2)}${u ? ' ' + u : ''}`
 
-/** Turn one ask_* result into something short to read and say aloud. */
+/** Turn one ask_* result into something short to read on screen. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- see J
 export function format(p: Parsed, d: any, L: (hi: string, hl: string, en: string) => string): Answer {
   const none = (hi: string, hl: string, en: string): Answer => ({ empty: L(hi, hl, en) })
@@ -118,17 +121,24 @@ export function Poochho() {
   const [busy, setBusy] = useState(false)
   const [fail, setFail] = useState(false)
   const [live, setLive] = useState(false)
+  const [wall, setWall] = useState<'asks' | 'old' | null>(null)
+  const { plan: shopPlan } = usePlan()
   const stop = useRef<{ stop(): void } | null>(null)
   useEffect(() => () => stop.current?.stop(), [])
 
   async function ask(q: string) {
     const s = q.trim()
     if (!s) return
-    setHeard(s); setMiss(false); setFail(false); setAns(null)
+    setHeard(s); setMiss(false); setFail(false); setAns(null); setWall(null)
+    const to = command(s)
+    if (to) { navigate(to, true); return } // "order bana do": opens the tool
     const p = parse(s)
     if (!p) { setMiss(true); return }
+    const from = historyFrom(shopPlan)
+    if (from && p.range && p.range.from < from && ['sales', 'top_items', 'item_sales', 'bill_count', 'udhaar_collected', 'busiest_hour'].includes(p.intent)) { setWall('old'); return }
     setBusy(true)
     const { fn, args } = plan(p)
+    const use = supabase.rpc('ask_use') // the free plan has a set number of questions a day; if the count itself fails, the answer still shows
     if (p.intent === 'item_sales') {
       // the spoken word ("chini") -> this shop's real item names, through the same matcher the billing screen uses
       try {
@@ -137,14 +147,13 @@ export function Poochho() {
         if (names.length) (args as { p_names: string[] }).p_names = [...new Set(names)]
       } catch { /* keep the spoken word */ }
     }
-    const { data, error } = await supabase.rpc(fn, args)
+    const [{ data, error }, u] = await Promise.all([supabase.rpc(fn, args), use])
     setBusy(false)
+    if (!u.error && (u.data as { ok?: boolean } | null)?.ok === false) { setWall('asks'); return }
     if (error) { setFail(true); return }
     const a = format(p, data, L)
     if (['sales', 'top_items', 'item_sales', 'bill_count', 'udhaar_collected', 'busiest_hour'].includes(p.intent)) { const f = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); a.period = p.range.from === p.range.to ? f(p.range.from) : `${f(p.range.from)} – ${f(p.range.to)}` }
     setAns(a)
-    const say = a.empty ?? [a.big, a.sub].filter(Boolean).join(', ') ?? ''
-    if (say && speakOn()) speak(say, lang, speakRate())
   }
   useEffect(() => { const q = new URLSearchParams(location.search).get('q'); if (q) ask(q) }, [])   // arrives here from the Bolo mic
   function mic() {
@@ -168,6 +177,9 @@ export function Poochho() {
       </form>
       {heard && <div className="pl-q"><span className="vsay" style={{ margin: 0 }}><Icon name="mic" size={22} />{heard}</span></div>}
       {busy && <div className="vc pl-ans"><i className="vsk" style={{ height: 20, width: 120 }} /><i className="vsk" style={{ height: 48, width: 200, marginTop: 10 }} /><i className="vsk" style={{ height: 20, width: 240, marginTop: 10 }} /></div>}
+      {wall && <PlusNote>{wall === 'old'
+        ? L(`आपके प्लान में ${shopPlan?.limits.history_days} दिन तक का जवाब मिलता है। पुराना हिसाब सुरक्षित है।`, `Aapke plan mein ${shopPlan?.limits.history_days} din tak ka jawab milta hai. Purana hisaab safe hai.`, `Your plan answers for the last ${shopPlan?.limits.history_days} days. Older records are safe.`)
+        : L(`आज के ${shopPlan?.limits.asks_day ?? 5} सवाल पूरे हो गए। कल फिर पूछें, या Plus में जितने चाहें पूछें।`, `Aaj ke ${shopPlan?.limits.asks_day ?? 5} sawaal poore ho gaye. Kal phir poochhein, ya Plus mein jitne chahein poochhein.`, `Today's ${shopPlan?.limits.asks_day ?? 5} questions are used. Ask again tomorrow, or ask as many as you like with Plus.`)}</PlusNote>}
       {fail && <LoadError onRetry={() => ask(heard)} />}
       {ans && !busy && (
         <div className="vc pl-ans" aria-live="polite">

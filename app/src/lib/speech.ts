@@ -173,18 +173,3 @@ export function listen(opts: {
   // hold(): the owner tapped "wait, I'm thinking" -> about 4 s more, then the usual pause; the bar comes back so they can tap again
   return { stop() { userStop = true; finish() }, hold() { if (text()) lastWords = Date.now() + 4000 } }
 }
-
-// Speak an answer aloud (decision 8). Uses the phone's own Hindi/English voice.
-export function speak(text: string, lang: 'hi' | 'hinglish' | 'en', rate: number) {
-  try {
-    const s = window.speechSynthesis
-    if (!s) return
-    s.cancel()
-    const u = new SpeechSynthesisUtterance(text)
-    u.lang = lang === 'en' ? 'en-IN' : 'hi-IN'
-    u.rate = rate
-    const v = s.getVoices().find((x) => x.lang === u.lang)
-    if (v) u.voice = v
-    s.speak(u)
-  } catch { /* no voice: the answer is on screen anyway */ }
-}

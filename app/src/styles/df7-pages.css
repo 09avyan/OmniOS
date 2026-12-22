@@ -106,6 +106,8 @@ a.btn{text-decoration:none}
 /* ---------- number pad + sheet lists ---------- */
 .sheet{border-radius:18px 18px 0 0}
 .padt{margin-bottom:8px}
+.padm{width:100%;margin-top:12px;min-height:56px}
+.padm[aria-pressed=true]{background:var(--ac);color:var(--on-ac,#fff);border-color:transparent}
 .padv{font:800 56px/60px var(--font);letter-spacing:-.035em;font-variant-numeric:proportional-nums;text-align:center;margin:8px 0 20px;min-height:60px}
 .padv .rs{font-size:.62em;vertical-align:.34em;margin-right:.05em;font-weight:700}
 .padv .u{font:600 24px var(--font);color:var(--ink2);margin-left:8px;letter-spacing:0}
@@ -182,3 +184,49 @@ a.btn{text-decoration:none}
 .shop-bar{bottom:calc(12px + var(--safe-b))}
 .shop .sheet .kh-bal b{font-size:36px;line-height:40px}
 .shop .sheet .kh-row{min-height:56px}
+
+/* ---------- Pilot Plus tools (screens/plus) ---------- */
+.pt-lock { padding-top: 32px }
+.pt-lock-i { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 28px; background: var(--s); box-shadow: inset 0 0 0 1px var(--line); margin: 0 auto }
+.pt-lock-p { font-weight: 700; color: var(--ink) }
+.pt-plus { padding: 16px; display: grid; gap: 12px }
+.pt-plus p { font: 500 18px/27px var(--font); margin: 0 }
+.pt-plus-a { display: flex; flex-wrap: wrap; gap: 8px }
+.pt-catch { padding: 16px; display: grid; gap: 12px }
+.pt-row { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 0; border-top: 1px solid var(--line) }
+.pt-row:first-child, .pt-gh + .pt-row { border-top: 0 }
+.vc > .pt-row { margin: 0 16px }
+.pt-row .t { flex: 1; min-width: 0; display: grid }
+.pt-row .t b { font: 700 18px/26px var(--font); overflow-wrap: anywhere }
+.pt-row .t span { font: 500 18px/25px var(--font); color: var(--ink2) }
+.pt-row .btn { flex: none; width: auto; min-width: 84px }
+.pt-row .ib { flex: none }
+.pt-amt { flex: none; display: grid; gap: 6px; justify-items: end; font: 700 18px/26px var(--font) }
+.pt-type { display: flex; gap: 8px }
+.pt-type .input { flex: 1; min-width: 0 }
+.pt-type .btn { flex: none; width: auto }
+.pt-hints { display: flex; flex-wrap: wrap; gap: 8px }
+.pt-hints .btn, .pt-hints .hs-ch { width: auto; flex: 0 1 auto; padding-inline: 16px }
+.pt-gh { display: flex; align-items: center; gap: 10px; padding: 14px 16px 6px }
+.pt-gh h2 { flex: 1; min-width: 0; font: 700 20px/28px var(--font); overflow-wrap: anywhere }
+.pt-act { padding: 12px 16px 16px; display: grid; gap: 10px }
+.pt-sum { padding: 16px; display: grid; gap: 2px }
+.pt-rate { padding: 16px; display: grid; gap: 12px }
+.pt-rate h2 { font: 700 20px/28px var(--font) }
+.pt-rate p { font: 500 18px/27px var(--font); color: var(--ink2); margin: 0 }
+.pt-rate p b { color: var(--ink) }
+.pt-kh { padding: 14px 16px; border-top: 1px solid var(--line); display: grid; gap: 8px }
+.pt-kh:first-child { border-top: 0 }
+.pt-kh-t { display: flex; justify-content: space-between; gap: 12px; text-align: left; font: 700 18px/26px var(--font); min-height: 32px }
+.pt-kh p { font: 500 18px/25px var(--font); color: var(--ink2); margin: 0 }
+.pt-gul { padding: 20px 16px; display: grid; gap: 6px }
+.pt-bar { height: 16px; border-radius: 8px; background: var(--line); overflow: hidden; margin: 8px 0 }
+.pt-bar i { display: block; height: 100%; border-radius: 8px; background: var(--ok) }
+.hs-open { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; color: inherit; font: inherit; text-align: left }
+.hs-open span { flex: 1 }
+.fl-due { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin: 0 0 12px; border-radius: 16px; background: var(--s); box-shadow: inset 0 0 0 2px var(--ud) }
+.fl-due .t { flex: 1; min-width: 0; display: grid; font: 500 18px/25px var(--font) }
+.fl-due .t b { font: 700 18px/25px var(--font); color: var(--ud) }
+.fl-due .btn { flex: none; width: auto }
+.nh-act-t { display: grid; text-align: left; min-width: 0 }
+.nh-act-t small { font: 500 17px/22px var(--font); opacity: .75 }

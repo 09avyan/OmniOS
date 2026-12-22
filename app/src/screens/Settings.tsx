@@ -8,7 +8,7 @@ import { notifyFx, setSound, soundEnabled } from '../lib/feedback'
 import { askText, Sheet, Tap, toast, TopBar } from '../components/ui'
 import { Icon, Logo } from '../components/Icon'
 import { navigate } from '../lib/router'
-import { setSpeakOn, setTheme, speakOn, theme, type Theme } from '../lib/prefs'
+import { setTheme, theme, type Theme } from '../lib/prefs'
 
 export function Settings() {
   const { t, lang, setLang } = useT()
@@ -17,7 +17,6 @@ export function Settings() {
   const [askOut, setAskOut] = useState(false)
   const [phonesOpen, setPhonesOpen] = useState(false)
   const [look, setLook] = useState<Theme>(theme())
-  const [spk, setSpk] = useState(speakOn())
   // wrong-PIN lockouts on this shop in the last 7 days (migration 0016): the owner should hear about guessing attempts
   const [alerts, setAlerts] = useState<{ device: string | null; fails: number; at: string }[]>([])
   // sponsored items on this shop's customer page (migration 0036): what shows now + one switch
@@ -68,7 +67,6 @@ export function Settings() {
 
         <h2 className="pl-sec">{t('plSecVoice')}</h2>
         <div className="vc">
-          <Tap className="vrow" role="switch" aria-checked={spk} onClick={() => { setSpeakOn(!spk); setSpk(!spk) }}><Icon name="vol" size={24} /><span className="t"><b>{t('speakAns')}</b></span><span className={`pl-sw ${spk ? 'on' : ''}`}>{spk ? t('on') : t('off')}</span></Tap>
           <Tap className="vrow" role="switch" aria-checked={snd} onClick={() => { setSound(!snd); setSnd(!snd) }}><Icon name="sound" size={24} /><span className="t"><b>{t('sound')}</b></span><span className={`pl-sw ${snd ? 'on' : ''}`}>{snd ? t('on') : t('off')}</span></Tap>
           <R icon="sound" label={t('testSound')} onClick={notifyFx} />
         </div>

@@ -1,6 +1,7 @@
 import { useT } from '../lib/i18n'
 import { retryStuck, useOnline, useQueued } from '../lib/offlineQueue'
 import { readCache } from '../lib/swr'
+import { offlineOk } from '../lib/plan'
 import { Icon } from './Icon'
 import { Tap } from './ui'
 
@@ -18,7 +19,8 @@ export function NetNote() {
     <div className="nh-note net-note" role="status">
       <Icon name="cloudOff" size={26} />
       <span>
-        {!online && L('Net nahi. Bill aur udhaar chalu hain, net aate hi jud jayenge.', 'नेट नहीं। बिल और उधार चालू हैं, नेट आते ही जुड़ जाएँगे।', 'No internet. Bills and udhaar still work and sync when it is back.')}
+        {!online && !offlineOk() && L('Net nahi. Dekh sakte hain, save net aane par hoga.', 'नेट नहीं। देख सकते हैं, सेव नेट आने पर होगा।', 'No internet. You can look things up; saving works when it is back.')}
+        {!online && offlineOk() && L('Net nahi. Bill aur udhaar chalu hain, net aate hi jud jayenge.', 'नेट नहीं। बिल और उधार चालू हैं, नेट आते ही जुड़ जाएँगे।', 'No internet. Bills and udhaar still work and sync when it is back.')}
         {wait > 0 && <b>{' '}{L(`${wait} judna baaki.`, `${wait} जुड़ने बाकी।`, `${wait} waiting to sync.`)}</b>}
         {old && <>{' '}{L('Daam 1 din se purane ho sakte hain.', 'दाम 1 दिन से पुराने हो सकते हैं।', 'Prices may be over a day old.')}</>}
         {stuck > 0 && <Tap className="net-retry" onClick={() => void retryStuck()}>{L(`${stuck} nahi jude — dobara bhejein`, `${stuck} नहीं जुड़े — दोबारा भेजें`, `${stuck} did not sync — send again`)}</Tap>}
