@@ -2,7 +2,7 @@ import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from '
 import { createPortal } from 'react-dom'
 import { Icon } from './Icon'
 import { tapFx } from '../lib/feedback'
-import { goBack, navigate, UI2, UI3 } from '../lib/router'
+import { goBack, navigate, UI2 } from '../lib/router'
 import { useT } from '../lib/i18n'
 
 // Every tappable thing goes through Tap: instant press state + vibration + soft click.
@@ -69,15 +69,8 @@ export function BottomBar({ active, flow = false, micLabel, listening = false, o
 }) {
   const { t, lang } = useT()
   if (flow) return <FlowBar mic={{ listening, micLabel, onMic }} />
-  if (UI3) return ( // dashboard, speak, every job
-    <nav className="bar3" aria-label="tabs">
-      <Tap onClick={() => navigate('/', true)} aria-current={active === 'home' ? 'page' : undefined}><Icon name="chart" size={26} />{lang === 'hi' ? 'डैशबोर्ड' : 'Dashboard'}</Tap>
-      <Tap className="go" onClick={onMic}><Icon name="mic" size={28} />{t('mic')}</Tap>
-      <Tap onClick={() => navigate('/aur', true)} aria-current={location.pathname.endsWith('/aur') ? 'page' : undefined}><Icon name="grid" size={26} />{lang === 'en' ? 'All jobs' : lang === 'hi' ? 'सब काम' : 'Sab kaam'}</Tap>
-    </nav>
-  )
   if (UI2) {
-    const tab2 = (x: (typeof TABS2)[number]) => <Tap key={x.id} className={active === x.id ? 'on' : ''} onClick={() => navigate(x.path, true)} aria-current={active === x.id ? 'page' : undefined}><Icon name={x.icon} size={24} />{x.key ? t(x.key) : lang === 'en' ? 'More' : lang === 'hi' ? 'और' : 'Aur'}</Tap>
+    const tab2 = (x: (typeof TABS2)[number]) => <Tap key={x.id} className={active === x.id ? 'on' : ''} onClick={() => navigate(x.path, true)} aria-current={active === x.id ? 'page' : undefined}><Icon name={active === x.id ? x.icon + '!' : x.icon} size={26} />{x.key ? t(x.key) : lang === 'en' ? 'More' : lang === 'hi' ? 'और' : 'Aur'}</Tap>
     return (
       <nav className="bar2" aria-label="tabs">
         {TABS2.slice(0, 2).map(tab2)}

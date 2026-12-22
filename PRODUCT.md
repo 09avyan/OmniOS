@@ -21,7 +21,7 @@ Voice first, in Hindi/Hinglish/English, built for loose items, udhaar and the ki
 Counter in a busy shop; interruptions; poor or patchy 4G; low-end Android; sunlight glare; customers watching. Bills shared as WhatsApp links. Supplier parchis (paper bills) for stock in. Mesa Future Founders Challenge: Phase 1 live by 3 Dec 2026.
 
 ## Capabilities and Constraints
-- 4 tabs (Ghar/Home, Bill, Maal/Stock, Udhaar) + one mic on every screen; anything reachable in ≤ 2 taps from Home. (`/v2`: Home, Udhaar, Maal and Aur, with the mic in the middle.)
+- 4 tabs (Home, Udhaar, Maal, Aur) with the mic in the middle of every screen; anything reachable in ≤ 2 taps from Home.
 - Text ≥ 18px, buttons ≥ 56px, icon + word (never icon-only).
 - Three languages everywhere: Hindi, Hinglish, English.
 - Nothing fake in the app: real numbers or an honest "learning"/"coming soon" state.

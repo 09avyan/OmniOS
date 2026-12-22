@@ -1,0 +1,80 @@
+import { useEffect, useState } from 'react'
+import type { Lang } from './i18n'
+import { visibleInterval } from './poll'
+import { supabase } from './supabase'
+import { notifyFx } from './feedback'
+
+// The life of an online order: new -> accepted / packing -> ready -> done (billed). Rejected and cancelled end it early.
+export type Stage = 'new' | 'pack' | 'ready' | 'old'
+export const STAGES: Stage[] = ['new', 'pack', 'ready', 'old']
+export const stageOf = (status: string): Stage => status === 'new' ? 'new' : status === 'accepted' || status === 'packing' ? 'pack' : status === 'ready' || status === 'billing' ? 'ready' : 'old'
+/** The number both sides see, so a customer at the counter and the packed bag can be matched. */
+export const orderCode = (token: string) => token.replace(/[^A-Za-z0-9]/g, '').slice(0, 4).toUpperCase()
+
+type L3 = Record<Lang, string>
+export type Reason = { id: string; when: Stage[]; text: L3 }
+/** Why the shop closes an order. The words are what is stored, so the customer's page can find them again in its own language. */
+export const REASONS: Reason[] = [
+  { id: 'oos', when: ['new', 'pack', 'ready'], text: { hinglish: 'Saaman khatam', hi: 'सामान खत्म', en: 'Out of stock' } },
+  { id: 'nocollect', when: ['ready'], text: { hinglish: 'Koi lene nahi aaya', hi: 'कोई लेने नहीं आया', en: 'Not collected' } },
+  { id: 'closed', when: ['new', 'pack'], text: { hinglish: 'Dukaan band hai', hi: 'दुकान बंद है', en: 'Shop is closed' } },
+  { id: 'time', when: ['new', 'pack'], text: { hinglish: 'Abhi time nahi', hi: 'अभी समय नहीं', en: 'No time right now' } },
+  { id: 'asked', when: ['new', 'pack', 'ready'], text: { hinglish: 'Grahak ne mana kiya', hi: 'ग्राहक ने मना किया', en: 'Customer asked to cancel' } },
+]
+export const reasonOf = (stored: string | null) => stored ? REASONS.find((r) => Object.values(r.text).includes(stored)) ?? null : null
+
+/** Which items of an order are already in the bag. Kept on the phone, so leaving the page does not lose the ticks. */
+const PACKED = 'omni-packed'
+type Ticks = Record<string, string[]>
+const ticks = (): Ticks => { try { return JSON.parse(localStorage.getItem(PACKED) ?? '{}') } catch { return {} } }
+export const packedOf = (order: string) => new Set(ticks()[order] ?? [])
+export function savePacked(order: string, ids: Set<string>) {
+  const all = ticks()
+  delete all[order]
+  const keep = Object.entries(all).slice(-30) // old orders fall off
+  if (ids.size) keep.push([order, [...ids]])
+  try { localStorage.setItem(PACKED, JSON.stringify(Object.fromEntries(keep))) } catch { /* private mode */ }
+}
+
+// ---------- open orders, shared by every screen: one question every 30 s while the app is on screen ----------
+export type Counts = Record<'new' | 'pack' | 'ready', number>
+let counts: Counts = { new: 0, pack: 0, ready: 0 }
+let seen: Set<string> | null = null
+let lastCheck = 0
+let stopPoll: (() => void) | undefined
+const subs = new Set<(c: Counts) => void>()
+const arrivals = new Set<(n: number) => void>()
+
+/** New orders not seen before. Null = first look since the app opened: no sound for what was already waiting. */
+export function unseen(before: Set<string> | null, now: string[]) { return before ? now.filter((id) => !before.has(id)).length : 0 }
+
+const check = (force = false) => {
+  if (!force && Date.now() - lastCheck < 25000) return
+  lastCheck = Date.now()
+  void supabase.from('orders').select('id,status').in('status', ['new', 'accepted', 'packing', 'ready', 'billing']).limit(500).then(({ data, error }) => {
+    if (error) return
+    const rows = data as { id: string; status: string }[], next: Counts = { new: 0, pack: 0, ready: 0 }
+    rows.forEach((r) => { next[stageOf(r.status) as 'new']++ })
+    const fresh = unseen(seen, rows.filter((r) => r.status === 'new').map((r) => r.id))
+    seen = new Set(rows.map((r) => r.id))
+    counts = next; subs.forEach((f) => f(next))
+    if (fresh) { notifyFx(); arrivals.forEach((f) => f(fresh)) }
+  })
+}
+/** Ask again now: after the shop moved an order, so the badges are right at once. */
+export const refreshOrders = () => check(true)
+
+export function useOrderCounts() {
+  const [c, setC] = useState(counts)
+  useEffect(() => {
+    subs.add(setC)
+    if (!stopPoll) stopPoll = visibleInterval(check, 30000)
+    return () => { subs.delete(setC); if (!subs.size && stopPoll) { stopPoll(); stopPoll = undefined } }
+  }, [])
+  return c
+}
+export const useNewOrders = () => useOrderCounts().new
+/** Runs when orders come in while the app is open, on whichever screen the owner is. */
+export function useOrderAlert(run: (n: number) => void) {
+  useEffect(() => { arrivals.add(run); return () => { arrivals.delete(run) } }, [run])
+}

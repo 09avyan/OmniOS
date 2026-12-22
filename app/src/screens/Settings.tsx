@@ -50,7 +50,7 @@ export function Settings() {
         <div className="vc">
           <R icon="store" label={t('myStore')} onClick={() => navigate('/dukaan')} />
           <R icon="qr" label={t('upiId')} val={store?.upi_id ?? t('upiNotSet')} onClick={async () => { const v = (await askText({ title: t('upiAsk'), initial: store?.upi_id ?? '' }) ?? '').trim(); if (!v) return; const { error } = await supabase.from('stores').update({ upi_id: v }).eq('id', store!.id); if (error) { toast({ text: t('upiBad') }); return } toast({ text: t('saved') }); reload() }} />
-          {spon && <Tap className="vrow" role="switch" aria-checked={spon.on} aria-disabled={spon.by_admin} onClick={flipSpon}><Icon name="spark" size={24} />
+          {spon && <Tap className="vrow" role="switch" aria-checked={spon.on} aria-disabled={spon.by_admin} onClick={flipSpon}><Icon name="rate" size={24} />
             <span className="t"><b>{t('sponTitle')}</b><span>{spon.by_admin ? t('sponAdmin') : spon.items.length ? spon.items.map((i) => `${i.brand}: ${i.name}`).join(', ') : t('sponNone')}</span></span>
             <span className={`pl-sw ${spon.on ? 'on' : ''}`}>{spon.on ? t('on') : t('off')}</span></Tap>}
         </div>

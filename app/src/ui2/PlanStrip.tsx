@@ -16,7 +16,7 @@ export function stripKind(p: PlanInfo | null): 'grace' | 'trial' | 'asked' | 'of
   return offerFor(p).length ? 'offer' : null
 }
 
-/** One line about the plan on the first screen of /v2 and /v3 (owner decision: it was at the very bottom, where few saw it). */
+/** One line about the plan on the first screen (owner decision: it was at the very bottom, where few saw it). */
 export function PlanStrip({ win }: { win: Win | null }) {
   const { L } = useL()
   const { plan: p } = usePlan()

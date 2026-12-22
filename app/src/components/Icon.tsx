@@ -1,4 +1,7 @@
-// One line-icon set, 24px grid, 2px stroke. Same icons everywhere.
+import { ICONS } from '../ui2/icons'
+import { UI2 } from '../lib/router'
+
+// The first look's line-icon set, 24px grid, 2px stroke. Same icons everywhere.
 const P: Record<string, string> = {
   grid: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
   stockin: '<path d="M4 12v8h16v-8M12 3v11M8 10l4 4 4-4"/>',
@@ -62,6 +65,7 @@ const P: Record<string, string> = {
   tools: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 }
 export function Icon({ name, size = 24, stroke = 1.8, color }: { name: keyof typeof P | string; size?: number; stroke?: number; color?: string }) {
+  if (UI2 && ICONS[name]) return <svg width={size} height={size} viewBox="0 0 256 256" fill="currentColor" style={color ? { color, flexShrink: 0 } : { flexShrink: 0 }} aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONS[name] }} />
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke}
       strokeLinecap="round" strokeLinejoin="round" style={color ? { color, flexShrink: 0 } : { flexShrink: 0 }} aria-hidden="true"

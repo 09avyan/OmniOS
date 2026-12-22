@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { useT } from '../../lib/i18n'
+import { useL, type Say } from '../../lib/i18n'
 import { supabase } from '../../lib/supabase'
 import { readCache, swr, markDirty } from '../../lib/swr'
 import { usePlan } from '../../lib/plan'
@@ -18,12 +18,8 @@ import { Icon } from '../../components/Icon'
 
 // What every Pilot Plus tool shares: the locked page, loading data, sending on WhatsApp, and catching items by voice.
 
-export type Say = (hg: string, hi: string, en: string) => string
-export function useL() {
-  const { lang } = useT()
-  const L: Say = (hg, hi, en) => (lang === 'en' ? en : lang === 'hi' ? hi : hg)
-  return { L, lang }
-}
+export type { Say }
+export { useL }
 export const qtyText = (n: number, unit?: string | null) => `${+(+n).toFixed(3)}${unit && unit !== 'pc' ? ' ' + unit : ''}`
 export const rsPaise = (p: number) => '₹' + Math.round(p / 100).toLocaleString('en-IN')
 export const daysSince = (iso: string) => Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400e3))

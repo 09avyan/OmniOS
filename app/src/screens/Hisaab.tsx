@@ -195,7 +195,7 @@ export function Hisaab() {
           <Split cash={cash} upi={upi} ud={ud} total={R} />
           <div className="vc">
             <div className="vrow" style={{ minHeight: 64 }}><span className="t"><b>{t('udhaarBack')}</b>{net !== 0 && <span className={net > 0 ? 'ud' : ''}>{t(net > 0 ? 'hsNetUp' : 'hsNetDown').replace('{x}', rupees(Math.abs(net)))}</span>}</span><span className="a n">{rupees(Math.round(s.udhaar_collected))}</span></div>
-            {s.busy_hour != null && <div className="vrow" style={{ minHeight: 64 }}><Icon name="spark" size={24} /><span className="t"><b>{t('busyHour')}</b><span>{hourLabel(s.busy_hour, lang)}</span></span></div>}
+            {s.busy_hour != null && <div className="vrow" style={{ minHeight: 64 }}><Icon name="tools" size={24} /><span className="t"><b>{t('busyHour')}</b><span>{hourLabel(s.busy_hour, lang)}</span></span></div>}
           </div>
           {top.length > 0 && <>
             <div className="vhead" style={{ margin: '8px 4px 0' }}><span className="vlab">{t('topItems')}</span></div>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useT } from '../lib/i18n'
+import { useL, useT } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
 import { successFx } from '../lib/feedback'
 import { usePlan, offerFor, refreshPlan, trialLeft, type PlanInfo } from '../lib/plan'
@@ -11,7 +11,7 @@ import { Icon } from '../components/Icon'
 // No payment in the app: the request shows up in Admin → Billing, the owner calls, takes UPI/cash and records it there.
 
 type L3 = [string, string, string] // hinglish, hindi, english
-const FEAT: Record<string, L3> = {
+export const FEAT: Record<string, L3> = {
   offline: ['Net na ho tab bhi bill banega', 'नेट न हो तब भी बिल बनेगा', 'Bills work even without internet'],
   ...Object.fromEntries(TOOLS.map((x) => [x.feature, x.name])),
   better_hearing: ['Shor mein bhi behtar awaaz pehchaan', 'शोर में भी बेहतर आवाज़ पहचान', 'Hears you better in a noisy shop'],
@@ -26,19 +26,27 @@ const BASE: Record<string, string> = { plus: 'free', pro: 'plus', pilot_pro: 'pi
 const rs = (paise: number) => '₹' + Math.round(paise / 100).toLocaleString('en-IN')
 const day = (s: string, lang: string) => new Date(s + 'T00:00:00').toLocaleDateString(lang === 'en' ? 'en-IN' : 'hi-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 
-export function Plans() {
-  const { t, lang } = useT()
-  const L = (x: L3) => (lang === 'en' ? x[2] : lang === 'hi' ? x[1] : x[0])
-  const { plan: p } = usePlan()
+/** "I want this": tells the admin, who calls and takes the money. */
+export function useWant() {
+  const { t } = useT()
+  const { L } = useL()
   const [busy, setBusy] = useState('')
   async function want(id: string) {
     setBusy(id)
     const { error } = await supabase.rpc('request_plan', { p_plan: id, p_cycle: 'month' })
     setBusy('')
     if (error) { toast({ text: t('offline') }); return }
-    successFx(); toast({ text: L(['Bata diya. Hum aapko call karenge.', 'बता दिया। हम आपको कॉल करेंगे।', 'Sent. We will call you.']) })
+    successFx(); toast({ text: L('Bata diya. Hum aapko call karenge.', 'बता दिया। हम आपको कॉल करेंगे।', 'Sent. We will call you.') })
     refreshPlan()
   }
+  return { want, busy }
+}
+
+export function Plans() {
+  const { lang } = useT()
+  const L = (x: L3) => (lang === 'en' ? x[2] : lang === 'hi' ? x[1] : x[0])
+  const { plan: p } = usePlan()
+  const { want, busy } = useWant()
   // the plan everyone starts on, then the paid ones
   const shown = !p ? [] : [...p.plans.filter((x) => x.id === (p.is_pilot ? 'pilot' : 'free')), ...offerFor(p).sort((a, b) => Number(b.id === 'pilot_pro') - Number(a.id === 'pilot_pro'))]
   return (

@@ -1,5 +1,6 @@
 import { itemName, type L3 } from '../components/BillCard'
 import { visibleInterval } from '../lib/poll'
+import { orderCode, reasonOf } from '../lib/orders'
 import { LANGS, readLang, saveLang } from '../components/Cx'
 import { Icon } from '../components/Icon'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -331,9 +332,9 @@ export function StorePage({ slug }: { slug: string }) {
 
 // Order status page (/o/<token>): each step is a postmark; the current one is stamped in red. A declined order says nothing is owed.
 const S = {
-  hi: { none: ['ऑर्डर नहीं मिला', 'यह लिंक ग़लत या पुराना है। दुकान से पूछ लें।'], steps: ['भेजा', 'मान लिया', 'पैक हो रहा', 'तैयार है'], heads: ['ऑर्डर दुकान को भेज दिया', 'दुकान ने ऑर्डर मान लिया', 'आपका सामान पैक हो रहा है'], ready: 'आपका सामान तैयार है! दुकान से ले लें।', done: 'हो गया, धन्यवाद', cancelled: 'आपने यह ऑर्डर रद्द किया', rejected: 'दुकान यह ऑर्डर नहीं ले पाई', oos: 'सामान स्टॉक में नहीं है', nothing: 'आपको कुछ नहीं देना है', which: 'दुकान ने नहीं बताया कौन सा सामान नहीं था, कॉल करके पूछ लें।', cancel: 'रद्द करें', sure: 'पक्का यह ऑर्डर रद्द करना है?', yes: 'हाँ, रद्द करें', no: 'नहीं', failed: 'नहीं हो पाया, दोबारा कोशिश करें', na: 'नहीं मिला', total: 'कुल', bill: 'बिल देखें', back: 'दुकान पर वापस', again: 'दोबारा ऑर्डर करें', call: 'दुकान को कॉल करें', edit: 'ऑर्डर बदलें', order: 'ऑर्डर', why: 'कारण', live: 'यह पेज अपने आप बदलता रहता है' },
-  hinglish: { none: ['Order nahi mila', 'Yeh link galat ya purana hai. Dukaan se poochh lein.'], steps: ['Bheja', 'Maan liya', 'Pack ho raha', 'Taiyaar hai'], heads: ['Order dukaan ko bhej diya', 'Dukaan ne order maan liya', 'Aapka saaman pack ho raha hai'], ready: 'Aapka saaman taiyaar hai! Dukaan se le lein.', done: 'Ho gaya, Dhanyavaad', cancelled: 'Aapne yeh order radd kiya', rejected: 'Dukaan yeh order nahi le payi', oos: 'Saaman stock mein nahi hai', nothing: 'Aapko kuch nahi dena hai', which: 'Dukaan ne nahi bataya kaunsa saaman nahi tha, call karke poochh lein.', cancel: 'Radd karein', sure: 'Pakka yeh order radd karna hai?', yes: 'Haan, radd karein', no: 'Nahi', failed: 'Nahi ho paya, dobara koshish karein', na: 'Nahi mila', total: 'Kul', bill: 'Bill dekhein', back: 'Dukaan par wapas', again: 'Dobara order karein', call: 'Dukaan ko call karein', edit: 'Order badlein', order: 'Order', why: 'Kaaran', live: 'Yeh page apne aap badalta rehta hai' },
-  en: { none: ['Order not found', 'This link is wrong or old. Please ask the shop.'], steps: ['Sent', 'Accepted', 'Packing', 'Ready'], heads: ['Order sent to the shop', 'The shop accepted your order', 'Your items are being packed'], ready: 'Your order is ready! Pick it up at the shop.', done: 'Done, Thank you', cancelled: 'You cancelled this order', rejected: 'The shop could not take this order', oos: 'Items are out of stock', nothing: 'You owe nothing', which: 'The shop did not say which item was missing, please call to ask.', cancel: 'Cancel', sure: 'Cancel this order?', yes: 'Yes, cancel', no: 'No', failed: 'That did not work, try again', na: 'Not available', total: 'Total', bill: 'See bill', back: 'Back to shop', again: 'Order again', call: 'Call the shop', edit: 'Change order', order: 'Order', why: 'Reason', live: 'This page updates by itself' },
+  hi: { none: ['ऑर्डर नहीं मिला', 'यह लिंक ग़लत या पुराना है। दुकान से पूछ लें।'], steps: ['भेजा', 'मान लिया', 'पैक हो रहा', 'तैयार है'], heads: ['ऑर्डर दुकान को भेज दिया', 'दुकान ने ऑर्डर मान लिया', 'आपका सामान पैक हो रहा है'], ready: 'आपका सामान तैयार है! दुकान से ले लें।', done: 'हो गया, धन्यवाद', cancelled: 'आपने यह ऑर्डर रद्द किया', rejected: 'दुकान यह ऑर्डर नहीं ले पाई', ended: 'दुकान ने यह ऑर्डर बंद कर दिया', num: 'नंबर', wait: 'दुकान देखकर यहीं जवाब देगी।', pick: 'काउंटर पर यह नंबर बताएँ। पैसे वहीं दें, कैश या UPI।', cut: (n: number) => `${n} सामान नहीं मिला, कुल से हटा दिया।`, nothing: 'आपको कुछ नहीं देना है', which: 'दुकान ने नहीं बताया कौन सा सामान नहीं था, कॉल करके पूछ लें।', cancel: 'रद्द करें', sure: 'पक्का यह ऑर्डर रद्द करना है?', yes: 'हाँ, रद्द करें', no: 'नहीं', failed: 'नहीं हो पाया, दोबारा कोशिश करें', na: 'नहीं मिला', total: 'कुल', bill: 'बिल देखें', back: 'दुकान पर वापस', again: 'दोबारा ऑर्डर करें', call: 'दुकान को कॉल करें', edit: 'ऑर्डर बदलें', order: 'ऑर्डर', why: 'कारण', live: 'यह पेज अपने आप बदलता रहता है' },
+  hinglish: { none: ['Order nahi mila', 'Yeh link galat ya purana hai. Dukaan se poochh lein.'], steps: ['Bheja', 'Maan liya', 'Pack ho raha', 'Taiyaar hai'], heads: ['Order dukaan ko bhej diya', 'Dukaan ne order maan liya', 'Aapka saaman pack ho raha hai'], ready: 'Aapka saaman taiyaar hai! Dukaan se le lein.', done: 'Ho gaya, Dhanyavaad', cancelled: 'Aapne yeh order radd kiya', rejected: 'Dukaan yeh order nahi le payi', ended: 'Dukaan ne yeh order band kar diya', num: 'Number', wait: 'Dukaan dekh kar yahin jawab degi.', pick: 'Counter par yeh number batayein. Paise wahin dein, cash ya UPI.', cut: (n: number) => `${n} saaman nahi mila, kul se hata diya.`, nothing: 'Aapko kuch nahi dena hai', which: 'Dukaan ne nahi bataya kaunsa saaman nahi tha, call karke poochh lein.', cancel: 'Radd karein', sure: 'Pakka yeh order radd karna hai?', yes: 'Haan, radd karein', no: 'Nahi', failed: 'Nahi ho paya, dobara koshish karein', na: 'Nahi mila', total: 'Kul', bill: 'Bill dekhein', back: 'Dukaan par wapas', again: 'Dobara order karein', call: 'Dukaan ko call karein', edit: 'Order badlein', order: 'Order', why: 'Kaaran', live: 'Yeh page apne aap badalta rehta hai' },
+  en: { none: ['Order not found', 'This link is wrong or old. Please ask the shop.'], steps: ['Sent', 'Accepted', 'Packing', 'Ready'], heads: ['Order sent to the shop', 'The shop accepted your order', 'Your items are being packed'], ready: 'Your order is ready! Pick it up at the shop.', done: 'Done, Thank you', cancelled: 'You cancelled this order', rejected: 'The shop could not take this order', ended: 'The shop closed this order', num: 'Number', wait: 'The shop will check it and reply here.', pick: 'Show this number at the counter. Pay there, cash or UPI.', cut: (n: number) => `${n} ${n === 1 ? 'item was' : 'items were'} not available and ${n === 1 ? 'is' : 'are'} not in the total.`, nothing: 'You owe nothing', which: 'The shop did not say which item was missing, please call to ask.', cancel: 'Cancel', sure: 'Cancel this order?', yes: 'Yes, cancel', no: 'No', failed: 'That did not work, try again', na: 'Not available', total: 'Total', bill: 'See bill', back: 'Back to shop', again: 'Order again', call: 'Call the shop', edit: 'Change order', order: 'Order', why: 'Reason', live: 'This page updates by itself' },
 }
 const MARK_ICONS = ['send', 'tick', 'box', 'bag']
 type OS = { store: string; slug: string; phone: string | null; logo?: string | null; status: string; reason: string | null; name: string; at: string; bill: string | null; area?: string | null; lines: { item_id: string; name: string; catalog_id: string | null; name_hi: string | null; unit: string; qty: number; price: number; available: boolean }[] }
@@ -366,27 +367,30 @@ export function OrderPage({ token }: { token: string }) {
   const idx = { new: 0, accepted: 1, packing: 2, ready: 3, billing: 3, done: 4 }[o.status as 'new'] ?? -1
   const closed = o.status === 'rejected' || o.status === 'cancelled'
   const total = o.lines.filter((l) => l.available).reduce((s, l) => s + l.qty * l.price, 0)
-  const reason = o.reason && /out of stock|stock/i.test(o.reason) ? L.oos : o.reason
+  const known = reasonOf(o.reason), reason = known?.text[lang] ?? o.reason
+  const cut = o.lines.filter((l) => !l.available).length, code = orderCode(token)
   const loc = lang === 'hi' ? 'hi-IN' : 'en-IN', at = new Date(o.at)
   const when = at.toLocaleString(loc, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
   const time = at.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' })
-  const state = o.status === 'ready' || o.status === 'billing' ? L.ready : o.status === 'done' ? L.done : o.status === 'cancelled' ? L.cancelled : o.status === 'rejected' ? L.rejected : L.heads[idx] ?? L.steps[0]
+  const state = o.status === 'ready' || o.status === 'billing' ? L.ready : o.status === 'done' ? L.done : o.status === 'cancelled' ? L.cancelled : o.status === 'rejected' ? (known?.id === 'nocollect' || known?.id === 'asked' ? L.ended : L.rejected) : L.heads[idx] ?? L.steps[0]
   return (
     <main className="po">
       <Head name={o.store} area={o.area} logo={o.logo} phone={o.phone} call={L.call} me={M[lang].title} onMe={() => setMe(true)} />
       {meSheet}
       <div className="po-body">
       <section className="po-card" aria-live="polite">
-        <p className="po-meta">{L.order}, {when}{!closed && <>, <span className="n">{rupees(total)}</span></>}</p>
+        <p className="po-meta">{L.order} #{code}, {when}</p>
         <h2 className="po-state">{state}</h2>
+        {idx === 3 && <div className="po-code"><span>{L.num}<b className="n">#{code}</b></span><span>{L.total}<b className="n">{rupees(total)}</b></span><p>{L.pick}</p></div>}
         {!closed && idx >= 0 && <ol className="po-marks">{L.steps.map((st, i) => {
           const k = i < idx ? 'past' : i === idx ? 'now' : 'next'
           return <li key={st} className={k} aria-current={k === 'now' ? 'step' : undefined}><span className={`po-pm${k === 'now' && fresh ? ' land' : ''}`} aria-hidden="true"><Icon name={k === 'past' ? 'tick' : MARK_ICONS[i]} size={22} stroke={k === 'past' ? 3 : 2.2} /></span><div><b>{st}</b>{i === 0 && <small className="n">{time}</small>}</div></li>
         })}</ol>}
         {o.status === 'rejected' && reason && <p className="po-why">{L.why}: {reason}</p>}
-        {o.status === 'rejected' && o.lines.every((l) => l.available) && <p className="po-why">{L.which}</p>}
+        {known?.id === 'oos' && !cut && <p className="po-why">{L.which}</p>}
         {closed && <p className="po-owe"><Icon name="tick" size={22} stroke={3} />{L.nothing}</p>}
-        {!closed && idx < 4 && <p className="po-live">{L.live}</p>}
+        {!closed && cut > 0 && <p className="po-why">{L.cut(cut)}</p>}
+        {!closed && idx < 4 && <p className="po-live">{idx === 0 && L.wait + ' '}{L.live}</p>}
       </section>
       <ul className={`po-list po-ol${closed ? ' gone' : ''}`}>
         {o.lines.map((l) => <li key={l.item_id} className={`po-it${l.available ? '' : ' out'}`}>
@@ -401,10 +405,10 @@ export function OrderPage({ token }: { token: string }) {
         {closed && <button className="po-btn primary" onClick={() => navigate('/s/' + o.slug)}><Icon name="cart" size={22} />{L.again}</button>}
         {o.status === 'new' && (sure
           ? <div className="po-confirm" role="group" aria-label={L.sure}><p>{L.sure}</p><div className="po-two"><button className="po-btn primary" onClick={cancel}>{L.yes}</button><button className="po-btn line" onClick={() => setSure(false)}>{L.no}</button></div></div>
-          : <div className="po-two"><button className="po-btn line" onClick={() => navigate('/s/' + o.slug + '?edit=' + token)}><Icon name="doc" size={20} />{L.edit}</button><button className="po-btn line" onClick={() => setSure(true)}><Icon name="x" size={20} />{L.cancel}</button></div>)}
+          : <div className="po-two"><button className="po-btn line" onClick={() => navigate('/s/' + o.slug + '?edit=' + token)}>{L.edit}</button><button className="po-btn line" onClick={() => setSure(true)}>{L.cancel}</button></div>)}
         {actErr && <p className="po-note warn" role="alert"><Icon name="alert" size={20} />{actErr}</p>}
         {o.phone && <a className="po-btn line" href={'tel:' + o.phone}><Icon name="phone" size={22} />{L.call}</a>}
-        <button className="po-btn line" onClick={() => navigate('/s/' + o.slug)}><Icon name="home" size={22} />{L.back}</button>
+        <button className="po-btn line" onClick={() => navigate('/s/' + o.slug)}><Icon name="store" size={22} />{L.back}</button>
       </div>
       <Brand />
       </div>

@@ -1181,3 +1181,9 @@ a.btn.wa,.btn.wa{white-space:normal;text-align:center;height:auto;min-height:64p
 .fl-add .btn{white-space:normal;line-height:22px;text-align:center;height:auto;min-height:56px}
 .setnote{margin:8px 4px 0}
 .fl-ch4{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr);gap:8px}.fl-case{grid-column:1/-1;justify-self:start;min-height:44px;font:500 18px/24px var(--font);color:var(--ink2);text-decoration:underline dotted;text-underline-offset:4px}
+
+/* online orders: names shared with the new look */
+.od-tabs.four{grid-template-columns:repeat(4,1fr)}.od-tabs.four button{padding:8px 2px;overflow:hidden}.od-none{padding:16px}.od-none .btn{margin-top:12px}
+.od-st{list-style:none;margin:0 0 12px;padding:16px 4px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.od-st li{display:grid;justify-items:center;gap:6px;text-align:center;font:500 18px/22px var(--font);color:var(--ink2)}.od-st i{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--s2);font-style:normal}.od-st .on i{background:var(--ink);color:var(--on-ac)}.od-st .now{color:var(--ink);font-weight:700}.od-st .now i{background:var(--ac);color:var(--on-ac)}
+.od-shut{padding:16px;margin-bottom:12px}.od-who2{display:flex;align-items:center;gap:8px;padding:12px 16px;margin-bottom:20px}.od-who2 .t{flex:1;min-width:0}.od-who2 .t b,.od-who2 .t span{display:block}.od-who2 .t b{font:700 22px/28px var(--font)}
+.od-r{display:grid;justify-items:end}.od-r em{font-style:normal;font-weight:700}.ro .od-chk i{display:none}.od-line.ro{padding-left:12px}.od-line .od-no{min-height:44px;background:none;box-shadow:none;padding:0}.od-hint{padding:12px 16px 0}.od-rc{justify-content:space-between}.od-more{padding:0 16px;margin-top:16px}

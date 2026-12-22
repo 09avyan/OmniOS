@@ -202,7 +202,7 @@ export function Poochho() {
       )}
       <div className="vgrid2" style={{ marginTop: 20 }}>
         <Tap className={`btn vo ${live ? 'on' : ''}`} onClick={mic}><Icon name="mic" size={24} />{live ? L('सुन रहा हूँ…', 'Sun raha hoon…', 'Listening…') : t('poochho')}</Tap>
-        <HomeBtn />
+        <HomeBtn className="outline" />
       </div>
     </main>
   )

@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { Logo } from '../components/Icon'
-import './v2/home.css'
 
 /** Shared look for language and login: the same green header and bone page as Home. */
 export function Onboard({ title, sub, children }: { title: ReactNode; sub?: ReactNode; children: ReactNode }) {

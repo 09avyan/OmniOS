@@ -1,6 +1,6 @@
-# DESIGN-v2.md: the second look at `/v2`
+# DESIGN-v2.md: the new look, at `/`
 
-Same data and logic as the current look ([DESIGN.md](DESIGN.md)). Rebuilt from zero on 22 Dec 2026 after the owner called the first `/v2` (the masala dabba) too loud, and given a new layout the same day after the owner called that rebuild too plain. Code: `app/src/ui2/`. How it was chosen: [docs/merchant-walkthrough.md](docs/merchant-walkthrough.md).
+The default since 22 Dec 2026; the first look ([DESIGN.md](DESIGN.md)) is at `/v2`, with the same data and logic. Rebuilt from zero on 22 Dec 2026 after the owner called the first `/v2` (the masala dabba) too loud, and given a new layout the same day after the owner called that rebuild too plain. Code: `app/src/ui2/`. How it was chosen: [docs/merchant-walkthrough.md](docs/merchant-walkthrough.md).
 
 ## Direction
 - **Product:** the shop's register, used 50 times a day with one hand.
@@ -27,7 +27,7 @@ If owners call Home dark, cut the navy head first. The app logo stays teal and a
 1. **One filled blue button a screen** (amber Bolo is apart). Everything else is an outline, a pale button or a row.
 2. **White panels on the pale ground.** Rows inside a panel have a hairline between them. No panel inside a panel. One soft shadow under a panel, flat colour everywhere, no gradients or stripes.
    **Navy head** only where the screen's first line is a total (Home, Udhaar, a customer, a bill, supplier, Maal) and behind the shop's name on customer pages. Work screens (new bill, settings, day close) have none.
-3. **Four tabs (Home, Udhaar, Maal, Aur) with Bolo in the middle.** Home, top to bottom: sales with cash / UPI / udhaar, "Lena hai / Dena hai" (a dash if it could not load, never a made-up zero), four shortcuts (new bill, payment received, stock came, online orders), at most three things that need a hand, today's bills with a payment filter. Every other job is a labelled icon under Aur. An icon never stands without its word.
+3. **Four tabs (Home, Udhaar, Maal, Aur) with Bolo in the middle.** Home, top to bottom: sales with cash / UPI / udhaar, "Lena hai / Dena hai" with how many people (a dash if it could not load, never a made-up zero), the plan line, eight shortcuts, then online orders by stage, what needs a hand, the week, who owes most, what is low, best sellers, today's bills with a payment filter. A block with nothing in it is left out. Every other job is a labelled icon under Aur. An icon never stands without its word.
 4. **The whole bill is one screen:** items on top, total and Cash / UPI / Udhaar at the bottom. The payment button saves. What was said ("udhaar") is the filled one.
 5. **Type:** Mukta 400, 500, 700. Big number 46/54, screen title 22/28, section title 20/28, text 18/26 with 17/23 under it. Tab labels and dates 16.
 6. **Targets:** 44px or more, main buttons 56px or more. Corners 8, 12, 14; sheets 20 on top. Left and right edge 16px.
@@ -42,7 +42,7 @@ If owners call Home dark, cut the navy head first. The app logo stays teal and a
 **Not used, on purpose:** floating mic, awning stripes, gradients, tinted cards, labels above headings, middle dots.
 
 ## How it loads
-`lookOf()` in `lib/router.ts` decides the look from the address: customer pages always, the shop app only under `/v2`, admin never. To make this the default for shops, change that one function. `main.tsx` then switches the first look's stylesheets off, so `shop.css` and `customer.css` must be complete: a class used in a screen and missing there is unstyled.
+`lookOf()` in `lib/router.ts` decides the look from the address: this one everywhere, except the shop app under `/v2` and admin. This look's styles are in the page; the first look (`src/ui1`) is downloaded only where it is used and then replaces them (`main.tsx`). Icons: `src/ui2/icons.ts`, Phosphor 2.1 (MIT).
 
 ## Before changing it
 Measure at 360 and 320px, three languages, light and dark: no target under 44px, no word or amount broken mid-word, contrast 4.5 or more, nothing past the edge, one filled button.

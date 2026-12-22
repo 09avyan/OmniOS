@@ -4,6 +4,7 @@ import { storeLogin } from '../lib/auth'
 import { errorFx, successFx } from '../lib/feedback'
 import { Tap, toast } from '../components/ui'
 import { Icon } from '../components/Icon'
+import { UI2 } from '../lib/router'
 import { Onboard } from './Onboard'
 
 // Two calm steps: shop code, then a 6-digit PIN on a big keypad.
@@ -17,7 +18,7 @@ export function Login() {
   const [shake, setShake] = useState(false)
 
   // load Home's code while the owner types the PIN, so it opens the moment the PIN is right
-  useEffect(() => { const id = setTimeout(() => { void import('./v2/Home') }, 300); return () => clearTimeout(id) }, [])
+  useEffect(() => { const id = setTimeout(() => { void (UI2 ? import('../ui2/Home') : import('./v2/Home')) }, 300); return () => clearTimeout(id) }, [])
 
   const codeOk = /^[A-Za-z0-9]{4,8}$/.test(code.trim())
   // plan phone limit reached: offer to log out the oldest phone (server does it) and open here

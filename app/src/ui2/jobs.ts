@@ -1,14 +1,13 @@
 import { usePlan } from '../lib/plan'
 import { useT } from '../lib/i18n'
-import { UI3 } from '../lib/router'
 import { useL } from '../screens/plus/common'
 import { useToolsToday } from '../screens/plus/HomeTools'
-import { useNewOrders } from '../screens/Orders'
+import { useNewOrders } from '../lib/orders'
 import type { Tile } from './Tiles'
 
 type Row = Tile & { feature?: string }
 
-/** Every job of the shop in groups: the "Aur" page of /v2, "Sab kaam" of /v3, and what the owner can put on the /v3 buttons. */
+/** Every job of the shop in groups, for the "Aur" page. What is done all day sits on Home and in the tabs instead. */
 export function useJobs(): [string, Tile[]][] {
   const { t } = useT()
   const { L } = useL()
@@ -16,11 +15,6 @@ export function useJobs(): [string, Tile[]][] {
   const d = useToolsToday()
   const fresh = useNewOrders()
   const groups: [string, Row[]][] = [
-    ...(UI3 ? [[L('Roz ka kaam', 'रोज़ का काम', 'Every day'), [ // /v2 has these on Home and in its tabs
-      { word: L('Bill likhein', 'बिल लिखें', 'New bill'), to: '/bolo?manual=1', icon: 'bill' },
-      { word: L('Paisa mila', 'पैसा मिला', 'Got paid'), to: '/udhaar?pay=1', icon: 'cash' },
-      { word: L('Udhaar khata', 'उधार खाता', 'Udhaar khata'), to: '/udhaar', icon: 'user' },
-    ]] as [string, Row[]]] : []),
     [L('Maal', 'माल', 'Stock'), [
       { word: L('Saara maal', 'सारा माल', 'All items'), to: '/maal', icon: 'shelf' },
       { word: L('Maal aaya', 'माल आया', 'Stock came'), to: '/bolo?manual=stock', icon: 'stockin' },

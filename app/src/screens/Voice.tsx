@@ -156,10 +156,11 @@ export function Voice() {
     if (q.get('manual')) { loadShop().then((s) => { setShop(s); setDraft({ intent: q.get('manual') === 'stock' ? 'stock_in' : 'bill', heard: '', customerName: null, customer: null, customerSure: true, customerOthers: [], lines: firstLine(s, q.get('add')), amount: null, pay: null }); setStage('review') }) }
     else if (q.get('order')) {
       // online order -> bill: available lines become bill lines; customer + phone prefilled
-      Promise.all([loadShop(), supabase.from('orders').select('id,customer_name,phone,order_lines(item_id,name,unit,qty,price,available)').eq('id', q.get('order')!).maybeSingle()]).then(([s, { data }]) => {
+      Promise.all([loadShop(), supabase.from('orders').select('id,status,customer_name,phone,order_lines(item_id,name,unit,qty,price,available)').eq('id', q.get('order')!).maybeSingle()]).then(([s, { data }]) => {
         setShop(s)
-        const o = data as { id: string; customer_name: string; phone: string; order_lines: { item_id: string; qty: number; price: number; available: boolean }[] } | null
-        if (!o) return
+        const o = data as { id: string; status: string; customer_name: string; phone: string; order_lines: { item_id: string; qty: number; price: number; available: boolean }[] } | null
+        // already billed or closed (an old tab, the back button): show the order instead of billing it twice
+        if (!o || ['done', 'cancelled', 'rejected'].includes(o.status)) { navigate(o ? '/orders/' + o.id : '/orders', true); return }
         const lines = o.order_lines.filter((l) => l.available).map((l, i) => {
           const m = [...s.byMatchId.values()].find((x) => x.shop?.id === l.item_id) ?? null
           return { key: 'o' + i, said: '', match: m, candidates: m ? [m] : [], sure: !!m, qty: Number(l.qty), price: Number(l.price), priceSure: true }
