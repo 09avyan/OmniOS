@@ -179,10 +179,9 @@ Four heading typefaces were compared on real screens; IBM Plex Sans Devanagari w
 | | First `/v2` | Now |
 |---|---|---|
 | Strongly coloured part of Home | 15.8% | **4.0%** |
-| Things to tap on Home's first screen | about 20 | **14** |
+| Things to tap on Home's first screen | not measured | 14 |
 | Pale teal : teal : amber on Home (target 62 : 24 : 14) | not used | **60 : 25 : 15** |
-| Spoken bill, from the bill screen to saved | 1 tap | 1 tap |
-| Typed cash bill, from the bill screen to saved | 2 taps | **1 tap** |
+| Payment and save, once the items are on the bill | not measured | 1 tap (UPI 2) |
 | Tap targets under 44px, contrast failures, past the edge at 320px (24 screens) | none | none |
 
 ### Scores [guessing]
