@@ -50,7 +50,7 @@ export function usePlusPrice() {
 /** One line of what Plus adds, with the way to it. Never blocks what the free plan already does. */
 export function PlusNote({ children }: { children: ReactNode }) {
   const { L } = useL()
-  return <div className="vc pt-plus"><p>{children}</p><Tap className="btn outline s" onClick={() => navigate('/plans')}><Icon name="spark" size={22} />{L('Plan dekhein', 'प्लान देखें', 'See the plan')}</Tap></div>
+  return <div className="vc pt-plus"><p>{children}</p><Tap className="btn outline s" onClick={() => navigate('/plans')}>{L('Plan dekhein', 'प्लान देखें', 'See the plan')}</Tap></div>
 }
 
 function Locked({ feature }: { feature: string }) {
@@ -62,8 +62,9 @@ function Locked({ feature }: { feature: string }) {
       <span className="pt-lock-i"><Icon name={x.icon} size={40} /></span>
       <h2>{pick(x.name, lang)}</h2>
       <p>{pick(x.why, lang)}</p>
-      {price && <p className="pt-lock-p">{L(`${price.name} mein milta hai: ${price.rs} mahina.`, `${price.name} में मिलता है: ${price.rs} महीना।`, `Part of ${price.name}: ${price.rs} a month.`)}</p>}
-      <Tap className="btn primary pl-one" onClick={() => navigate('/plans')}><Icon name="spark" size={22} />{L('Plan dekhein', 'प्लान देखें', 'See the plan')}</Tap>
+      {price && <p className="pt-lock-p">{L(`Yeh ${price.name} mein hai, ${price.rs} mahina. Baaki sab free chalta rahega.`, `यह ${price.name} में है, ${price.rs} महीना। बाकी सब फ़्री चलता रहेगा।`, `This is in ${price.name}, ${price.rs} a month. Everything else stays free.`)}</p>}
+      <Tap className="btn outline pl-one" onClick={() => navigate('/plans')}>{L('Plan dekhein', 'प्लान देखें', 'See the plan')}</Tap>
+      <Tap className="btn quiet" onClick={() => history.length > 1 ? history.back() : navigate('/')}>{L('Abhi nahi', 'अभी नहीं', 'Not now')}</Tap>
     </div>
   )
 }
@@ -103,6 +104,7 @@ export function useTool<T>(feature: string, fn: string, args?: Record<string, un
 /** Run a tool's change; says so when it did not save. */
 export async function run<T = unknown>(fn: string, args: Record<string, unknown>, L: Say): Promise<{ ok: boolean; data: T | null }> {
   const { data, error } = await supabase.rpc(fn, args)
+  if (error?.message === 'plan') { toast({ text: L('Yeh paid plan mein hai', 'यह पेड प्लान में है', 'This is in the paid plan'), action: { label: L('Dekhein', 'देखें', 'See'), run: () => navigate('/plans') } }); return { ok: false, data: null } }
   if (error) { errorFx(); toast({ text: L('Save nahi hua. Net dekh kar dobara karein.', 'सेव नहीं हुआ। नेट देखकर दोबारा करें।', 'Not saved. Check the internet and try again.') }); return { ok: false, data: null } }
   successFx(); markDirty()
   return { ok: true, data: data as T }

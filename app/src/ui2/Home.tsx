@@ -12,7 +12,7 @@ import { periodOf, rangeInstants } from '../components/Period'
 import { CheckList } from '../screens/v2/CheckList'
 import { useToolsToday } from '../screens/plus/HomeTools'
 import { qtyText, useL } from '../screens/plus/common'
-import { dayPhase, vsYesterday, weekBars } from '../screens/v2/homeLogic'
+import { vsYesterday, weekBars } from '../screens/v2/homeLogic'
 import { useOrderCounts } from '../lib/orders'
 import { itemName } from '../components/BillCard'
 import { Pic } from './ItemArt'
@@ -47,7 +47,6 @@ export function Home2() {
   const all = L('Sab', 'सब', 'All')
 
   const todo: { key: string; icon: string; head: string; sub: string; to: string }[] = []
-  if (dayPhase(now) === 'evening' && bills > 0 && !tools.closed) todo.push({ key: 'd', icon: 'close', head: L('Din band karein', 'दिन बंद करें', 'Close the day'), sub: L('Galla ginein aur milayein', 'गल्ला गिनें और मिलाएँ', 'Count the drawer and match it'), to: '/galla' })
   if (tools.rates) todo.push({ key: 'r', icon: 'rate', head: L(`${tools.rates} saaman ka rate badla`, `${tools.rates} सामान का रेट बदला`, `Buying price changed on ${tools.rates}`), sub: L('Bechne ka daam dekh lein', 'बेचने का दाम देख लें', 'Check your selling price'), to: '/rate' })
   if (tools.asked) todo.push({ key: 'a', icon: 'asked', head: L(`${tools.asked} cheez mangi par nahi thi`, `${tools.asked} चीज़ माँगी पर नहीं थी`, `${tools.asked} asked for, not in shop`), sub: L('Dekhein kya rakhna chahiye', 'देखें क्या रखना चाहिए', 'See what to start keeping'), to: '/mangi' })
 
@@ -76,18 +75,13 @@ export function Home2() {
           { word: L('Paisa mila', 'पैसा मिला', 'Got paid'), to: '/udhaar?pay=1', icon: 'cash' },
           { word: L('Maal aaya', 'माल आया', 'Stock came'), to: '/bolo?manual=stock', icon: 'stockin' },
           { word: L('Order', 'ऑर्डर', 'Orders'), to: '/orders', icon: 'bag', n: orders.new },
-          { word: L('Hisaab', 'हिसाब', 'Report'), to: '/hisaab', icon: 'chart' },
+          { word: L('Parchi photo', 'पर्ची फ़ोटो', 'Bill photo'), to: '/receipt', icon: 'camera' },
           { word: L('Wapasi', 'वापसी', 'Returns'), to: '/wapas', icon: 'undo' },
           { word: L('Poochhein', 'पूछें', 'Ask'), to: '/poochho', icon: 'ask' },
           { word: L('Din band', 'दिन बंद', 'Close day'), to: '/galla', icon: 'close' },
         ]} />
         <NetNote />
         <CheckList L={L} />
-        {orders.new + orders.pack + orders.ready > 0 && <Block title={L('Online order', 'ऑनलाइन ऑर्डर', 'Online orders')} to="/orders" link={L('Kholein', 'खोलें', 'Open')}>
-          <Tap className="vc hm-o" onClick={() => navigate('/orders')}>
-            {([[orders.new, t('ordNew')], [orders.pack, L('Pack karein', 'पैक करें', 'To pack')], [orders.ready, t('st_ready')]] as [number, string][]).map(([n, w], i) => <span key={w} className={i === 0 && n ? 'hot' : ''}><b>{n}</b>{w}</span>)}
-          </Tap>
-        </Block>}
         {todo.length > 0 && <section>
           <header className="hm-h"><h2>{L('Dhyan dein', 'ध्यान दें', 'Needs you')}</h2></header>
           <div className="vc">{todo.map((x) => (

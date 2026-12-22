@@ -33,19 +33,16 @@ export function Plans2() {
   const mark = (on: boolean) => on ? <Icon name="tick" size={20} /> : '–'
   const month = (n?: number, w = '') => n ? `${n}${w}` : '–'
   const rows: [string, (y: Plan) => React.ReactNode][] = [
+    [L('Mahina', 'महीना', 'Per month'), (y) => rsPaise(y.month)],
+    [L('Bill, udhaar, stock, online dukaan', 'बिल, उधार, स्टॉक, ऑनलाइन दुकान', 'Bills, udhaar, stock, online shop'), () => mark(true)],
     [L('Purana hisaab', 'पुराना हिसाब', 'Past records'), days],
     [L('Phone', 'फ़ोन', 'Phones'), (y) => y.limits.phones ?? '–'],
     [L('Bina net ke bill', 'बिना नेट के बिल', 'Bills without internet'), (y) => mark(yes(y, 'offline'))],
     [L('Roz ke sawaal', 'रोज़ के सवाल', 'Questions a day'), (y) => y.limits.asks_day || L('Koi limit nahi', 'कोई लिमिट नहीं', 'No limit')],
     [L('Raseed photo, mahina', 'रसीद फ़ोटो, महीना', 'Receipt photos a month'), (y) => month(y.limits.receipts_month)],
     [L('Behtar sunna, mahina', 'बेहतर सुनना, महीना', 'Better hearing a month'), (y) => month(y.limits.sarvam_min_month, ' min')],
+    [L('Dukaan ke aur kaam', 'दुकान के और काम', 'Extra shop tools'), (y) => month(TOOLS.filter((k) => yes(y, k.feature)).length)],
   ]
-  const top: [string, string, string][] = x ? [
-    ['net', 'offline', L('Net na ho tab bhi bill banega', 'नेट न हो तब भी बिल बनेगा', 'Bills work without internet')],
-    ['history', '', L('Pura purana hisaab khula', 'पूरा पुराना हिसाब खुला', 'All your past records, open')],
-    ['hear', 'better_hearing', L('Shor mein bhi awaaz theek samjhe', 'शोर में भी आवाज़ ठीक समझे', 'Understands you in a noisy shop')],
-    ['devices', '', L(`${x.limits.phones} phone par ek dukaan`, `${x.limits.phones} फ़ोन पर एक दुकान`, `One shop on ${x.limits.phones} phones`)],
-  ].filter(([i, f]) => (f ? yes(x, f) : i === 'history' ? !x.limits.history_days : (x.limits.phones ?? 1) > 1)) as [string, string, string][] : []
   const tools = x ? TOOLS.filter((k) => yes(x, k.feature)) : []
   const soon = x ? SOON.filter((f) => yes(x, f)).map((f) => pick(FEAT[f], lang).replace(/ \([^)]*\)$/, '')) : []
   return (
@@ -57,8 +54,6 @@ export function Plans2() {
         {offers.length > 1 && <div className="hm-f" role="group" aria-label={L('Plan chunein', 'प्लान चुनें', 'Choose a plan')}>{offers.map((o) => <Tap key={o.id} aria-pressed={o.id === x.id} onClick={() => setSel(o.id)}>{o.name}</Tap>)}</div>}
         <h2 id="pn-h">{x.name}</h2>
         <p className="pn-p"><b>{rsPaise(x.month)}</b> {L('mahina', 'महीना', 'a month')}</p>
-        <ul>{top.map(([i, , w]) => <li key={i}><Icon name={i} size={24} />{w}</li>)}
-          {tools.length > 0 && <li><Icon name="tools" size={24} />{L(`${tools.length} aur kaam, neeche dekhein`, `${tools.length} और काम, नीचे देखें`, `${tools.length} more tools, see below`)}</li>}</ul>
         {mine && !p.in_grace ? null : asked
           ? <p className="pn-ok"><Icon name="tick" size={22} />{L('Aapne maanga hai. Hum call karenge.', 'आपने माँगा है। हम कॉल करेंगे।', 'Requested. We will call you.')}</p>
           : <Tap className="btn primary" disabled={!!busy} onClick={() => want(x.id)}>{busy ? '…' : p.in_grace ? L('Aage chalu rakhein', 'आगे चालू रखें', 'Keep it on') : L('Mujhe yeh chahiye', 'मुझे यह चाहिए', 'I want this')}</Tap>}
@@ -66,12 +61,11 @@ export function Plans2() {
       </section>}
 
       {x && base && <section>
-        <h2 className="pl-sec">{L('Farak dekhein', 'फ़र्क़ देखें', 'Compare')}</h2>
+        <h2 className="pl-sec">{L(`Free aur ${x.name} mein farak`, `फ़्री और ${x.name} में फ़र्क़`, `Free and ${x.name} compared`)}</h2>
         <div className="vc"><table className="pn-t">
-          <thead><tr><td /><th scope="col">{base.name}</th><th scope="col">{x.name}</th></tr></thead>
+          <thead><tr><td /><th scope="col">{L('Free', 'फ़्री', 'Free')}</th><th scope="col">{x.name}</th></tr></thead>
           <tbody>{rows.map(([w, f]) => <tr key={w}><th scope="row">{w}</th><td>{f(base)}</td><td>{f(x)}</td></tr>)}</tbody>
         </table></div>
-        <p className="pn-n">{L('Bill, udhaar, stock aur online dukaan dono mein hain.', 'बिल, उधार, स्टॉक और ऑनलाइन दुकान दोनों में हैं।', 'Both include bills, udhaar, stock and the online shop.')}</p>
       </section>}
 
       {x && tools.length > 0 && <section>
