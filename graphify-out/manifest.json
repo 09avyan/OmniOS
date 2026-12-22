@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "app/src/App.tsx": {
-    "mtime": 1797948074.9891548,
-    "seen": 1797948690.6906419,
-    "ast_hash": "8124fa71044b67a65e187abfad08ce33",
+    "mtime": 1797949428.4134421,
+    "seen": 1797949711.2853992,
+    "ast_hash": "ff37ae41fd9f6776bc26be18c45a53bd",
     "semantic_hash": ""
   },
   "app/src/components/BillCard.tsx": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "app/src/components/ui.tsx": {
-    "mtime": 1797948074.9884639,
-    "seen": 1797948690.690654,
-    "ast_hash": "04936c0ac9896dc97d4929456c6755e1",
+    "mtime": 1797949428.4138892,
+    "seen": 1797949711.2854095,
+    "ast_hash": "55d5ab9e2ac07803af06ff62988dd929",
     "semantic_hash": ""
   },
   "app/src/lib/__tests__/assistant.test.ts": {
@@ -900,9 +900,9 @@
     "semantic_hash": ""
   },
   "DECISIONS.md": {
-    "mtime": 1797948685.5228662,
-    "seen": 1797948690.6908267,
-    "ast_hash": "c658044a1a08d9e8d7c1a59fdaa2a4d1",
+    "mtime": 1797949699.122239,
+    "seen": 1797949711.2855756,
+    "ast_hash": "39312cbc9365f99b5a574acba562a340",
     "semantic_hash": ""
   },
   "DESIGN.md": {
@@ -924,9 +924,9 @@
     "semantic_hash": ""
   },
   "PRODUCT.md": {
-    "mtime": 1797948685.5231442,
-    "seen": 1797948690.6908317,
-    "ast_hash": "102cc13b5d143ca33fd68f4567c991b6",
+    "mtime": 1797949699.1220846,
+    "seen": 1797949711.2855804,
+    "ast_hash": "8833fbc91eea83a584c24799506f7887",
     "semantic_hash": ""
   },
   "PROJECT.md": {
@@ -978,9 +978,9 @@
     "semantic_hash": ""
   },
   "docs/merchant-walkthrough.md": {
-    "mtime": 1797948685.5002182,
-    "seen": 1797948690.6908398,
-    "ast_hash": "528ccfa944b051dff9683079d097e2a6",
+    "mtime": 1797949699.122239,
+    "seen": 1797949711.2855892,
+    "ast_hash": "ef9a267fe27bdf5dc9aee7cb820c1636",
     "semantic_hash": ""
   },
   "docs/monetisation-plan.md": {
@@ -1152,21 +1152,21 @@
     "semantic_hash": ""
   },
   "app/src/ui2/Home.tsx": {
-    "mtime": 1797948500.675205,
-    "seen": 1797948690.690741,
-    "ast_hash": "6301a5639335a5be9801f6886654e81d",
+    "mtime": 1797949428.4129548,
+    "seen": 1797949711.2854857,
+    "ast_hash": "78da1bc0927ca70c96cf2581fe71b0f7",
     "semantic_hash": ""
   },
   "app/src/ui2/admin.css": {
-    "mtime": 1797948398.5212152,
-    "seen": 1797948690.6907423,
-    "ast_hash": "fe1de61904a0297e88f557b98ea2aab1",
+    "mtime": 1797949513.8383234,
+    "seen": 1797949711.2854886,
+    "ast_hash": "a59c7d9c6e47bf1af734eac0c9cc7de8",
     "semantic_hash": ""
   },
   "app/src/ui2/customer.css": {
-    "mtime": 1797948398.480208,
-    "seen": 1797948690.6907446,
-    "ast_hash": "2c9749229a57641934471d4d54446612",
+    "mtime": 1797949552.365962,
+    "seen": 1797949711.285491,
+    "ast_hash": "97af486f6a4438e791d2c06c1bef2f0f",
     "semantic_hash": ""
   },
   "app/src/ui2/index.ts": {
@@ -1224,15 +1224,15 @@
     "semantic_hash": ""
   },
   "DESIGN-v2.md": {
-    "mtime": 1797948685.4995134,
-    "seen": 1797948690.6908276,
-    "ast_hash": "96b8305f3a724cc761941c69497c21c8",
+    "mtime": 1797949699.121944,
+    "seen": 1797949711.2855768,
+    "ast_hash": "9a356703ad834123d7d83b50fa334ee3",
     "semantic_hash": ""
   },
   "app/src/ui2/Aur.tsx": {
-    "mtime": 1797948622.6908097,
-    "seen": 1797948690.6907394,
-    "ast_hash": "876d2d092d3cbc9dc5e976e40fe0e323",
+    "mtime": 1797949428.4123397,
+    "seen": 1797949711.285485,
+    "ast_hash": "f416719cb202a1e475bb164178e495d8",
     "semantic_hash": ""
   },
   "app/src/ui2/admin.ts": {
@@ -1248,9 +1248,15 @@
     "semantic_hash": ""
   },
   "app/src/ui2/shop.css": {
-    "mtime": 1797948651.689602,
-    "seen": 1797948690.6907475,
-    "ast_hash": "c484d0aa37aa35267cfe789640924e5a",
+    "mtime": 1797949578.532367,
+    "seen": 1797949711.2854946,
+    "ast_hash": "5dc34a660a6cbaee71626c80d298d40e",
+    "semantic_hash": ""
+  },
+  "app/src/ui2/Tiles.tsx": {
+    "mtime": 1797949428.3770647,
+    "seen": 1797949711.2854872,
+    "ast_hash": "e9db11acb1785cc5738145d64fbad843",
     "semantic_hash": ""
   },
   "app/package-lock.json": {

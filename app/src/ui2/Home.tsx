@@ -13,6 +13,7 @@ import { PlanCard, useToolsToday } from '../screens/plus/HomeTools'
 import { useL } from '../screens/plus/common'
 import { dayPhase, istDay, vsYesterday } from '../screens/v2/homeLogic'
 import { useNewOrders } from '../screens/Orders'
+import { Tiles } from './Tiles'
 import { clock } from '../lib/when'
 
 type Row = { id: string; total: number; pay: 'cash' | 'upi' | 'udhaar'; created_at: string; customers: { name: string } | null; bill_lines: { name: string }[] }
@@ -22,7 +23,7 @@ type HD = {
 }
 const HIDE = 'omni-hide-money'
 
-// Version 2 Home: today's money, two quick jobs, at most three things that need a hand, today's bills. Everything else is one tap away in Aur.
+// Version 2 Home: today's money, eight shortcuts, at most three things that need a hand, today's bills. The rest is in Aur.
 export function Home2() {
   const { t } = useT()
   const { L } = useL()
@@ -59,21 +60,27 @@ export function Home2() {
   return (
     <div className="app">
       <main className="screen v2 has-bar hm">
-        <header className="vtop"><h1>{store?.name}</h1>
+        <div className="hm-top"><header className="vtop"><h1>{store?.name}</h1>
           <Tap className="ib" aria-pressed={hide} aria-label={hide ? L('Bikri dikhayein', 'बिक्री दिखाएँ', 'Show sales') : L('Bikri chhupayein', 'बिक्री छुपाएँ', 'Hide sales')} onClick={flip}><Icon name={hide ? 'eyeOff' : 'eye'} size={24} /></Tap>
         </header>
-        <NetNote />
         {h === null
           ? <div className="vnote"><p>{L('Aaj ka hisaab nahi khula.', 'आज का हिसाब नहीं खुला।', "Today's numbers did not load.")}</p><Tap className="btn outline s" onClick={load}><Icon name="undo" size={22} />{t('retry')}</Tap></div>
           : <Tap className="hm-s" onClick={() => navigate('/hisaab')} aria-busy={!h}>
               <span>{L('Aaj ki bikri', 'आज की बिक्री', "Today's sales")}</span>
               {!h ? <i className="vsk" style={{ width: 180, height: 44, margin: '6px 0' }} /> : <b className="vbig">{hide ? '₹ ••••' : rupees(sales)}</b>}
               <span>{h ? word : '\u00a0'}{!hide && cmp?.dir === 'up' && L(`, kal se ${rupees(cmp.gap)} zyada`, `, कल से ${rupees(cmp.gap)} ज़्यादा`, `, ${rupees(cmp.gap)} more than yesterday`)}</span>
-            </Tap>}
-        <div className="hm-q">
-          <Tap onClick={() => navigate('/bolo?manual=1')}><Icon name="receipt" size={24} />{L('Bill likhein', 'बिल लिखें', 'Write a bill')}</Tap>
-          <Tap onClick={() => navigate('/bolo?manual=stock')}><Icon name="box" size={24} />{L('Maal aaya', 'माल आया', 'Stock came')}</Tap>
-        </div>
+            </Tap>}</div>
+        <Tiles list={[
+          { word: L('Bill likhein', 'बिल लिखें', 'New bill'), to: '/bolo?manual=1', icon: 'receipt' },
+          { word: L('Maal aaya', 'माल आया', 'Stock came'), to: '/bolo?manual=stock', icon: 'plus' },
+          { word: L('Online order', 'ऑनलाइन ऑर्डर', 'Online orders'), to: '/orders', icon: 'bag', n: fresh },
+          { word: L('Hisaab', 'हिसाब', 'Sales report'), to: '/hisaab', icon: 'chart' },
+          { word: L('Supplier', 'सप्लायर', 'Suppliers'), to: '/suppliers', icon: 'truck' },
+          { word: L('Parchi photo', 'पर्ची फ़ोटो', 'Bill photo'), to: '/receipt', icon: 'camera' },
+          { word: L('Saaman wapas', 'सामान वापस', 'Items returned'), to: '/wapas', icon: 'undo' },
+          { word: L('Din band', 'दिन बंद', 'Close day'), to: '/galla', icon: 'moon' },
+        ]} />
+        <NetNote />
         <CheckList L={L} />
         {todo.length > 0 && <section>
           <h2 className="pl-sec">{L('Dhyan dein', 'ध्यान दें', 'Needs you')}</h2>
@@ -91,6 +98,7 @@ export function Home2() {
             : <><div className="vc">{h.rows.slice(0, 5).map((b) => {
               const n = b.bill_lines.map((l) => l.name)
               return <Tap key={b.id} className="vrow" onClick={() => navigate('/bill/' + b.id)}>
+                <i className="pay"><Icon name={b.pay === 'udhaar' ? 'book' : b.pay === 'upi' ? 'qr' : 'cash'} size={22} /></i>
                 <span className="t"><b>{b.customers?.name ?? t('walkInShort')}</b><span>{clock(b.created_at)}{n.length ? `, ${n[0]}${n.length > 1 ? ` +${n.length - 1}` : ''}` : ''}</span></span>
                 <span className="a">{hide ? '••' : rupees(+b.total)}<small>{b.pay === 'udhaar' ? t('udhaar') : b.pay === 'upi' ? 'UPI' : t('payCash')}</small></span>
               </Tap>

@@ -1,15 +1,14 @@
-import { navigate } from '../lib/router'
 import { usePlan } from '../lib/plan'
 import { useT } from '../lib/i18n'
-import { Icon } from '../components/Icon'
-import { Tap, TopBar } from '../components/ui'
+import { TopBar } from '../components/ui'
 import { useL } from '../screens/plus/common'
 import { useToolsToday } from '../screens/plus/HomeTools'
 import { useNewOrders } from '../screens/Orders'
+import { Tiles, type Tile } from './Tiles'
 
-type Row = { word: string; to: string; icon: string; n?: number; feature?: string }
+type Row = Tile & { feature?: string }
 
-/** Version 2, third tab: every other job of the shop in one plain list. One look, one tap. */
+/** Version 2, last tab: every job of the shop as labelled shortcuts, in groups. */
 export function Aur() {
   const { t } = useT()
   const { L } = useL()
@@ -20,10 +19,10 @@ export function Aur() {
     [L('Maal', 'माल', 'Stock'), [
       { word: L('Saara maal', 'सारा माल', 'All items'), to: '/maal', icon: 'search' },
       { word: L('Maal aaya', 'माल आया', 'Stock came'), to: '/bolo?manual=stock', icon: 'plus' },
-      { word: L('Parchi ki photo', 'पर्ची की फ़ोटो', 'Photo of a supplier bill'), to: '/receipt', icon: 'camera' },
+      { word: L('Parchi ki photo', 'पर्ची की फ़ोटो', 'Bill photo'), to: '/receipt', icon: 'camera' },
       { word: L('Aaj ki ginti', 'आज की गिनती', "Today's count"), to: '/check', icon: 'tick' },
       { word: L('Order list', 'ऑर्डर लिस्ट', 'Order list'), to: '/mangwana', icon: 'doc', feature: 'order_list' },
-      { word: L('Mangi par nahi thi', 'माँगी पर नहीं थी', 'Asked for, not in shop'), to: '/mangi', icon: 'x', feature: 'asked_list', n: d.asked },
+      { word: L('Mangi par nahi thi', 'माँगी पर नहीं थी', 'Asked for'), to: '/mangi', icon: 'x', feature: 'asked_list', n: d.asked },
       { word: L('Ruka hua maal', 'रुका हुआ माल', 'Stock not selling'), to: '/ruka', icon: 'box', feature: 'dead_stock', n: d.dead },
       { word: L('Kharab maal', 'ख़राब माल', 'Damaged stock'), to: '/kharab', icon: 'alert', feature: 'damage', n: d.damage },
     ]],
@@ -37,12 +36,12 @@ export function Aur() {
       { word: L('Kuch poochhein', 'कुछ पूछें', 'Ask a question'), to: '/poochho', icon: 'mic' },
     ]],
     [L('Supplier', 'सप्लायर', 'Suppliers'), [
-      { word: L('Supplier ka hisaab', 'सप्लायर का हिसाब', 'What you owe suppliers'), to: '/suppliers', icon: 'truck' },
+      { word: L('Supplier hisaab', 'सप्लायर हिसाब', 'Suppliers'), to: '/suppliers', icon: 'truck' },
       { word: L('Rate badla', 'रेट बदला', 'Rate changed'), to: '/rate', icon: 'up', feature: 'rate_alert', n: d.rates },
     ]],
     [L('Online dukaan', 'ऑनलाइन दुकान', 'Online shop'), [
       { word: L('Online order', 'ऑनलाइन ऑर्डर', 'Online orders'), to: '/orders', icon: 'bag', n: fresh },
-      { word: L('Meri dukaan ka QR', 'मेरी दुकान का QR', 'My shop link and QR'), to: '/dukaan', icon: 'qr' },
+      { word: L('Dukaan ka QR', 'दुकान का QR', 'Shop link, QR'), to: '/dukaan', icon: 'qr' },
       { word: L('Thaile mangayein', 'थैले मँगाएँ', 'Order bags'), to: '/bags', icon: 'cart' },
     ]],
     [L('App', 'ऐप', 'App'), [
@@ -56,13 +55,7 @@ export function Aur() {
       {groups.map(([h, rows]) => (
         <section key={h} aria-label={h}>
           <h2 className="pl-sec">{h}</h2>
-          <div className="vc">{rows.map((r) => (
-            <Tap key={r.to} className="vrow" onClick={() => navigate(r.to)}>
-              <Icon name={r.icon} size={24} />
-              <span className="t"><b>{r.word}</b></span>
-              {r.n ? <span className="cnt">{r.n}</span> : r.feature && plan && !has(r.feature) ? <Icon name="lock" size={20} /> : null}
-            </Tap>
-          ))}</div>
+          <Tiles wide list={rows.map((r) => ({ ...r, locked: !!r.feature && !!plan && !has(r.feature) }))} />
         </section>
       ))}
     </main>

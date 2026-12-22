@@ -57,9 +57,10 @@ const TABS: { id: TabId; icon: string; key: 'tabHome' | 'tabBill' | 'tabMaal' | 
   { id: 'maal', icon: 'box', key: 'tabMaal', path: '/maal' },
 ]
 
-// Version 2: three places and one wide Bolo button.
-const TABS2: { id: TabId; icon: string; key?: 'tabHome' | 'tabUdhaar'; path: string }[] = [
-  { id: 'home', icon: 'home', key: 'tabHome', path: '/' }, { id: 'udhaar', icon: 'book', key: 'tabUdhaar', path: '/udhaar' }, { id: 'more', icon: 'menu', path: '/aur' },
+// Version 2: four places, and Bolo in the middle where the thumb is.
+const TABS2: { id: TabId; icon: string; key?: 'tabHome' | 'tabUdhaar' | 'tabMaal'; path: string }[] = [
+  { id: 'home', icon: 'home', key: 'tabHome', path: '/' }, { id: 'udhaar', icon: 'book', key: 'tabUdhaar', path: '/udhaar' },
+  { id: 'maal', icon: 'box', key: 'tabMaal', path: '/maal' }, { id: 'more', icon: 'menu', path: '/aur' },
 ]
 
 // Bottom of every main screen (v3 "one dock"): Ghar · Bills · [raised Bolo mic] · Udhaar · Maal. Nothing else is stacked above it.
@@ -68,12 +69,16 @@ export function BottomBar({ active, flow = false, micLabel, listening = false, o
 }) {
   const { t, lang } = useT()
   if (flow) return <FlowBar mic={{ listening, micLabel, onMic }} />
-  if (UI2) return (
-    <nav className="bar2" aria-label="tabs">
-      {TABS2.map((x) => <Tap key={x.id} className={active === x.id ? 'on' : ''} onClick={() => navigate(x.path, true)} aria-current={active === x.id ? 'page' : undefined}><Icon name={x.icon} size={24} />{x.key ? t(x.key) : lang === 'en' ? 'More' : lang === 'hi' ? 'और' : 'Aur'}</Tap>)}
-      <Tap className="go" onClick={onMic} aria-label={t('mic')}><Icon name="mic" size={24} />{t('mic')}</Tap>
-    </nav>
-  )
+  if (UI2) {
+    const tab2 = (x: (typeof TABS2)[number]) => <Tap key={x.id} className={active === x.id ? 'on' : ''} onClick={() => navigate(x.path, true)} aria-current={active === x.id ? 'page' : undefined}><Icon name={x.icon} size={24} />{x.key ? t(x.key) : lang === 'en' ? 'More' : lang === 'hi' ? 'और' : 'Aur'}</Tap>
+    return (
+      <nav className="bar2" aria-label="tabs">
+        {TABS2.slice(0, 2).map(tab2)}
+        <Tap className="go" onClick={onMic} aria-label={t('mic')}><Icon name="mic" size={28} />{t('mic')}</Tap>
+        {TABS2.slice(2).map(tab2)}
+      </nav>
+    )
+  }
   const tab = (x: (typeof TABS)[number]) => (
     <Tap key={x.id} className={`dk-tab ${active === x.id ? 'on' : ''}`} onClick={() => navigate(x.path, true)} aria-current={active === x.id ? 'page' : undefined}>
       <Icon name={x.icon} size={24} />{t(x.key)}

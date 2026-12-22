@@ -86,7 +86,7 @@ function Owner({ path }: { path: string }) {
   if (path === '/wapas') return <Suspense fallback={wait}><Wapas /></Suspense>
   if (path === '/poochho') return <Suspense fallback={wait}><Poochho /></Suspense>
   const tab = path === '/v1' ? 'home' : path.startsWith('/bill') ? 'bill' : path.startsWith('/maal') ? 'maal' : path.startsWith('/udhaar') ? 'udhaar' : undefined
-  const bar = UI2 && tab !== 'udhaar' ? 'more' : tab
+  const bar = UI2 && tab !== 'udhaar' && tab !== 'maal' ? 'more' : tab
   let screen
   switch (path) {
     case '/v1': screen = <Home />; break // the previous Home, kept but no longer the default

@@ -190,3 +190,15 @@ Four heading typefaces were compared on real screens; IBM Plex Sans Devanagari w
 | 8 | 8.5 | 8.5 | 8 | 8 | 8.5 | 8 |
 
 **No more simulated rounds.** They passed a design the owner rejected. The next step is a real shop.
+
+## Real feedback from the owner, same day
+"Too plain", and the layout or steps feel wrong, on all screens. The simulated scores above missed this too.
+
+| Change | Before | Now |
+|---|---|---|
+| Home | today's sale, 2 buttons, lists | today's sale on teal, 8 labelled shortcuts, lists |
+| Aur | rows with an icon | labelled icons in groups |
+| Bottom bar | 3 tabs, Bolo on the right | 4 tabs (Maal added), Bolo in the middle |
+| Surfaces | white, plain rows | white panels on a pale ground |
+
+Not scored. Only real owners can say if this is better.

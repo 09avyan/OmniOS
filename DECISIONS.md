@@ -80,5 +80,6 @@
 
 ## Second look at /v2 (22 Dec 2026, owner)
 - A full second design lives at `/v2` for the shop, the customer pages and the admin. `/` keeps the current look; neither is final until real shops have tried both.
-- The first `/v2` (masala dabba) was rejected by the owner as too loud. Rebuilt from zero the same day: white, teal, pale teal and a little amber in golden-ratio shares, 3 tabs + Aur, the bill on one screen. Rules in DESIGN-v2.md.
+- The first `/v2` (masala dabba) was rejected by the owner as too loud. Rebuilt from zero the same day: white, teal, pale teal and a little amber in golden-ratio shares, 3 tabs, the bill on one screen. Rules in DESIGN-v2.md.
+- The owner then found the rebuild too plain and its layout wrong, and left the reference app to us. Chosen: a PhonePe-style layout (labelled shortcuts on Home and Aur, Bolo in the middle of 4 tabs, white panels on a pale ground) in the same three colours. Applied to shop, customer pages and admin.
 - Links and QR codes already shared (`/b/`, `/k/`, `/s/`, `/o/`) keep their address and current look. `/v2/...` must also keep working for good once shared.

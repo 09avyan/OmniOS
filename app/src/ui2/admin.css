@@ -2,17 +2,17 @@
    Amber = needs you; teal = the chosen thing and money in; pale teal = moving. */
 html[data-ui="2"]{
 .adm{--font:"Mukta",system-ui,sans-serif;--r1:8px;--r2:12px;--r3:12px;font:400 16px/24px var(--font)}
-.adm[data-theme=light]{--bg:#fff;--s:#fff;--s2:#EEF8F8;--line:#DDE4E4;--line2:#7F9998;--ink:#0C2D2C;--ink2:#4F6968;--ink3:#4F6968;--ac:#1E7574;--on-ac:#fff;--ok:#1E7574;--oksoft:#EEF8F8;--ud:#0C2D2C;--udsoft:#EEF8F8;--sk:#E6EFEF;--sk2:#F3F8F8;--hot:#0C2D2C;--blue:#94CFCE;--am:#F2BC3F;--side:#F8FCFC}
-.adm[data-theme=dark]{--bg:#081A1A;--s:#081A1A;--s2:#10292A;--line:#1D3838;--line2:#5F7F7E;--ink:#E8F3F2;--ink2:#A3BDBC;--ink3:#A3BDBC;--ac:#94CFCE;--on-ac:#0C2D2C;--ok:#94CFCE;--oksoft:#10292A;--ud:#E8F3F2;--udsoft:#10292A;--sk:#143030;--sk2:#1C3C3C;--hot:#E8F3F2;--blue:#3E8685;--am:#F2BC3F;--side:#0B2222}
+.adm[data-theme=light]{--bg:#EEF8F8;--s:#fff;--s2:#EEF8F8;--line:#DDE4E4;--line2:#7F9998;--ink:#0C2D2C;--ink2:#4F6968;--ink3:#4F6968;--ac:#1E7574;--on-ac:#fff;--ok:#1E7574;--oksoft:#EEF8F8;--ud:#0C2D2C;--udsoft:#EEF8F8;--sk:#E6EFEF;--sk2:#F3F8F8;--hot:#0C2D2C;--blue:#94CFCE;--am:#F2BC3F;--side:#fff}
+.adm[data-theme=dark]{--bg:#081A1A;--s:#0F2828;--s2:#1A3838;--line:#234545;--line2:#5F7F7E;--ink:#E8F3F2;--ink2:#A3BDBC;--ink3:#A3BDBC;--ac:#94CFCE;--on-ac:#0C2D2C;--ok:#94CFCE;--oksoft:#10292A;--ud:#E8F3F2;--udsoft:#10292A;--sk:#143030;--sk2:#1C3C3C;--hot:#E8F3F2;--blue:#3E8685;--am:#F2BC3F;--side:#0F2828}
 
 /* menu */
 .adm .ad-shell{grid-template-columns:236px minmax(0,1fr)}
 .adm .ad-side{background:var(--side);border:0;box-shadow:inset -1px 0 0 var(--line);padding:14px 10px;gap:1px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .adm .ad-brand{color:var(--ink);font:600 21px/28px var(--font);letter-spacing:0;padding:6px 10px 10px}
 .adm .ad-nav{color:var(--ink2);border-radius:8px;min-height:44px;padding:0 10px;gap:10px;font:400 16px/22px var(--font);white-space:nowrap}
-.adm .ad-nav:hover{background:var(--s2);color:var(--ink)}.adm .ad-nav.on{background:var(--oksoft);color:var(--ink);font-weight:600}
+.adm .ad-nav:hover{background:var(--s2);color:var(--ink)}.adm .ad-nav.on{background:var(--ac);color:var(--on-ac);font-weight:600}
 .adm .ad-side .ad-ct{margin-left:auto;background:#F2BC3F;color:#0C2D2C;border-radius:6px;min-width:24px;padding:0 7px;font:600 14px/22px var(--font);text-align:center}
-.adm .ad-soon{color:var(--ink2);border:0;background:none;font:500 14px/20px var(--font);padding:0}.adm .ad-nav.on .ad-soon{color:var(--ink2)}
+.adm .ad-soon{color:var(--ink2);border:0;background:none;font:500 14px/20px var(--font);padding:0}.adm .ad-nav.on .ad-soon{color:inherit}
 .adm .ad-sec{text-transform:none;letter-spacing:0;font:600 14px/20px var(--font);color:var(--ink2);padding:14px 10px 3px}
 
 /* page head */
