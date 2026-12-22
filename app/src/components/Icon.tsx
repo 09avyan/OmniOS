@@ -1,5 +1,18 @@
 // One line-icon set, 24px grid, 2px stroke. Same icons everywhere.
 const P: Record<string, string> = {
+  grid: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
+  stockin: '<path d="M4 12v8h16v-8M12 3v11M8 10l4 4 4-4"/>',
+  bills: '<path d="M9 3h10v15"/><path d="M5 7h10v14l-2.500-2-2.500 2-2.500-2L5 21zM8.500 11.500h3"/>',
+  shelf: '<path d="M4 3v18M20 3v18M4 10h16M4 18h16M8 10V6h4v4M12 18v-4h4v4"/>',
+  count: '<path d="M9 4H5v17h14V4h-4"/><rect x="9" y="2.500" width="6" height="4" rx="1"/><path d="M8.500 13.500l2.500 2.500 4.500-5"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/>',
+  asked: '<path d="M4 4h16v13h-8l-5 4v-4H4z"/><path d="M10 8.500a2 2 0 1 1 2.800 1.800c-.5.300-.8.600-.8 1.200M12 14.200h.01"/>',
+  dead: '<path d="M20 9.500V7l-8-4-8 4v10l6.500 3.300M4 7l8 4 8-4M12 11v1.500"/><circle cx="17" cy="17" r="4.500"/><path d="M17 15v2.200l1.500.8"/>',
+  pot: '<path d="M8 8h8c3.300 2 4.700 5 4.200 8.200C19.800 19.300 18 21 15 21H9c-3 0-4.800-1.700-5.200-4.800C3.300 13 4.700 10 8 8zM8 4h8v4H8zM10.500 12.500h3"/>',
+  ask: '<circle cx="12" cy="12" r="9"/><path d="M9.700 9.500a2.400 2.400 0 1 1 3.300 2.200c-.6.300-1 .7-1 1.500M12 16.500h.01"/>',
+  rate: '<path d="M4 4h8l9 9-8 8-9-9zM8.500 8.500h.01"/>',
+  close: '<path d="M4 4h16v17H4zM4 8h16M4 12h16M10 16.500h4"/>',
+  bags: '<path d="M4 9h11l-.8 12H4.800zM7 9a2.500 2.500 0 0 1 5 0M11 4.500h9l-.8 12h-1.700"/>',
   chev: '<path d="M9 5l7 7-7 7"/>',
   up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
   undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',

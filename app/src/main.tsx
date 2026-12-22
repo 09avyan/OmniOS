@@ -1,5 +1,5 @@
 // Ask the browser not to clear saved sign-in (iPhone and iPad otherwise erase it after a week unused)
-if (/^(\/v2)?\/admin/.test(location.pathname)) document.documentElement.setAttribute('data-admin', '')
+if (/^(\/v[23])?\/admin/.test(location.pathname)) document.documentElement.setAttribute('data-admin', '')
 try { void navigator.storage?.persist?.() } catch { /* ignore */ }
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -19,10 +19,10 @@ import './styles/v2.css'
 import './styles/df7-pages.css'
 import { applyTheme } from './lib/prefs'
 import App from './App'
-import { UI2 } from './lib/router'
+import { UI2, UI3 } from './lib/router'
 import { startQueueSync } from './lib/offlineQueue'
 
-if (UI2) document.documentElement.dataset.ui = '2'
+if (UI2) document.documentElement.dataset.ui = UI3 ? '3' : '2'
 applyTheme()
 startQueueSync()
 // A hairline under the sticky title/search shows only once the page has scrolled (CSS: html[data-scrolled]).
@@ -39,7 +39,7 @@ if ('serviceWorker' in navigator) {
   else if (import.meta.env.PROD) window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).then((r) => setTimeout(() => r.active?.postMessage({ urls: performance.getEntriesByType('resource').map((x) => x.name) }), 1500)).catch(() => {}) })
 }
 const start = () => createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
-// The new look (customer pages, and the shop app under /v2) is downloaded only there and in place before the first screen
+// The new look (customer pages, and the shop app under /v2 and /v3) is downloaded only there and in place before the first screen
 // is drawn; the first look's styles are then switched off.
 if (!UI2) start()
-else { const old = [...document.styleSheets]; import('./ui2').then(() => { old.forEach((s) => { s.disabled = true }); start() }, start) }
+else { const old = [...document.styleSheets]; (UI3 ? import('./ui3') : import('./ui2')).then(() => { old.forEach((s) => { s.disabled = true }); start() }, start) }

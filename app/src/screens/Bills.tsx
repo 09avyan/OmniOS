@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useT, rupees } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
-import { navigate } from '../lib/router'
+import { navigate, UI2 } from '../lib/router'
 import { invalidateShop } from '../lib/shop'
 import { errorFx, successFx } from '../lib/feedback'
 import { askText, HomeBtn, LoadError, Sheet, Tap, toast, TopBar } from '../components/ui'
@@ -79,7 +79,7 @@ export function Bills() {
                 const back = b.status === 'saved' && b.bill_lines.reduce((a, l) => a + Number(l.returned_qty ?? 0), 0) > 0
                 return (
                   <Tap key={b.id} className="vrow" style={b.status === 'saved' ? undefined : { opacity: .55 }} onClick={() => navigate('/bill/' + b.id)}>
-                    <span className="vav">{b.customers?.name ? initials(b.customers.name) : '—'}</span>
+                    <span className="vav">{b.customers?.name ? initials(b.customers.name) : UI2 ? <Icon name="user" size={24} /> : '—'}</span>
                     <span className="t"><b>{b.customers?.name ?? t('walkInShort')}</b><span>{multiDay ? dayLabel(b.created_at) + ', ' : ''}{clock(b.created_at)}, {b.status !== 'saved' ? t('removedWord') : payLabel(b.pay)}{back ? ', ' + (lang === 'en' ? 'returns' : 'wapas') : ''}</span></span>
                     <span className={`a ${b.pay === 'udhaar' ? 'ud' : ''}`} style={b.status === 'saved' ? undefined : { textDecoration: 'line-through' }}>{rupees(b.total)}</span>
                   </Tap>)

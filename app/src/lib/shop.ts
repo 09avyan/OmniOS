@@ -8,6 +8,8 @@ import { readCache, writeCache } from './swr'
 import { isOffline, pendingEffects } from './offlineQueue'
 
 export type ShopItem = { id: string; catalog_id: string | null; name: string; name_hi: string | null; unit: string; loose: boolean; price: number | null; learned_price: number | null; stock: number; stock_known: boolean; hidden_online: boolean }
+/** Running low or out: the one rule for the Maal screen, its filter and every count of it. */
+export const isLow = (i: Pick<ShopItem, 'stock_known' | 'stock' | 'loose'>) => i.stock_known && i.stock <= (i.loose ? 1 : 3)
 export type Customer = { id: string; name: string; tag: string | null; phone: string | null; balance: number; /** owes since (first udhaar after the khata was last clear) */ since?: string | null }
 /** 'Sharma ji · gali 4' — tag tells same-name customers apart */
 export const custLabel = (c: { name: string; tag?: string | null }) => c.tag ? `${c.name}, ${c.tag}` : c.name

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { I18nProvider, savedLang, useT } from './lib/i18n'
 import { StoreProvider, useStore } from './lib/store'
-import { navigate, UI2, usePath } from './lib/router'
+import { linkId, navigate, UI2, UI3, usePath } from './lib/router'
 import { AskHost, BottomBar, Tap, ToastHost } from './components/ui'
 import { Language } from './screens/Language'
 import { Login } from './screens/Login'
@@ -44,17 +44,17 @@ const DeadStock = lazy(() => import('./screens/plus/Stock').then((m) => ({ defau
 const RateAlerts = lazy(() => import('./screens/plus/Stock').then((m) => ({ default: m.RateAlerts })))
 const MonthKhata = lazy(() => import('./screens/plus/Money').then((m) => ({ default: m.MonthKhata })))
 const Gullak = lazy(() => import('./screens/plus/Money').then((m) => ({ default: m.Gullak })))
-const HomeV2 = lazy(() => UI2 ? import('./ui2/Home').then((m) => ({ default: m.Home2 })) : import('./screens/v2/Home').then((m) => ({ default: m.HomeV2 })))
+const HomeV2 = lazy(() => UI3 ? import('./ui3/Dashboard').then((m) => ({ default: m.Dashboard })) : UI2 ? import('./ui2/Home').then((m) => ({ default: m.Home2 })) : import('./screens/v2/Home').then((m) => ({ default: m.HomeV2 })))
 const Aur = lazy(() => import('./ui2/Aur').then((m) => ({ default: m.Aur })))
 
 export default function App() {
   const path = usePath()
   const wait = <main className="screen" />
   if (path.startsWith('/admin')) return <Suspense fallback={wait}><Admin /><ToastHost /></Suspense>
-  if (path.startsWith('/b/')) return <Suspense fallback={wait}><BillPage token={path.slice(3)} /></Suspense>
-  if (path.startsWith('/k/')) return <Suspense fallback={wait}><BalancePage token={path.slice(3)} /></Suspense>
-  if (path.startsWith('/s/')) return <Suspense fallback={wait}><StorePage key={path} slug={path.slice(3)} /></Suspense>
-  if (path.startsWith('/o/')) return <Suspense fallback={wait}><OrderPage key={path} token={path.slice(3)} /></Suspense>
+  if (path.startsWith('/b/')) return <Suspense fallback={wait}><BillPage token={linkId(path)} /></Suspense>
+  if (path.startsWith('/k/')) return <Suspense fallback={wait}><BalancePage token={linkId(path)} /></Suspense>
+  if (path.startsWith('/s/')) return <Suspense fallback={wait}><StorePage key={path} slug={linkId(path).toLowerCase()} /></Suspense>
+  if (path.startsWith('/o/')) return <Suspense fallback={wait}><OrderPage key={path} token={linkId(path)} /></Suspense>
   return <I18nProvider><StoreProvider><Owner path={path} /><ToastHost /><AskHost /></StoreProvider></I18nProvider>
 }
 

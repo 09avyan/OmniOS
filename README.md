@@ -5,7 +5,7 @@ A voice-first app that runs a kirana (neighbourhood grocery) shop, built for own
 - **Live:** omnidukaan.vercel.app and omnios-dukaan.vercel.app (both built from `main`) · admin at `/admin`
 - **Customer links:** bill `/b/<code>` · udhaar khata `/k/<token>` · online shop `/s/<shop-slug>`
 - **Try it:** shop code `TEST`, PIN `000000` (Chrome on Android for voice)
-- **Docs:** plan [PLAN.md](PLAN.md) · decisions [DECISIONS.md](DECISIONS.md) · original brief [PROJECT.md](PROJECT.md) · design [DESIGN.md](DESIGN.md), second look [DESIGN-v2.md](DESIGN-v2.md) · next steps [docs/next-steps.md](docs/next-steps.md) · backend [docs/backend.md](docs/backend.md) · plans and money [docs/monetisation-plan.md](docs/monetisation-plan.md), [docs/pricing.md](docs/pricing.md) · distributor app, planned [docs/distributor.md](docs/distributor.md) · overview [docs/product-overview.md](docs/product-overview.md)
+- **Docs:** plan [PLAN.md](PLAN.md) · decisions [DECISIONS.md](DECISIONS.md) · original brief [PROJECT.md](PROJECT.md) · design [DESIGN.md](DESIGN.md), second look [DESIGN-v2.md](DESIGN-v2.md), third [DESIGN-v3.md](DESIGN-v3.md) · next steps [docs/next-steps.md](docs/next-steps.md) · backend [docs/backend.md](docs/backend.md) · plans and money [docs/monetisation-plan.md](docs/monetisation-plan.md), [docs/pricing.md](docs/pricing.md) · distributor app, planned [docs/distributor.md](docs/distributor.md) · overview [docs/product-overview.md](docs/product-overview.md)
 
 ## What works today
 - Hindi / Hinglish / English. Shop code + 6-digit PIN login; wrong-PIN lockout; list of logged-in phones.
@@ -13,7 +13,7 @@ A voice-first app that runs a kirana (neighbourhood grocery) shop, built for own
 - Stock in by voice or supplier-bill photo, udhaar payments, returns ("wapas"), galla (cash drawer) check, Poochho (ask anything about sales or stock), Hisaab by day/week/month.
 - Online shop for customers (pickup only) with orders the owner accepts and packs; customer bill and khata pages.
 - Plans: **Pilot** (free, 1 phone, 21 days of history) and **Pilot Plus** (₹149/month, 2 phones, offline, full history, 45 min of better voice, 10 shop tools). Launch plans (Free, Plus ₹249, Pro ₹399) are stored but switched off. Payments are manual (UPI or cash, recorded by the admin). Limits: [docs/pricing.md](docs/pricing.md).
-- **Two looks, one app and one database:** customer pages use the new design at every address; the merchant app uses it only under `/v2`, for testing; admin uses the first look ([DESIGN-v2.md](DESIGN-v2.md)).
+- **Three looks, one app and one database:** customer pages use the new design at every address; the merchant app uses it only under `/v2`, for testing; `/v3` is a dashboard version of the merchant app, also for testing; admin uses the first look ([DESIGN-v2.md](DESIGN-v2.md)).
 - Admin (English): shops, plans and payments, revenue, pilots, sponsored items, usage, logs, bags, CSV export.
 - Works on slow networks: small Preact build, cached data, service worker; bills made offline are queued and sent later.
 

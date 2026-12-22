@@ -3,7 +3,7 @@ import { useT, rupees } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
 import { swr } from '../lib/swr'
 import { navigate, UI2 } from '../lib/router'
-import { invalidateShop, type ShopItem } from '../lib/shop'
+import { invalidateShop, type ShopItem, isLow } from '../lib/shop'
 import { CATALOG } from '../voice/catalog'
 import { Pic } from '../ui2/ItemArt'
 import { errorFx, successFx } from '../lib/feedback'
@@ -14,7 +14,6 @@ import { ForecastCard } from './Forecast'
 
 const CAT = new Map(CATALOG.map((c) => [c.id, c]))
 const units: Record<string, string> = { kg: 'kg', g: 'g', l: 'L', ml: 'ml', pc: '', pack: 'pkt' }
-const low = (i: ShopItem) => i.stock_known && i.stock <= (i.loose ? 1 : 3)
 const fmt = (n: number) => +n.toFixed(3)
 
 // Maal tab: every item the shop has, what is running low first.
@@ -30,9 +29,9 @@ export function Maal() {
   const load = () => swr('maal:items', async () => { const { data, error } = await supabase.from('items').select('id,catalog_id,name,name_hi,unit,loose,price,learned_price,stock,stock_known,hidden_online').order('name'); if (error) throw error; return ((data ?? []) as ShopItem[]).map((i) => ({ ...i, stock: Number(i.stock), price: i.price == null ? null : Number(i.price), learned_price: i.learned_price == null ? null : Number(i.learned_price) })) }, (v) => { setFailed(false); setItems(v) }).catch(() => setFailed(true))
   useEffect(() => { load() }, [])
   const nameOf = (i: ShopItem) => { const c = i.catalog_id ? CAT.get(i.catalog_id) : undefined; return lang === 'hi' ? c?.hi ?? i.name_hi ?? i.name : lang === 'en' ? c?.en ?? i.name : i.name }
-  const shown = (items ?? []).filter((i) => flt === 'all' || (flt === 'out' ? i.stock_known && i.stock <= 0 : low(i))).filter((i) => !q || nameOf(i).toLowerCase().includes(q.toLowerCase()) || i.name.toLowerCase().includes(q.toLowerCase()))
-    .sort((a, b) => Number(low(b)) - Number(low(a)))
-  const lowCount = (items ?? []).filter(low).length
+  const shown = (items ?? []).filter((i) => flt === 'all' || (flt === 'out' ? i.stock_known && i.stock <= 0 : isLow(i))).filter((i) => !q || nameOf(i).toLowerCase().includes(q.toLowerCase()) || i.name.toLowerCase().includes(q.toLowerCase()))
+    .sort((a, b) => Number(isLow(b)) - Number(isLow(a)))
+  const lowCount = (items ?? []).filter(isLow).length
 
   async function update(patch: Partial<ShopItem>) {
     if (!open) return
@@ -62,7 +61,7 @@ export function Maal() {
             <Tap key={i.id} className="vrow" onClick={() => setOpen(i)}>
               {UI2 && <Pic i={i} size={36} />}
               <span className="t"><b>{nameOf(i)}</b><span>{price(i) != null ? `₹${Math.round(price(i)!)}${units[i.unit] ? '/' + units[i.unit] : ''}` : t('noPrice')}</span></span>
-              <span className={`a ${low(i) ? 'ud' : ''}`}>{!i.stock_known ? '—' : i.stock <= 0 ? <span className="vchip out">{t('plOut')}</span> : `${fmt(i.stock)} ${units[i.unit]}`}</span>
+              <span className={`a ${isLow(i) ? 'ud' : ''}`}>{!i.stock_known ? '—' : i.stock <= 0 ? <span className="vchip out">{t('plOut')}</span> : `${fmt(i.stock)} ${units[i.unit]}`}</span>
             </Tap>))}</div>}
           {!UI2 && <div className="pl-ways">
             <Tap className="btn vo" onClick={() => navigate('/bolo?stock=1')}><Icon name="mic" size={26} />{t('stockByVoice')}</Tap>

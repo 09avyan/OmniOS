@@ -1,0 +1,44 @@
+/* Version 3, the business dashboard: see DESIGN-v3.md. Loaded after the version 2 styles and only under /v3.
+   White panels with hairline borders, one typeface, one accent. Green = the main action and today's progress. Amber = needs you, as a small mark. */
+@font-face{font-family:'Hind';font-style:normal;font-display:swap;font-weight:400;src:url(../assets/fonts/rupee-hind-400.woff2) format('woff2');unicode-range:U+20B9}
+@font-face{font-family:'Hind';font-style:normal;font-display:swap;font-weight:500;src:url(../assets/fonts/rupee-hind-500.woff2) format('woff2');unicode-range:U+20B9}
+@font-face{font-family:'Hind';font-style:normal;font-display:swap;font-weight:700;src:url(../assets/fonts/rupee-hind-700.woff2) format('woff2');unicode-range:U+20B9}
+:root{--gr:#EEF1F2;--hd:#fff;--on-hd:#17212B;--sh:0 0 0 1px #DCE2E4;--bg:#fff;--s:#fff;--s2:#EEF1F2;--tint:#E3EEEA;--ink:#17212B;--ink2:#55626A;--ink3:#55626A;--line:#E2E7E9;--line2:#7C8A92;
+  --ac:#0E6B50;--on-ac:#fff;--am:#A45C00;--on-am:#fff;--amsoft:#FCF1DE;--bar:#A9BDB6;--sk:#E3E8EA;--sk2:#F0F3F4;--r1:4px;--r2:6px;--r3:8px;--font:'Hind',system-ui,sans-serif}
+[data-theme=dark]{--gr:#0E1315;--hd:#161D20;--on-hd:#E8EDEE;--sh:0 0 0 1px #2A3438;--bg:#161D20;--s:#161D20;--s2:#222B2F;--tint:#1D332C;--ink:#E8EDEE;--ink2:#A3B0B5;--ink3:#A3B0B5;--line:#2A3438;--line2:#728188;--ac:#6CCBA9;--on-ac:#0E1315;--am:#F0B357;--on-am:#17212B;--amsoft:#33291A;--bar:#4D645C;--sk:#222B2F;--sk2:#2A3438}
+
+/* heads are part of the page, not a coloured banner */
+:is(.hm-top,.vtop+.pl-hero){border-radius:0;border-bottom:1px solid var(--line)}
+.vtop h1{font-size:21px;line-height:28px;font-weight:700}.pl-sec,.pl-grp{font-size:18px;line-height:24px}.vbig{font-size:36px;line-height:44px}
+.vc,.fl-list,.fl-empty,.od-card,.pl-card,.hs-hero,.tiles,.fl-q{border-radius:var(--r3)}.sheet{border-radius:12px 12px 0 0}
+:is(.vtop:has(+.pl-hero),.hm-top) .btn.s{box-shadow:inset 0 0 0 1px var(--line2)}
+.hs-col,[data-theme=dark] .hs-col{fill:var(--bar)}.hs-col.on,[data-theme=dark] .hs-col.on{fill:var(--ac)}.s-upi,[data-theme=dark] .s-upi{background:var(--bar)}
+.tiles i{background:none;color:var(--ac);width:40px;height:40px}
+
+/* the three places that never move */
+.bar3{position:fixed;inset:auto 0 0;z-index:30;display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:8px;padding:8px 8px calc(8px + var(--safe));background:var(--bg);border-top:1px solid var(--line)}
+.bar3 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border-radius:var(--r3);color:var(--ink2);font:500 16px/20px var(--font)}
+.bar3 [aria-current=page]{color:var(--ac);font-weight:700}.bar3 .go{flex-direction:row;gap:8px;background:var(--ac);color:var(--on-ac);font:700 20px/28px var(--font)}
+@media (min-width:600px){.bar3{left:50%;right:auto;width:560px;transform:translateX(-50%)}}
+
+/* the dashboard */
+.dash{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:calc(73px + var(--safe));font-variant-numeric:tabular-nums}.dash>*{flex:none}
+.db-p{margin-top:8px;border-radius:var(--r3);background:var(--bg);box-shadow:var(--sh)}
+.db-day{display:grid;grid-template-columns:1fr auto;width:100%;padding:12px 16px 0;text-align:left;color:var(--ink2);font-size:16px;line-height:24px}.db-day span:nth-child(2){display:flex;align-items:center;gap:4px}.db-day b,.db-day .vsk{grid-column:1/-1;color:var(--ink);font-size:36px;line-height:44px;font-weight:700}.db-day .vsk{width:136px;height:32px;margin:6px 0}
+.db-bar{position:relative;height:8px;margin:4px 16px 0;border-radius:4px;background:var(--s2)}.db-bar i{display:block;height:8px;border-radius:4px;background:var(--ac)}.db-bar u{position:absolute;left:80%;top:-3px;width:2px;height:14px;background:var(--ink)}
+.db-tgt{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 8px;width:100%;min-height:44px;padding:0 16px;text-align:left;font-size:16px;line-height:22px}.db-tgt u{color:var(--ac);font-weight:500;text-decoration:none}
+.db-r3{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px;margin:0 16px;padding:8px 0;border-top:1px solid var(--line)}.db-r3 dt{color:var(--ink2);font-size:16px;line-height:22px}.db-r3 dd{margin:0;font-size:18px;line-height:24px;font-weight:500;white-space:nowrap}
+.db-r2{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}.db-r2 button{min-width:0;min-height:60px;padding:8px 16px;text-align:left}.db-r2 button+button{border-left:1px solid var(--line)}.db-r2 span{display:block;color:var(--ink2);font-size:16px;line-height:20px}.db-r2 b{font-size:20px;line-height:26px;font-weight:700;white-space:nowrap}
+.db-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:hidden}.db-l button{min-height:60px;padding:8px 4px 8px 12px;text-align:left;border-left:1px solid var(--line);color:var(--ink2);font-size:16px;line-height:20px}.db-l button:nth-child(3n+1){border-left:0}.db-l button:nth-child(n+4){border-top:1px solid var(--line)}
+.db-l span{display:block}.db-l b{font-size:18px;line-height:24px;font-weight:400}.db-l .lit{color:var(--ink)}.db-l .lit b{font-weight:700}.db-l .lit b::after{content:'';display:inline-block;width:8px;height:8px;margin-left:8px;border-radius:50%;background:var(--am);vertical-align:2px}
+.db-err{padding:16px}.db-err .btn{margin-top:12px;width:auto}
+
+/* the owner's own four jobs, at the bottom where the thumb is */
+.db-deck{position:sticky;bottom:calc(73px + var(--safe));z-index:20;margin:auto calc(var(--p)*-1) 0;padding:8px var(--p) 12px;background:var(--gr)}.db-chg{align-self:center}
+.db-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.db-keys button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;padding:8px 2px;border-radius:var(--r3);background:var(--bg);box-shadow:var(--sh);font:500 16px/19px var(--font);text-align:center}.db-keys svg{color:var(--ac)}
+.db-keys em{position:absolute;top:4px;right:4px;min-width:22px;padding:0 4px;border-radius:11px;background:var(--am);color:var(--on-am);font:700 16px/22px var(--font)}
+.db-set{padding:16px;border-radius:var(--r3);background:var(--bg);box-shadow:var(--sh)}.db-set h2{font-size:18px;line-height:24px;font-weight:700}.db-set .db-keys{margin-top:12px}.db-set [aria-pressed=true]{background:var(--tint);box-shadow:0 0 0 2px var(--ac)}.db-set p{margin-top:12px;color:var(--ink2)}
+.dash>.plan-s{margin-top:8px;min-height:60px;padding:4px 16px}.plan-s b{font-weight:500}
+@media (max-width:339px){.db-l button{padding-left:8px}.db-r2 b{font-size:18px}}
+/* a phone browser with its own bars showing: the plan line and the buttons still fit; how today was paid is one tap away in Hisaab */
+@media (max-height:700px){.db-r3{display:none}.db-day{padding-top:8px}.db-day b{font-size:32px;line-height:38px}.db-l button,.db-r2 button{min-height:54px;padding-top:4px;padding-bottom:4px}.db-keys button{min-height:68px;padding:4px 2px}}

@@ -34,7 +34,9 @@ If owners call Home dark, cut the navy head first. The app logo stays teal and a
 7. **Udhaar is never red,** and has no colour of its own.
 8. **Motion** only answers a tap: 140ms press, 300ms sheet. Still when the phone asks for less motion.
 9. **Admin** is not part of this look; it stays version 1 at every address.
-10. **Icons** (`ui2/Duo.tsx`): solid, blue with a pale part and one amber detail. Thin line icons stay for the bottom bar and inside buttons.
+10. **Icons:** one line family (`components/Icon.tsx`) everywhere. White on solid blue for the four Home shortcuts, plain blue on Aur.
+11. **Spacing:** every gap and inside edge is 4, 8, 12, 16, 20 or 24 px. The first block starts 8 px under the title. Dividers start where the words start. Radii 8 / 12 / 16.
+12. **The plan line** sits on the first screen of Home, right under the four shortcuts: one line, one tap to Plans, only when there is something to say (free week, days of grace, request sent, offer).
 11. **Product pictures** (`ui2/ItemArt.tsx`) are drawings of the kind of thing (sack, bottle, packet), chosen from the item's name. They are never shown as a photo of the brand. **Customer shop:** Blinkit's layout: search that stays on top, picture categories, a sideways shelf per category (categories with one or two items share "More items"), a category page (`?c=`) with a picture rail on the left, Add on the card, the basket always in sight. No delivery times, discounts or ratings, because we have no such facts.
 
 **Not used, on purpose:** floating mic, awning stripes, gradients, tinted cards, labels above headings, middle dots.
