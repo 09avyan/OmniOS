@@ -306,9 +306,9 @@
     "semantic_hash": ""
   },
   "app/src/screens/Store.tsx": {
-    "mtime": 1798036271.299314,
-    "seen": 1798036420.524571,
-    "ast_hash": "536a78df7f8507d3b3581f0ecbf7dd6d",
+    "mtime": 1798039765.1596065,
+    "seen": 1798039875.8770556,
+    "ast_hash": "c2eaf0b6a4da1add9ffb786571c8382f",
     "semantic_hash": ""
   },
   "app/src/screens/Udhaar.tsx": {
@@ -888,9 +888,9 @@
     "semantic_hash": ""
   },
   "DECISIONS.md": {
-    "mtime": 1798036656.9555066,
-    "seen": 1798036660.1659155,
-    "ast_hash": "e16ccbb4bcc0bc252f1e20da446045dc",
+    "mtime": 1798039508.3482606,
+    "seen": 1798039875.8773396,
+    "ast_hash": "e52371f004681b7b6a3f935332cc85a5",
     "semantic_hash": ""
   },
   "DESIGN.md": {
@@ -1116,9 +1116,9 @@
     "semantic_hash": ""
   },
   "app/src/ui2/customer.css": {
-    "mtime": 1798023681.6390812,
-    "seen": 1798023932.7812393,
-    "ast_hash": "e6c619e8ad5062e15c99a284cf031fb0",
+    "mtime": 1798039478.9594107,
+    "seen": 1798039875.8771472,
+    "ast_hash": "1e60dc49bbfc0d73e7e949f60984cd59",
     "semantic_hash": ""
   },
   "app/src/ui2/index.ts": {
@@ -1194,9 +1194,9 @@
     "semantic_hash": ""
   },
   "app/src/ui2/ItemArt.tsx": {
-    "mtime": 1798036109.8234975,
-    "seen": 1798036420.5247085,
-    "ast_hash": "18577545e84357686ee71e20ee6961ec",
+    "mtime": 1798039627.0032926,
+    "seen": 1798039875.877138,
+    "ast_hash": "fd34afb1479306738c665b5bab0c2416",
     "semantic_hash": ""
   },
   "app/src/lib/__tests__/router.test.ts": {
@@ -8079,6 +8079,30 @@
     "mtime": 1798036264.2733645,
     "seen": 1798036420.5274467,
     "ast_hash": "1286675120f6dad071aaace0a1fe8089",
+    "semantic_hash": ""
+  },
+  "app/scripts/build-aisles.mjs": {
+    "mtime": 1798039445.5966072,
+    "seen": 1798039875.8768852,
+    "ast_hash": "1baee63c8a8b292fdb2351083829127c",
+    "semantic_hash": ""
+  },
+  "app/src/lib/__tests__/aisleOf.test.ts": {
+    "mtime": 1798039425.3169765,
+    "seen": 1798039875.8769326,
+    "ast_hash": "c36b54a3ecd5c9e257d5cfbe3c028ce0",
+    "semantic_hash": ""
+  },
+  "app/src/lib/aisleOf.ts": {
+    "mtime": 1798039508.347198,
+    "seen": 1798039875.876958,
+    "ast_hash": "32ebe41e8d1c8fdd6a225dc3ff122e09",
+    "semantic_hash": ""
+  },
+  "app/src/lib/aisleWords.ts": {
+    "mtime": 1798039458.8438146,
+    "seen": 1798039875.8769603,
+    "ast_hash": "27d80bd589e6a71be03a66f912b0cf62",
     "semantic_hash": ""
   },
   "app/package-lock.json": {

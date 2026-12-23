@@ -33,4 +33,4 @@ A photo is a file in `app/public/packs/` plus a line in `app/src/ui2/packs.ts` t
 
 ## Finish
 
-`npm run check` in `app/`, then `graphify update .` from the root.
+After adding many items, run `node scripts/build-aisles.mjs` in `app/`: it relearns which aisle of the customer shop each name belongs to. Then `npm run check` in `app/`, then `graphify update .` from the root.
