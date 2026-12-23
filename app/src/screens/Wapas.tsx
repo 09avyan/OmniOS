@@ -9,6 +9,7 @@ import { HomeBtn, LoadError, Tap, toast, TopBar } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { itemName } from '../components/BillCard'
 import { clock, dayWord } from '../lib/when'
+import { navigate } from '../lib/router'
 
 type BLine = { id: string; name: string; variant: string | null; qty: number; returned_qty: number; unit: string | null; amount: number; price: number; items?: { catalog_id: string | null; name_hi: string | null } | null }
 type RBill = { id: string; total: number; pay: string; created_at: string; customers: { name: string } | null; bill_lines: BLine[] }
@@ -26,6 +27,7 @@ export function Wapas() {
   const [failed, setFailed] = useState(false)
   const [sel, setSel] = useState<RBill | null>(null)
   const [qty, setQty] = useState<Record<string, number>>({})
+  const [find, setFind] = useState('')
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState<{ refund: number; pay: string; balance: number | null } | null>(null)
 
@@ -63,6 +65,9 @@ export function Wapas() {
     }
     setQty(init); setSel(b)
   }
+  const want = fold(find), num = find.replace(/[^\d]/g, '')
+  const shown = !bills ? [] : !find.trim() ? rank(bills, hint).slice(0, 15).map((x) => x.b)
+    : bills.filter((b) => (want && fold(b.customers?.name ?? '').includes(want)) || (want.length >= 2 && b.bill_lines.some((l) => fold(l.name + ' ' + nm(l)).includes(want))) || (num && num === find.trim().replace(/^₹\s*/, '') && String(Math.round(b.total)).startsWith(num)))
   const step = (l: BLine) => (l.unit === 'kg' || l.unit === 'l' ? 0.25 : 1)
   const refund = sel ? sel.bill_lines.reduce((a, l) => a + Math.round((qty[l.id] ?? 0) * (l.qty > 0 ? l.amount / l.qty : 0)), 0) : 0
 
@@ -95,7 +100,9 @@ export function Wapas() {
         : !sel ? (
           <>
             <p className="vlab" style={{ margin: '0 4px 12px' }}>{L('कौन सा बिल?', 'Kaunsa bill?', 'Which bill?')}</p>
-            <div className="vc">{rank(bills, hint).slice(0, 15).map(({ b }) => (
+            <div className="pl-find"><label className="pl-search"><Icon name="search" size={22} /><input type="search" enterKeyHint="search" placeholder={L('नाम, सामान या बिल की रकम', 'Naam, saaman ya bill ki rakam', 'Name, item or bill amount')} aria-label={L('बिल ढूँढें', 'Bill dhoondhein', 'Find a bill')} value={find} onChange={(e) => setFind(e.target.value)} /></label></div>
+            {shown.length === 0 && <div className="vempty"><h2>{t('noMatch')}</h2><p>{L('यहाँ पिछले 60 बिल दिखते हैं। पुराना बिल हो तो बिल की लिस्ट से खोलें।', 'Yahan pichhle 60 bill dikhte hain. Purana bill ho to bill ki list se kholein.', 'Only the last 60 bills are here. Open an older one from the bills list.')}</p><Tap className="btn outline pl-one" onClick={() => navigate('/bill')}><Icon name="bill" size={22} />{L('सभी बिल देखें', 'Sabhi bill dekhein', 'See all bills')}</Tap></div>}
+            <div className="vc">{shown.map((b) => (
               <Tap key={b.id} className="vrow" onClick={() => pick(b)}>
                 <span className="t"><b>{b.customers?.name ?? t('walkInShort')}</b><span>{dayWord(b.created_at, lang)}, {clock(b.created_at)}, {b.bill_lines.slice(0, 2).map(nm).join(', ')}</span></span>
                 <span className="a">{rupees(b.total)}</span>

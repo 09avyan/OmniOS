@@ -36,7 +36,7 @@ export function UndoList() {
     supplier: L('Yeh paisa supplier ke hisaab se hat jayega.', 'यह पैसा सप्लायर के हिसाब से हट जाएगा।', 'This payment is removed from the supplier account.'),
     gullak: L('Gullak ki yeh entry hat jayegi.', 'गुल्लक की यह एंट्री हट जाएगी।', 'This savings entry is removed.'),
   }
-  const what = (a: Act) => [a.k === 'stock' || a.k === 'count' || a.k === 'return' ? (a.n > 1 ? L(`${a.who} aur ${a.n - 1}`, `${a.who} और ${a.n - 1}`, `${a.who} and ${a.n - 1} more`) : a.who) : a.who, a.k === 'bill' ? (a.note === 'udhaar' ? t('udhaar') : a.note === 'upi' ? 'UPI' : 'Cash') : ''].filter(Boolean).join(', ')
+  const what = (a: Act) => [a.k === 'stock' || a.k === 'count' || a.k === 'return' ? (a.n > 1 ? L(`${a.who} aur ${a.n - 1}`, `${a.who} और ${a.n - 1}`, `${a.who} and ${a.n - 1} more`) : a.who) : a.who, a.k === 'bill' ? (a.note === 'udhaar' ? t('udhaar') : a.note === 'upi' ? 'UPI' : t('payCash')) : ''].filter(Boolean).join(', ')
   async function undo(a: Act) {
     setBusy(true)
     const { error } = await supabase.rpc('undo_action', { p_kind: a.k, p_ref: a.ref }).then((r) => r, () => ({ error: { message: 'net' } }))

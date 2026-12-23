@@ -20,7 +20,7 @@ import { Tiles } from './Tiles'
 import { PlanStrip } from './PlanStrip'
 import { useHome, type Row } from './homeData'
 import { clock, keepSize } from '../lib/when'
-import { logoUrl } from '../lib/logo'
+import { ShopMark } from '../components/ShopMark'
 import { markedAt, setMark } from '../lib/marks'
 import { keptDraft } from '../voice/draft'
 import { contacts, remindUrl, reminded } from '../lib/remind'
@@ -67,7 +67,7 @@ export function Home2() {
     <div className="app">
       <main className="screen v2 has-bar hm">
         <header className="hm-id">
-          {store?.logo_path ? <img src={logoUrl(store.logo_path)} alt="" width={48} height={48} /> : <i aria-hidden="true">{(Array.from(store?.name?.trim() ?? '')[0] ?? '').toUpperCase()}</i>}
+          <ShopMark store={store} />
           <h1>{store?.name}<small>{now.toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' })}</small></h1>
           <Tap className="hm-bell" aria-label={L(`Online order: ${waits}`, `ऑनलाइन ऑर्डर: ${waits}`, `Online orders: ${waits}`)} onClick={() => navigate('/orders')}><Icon name="bell" size={26} />{waits > 0 && <em className={orders.new ? 'new' : ''}>{waits}</em>}</Tap>
         </header>

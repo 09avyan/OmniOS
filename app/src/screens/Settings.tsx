@@ -7,8 +7,9 @@ import { supabase } from '../lib/supabase'
 import { notifyFx, setSound, soundEnabled } from '../lib/feedback'
 import { askText, Sheet, Tap, toast, TopBar } from '../components/ui'
 import { Icon, Logo } from '../components/Icon'
+import { ShopMark } from '../components/ShopMark'
 import { pushOff } from '../lib/push'
-import { navigate } from '../lib/router'
+import { navigate, UI2 } from '../lib/router'
 import { setTheme, theme, type Theme } from '../lib/prefs'
 
 export function Settings() {
@@ -45,7 +46,7 @@ export function Settings() {
         <p className="vnote" role="alert" style={{ marginBottom: 12 }}><b>{lang === 'en' ? `${alerts.length} wrong-PIN lockout(s) this week. Last: ${alerts[0].device ?? 'unknown phone'}. Change your PIN if it was not you.` : lang === 'hi' ? `इस हफ़्ते ${alerts.length} बार गलत PIN से लॉक हुआ। आख़िरी: ${alerts[0].device ?? 'अज्ञात फ़ोन'}। आप नहीं थे तो PIN बदलवाएँ।` : `Is hafte ${alerts.length} baar galat PIN se lock hua. Aakhri: ${alerts[0].device ?? 'anjaan phone'}. Aap nahi the to PIN badalwayein.`}</b></p>
       )}
       <div className="vset pl-set">
-        <div className="vc"><div className="vrow" style={{ minHeight: 80 }}><Logo size={48} /><span className="t"><b>{store?.name}</b><span>{store?.code}</span></span></div></div>
+        <div className="vc"><div className="vrow" style={{ minHeight: 80 }}>{UI2 ? <ShopMark store={store} /> : <Logo size={48} />}<span className="t"><b>{store?.name}</b><span>{store?.code}</span></span></div></div>
 
         <h2 className="pl-sec">{t('themeTitle')}</h2>
         <div className="vseg vseg3 pl-look" role="group" aria-label={t('themeTitle')}>

@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase'
 import { navigate, UI2 } from '../lib/router'
 import { invalidateShop } from '../lib/shop'
 import { errorFx, successFx } from '../lib/feedback'
-import { askText, HomeBtn, LoadError, Sheet, Tap, toast, TopBar } from '../components/ui'
+import { askText, LoadError, NotFound, Sheet, Tap, toast, TopBar } from '../components/ui'
 import { canUndo } from '../lib/prefs'
 import { Icon } from '../components/Icon'
 import { PeriodBar, periodOf, rangeInstants, type Period } from '../components/Period'
@@ -102,11 +102,11 @@ export function BillDetail({ id }: { id: string }) {
   const sel = (v: boolean) => `id,total,subtotal,discount,pay,status,created_at,share_token,order_id,customers(id,name,phone),bill_lines(name,${v ? 'variant,variant_hi,' : ''}qty,returned_qty,unit,price,amount,items(catalog_id,name_hi))`
   const load = () => { setFailed(false); return supabase.from('bills').select(sel(true)).eq('id', id).maybeSingle()
     .then((r) => r.error ? supabase.from('bills').select(sel(false)).eq('id', id).maybeSingle() : r)
-    .then(({ data, error }) => { if (error) setFailed(true); else setB(data as unknown as BillRow | null) }, () => setFailed(true)) }
+    .then(({ data, error }) => { if (error && error.code !== '22P02') setFailed(true); else setB((data ?? null) as unknown as BillRow | null) }, () => setFailed(true)) }
   useEffect(() => { load() }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
   if (failed) return <main className="screen v2 has-bar"><TopBar back="/bill" /><LoadError onRetry={() => { setB(undefined); load() }} /></main>
   if (b === undefined) return <main className="screen v2 has-bar"><TopBar back="/bill" /><i className="vsk" style={{ height: 200, borderRadius: 18 }} /></main>
-  if (!b) return <main className="screen v2 has-bar"><TopBar back="/bill" /><p>{t('notUnderstood')}</p><div className="gap16" /><HomeBtn /></main>
+  if (!b) return <NotFound back="/bill" title={t('billWord')} text={lang === 'hi' ? 'यह बिल नहीं मिला' : lang === 'en' ? 'This bill was not found' : 'Yeh bill nahi mila'} all={lang === 'hi' ? 'सभी बिल देखें' : lang === 'en' ? 'See all bills' : 'Sabhi bill dekhein'} />
   const link = `${location.origin}/b/${b.share_token}`
   const ph = (b.customers?.phone ?? '').replace(/\D/g, '')
   const lines = b.bill_lines.map((l) => ({ ...l, catalog_id: l.items?.catalog_id ?? null, name_hi: l.items?.name_hi ?? null, amount: Number(l.amount) }))

@@ -8,7 +8,7 @@ import { useStore } from '../lib/store'
 import { navigate, UI2 } from '../lib/router'
 import { custLabel, invalidateShop, loadShop } from '../lib/shop'
 import { errorFx, successFx } from '../lib/feedback'
-import { LoadError, Sheet, Tap, toast, TopBar } from '../components/ui'
+import { LoadError, NotFound, Sheet, Tap, toast, TopBar } from '../components/ui'
 import { NumberSheet } from '../components/Pad'
 import { Icon } from '../components/Icon'
 import { clock, dayWord } from '../lib/when'
@@ -105,7 +105,7 @@ export function UdhaarCustomer({ id }: { id: string }) {
       const [a, b] = await Promise.all([
         supabase.from('customer_balances').select('id,name,tag,phone,share_token,balance,last_at').eq('id', id).maybeSingle(),
         supabase.from('udhaar_entries').select('id,amount,kind,created_at,bill_id').eq('customer_id', id).order('created_at', { ascending: false }).limit(50)])
-      if (a.error) throw a.error
+      if (a.error && a.error.code !== '22P02') throw a.error
       return { c: a.data ? { ...(a.data as Cust), balance: Number((a.data as Cust).balance) } : null, e: (b.data ?? []) as Entry[] }
     }, (v) => { setC(v.c); setEntries(v.e) }).catch(() => { const r = fromList(); if (r) setC((v) => v ?? r); else setC((v) => { if (v === undefined) setFailed(true); return v }) })
   }
@@ -116,7 +116,7 @@ export function UdhaarCustomer({ id }: { id: string }) {
   const waiting = q.filter((x) => (x.kind === 'pay' ? x.payload.customer_id === id : x.payload.pay === 'udhaar' && (x.payload.customer_id === id || 'tmp:' + x.key === id)))
   if (failed && !base) return <main className="screen v2 has-bar"><TopBar back="/udhaar" /><LoadError onRetry={() => { setC(undefined); load() }} /></main>
   if (base === undefined) return <main className="screen v2 has-bar"><TopBar back="/udhaar" /><div className="pl-hero"><i className="vsk" style={{ height: 20, width: 120 }} /><i className="vsk" style={{ height: 48, width: 200, marginTop: 8 }} /></div><RowSk /></main>
-  if (!base) return <main className="screen v2 has-bar"><TopBar back="/udhaar" title={UI2 ? t('tabUdhaar') : undefined} /><div className="vempty"><h2>{t('noMatch')}</h2></div></main>
+  if (!base) return <NotFound back="/udhaar" title={t('tabUdhaar')} text={L('Yeh grahak nahi mila', 'यह ग्राहक नहीं मिला', 'This customer was not found')} all={L('Sabhi grahak dekhein', 'सभी ग्राहक देखें', 'See all customers')} />
   const cu = added ? base : withPending([base], q)[0]
 
   const phone = (cu.phone ?? '').replace(/\D/g, '')
@@ -148,7 +148,7 @@ export function UdhaarCustomer({ id }: { id: string }) {
     <main className="screen v2 has-bar">
       <TopBar back="/udhaar" title={cu.name} />
       <div className="pl-hero">
-        <div className="vlab">{cu.balance >= 0 ? t('balanceNow') : t('advance')}{cu.tag ? `, ${cu.tag}` : ''}</div>
+        <div className="vlab">{cu.balance > 0 ? t('balanceNow') : cu.balance < 0 ? t('advance') : L('Kuch baaki nahi', 'कुछ बाकी नहीं', 'Nothing due')}{cu.tag ? `, ${cu.tag}` : ''}</div>
         <div className={`vbig ${cu.balance > 0 ? 'ud' : ''}`}>{rupees(Math.abs(cu.balance))}</div>
       </div>
       <div className={cu.balance > 0 ? 'pl-acts2' : 'pl-acts'}>

@@ -86,7 +86,7 @@ html[data-scrolled] .vtop{box-shadow:0 1px 0 var(--line)}
 
 /* home */
 .vtop h1 small{display:block;font:400 16px/22px var(--font);opacity:.85}
-.hm-id{display:flex;align-items:center;gap:12px;padding:12px 0}.hm-id>i,.hm-id>img{width:48px;height:48px;flex:none;border-radius:14px;object-fit:cover}.hm-id>i{display:grid;place-items:center;background:var(--hd);color:var(--on-hd);font:700 22px/1 var(--font)}
+.hm-id{display:flex;align-items:center;gap:12px;padding:12px 0}.smk{width:48px;height:48px;flex:none;border-radius:14px;object-fit:cover}i.smk{display:grid;place-items:center;background:var(--hd);color:var(--on-hd);font:700 22px/1 var(--font)}
 .hm-id h1{flex:1;min-width:0;font:700 21px/26px var(--font)}.hm-id small{display:block;font:400 16px/22px var(--font);color:var(--ink2)}
 .hm-bell{position:relative;width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:14px;background:var(--bg);box-shadow:var(--sh);color:var(--ink)}.hm-bell em{position:absolute;top:-4px;right:-4px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--tint);color:var(--ink);font:700 15px/24px var(--font);text-align:center;box-shadow:0 0 0 2px var(--gr)}.hm-bell .new{background:var(--am);color:var(--on-am)}
 .hm-find{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 16px;border-radius:14px;background:var(--bg);box-shadow:var(--sh);color:var(--ink2);font:400 17px/24px var(--font)}.hm-find svg{color:var(--ac)}
@@ -230,9 +230,10 @@ html[data-scrolled] .vtop{box-shadow:0 1px 0 var(--line)}
 
 /* the plan, one line on the first screen */
 .plan-s{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin-top:12px;padding:6px 16px;border-radius:var(--r3);background:var(--amsoft);text-align:left}.plan-s .t{flex:1;min-width:0}.plan-s b,.plan-s .t span{display:block}.plan-s .t span{font-size:16px;line-height:22px}
-.vtop+section .pl-sec{margin-top:8px}.pt-kh .btn{margin-top:8px}.btn+.btn.outline.s{margin-top:12px}.vc+.vlab,.vc+.pl-note,.vc+p{margin-top:8px}
+.vtop+section .pl-sec{margin-top:8px}.pt-kh .btn{margin-top:8px}:not(.vgrid2)>.btn+.btn.outline.s{margin-top:12px}.vc+.vlab,.vc+.pl-note,.vc+p{margin-top:8px}
 
 .vgrid2>.btn{margin-top:0}
+.vc.pt-rate,.vc.pt-gul{padding-block:16px}.pt-rate h2{font:700 20px/28px var(--font)}
 .vc>div+div>.vrow:first-child::before{content:"";position:absolute;top:0;right:0;left:0;height:1px;background:var(--line)}
 
 /* online orders: notes under an order, pickup time, shop hours */

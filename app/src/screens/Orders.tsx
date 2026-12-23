@@ -1,25 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import { logoUrl, makeLogo } from '../lib/logo'
 import QRCode from 'qrcode'
-import { useL, useT, rupees } from '../lib/i18n'
+import { useL, useT, rupees, type Lang } from '../lib/i18n'
 import { visibleInterval } from '../lib/poll'
 import { supabase } from '../lib/supabase'
 import { useStore } from '../lib/store'
 import { navigate, href } from '../lib/router'
 import { errorFx, successFx } from '../lib/feedback'
 import { minsLeft, noShows, orderCode, packedOf, phone10, READY_IN, REASONS, reasonOf, refreshOrders, savePacked, STAGES, stageOf, type Stage } from '../lib/orders'
-import { HomeBtn, LoadError, Sheet, Tap, toast, TopBar } from '../components/ui'
+import { LoadError, NotFound, Sheet, Tap, toast, TopBar } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { itemName } from '../components/BillCard'
 import { onIphone, pushOff, pushOn, pushState, type PushState } from '../lib/push'
-import { dayWord } from '../lib/when'
+import { dayWord, whenBy } from '../lib/when'
 
 type OLine = { id: string; item_id: string | null; name: string; unit: string; qty: number; price: number; available: boolean; items?: { catalog_id: string | null; name_hi: string | null } | null }
 export type Order = { id: string; token: string; customer_name: string; phone: string; status: string; reason: string | null; bill_id: string | null; created_at: string; ready_by: string | null; reply_by: string | null; order_lines: OLine[] }
 type Req = { id: string; item_id: string; name: string; customer_name: string; phone: string; status: string; created_at: string }
 export const COLS = 'id,token,customer_name,phone,status,reason,bill_id,created_at,ready_by,reply_by,order_lines(id,item_id,name,unit,qty,price,available,items(catalog_id,name_hi))'
 const time = (s: string) => new Date(s).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
-const clock = (s: string) => new Date(s).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
 const wa = (phone: string, msg: string) => `https://wa.me/${phone.length === 10 ? '91' + phone : phone}?text=${encodeURIComponent(msg)}`
 
 const whole = (x: number) => Math.round(x)
@@ -104,12 +103,12 @@ function useNoShows() {
 }
 type Say = ReturnType<typeof useL>['L']
 /** More than the usual half hour left: the order came while the shop was closed. */
-const replyWord = (by: string, L: Say) => { const m = minsLeft(by); return m > 30 ? L(`${clock(by)} tak jawab dein`, `${clock(by)} तक जवाब दें`, `Answer by ${clock(by)}`) : L(`${m} minute mein jawab dein`, `${m} मिनट में जवाब दें`, `Answer within ${m} min`) }
-const readyWord = (by: string, L: Say) => L(`${clock(by)} tak taiyaar karna hai`, `${clock(by)} तक तैयार करना है`, `To be ready by ${clock(by)}`)
+const replyWord = (by: string, L: Say, lang: Lang) => { const m = minsLeft(by), at = whenBy(by, lang); return m > 30 ? L(`${at} tak jawab dein`, `${at} तक जवाब दें`, `Answer by ${at}`) : L(`${m} minute mein jawab dein`, `${m} मिनट में जवाब दें`, `Answer within ${m} min`) }
+const readyWord = (by: string, L: Say, lang: Lang) => { const at = whenBy(by, lang); return L(`${at} tak taiyaar karna hai`, `${at} तक तैयार करना है`, `To be ready by ${at}`) }
 /** The lines under an order: when to answer or finish, and whether this customer did not come before. */
 function OrderNotes({ o, gone }: { o: Order; gone: number }) {
-  const { L } = useL()
-  const st = stageOf(o.status), when = st === 'new' && o.reply_by ? replyWord(o.reply_by, L) : st === 'pack' && o.ready_by ? readyWord(o.ready_by, L) : ''
+  const { L } = useL(), { lang } = useT()
+  const st = stageOf(o.status), when = st === 'new' && o.reply_by ? replyWord(o.reply_by, L, lang) : st === 'pack' && o.ready_by ? readyWord(o.ready_by, L, lang) : ''
   return <>
     {when && <span className="od-when"><Icon name="clock" size={20} />{when}</span>}
     {gone > 0 && st !== 'old' && <span className="od-when"><Icon name="alert" size={20} />{L(`Pehle ${gone} order lene nahi aaye`, `पहले ${gone} ऑर्डर लेने नहीं आए`, `${gone} earlier ${gone === 1 ? 'order' : 'orders'} not collected`)}</span>}
@@ -251,7 +250,7 @@ export function OrderDetail({ id }: { id: string }) {
   const [rej, setRej] = useState(false)
   const [left, setLeft] = useState(false)
   const load = () => { void supabase.from('orders').select(COLS).eq('id', id).maybeSingle()
-    .then(({ data, error }) => { if (error) setFailed(true); else { setFailed(false); setO(data as unknown as Order | null) } }, () => setFailed(true)) }
+    .then(({ data, error }) => { if (error && error.code !== '22P02') setFailed(true); else { setFailed(false); setO((data ?? null) as unknown as Order | null) } }, () => setFailed(true)) }
   // the customer can still change or cancel a new order, so the page keeps itself fresh
   useEffect(() => visibleInterval(load, 15000), [id]) // eslint-disable-line react-hooks/exhaustive-deps
   const { busy, move, accept, readyMsg } = useOrderMoves(load)
@@ -259,7 +258,7 @@ export function OrderDetail({ id }: { id: string }) {
   const gone = useNoShows()
   if (failed && !o) return <main className="screen v2 has-bar"><TopBar back="/orders" /><LoadError onRetry={() => { setO(undefined); setFailed(false); load() }} /></main>
   if (o === undefined) return <main className="screen v2 has-bar"><TopBar back="/orders" /><div className="vstack"><i className="vsk" style={{ height: 120, borderRadius: 18 }} /><Sk /></div></main>
-  if (!o) return <main className="screen v2 has-bar"><TopBar back="/orders" /><div className="vempty"><h2>{t('noMatch')}</h2></div><div className="vfoot flat"><HomeBtn className="primary" /></div></main>
+  if (!o) return <NotFound back="/orders" title={t('rowOrders')} text={L('Yeh order nahi mila', 'यह ऑर्डर नहीं मिला', 'This order was not found')} all={L('Sabhi order dekhein', 'सभी ऑर्डर देखें', 'See all orders')} />
   const st = stageOf(o.status), idx = o.status === 'done' ? 4 : STAGES.indexOf(st)
   const live = o.status !== 'cancelled' && o.status !== 'rejected'
   const canPack = st === 'pack', canEdit = canPack || st === 'new'

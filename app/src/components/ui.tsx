@@ -38,6 +38,11 @@ export function HomeBtn({ className = 'outline s', onDone }: { className?: strin
 }
 
 /** A load that failed: plain words + retry, instead of an endless skeleton. Use wherever data is fetched. */
+/** The page of one bill, order or customer that is not there (old link, removed): say so and offer the full list. */
+export function NotFound({ back, title, text, all }: { back: string; title: string; text: string; all: string }) {
+  return <main className="screen v2 has-bar"><TopBar back={back} title={title} /><div className="vempty"><h2>{text}</h2><Tap className="btn primary pl-one" onClick={() => navigate(back, true)}>{all}</Tap></div></main>
+}
+
 export function LoadError({ onRetry }: { onRetry: () => void }) {
   const { t } = useT()
   return (

@@ -25,7 +25,7 @@ export function Plans2() {
   const x: Plan | undefined = offers.find((o) => o.id === sel) ?? offers.find((o) => o.id === p.plan) ?? offers[0]
   const paid = p.source === 'paid', mine = paid && x?.id === p.plan, asked = p.request?.plan === x?.id, left = trialLeft(p)
   const status = p.in_grace ? L('Date nikal gayi. Kuch din aur chalega.', 'तारीख़ निकल गई। कुछ दिन और चलेगा।', 'The date has passed. It works for a few more days.')
-    : paid ? p.ends_on ? L(`${dayWord(p.ends_on, lang)} tak chalu`, `${dayWord(p.ends_on, lang)} तक चालू`, `On till ${dayWord(p.ends_on, lang)}`) : L('Chalu hai', 'चालू है', 'On')
+    : paid ? p.ends_on && p.ends_on < '2090' /* 2099 = given for good */ ? L(`${dayWord(p.ends_on, lang)} tak chalu`, `${dayWord(p.ends_on, lang)} तक चालू`, `On till ${dayWord(p.ends_on, lang)}`) : L('Chalu hai', 'चालू है', 'On')
     : left != null ? (left === 1 ? L('Free hafte ka aakhri din', 'फ़्री हफ़्ते का आख़िरी दिन', 'Last day of your free week') : L(`Free hafta, ${left} din baaki`, `फ़्री हफ़्ता, ${left} दिन बाकी`, `Free week, ${left} days left`))
     : L('Free', 'फ़्री', 'Free')
   const days = (y: Plan) => y.limits.history_days ? L(`${y.limits.history_days} din`, `${y.limits.history_days} दिन`, `${y.limits.history_days} days`) : L('Pura', 'पूरा', 'All')
