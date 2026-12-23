@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CATALOG } from '../voice/catalog'
-import { PACKS } from './packs'
+import { packOf } from './packs'
 
 // Version 2: a drawn picture for each kind of item (sack, bottle, packet...). We have no product photos,
 // so this shows the kind of thing, never a brand's own pack. Colours: the app's blue and amber, plus leaf, grain and brick.
@@ -93,7 +93,7 @@ export const kindOf = (i: { name: string; catalog_id: string | null }) => { cons
 export const Pic = ({ i, size }: { i: { name: string; catalog_id: string | null }; size: number }) => {
   const c = i.catalog_id ? CAT.get(i.catalog_id) : undefined
   const [bad, setBad] = useState(false)
-  const photo = i.catalog_id && PACKS.get(i.catalog_id)
+  const photo = i.catalog_id && packOf(i.catalog_id)
   if (photo && !bad) return <span className="pic photo" aria-hidden="true"><img src={`/packs/${photo}.webp`} alt="" width={size} height={size} loading="lazy" decoding="async" onError={() => setBad(true)} /></span>
   return <span className="pic" aria-hidden="true"><ItemArt name={`${c?.hinglish ?? ''} ${c?.en ?? ''} ${i.name}`} cat={c?.category ?? guessCat(i.name)} seed={c?.hinglish} size={size} /></span>
 }

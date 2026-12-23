@@ -100,6 +100,6 @@
 - "Yahi wali?" never offers two sizes, flavours or spellings of the same thing. An item no list has can be typed in; the list is checked first.
 - The owner's TEST shop is always Pro, price 0, not income.
 - Customer shop is built like a quick-commerce app: shop name first, aisles, search, filters and sorting, works at any width, small "Powered by Digi Udyog" at the bottom.
-- **Pack photos** (`app/public/packs`, about 6 KB each, mapped in `app/src/ui2/packs.ts`): only when brand, flavour and pack type match the item, checked by eye. Everything else keeps its drawing. Source: Open Food Facts, CC BY-SA, credit shown on the page. They are app files, so they use no database space.
+- **Pack photos** (`app/public/packs`, about 7 KB each, mapped in `app/src/ui2/packs.ts`): only when brand, flavour and pack type match the item, checked by eye. Everything else keeps its drawing. The owner rejected the first set (shopper photos) and chose the brands' own website pictures, knowing that these belong to the brands and nobody has given permission: if a brand objects, delete its files and lines. A few clean ones from Open Food Facts (files ending `-off`, CC BY-SA) stay for brands whose sites refuse automatic visits. They are app files, so they use no database space.
 - A merchant can undo a bill, udhaar entry, stock change or return for 24 hours (Aur > Undo).
 - The new admin is at `/v2/admin` until the owner approves it; then it replaces `/admin`.

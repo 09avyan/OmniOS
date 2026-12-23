@@ -26,7 +26,9 @@ A photo is a file in `app/public/packs/` plus a line in `app/src/ui2/packs.ts` t
 
 - Studio pictures only: front of the pack, clean edge, no background, no hand, shelf or shadow. The owner rejected shopper photos.
 - Same brand, same flavour, same kind of pack. Look at every picture beside its item name before adding it. No match means no photo, never a near one.
-- Use a source the owner has approved, and record it.
+- Approved source: the brand's own website (owner, 23 Dec 2026). A site that refuses automatic visits is left alone, not worked around. No shop or marketplace pictures.
+- An item whose name has no brand ("Mayonnaise") gets no photo.
+- A photo covers every size of its item; mark sizes with another flavour with `!size` in `packs.ts`.
 - WebP, about 8 KB or less each.
 
 ## Finish

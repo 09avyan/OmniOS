@@ -8,8 +8,8 @@ import { pub } from '../lib/supabase'
 import { rupees } from '../lib/i18n'
 import { CATALOG } from '../voice/catalog'
 import { AisleArt, guessCat, kindOf, Pic } from '../ui2/ItemArt'
+import { packOf } from '../ui2/packs'
 import { alike, byName, packsOf, splitSize } from '../lib/aisle'
-import { PACKS } from '../ui2/packs'
 import { nameHit } from '../lib/find'
 import { useWide } from '../lib/wide'
 import { navigate } from '../lib/router'
@@ -75,12 +75,13 @@ function Head({ gone, name, area, logo, phone, call, me, onMe, children }: { gon
     </header>
   )
 }
+const pack = (i: Item) => i.catalog_id && packOf(i.catalog_id)
 const Wait = () => <div className="po-skel" aria-busy="true"><i style={{ height: 64 }} /><i style={{ height: 50 }} /><i style={{ height: 40, width: '70%' }} /><i style={{ height: 320 }} /></div>
 function Fail({ lang, onRetry }: { lang: Lang; onRetry: () => void }) {
   const [msg, retry] = ERR[lang]
   return <div className="po-fail" role="alert"><Icon name="cloudOff" size={40} /><h2>{msg}</h2><button className="po-btn line" onClick={onRetry}><Icon name="undo" size={20} />{retry}</button></div>
 }
-const Brand = () => <p className="po-brand"><Icon name="store" size={18} /><span>Powered by <b>Digi Udyog</b>{PACKS.size > 0 && <small>Pack photos: Open Food Facts contributors, CC BY-SA</small>}</span></p>
+const Brand = () => <p className="po-brand"><Icon name="store" size={18} /><span>Powered by <b>Digi Udyog</b><small>Product photos belong to their brands. Some: Open Food Facts contributors, CC BY-SA</small></span></p>
 function Stepper({ n, label, less, more, onLess, onMore }: { n: number; label: string; less: string; more: string; onLess: () => void; onMore: () => void }) {
   return <div className="po-step" role="group" aria-label={label}><button aria-label={less} onClick={onLess}><Icon name="minus" size={22} stroke={2.6} /></button><b className="n" aria-live="polite">{n}</b><button aria-label={more} onClick={onMore}><Icon name="plus" size={22} stroke={2.6} /></button></div>
 }
@@ -189,7 +190,7 @@ export function StorePage({ slug }: { slug: string }) {
       const c = catOf(i)
       const a = m.get(c); if (a) a.push(i); else m.set(c, [i])
     }
-    return [...m].sort((a, b) => CAT_ORDER.indexOf(a[0]) - CAT_ORDER.indexOf(b[0])).map(([c, l]) => [c, l.sort((a, b) => +b.in_stock - +a.in_stock || byName(nm(a), nm(b), lang === 'hi' ? 'hi' : 'en'))] as const)
+    return [...m].sort((a, b) => CAT_ORDER.indexOf(a[0]) - CAT_ORDER.indexOf(b[0])).map(([c, l]) => [c, l.sort((a, b) => +b.in_stock - +a.in_stock || +!!pack(b) - +!!pack(a) || byName(nm(a), nm(b), lang === 'hi' ? 'hi' : 'en'))] as const)
   }, [d, qq, nm, lang])
   const lines = Object.entries(cart).filter(([id, n]) => n > 0 && byId.has(id))
   const count = lines.reduce((a, [, n]) => a + n, 0)
