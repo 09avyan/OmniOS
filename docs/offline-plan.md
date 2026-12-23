@@ -42,7 +42,7 @@ two phones may both work offline: keep everything and show a "Check these" list;
 - Playwright, airplane mode: cold start → PIN screen skipped (session kept) → make a cash bill, an udhaar bill for a new customer,
   and a payment → restart the page offline → all 3 are still there → net back → all 3 on the server, once each, with the original times.
 - Two-phone test: both offline, both sell the last packet and both log the same payment → sync → 2 flags on Home, each fixed with one tap.
-- SQL checks in `docs/plan-checks.sql` style for 0039 (dedupe, made-at clamp, flag creation), fully rolled back.
+- SQL checks in `supabase/checks/plan-checks.sql` style for 0039 (dedupe, made-at clamp, flag creation), fully rolled back.
 - Unit tests: queue order, temp-id handoff, local balance math. Build, tests and eslint as usual.
 
 ## Result (21 Dec, all checks pass)
@@ -50,7 +50,7 @@ two phones may both work offline: keep everything and show a "Check these" list;
   a payment from a khata, and an udhaar bill + payment for a person added offline all waited; page restarted offline, all 4 still
   waiting and balances already moved on screen; net back: all 4 saved once each, with the sale times (the 1-hour-old bill kept its time).
 - Two-phone: same ₹20 payment logged from two "phones" → one card on Home → "Ek hatayein" undid one, balance correct.
-- SQL: `docs/offline-checks.sql`, 14/14 pass, rolled back. Unit tests: `offlineQueue.test.ts`, 5 pass.
+- SQL: `supabase/checks/offline-checks.sql`, 14/14 pass, rolled back. Unit tests: `offlineQueue.test.ts`, 5 pass.
 - Shop copy size: TEST (156 items) is 49 KB; the copy may grow to 1.5 MB (about 4,500 items).
 - Same name added offline on two phones: the bill goes to the existing person and Home asks "same person?" (names are unique per shop).
 - All test rows were removed afterwards.

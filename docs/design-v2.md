@@ -1,6 +1,6 @@
-# DESIGN-v2.md: the new look, at `/`
+# docs/design-v2.md: the new look, at `/`
 
-The default since 22 Dec 2026; the first look ([DESIGN.md](DESIGN.md)) is at `/v2`, with the same data and logic. Rebuilt from zero on 22 Dec 2026 after the owner called the first `/v2` (the masala dabba) too loud, and given a new layout the same day after the owner called that rebuild too plain. Code: `app/src/ui2/`. How it was chosen: [docs/merchant-walkthrough.md](docs/merchant-walkthrough.md).
+The default since 22 Dec 2026; the first look ([DESIGN.md](../DESIGN.md)) is at `/v2`, with the same data and logic. Rebuilt from zero on 22 Dec 2026 after the owner called the first `/v2` (the masala dabba) too loud, and given a new layout the same day after the owner called that rebuild too plain. Code: `app/src/ui2/`. How it was chosen: [docs/merchant-walkthrough.md](merchant-walkthrough.md).
 
 ## Direction
 - **Product:** the shop's register, used 50 times a day with one hand.

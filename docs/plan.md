@@ -1,6 +1,6 @@
-# PLAN.md — Digi Udyog: idea, phases and plan (updated 21 Dec 2026)
+# docs/plan.md — Digi Udyog: idea, phases and plan (updated 21 Dec 2026)
 
-One file for the whole idea. Details live in: PROJECT.md (original brief), DECISIONS.md, ONLINE_STORE.md, REVENUE.md, DESIGN.md, docs/product-overview.md, docs/monetisation-plan.md, docs/backend.md, docs/assistant-plan.md.
+One file for the whole idea. Details live in: PROJECT.md (original brief), DECISIONS.md, docs/online-store.md, docs/revenue.md, DESIGN.md, docs/product-overview.md, docs/monetisation-plan.md, docs/backend.md, docs/assistant-plan.md.
 
 ## 1. The idea
 **Digi Udyog (formerly OmniOS Dukaan) is a voice-first app that runs an Indian kirana (neighbourhood grocery) store.** The owner speaks an order the way they would to a customer — "Sharma ji, do kilo cheeni, ek Maggi, aadha kilo toor dal" — and the app makes the bill, drops stock, updates the customer's udhaar khata, takes payment (Cash / UPI / Udhaar) and sends an e-bill on WhatsApp. Photo of a supplier receipt adds stock. The owner can also ask questions by voice ("aaj kitni cheeni biki?").
@@ -66,7 +66,7 @@ Repo: github.com/09avyan/OmniOS (`main` only). See docs/backend.md.
 ## 8. Business model (draft; pricing after pilots)
 - Free core: voice billing, khata, stock. Paid later: advanced features.
 - **Now / near:** own-brand carry bags (shops buy at a small margin; later ad-printed free bags paid by local brands), ads on WhatsApp bills, sponsored items in the online store (60% shared with shops — ask owner before building), kirana subscription (low).
-- **Later:** aggregated anonymised data (T&C clause), brand promos, distributor ordering/commission (biggest long-term), group buying, NBFC/insurance/payment-partner referrals, POS edition for bigger stores, hardware resale, premium insights, Phase 3 quick-commerce commission. Details in REVENUE.md.
+- **Later:** aggregated anonymised data (T&C clause), brand promos, distributor ordering/commission (biggest long-term), group buying, NBFC/insurance/payment-partner referrals, POS edition for bigger stores, hardware resale, premium insights, Phase 3 quick-commerce commission. Details in docs/revenue.md.
 
 ## 9. Competition
 Khatabook/OkCredit (digital ledgers, no full-voice billing), Vyapar/myBillBook (GST invoicing, typing at a desk), payment-app merchant tools (collect UPI only), paper diary. OmniOS wins on: voice is the product; knows the shelf on day one (no catalogue setup); never interrupts the queue; one sentence updates bill + stock + khata; learns each shop's prices and flavours; calm design older owners can read.

@@ -16,7 +16,7 @@ const Desk = lazy(() => import('./desk/Desk').then((m) => ({ default: m.Desk }))
 
 export function Admin({ next }: { next?: boolean }) {
   const [saved, setSaved] = useState<Mode | null>(savedMode)
-  const mode = saved ?? 'dark'
+  const mode = saved ?? 'light'
   const toggle = () => { const n: Mode = mode === 'dark' ? 'light' : 'dark'; setSaved(n); try { localStorage.setItem(KEY, n) } catch { /* private mode */ } }
 
   const [session, setSession] = useState<Session | null>(null)

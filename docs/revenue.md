@@ -1,4 +1,4 @@
-# REVENUE.md — how Digi Udyog earns
+# docs/revenue.md — how Digi Udyog earns
 
 ## 1. Current / planned (Phase 1)
 | Source | How it earns | Build needed |

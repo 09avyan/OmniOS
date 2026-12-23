@@ -20,7 +20,7 @@
 | 6 | Bill edits / returns | By voice: owner says "wapas" + item names (+ customer). OmniOS finds that customer's latest bill with those items and updates it (stock back, total and udhaar adjusted) after the review ✓. Plus Undo right after saving. |
 | 7 | Expiry dates | Not in Phase 1. |
 | — | Gemini key | Ask again in the next iteration (before receipts, S3). |
-| — | Online store (23 Nov) | See ONLINE_STORE.md. Pickup only; public name link separate from login code; QR in app; link on bills; name+phone; Accept→Pack→Ready→Bill; requests ("Mangwao") list + WhatsApp "aa gaya" (Phase 2 AI agent later, with approval); shop price; discount at billing; customer can edit/cancel open orders; max 3 open per phone; phones visible to shop only. |
+| — | Online store (23 Nov) | See docs/online-store.md. Pickup only; public name link separate from login code; QR in app; link on bills; name+phone; Accept→Pack→Ready→Bill; requests ("Mangwao") list + WhatsApp "aa gaya" (Phase 2 AI agent later, with approval); shop price; discount at billing; customer can edit/cancel open orders; max 3 open per phone; phones visible to shop only. |
 | — | Same-name customers | Tag ("Pehchaan") asked when a 2nd same name is created; "Yeh nahi, naya …" on review; phone match auto-selects. |
 | — | After save | Only "Ghar" button. |
 | — | Maal quantity | Set exact count ("Abhi kitna hai?"). |
@@ -61,7 +61,7 @@
 - 7 grace days after paid-till; then the shop drops to Pilot (pilot shops) or Free, computed on read (no scheduled job). Paying early extends from the paid-till date.
 - Money is integer paise; dates are India time. Receipts are numbered per financial year (DU/2026-27/0001).
 - Sponsored items: only items the shop stocks, at the shop's price, max 2 per page, shop can opt out. Revenue share to shops is not built yet.
-- Rules are checked by docs/plan-checks.sql (run it in the Supabase SQL editor; it changes nothing).
+- Rules are checked by supabase/checks/plan-checks.sql (run it in the Supabase SQL editor; it changes nothing).
 
 ## Offline (21 Dec 2026, owner)
 - Bills and udhaar work offline; every other screen says it needs internet. Up to 1 day offline. No voice offline: tap items.
@@ -80,7 +80,7 @@
 
 ## Second look at /v2 (22 Dec 2026, owner)
 - A full second design lives at `/v2` for the shop, the customer pages and the admin. `/` keeps the current look; neither is final until real shops have tried both.
-- The first `/v2` (masala dabba) was rejected by the owner as too loud. Rebuilt from zero the same day: white, teal, pale teal and a little amber in golden-ratio shares, 3 tabs, the bill on one screen. Rules in DESIGN-v2.md.
+- The first `/v2` (masala dabba) was rejected by the owner as too loud. Rebuilt from zero the same day: white, teal, pale teal and a little amber in golden-ratio shares, 3 tabs, the bill on one screen. Rules in docs/design-v2.md.
 - The owner then found the rebuild too plain and its layout wrong, and left the reference app to us. Chosen: a PhonePe-style layout (labelled shortcuts on Home and Aur, Bolo in the middle of 4 tabs, white panels on a pale ground) in the same three colours. Applied to shop, customer pages and admin.
 - Next, same day: icons, colours and type still wrong, admin looked like the first version, the customer page too bland, merchant screens without depth. Then: "make it look professional", the UPI-app direction is fine but must suit merchants and the whole app. Done: navy, blue and amber instead of teal; "to collect / to pay" on Home; quick-commerce customer shop with drawn pictures; own menu and first page for admin.
 - Then, after questions (22 Dec 2026), the owner fixed the split. **Customer pages** (`/s /o /b /k`) use the new look at every address, laid out like Blinkit, drawings kept, pick up only. This replaces the earlier rule that shared links keep their old look; the links themselves still work, with and without `/v2`. **Merchant app:** `/` is version 1, what shops see; `/v2` is what the owner tests. Same app, same database, not a separate product: when approved it becomes the default. **Admin** is version 1 everywhere, its second look is deleted.
@@ -94,8 +94,12 @@
 - **One upgrade message (23 Dec 2026):** every limit says what the free plan includes, then the plan and price, then that the rest stays free (`components/PlusNote.tsx`). A paid shop at its own limit is not told to buy its own plan.
 
 ## 23 Dec 2026: shop app round
-- **Dark is the default** in the shop and the admin; Light and "same as phone" are in Settings, top. Customer pages are always light.
+- **Light is the default** in the shop and the admin, even on a phone set to dark (the owner first asked for dark, then changed it the same day). Dark and "same as phone" are in Settings, top; the admin has its own switch. Customer pages are always light.
 - On a laptop the shop app shows at phone width.
 - A bill or stock list in progress is kept on that phone for 12 hours and opens again; an online order's bill is not kept (it reopens from the order).
 - "Yahi wali?" never offers two sizes, flavours or spellings of the same thing. An item no list has can be typed in; the list is checked first.
 - The owner's TEST shop is always Pro, price 0, not income.
+- Customer shop is built like a quick-commerce app: shop name first, aisles, search, filters and sorting, works at any width, small "Powered by Digi Udyog" at the bottom.
+- **Pack photos** (`app/public/packs`, about 6 KB each, mapped in `app/src/ui2/packs.ts`): only when brand, flavour and pack type match the item, checked by eye. Everything else keeps its drawing. Source: Open Food Facts, CC BY-SA, credit shown on the page. They are app files, so they use no database space.
+- A merchant can undo a bill, udhaar entry, stock change or return for 24 hours (Aur > Undo).
+- The new admin is at `/v2/admin` until the owner approves it; then it replaces `/admin`.

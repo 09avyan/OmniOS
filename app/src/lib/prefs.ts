@@ -2,10 +2,10 @@
 const get = (k: string, d: string) => { try { return localStorage.getItem(k) ?? d } catch { return d } }
 const set = (k: string, v: string) => { try { localStorage.setItem(k, v) } catch { /* private mode */ } }
 
-// Look of the app: dark unless the owner picks Light or Phone in Settings (index.html sets the same before the first paint).
+// Look of the app: light unless the owner picks Dark or Phone in Settings (index.html sets the same before the first paint).
 // Pages a customer opens are always light.
 export type Theme = 'auto' | 'light' | 'dark'
-export const theme = (): Theme => (/^\/(s|o|b|k)\//.test(location.pathname) ? 'light' : get('omni-theme', 'dark')) as Theme
+export const theme = (): Theme => (/^\/(s|o|b|k)\//.test(location.pathname) ? 'light' : get('omni-theme', 'light')) as Theme
 export const applyTheme = (t: Theme = theme()) => {
   const dark = t === 'dark' || (t === 'auto' && typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches)
   document.documentElement.dataset.theme = dark ? 'dark' : 'light'

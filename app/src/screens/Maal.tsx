@@ -1,3 +1,4 @@
+import { byName } from '../lib/aisle'
 import { useEffect, useState } from 'react'
 import { useL, useT, rupees } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
@@ -47,7 +48,7 @@ export function Maal() {
   const price = (i: ShopItem) => i.price ?? i.learned_price
   const inFlt: Record<Flt, (i: ShopItem) => boolean> = { all: () => true, low: isLow, out: (i) => i.stock_known && i.stock <= 0, price: (i) => price(i) == null, dead: (i) => !!dead?.has(i.id) }
   const by: Record<Sort, (a: ShopItem, b: ShopItem) => number> = {
-    low: (a, b) => Number(isLow(b)) - Number(isLow(a)), name: (a, b) => nameOf(a).localeCompare(nameOf(b), lang === 'hi' ? 'hi' : 'en'),
+    low: (a, b) => Number(isLow(b)) - Number(isLow(a)) || by.name(a, b), name: (a, b) => byName(nameOf(a), nameOf(b), lang === 'hi' ? 'hi' : 'en'),
     dear: (a, b) => (price(b) ?? -1) - (price(a) ?? -1), cheap: (a, b) => (price(a) ?? 1e9) - (price(b) ?? 1e9), most: (a, b) => (b.stock_known ? b.stock : -1) - (a.stock_known ? a.stock : -1),
   }
   const shown = (items ?? []).filter(inFlt[flt]).filter((i) => !q.trim() || nameHit(nameOf(i), q) || nameHit(i.name, q)).sort(by[sort])

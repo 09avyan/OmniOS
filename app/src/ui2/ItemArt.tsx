@@ -93,7 +93,8 @@ export const kindOf = (i: { name: string; catalog_id: string | null }) => { cons
 export const Pic = ({ i, size }: { i: { name: string; catalog_id: string | null }; size: number }) => {
   const c = i.catalog_id ? CAT.get(i.catalog_id) : undefined
   const [bad, setBad] = useState(false)
-  if (i.catalog_id && PACKS.has(i.catalog_id) && !bad) return <span className="pic photo" aria-hidden="true"><img src={`/packs/${i.catalog_id}.webp`} alt="" width={size} height={size} loading="lazy" decoding="async" onError={() => setBad(true)} /></span>
+  const photo = i.catalog_id && PACKS.get(i.catalog_id)
+  if (photo && !bad) return <span className="pic photo" aria-hidden="true"><img src={`/packs/${photo}.webp`} alt="" width={size} height={size} loading="lazy" decoding="async" onError={() => setBad(true)} /></span>
   return <span className="pic" aria-hidden="true"><ItemArt name={`${c?.hinglish ?? ''} ${c?.en ?? ''} ${i.name}`} cat={c?.category ?? guessCat(i.name)} seed={c?.hinglish} size={size} /></span>
 }
 export const AisleArt = ({ cat, size = 52 }: { cat: string; size?: number }) => { const [k, i] = AISLE[cat] ?? AISLE['frozen-misc']; return <Art kind={k} ink={k === 'bowl' ? [T, D, W] : INKS[i]} size={size} /> }

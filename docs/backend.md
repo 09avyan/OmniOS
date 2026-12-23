@@ -8,7 +8,7 @@ All migrations up to 0041 are applied to the live project (`msqmuvqhbxyrhogbhtta
 - `effective_plan(store)`: active paid subscription (including 7 grace days) → Pilot if the shop is a pilot → Free. Computed on read.
 - `plan_check(store, what)`: `phone`, `receipt`, `ai`, `hear` against the plan's limits. Shop app: `my_plan()`, `request_plan()`.
 - Admin (service role, via the admin function, every change audited): `admin_record_payment`, `admin_void_payment`, `admin_extend`, `admin_mark_pilot`, `admin_set_plan`, `admin_revenue`, sponsor functions (0037).
-- Checks: `docs/plan-checks.sql` (now 29 checks; rolls itself back).
+- Checks: `supabase/checks/plan-checks.sql` (now 29 checks; rolls itself back).
 
 ## Fast gates (0038, 21 Dec)
 The voice, AI and login functions each make **one** database call before doing work, instead of 4–6:
@@ -21,14 +21,14 @@ The voice, AI and login functions each make **one** database call before doing w
 - `my_plan()` returns the plan, where it came from (`paid`, `trial`, `pilot`, `free`), limits, features and today's use. `store_trials` holds the one free week.
 - Every paid tool starts with `_need('<feature>')`, which raises `plan` (42501) when the shop's plan lacks it. The app only hides; the database decides. Exception: the history limit (21 or 14 days) is applied on screen only.
 - Tools: `day_close`, `order_list`, `month_khata`, `damage_*`, `dead_stock`, `gullak_*`, `rate_alerts_*`, `asked_*`, `tools_today`.
-- Checks: `docs/plan-checks.sql` (29) and `docs/tools-checks.sql` (24), rolled back.
+- Checks: `supabase/checks/plan-checks.sql` (29) and `supabase/checks/tools-checks.sql` (24), rolled back.
 - `supabase/live-only-functions.sql` holds functions that exist on the live project but in no migration. When rebuilding from zero: after 0011 (later files need it) and once more after the last migration (it also holds the newer live versions of three functions). On 22 Dec every function, column and access rule was compared with live: the same.
 
 ## Offline sync (0039, 21 Dec)
 - `save_bill` takes `made_at` (phone time, trusted within 48 h) and returns `customer_id`; offline sales below zero stock or to a name that already exists add a `sync_flags` row.
 - `pay_udhaar({customer_id, amount, client_key, made_at})`: retry-safe; the same amount for the same person within 15 min from offline adds a `dup_payment` flag.
 - `open_flags()` lists open flags; `resolve_flag(id, 'set'|'remove'|'ok', value)` fixes one (set stock / undo the later payment / keep).
-- Checks: `docs/offline-checks.sql` (14, rolled back).
+- Checks: `supabase/checks/offline-checks.sql` (14, rolled back).
 
 ## How to apply (history: first rollout of 0014–0018)
 1. Apply migrations in the order in `supabase/migrations/_apply_order.txt`: 0014 bags, 0015 bills, 0016 login, 0017 assistant, 0018 admin. All additive and safe to re-run.

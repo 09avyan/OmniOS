@@ -5,7 +5,7 @@ A voice-first app that runs a kirana (neighbourhood grocery) shop, built for own
 - **Live:** omnidukaan.vercel.app and omnios-dukaan.vercel.app (both built from `main`) · admin at `/admin`
 - **Customer links:** bill `/b/<code>` · udhaar khata `/k/<token>` · online shop `/s/<shop-slug>`
 - **Try it:** shop code `TEST`, PIN `000000` (Chrome on Android for voice)
-- **Docs:** plan [PLAN.md](PLAN.md) · decisions [DECISIONS.md](DECISIONS.md) · original brief [PROJECT.md](PROJECT.md) · design [DESIGN-v2.md](DESIGN-v2.md), first look [DESIGN.md](DESIGN.md) · next steps [docs/next-steps.md](docs/next-steps.md) · backend [docs/backend.md](docs/backend.md) · plans and money [docs/monetisation-plan.md](docs/monetisation-plan.md), [docs/pricing.md](docs/pricing.md) · distributor app, planned [docs/distributor.md](docs/distributor.md) · overview [docs/product-overview.md](docs/product-overview.md)
+- **Docs:** see "Where things are" below
 
 ## What works today
 - Hindi / Hinglish / English. Shop code + 6-digit PIN login; wrong-PIN lockout; list of logged-in phones.
@@ -13,7 +13,7 @@ A voice-first app that runs a kirana (neighbourhood grocery) shop, built for own
 - Stock in by voice or supplier-bill photo, udhaar payments, returns ("wapas"), galla (cash drawer) check, Poochho (ask anything about sales or stock), Hisaab by day/week/month.
 - Online shop for customers (pickup only) with orders the owner accepts and packs; customer bill and khata pages.
 - Plans: **Pilot** (free, 1 phone, 21 days of history) and **Pilot Plus** (₹149/month, 2 phones, offline, full history, 45 min of better voice, 10 shop tools). Launch plans (Free, Plus ₹249, Pro ₹399) are stored but switched off. Payments are manual (UPI or cash, recorded by the admin). Limits: [docs/pricing.md](docs/pricing.md).
-- **Two looks, one app and one database:** `/` is the new look (since 22 Dec 2026), for shops and customers. `/v2` is the first look of the shop app, kept so shops can go back. Admin uses the first look at every address. Old `/v3` links open the same page at `/`.
+- **Two looks, one app and one database:** `/` is the new look (since 22 Dec 2026), for shops and customers. `/v2` is the first look of the shop app, kept so shops can go back. The new admin waits for approval at `/v2/admin`; `/admin` is the first one. Old `/v3` links open the same page at `/`.
 - Admin (English): shops, plans and payments, revenue, pilots, sponsored items, usage, logs, bags, CSV export.
 - Works on slow networks: small Preact build, cached data, service worker; bills made offline are queued and sent later.
 
@@ -25,7 +25,22 @@ A voice-first app that runs a kirana (neighbourhood grocery) shop, built for own
 | Screens | `app/src/screens/` (new look: `app/src/ui2/`, first look: `app/src/ui1/` + `app/src/styles/`) |
 | Database tables and functions (Supabase, RLS on every table) | `supabase/migrations/` (order in `_apply_order.txt`) |
 | Server functions: login, hear (speech), understand (AI), admin, order-push (new-order notifications; call once with `{"init":true}` to make its key) | `supabase/functions/` |
-| Item catalogue + Universe (7,800+ items) | `supabase/seed/`, built into `app/public/universe/` |
+| Item catalogue + Universe (13,900+ items) | `supabase/seed/`, built into `app/public/universe/` |
+| Pack photos | `app/public/packs/`, mapped in `app/src/ui2/packs.ts` |
+| Database checks (undo themselves) | `supabase/checks/` |
+
+## Where things are
+| Topic | File |
+|---|---|
+| Rules for every session | [CLAUDE.md](CLAUDE.md) |
+| What the owner decided | [DECISIONS.md](DECISIONS.md) |
+| The product: brief, who it is for, overview | [PROJECT.md](PROJECT.md), [PRODUCT.md](PRODUCT.md), [docs/product-overview.md](docs/product-overview.md) |
+| Plan and next steps | [docs/plan.md](docs/plan.md), [docs/next-steps.md](docs/next-steps.md) |
+| Design: new look, first look | [docs/design-v2.md](docs/design-v2.md), [DESIGN.md](DESIGN.md) |
+| Online shop | [docs/online-store.md](docs/online-store.md) |
+| Money: prices, revenue, plan history | [docs/pricing.md](docs/pricing.md), [docs/revenue.md](docs/revenue.md), [docs/monetisation-plan.md](docs/monetisation-plan.md) |
+| Backend, offline, voice assistant | [docs/backend.md](docs/backend.md), [docs/offline-plan.md](docs/offline-plan.md), [docs/assistant-plan.md](docs/assistant-plan.md) |
+| Distributor app (planned) | [docs/distributor.md](docs/distributor.md) |
 
 ## For developers
 ```bash

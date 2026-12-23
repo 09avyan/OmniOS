@@ -1,4 +1,4 @@
-/* Version 2. White paper, navy and one blue, a little amber (their complementary colour): see DESIGN-v2.md.
+/* Version 2. White paper, navy and one blue, a little amber (their complementary colour): see docs/design-v2.md.
    Navy = the head. Blue = what you can press. Pale blue = quick actions. Amber = Bolo, and what needs you now. */
 :root{
   --gr:#F3F5F9;--hd:#11254A;--on-hd:#fff;--sh:0 1px 2px rgba(16,27,45,.07),0 6px 16px -12px rgba(16,27,45,.3);--bg:#fff;--s:#fff;--s2:#F3F5F9;--tint:#E3ECFB;--ink:#101B2D;--ink2:#525F78;--ink3:#525F78;--line:#E1E6EF;--line2:#7F8DA8;

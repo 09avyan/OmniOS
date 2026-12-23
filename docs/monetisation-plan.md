@@ -1,7 +1,7 @@
 # Monetisation plan: plans, payments, revenue, sponsored items
 
 Status: **BUILT and live** (20–21 Dec 2026, migrations 0032–0037; fast checks 0038). Written 20 Dec as the plan; kept as the record of why.
-What changed after this plan (22 Dec, migration 0040): shops see **Pilot** (free) and **Pilot Plus** (₹149/month, monthly only). Launch plans Free / Plus ₹249 / Pro ₹399 are stored but off. Everything below about ₹99 prices, yearly plans and PILOT50 is history. Live prices and limits: docs/pricing.md. Checks: docs/plan-checks.sql.
+What changed after this plan (22 Dec, migration 0040): shops see **Pilot** (free) and **Pilot Plus** (₹149/month, monthly only). Launch plans Free / Plus ₹249 / Pro ₹399 are stored but off. Everything below about ₹99 prices, yearly plans and PILOT50 is history. Live prices and limits: docs/pricing.md. Checks: supabase/checks/plan-checks.sql.
 
 ## 0. Owner answers (20 Dec) that change the brief
 | Brief said | Owner decided |
@@ -89,7 +89,7 @@ Other feature keys are stored but gate nothing yet.
 2. Shop app: `useEntitlements`, Plans screen, limit messages pushed **before** enforcement goes on.
 3. `hear` / `understand` / `login` deployed with enforcement.
 4. 0035 + 0036 → admin Sponsored → store page strip + Settings switch.
-5. Tests (hook + gating UI, status chips, wa.me/UPI text builder), `docs/plan-checks.sql` (paid, last day, in grace, expired, pilot, pilot_pro, cancelled), docs/backend.md, DECISIONS.md, REVENUE.md.
+5. Tests (hook + gating UI, status chips, wa.me/UPI text builder), `supabase/checks/plan-checks.sql` (paid, last day, in grace, expired, pilot, pilot_pro, cancelled), docs/backend.md, DECISIONS.md, docs/revenue.md.
 
 ## 7. Risks [judgement]
 - Sponsored items have almost no traffic today (1 shop, 1 real order in 30 days); reports will show near zero until shops grow. [certain]

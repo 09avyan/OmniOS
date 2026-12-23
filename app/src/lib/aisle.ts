@@ -12,6 +12,11 @@ export function sizeNum(size: string): number {
   const m = SIZE.exec(size)
   return m ? Number(m[1].replace(',', '.')) * (/^(kg|kilo|l|ltr|lit)/i.test(m[2]) ? 1000 : 1) : 0
 }
+/** A to Z, and packs of the same thing small to large: 500 g, 1 kg, 5 kg, 10 kg */
+export function byName(a: string, b: string, lang = 'en'): number {
+  const [x, xs] = splitSize(a), [y, ys] = splitSize(b)
+  return x.localeCompare(y, lang, { numeric: true }) || sizeNum(xs) - sizeNum(ys)
+}
 type I = { id: string; name: string; in_stock: boolean; price: number }
 /** the same product in its other packs, itself included, small to large; [] when there is only one */
 export function packsOf<T extends I>(i: T, all: T[]): T[] {

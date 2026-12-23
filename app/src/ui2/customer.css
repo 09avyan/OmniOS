@@ -85,7 +85,7 @@ html.po-doc{background:#F3F5F9}.po.has-bar{padding-bottom:calc(112px + var(--saf
 /* product photos and the item sheet */
 .pic.photo img{display:block;object-fit:contain;max-width:100%;mix-blend-mode:multiply}
 :is(.po-grid,.po-shelf) .po-open{display:flex;flex-direction:column;flex:1;text-align:start;min-width:0;border-radius:10px}:is(.po-grid,.po-shelf) .po-open>.t{flex:1;width:100%}
-:is(.po-grid,.po-shelf) .pic{height:132px;padding:4px 0 14px;align-content:center;background:#F6F8FC}:is(.po-grid,.po-shelf) .pic img{height:112px;width:100%}:is(.po-grid,.po-shelf) .pic .art{width:84px;height:84px}
+:is(.po-grid,.po-shelf) .pic{height:132px;padding:4px 0 14px;align-content:center;background:#F6F8FC}:is(.po-grid,.po-shelf) .pic img{height:104px;width:100%;padding:0 10px;box-sizing:border-box}:is(.po-grid,.po-shelf) .pic .art{width:84px;height:84px}
 :is(.po-grid,.po-shelf) :is(.po-add,.po-step){top:114px}:is(.po-grid,.po-shelf) .out .pic img{filter:grayscale(1);opacity:.55}
 :is(.po-grid,.po-shelf) .t b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .po-item{padding-top:0}.po-item>.po-x{position:absolute;top:12px;right:12px;z-index:3;margin:0;border-radius:50%;background:#fff;box-shadow:var(--sh)}

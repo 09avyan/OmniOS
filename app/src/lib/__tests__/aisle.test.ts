@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { alike, packsOf, sizeNum, splitSize } from '../aisle'
+import { alike, byName, packsOf, sizeNum, splitSize } from '../aisle'
 import { guessCat } from '../../ui2/ItemArt'
 
 const I = (id: string, name: string, in_stock = true) => ({ id, name, in_stock, price: 1 })
@@ -8,3 +8,4 @@ it('splits the size off a name', () => { expect(splitSize('Aashirvaad Atta 5 kg'
 it('finds the other packs, small to large', () => { expect(packsOf(all[0], all).map((x) => x.id)).toEqual(['b', 'a', 'd']); expect(packsOf(all[4], all)).toEqual([]) })
 it('offers what is in stock from the same aisle, never another pack of the same thing', () => { expect(alike(all[0], all, (x) => (x.id === 'e' ? 's' : 'a'), () => 'k').map((x) => x.id)).toEqual(['c']) })
 it('gives items from the big list an aisle by name', () => { expect(guessCat('Sprite 750 ml')).toBe('beverages'); expect(guessCat('Harpic Toilet Cleaner')).toBe('cleaning'); expect(guessCat('Unibic Choco Cookies')).toBe('snacks-biscuits'); expect(guessCat('Xyz')).toBe('frozen-misc') })
+it('lists A to Z with packs small to large', () => { expect(['Atta 10kg', 'Atta 1kg', 'Besan', 'Atta 500 g', 'Atta 5kg'].sort((a, b) => byName(a, b))).toEqual(['Atta 500 g', 'Atta 1kg', 'Atta 5kg', 'Atta 10kg', 'Besan']) })

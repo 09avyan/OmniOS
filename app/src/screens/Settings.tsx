@@ -50,7 +50,7 @@ export function Settings() {
 
         <h2 className="pl-sec">{t('themeTitle')}</h2>
         <div className="vseg vseg3 pl-look" role="group" aria-label={t('themeTitle')}>
-          {([['dark', t('themeDark'), 'moon'], ['light', t('themeLight'), 'sun'], ['auto', t('themeAuto'), 'devices']] as [Theme, string, string][]).map(([k, l, ic]) => <button key={k} aria-pressed={look === k} onClick={() => { setTheme(k); setLook(k) }}><Icon name={ic} size={24} />{l}</button>)}
+          {([['light', t('themeLight'), 'sun'], ['dark', t('themeDark'), 'moon'], ['auto', t('themeAuto'), 'devices']] as [Theme, string, string][]).map(([k, l, ic]) => <button key={k} aria-pressed={look === k} onClick={() => { setTheme(k); setLook(k) }}><Icon name={ic} size={24} />{l}</button>)}
         </div>
 
         <h2 className="pl-sec">{t('plSecShop')}</h2>

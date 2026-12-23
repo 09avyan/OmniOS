@@ -8,7 +8,7 @@ import { pub } from '../lib/supabase'
 import { rupees } from '../lib/i18n'
 import { CATALOG } from '../voice/catalog'
 import { AisleArt, guessCat, kindOf, Pic } from '../ui2/ItemArt'
-import { alike, packsOf, splitSize } from '../lib/aisle'
+import { alike, byName, packsOf, splitSize } from '../lib/aisle'
 import { PACKS } from '../ui2/packs'
 import { nameHit } from '../lib/find'
 import { useWide } from '../lib/wide'
@@ -189,8 +189,8 @@ export function StorePage({ slug }: { slug: string }) {
       const c = catOf(i)
       const a = m.get(c); if (a) a.push(i); else m.set(c, [i])
     }
-    return [...m].sort((a, b) => CAT_ORDER.indexOf(a[0]) - CAT_ORDER.indexOf(b[0])).map(([c, l]) => [c, [...l.filter((i) => i.in_stock), ...l.filter((i) => !i.in_stock)]] as const)
-  }, [d, qq, nm])
+    return [...m].sort((a, b) => CAT_ORDER.indexOf(a[0]) - CAT_ORDER.indexOf(b[0])).map(([c, l]) => [c, l.sort((a, b) => +b.in_stock - +a.in_stock || byName(nm(a), nm(b), lang === 'hi' ? 'hi' : 'en'))] as const)
+  }, [d, qq, nm, lang])
   const lines = Object.entries(cart).filter(([id, n]) => n > 0 && byId.has(id))
   const count = lines.reduce((a, [, n]) => a + n, 0)
   const total = lines.reduce((s, [id, n]) => s + n * Number(byId.get(id)?.price ?? 0), 0)

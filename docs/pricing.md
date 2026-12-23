@@ -17,7 +17,7 @@
 - **Cost of one Pilot Plus shop:** 45 min of Sarvam at about ₹0.45 a minute is about ₹20 a month at most; the phone's own voice takes over after that.
 - Don't sell Pro until at least one of its "coming soon" agents works.
 
-Source of truth is the `plans` table (migration 0040). Checks: `docs/plan-checks.sql` (29) and `docs/tools-checks.sql` (24); both undo themselves.
+Source of truth is the `plans` table (migration 0040). Checks: `supabase/checks/plan-checks.sql` (29) and `supabase/checks/tools-checks.sql` (24); both undo themselves.
 
 ## History: draft of 30 Nov 2026
 
@@ -57,7 +57,7 @@ Add-ons: own-brand bags (priced per pack), sponsored items (shops earn 60%).
 **C. Jain — big store / mini-supermarket, 45, ~₹80,000/day, wants GST, cashier at counter.**
 - Free/₹199: "I need GST invoice, barcode and printer first." Would not use voice-only billing at the counter without barcode.
 - ₹499: would pay ₹499 happily, even ₹999+, **if GST invoices, barcode scanning, staff roles and distributor ordering exist**. Compares with Vyapar/myBillBook-style desktop billing.
-- Verdict: a different product (POS edition). Today's app does not fit him yet; do not price for him until GST + barcode are built. Revisit at "POS for bigger stores" in REVENUE.md.
+- Verdict: a different product (POS edition). Today's app does not fit him yet; do not price for him until GST + barcode are built. Revisit at "POS for bigger stores" in docs/revenue.md.
 
 ## 4. What the loop tells us
 1. Free must be genuinely useful (voice billing + udhaar) — it is the growth engine; shops like Sharma ji are the base and the word-of-mouth.
@@ -73,7 +73,7 @@ Add-ons: own-brand bags (priced per pack), sponsored items (shops earn 60%).
 - Bags: sold per pack as already priced; revenue is separate from plans.
 
 ## 6. Numbers to sanity-check (assumptions)
-- 100 shops: 60 Free, 35 Dukaan, 5 Plus → ≈ ₹6,965 + ₹2,495 = **₹9,460/month** (~₹1.1 lakh/year) before costs; cost ≈ ₹4,000–6,000/month. Bags add margin. This is small until shop count grows; the real scale lever is distributor/brand income (REVENUE.md).
+- 100 shops: 60 Free, 35 Dukaan, 5 Plus → ≈ ₹6,965 + ₹2,495 = **₹9,460/month** (~₹1.1 lakh/year) before costs; cost ≈ ₹4,000–6,000/month. Bags add margin. This is small until shop count grows; the real scale lever is distributor/brand income (docs/revenue.md).
 - Break-even per paid shop is immediate (cost ≈ ₹30–50 vs ₹199).
 
 ## 7. Questions for the owner (answer when we build the pricing page)

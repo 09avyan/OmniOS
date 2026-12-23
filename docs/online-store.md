@@ -1,4 +1,4 @@
-# ONLINE_STORE.md — flows (agreed 23 Nov 2026)
+# docs/online-store.md — flows (agreed 23 Nov 2026)
 
 Pickup only (delivery = "Coming soon"). Orders can be placed any time (shop closed = order for later).
 
