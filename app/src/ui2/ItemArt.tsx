@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { CATALOG } from '../voice/catalog'
+import { PACKS } from './packs'
 
 // Version 2: a drawn picture for each kind of item (sack, bottle, packet...). We have no product photos,
 // so this shows the kind of thing, never a brand's own pack. Colours: the app's blue and amber, plus leaf, grain and brick.
@@ -77,9 +79,21 @@ export function artOf(name: string, cat?: string | null, seed = name): [string, 
 const Art = ({ kind, ink, size }: { kind: string; ink: Ink; size: number }) => <svg className="art" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" dangerouslySetInnerHTML={{ __html: DRAW[kind](ink) }} />
 const ItemArt = ({ name, cat, seed, size = 40 }: { name: string; cat?: string | null; seed?: string; size?: number }) => { const [kind, ink] = artOf(name, cat, seed); return <Art kind={kind} ink={ink} size={size} /> }
 const CAT = new Map(CATALOG.map((c) => [c.id, c as { en?: string; hinglish?: string; category?: string }]))
-/** The picture for one shop item, in its own soft square. */
+const KIND_CAT: Record<string, string> = { choc: 'snacks-biscuits', candy: 'snacks-biscuits', biscuit: 'snacks-biscuits', chips: 'snacks-biscuits', tube: 'personal-care', brush: 'personal-care', soap: 'personal-care', bottle: 'personal-care', spray: 'household', powder: 'cleaning', broom: 'cleaning', sticks: 'household', match: 'household', bulb: 'household', diaper: 'baby', ice: 'dairy-bread', butter: 'dairy-bread', curd: 'dairy-bread', milk: 'dairy-bread', bread: 'dairy-bread', eggs: 'dairy-bread', water: 'beverages', juice: 'beverages', noodles: 'noodles-pasta', tea: 'tea-coffee', tin: 'oil-ghee', oil: 'oil-ghee', sack: 'atta-rice-dal' }
+const NAME_CAT: [RegExp, string][] = [[/toilet|cleaner|harpic|lizol|colin|phenyl|dish|vim\b/, 'cleaning'], [/cola|pepsi|sprite|thums|limca|fanta|soda|energy|drink|sharbat|squash|sting|7 ?up/, 'beverages'], [/coffee|nescafe|\bbru\b/, 'tea-coffee'], [/namkeen|bhujia|\bsev\b|mixture|cake|cooki/, 'snacks-biscuits'],
+  [/masala|mirch|haldi|jeera|dhania|hing|elaichi|laung|pepper/, 'spices'], [/\bdal\b|rice|chawal|atta|besan|maida|suji|poha|rajma|chana|oats/, 'atta-rice-dal'], [/sugar|cheeni|salt|namak|\bgud\b|jaggery/, 'sugar-salt'], [/shampoo|cream|deo|talc|perfume|\bpads?\b|razor/, 'personal-care']]
+/** the aisle for an item that is not in the small catalogue (own names, the big item list) */
+export function guessCat(name: string): string {
+  const n = name.toLowerCase()
+  return NAME_CAT.find(([r]) => r.test(n))?.[1] ?? KIND_CAT[artOf(name)[0]] ?? 'frozen-misc'
+}
+/** the kind of thing it is: soap, tea, oil... */
+export const kindOf = (i: { name: string; catalog_id: string | null }) => { const c = i.catalog_id ? CAT.get(i.catalog_id) : undefined; return artOf(`${c?.hinglish ?? ''} ${c?.en ?? ''} ${i.name}`, c?.category ?? guessCat(i.name))[0] }
+/** The picture for one shop item, in its own soft square: the real pack when we have a clean photo, else the drawing. */
 export const Pic = ({ i, size }: { i: { name: string; catalog_id: string | null }; size: number }) => {
   const c = i.catalog_id ? CAT.get(i.catalog_id) : undefined
-  return <span className="pic" aria-hidden="true"><ItemArt name={`${c?.hinglish ?? ''} ${c?.en ?? ''} ${i.name}`} cat={c?.category} seed={c?.hinglish} size={size} /></span>
+  const [bad, setBad] = useState(false)
+  if (i.catalog_id && PACKS.has(i.catalog_id) && !bad) return <span className="pic photo" aria-hidden="true"><img src={`/packs/${i.catalog_id}.webp`} alt="" width={size} height={size} loading="lazy" decoding="async" onError={() => setBad(true)} /></span>
+  return <span className="pic" aria-hidden="true"><ItemArt name={`${c?.hinglish ?? ''} ${c?.en ?? ''} ${i.name}`} cat={c?.category ?? guessCat(i.name)} seed={c?.hinglish} size={size} /></span>
 }
 export const AisleArt = ({ cat, size = 52 }: { cat: string; size?: number }) => { const [k, i] = AISLE[cat] ?? AISLE['frozen-misc']; return <Art kind={k} ink={k === 'bowl' ? [T, D, W] : INKS[i]} size={size} /> }

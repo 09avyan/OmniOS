@@ -7,7 +7,11 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { pub } from '../lib/supabase'
 import { rupees } from '../lib/i18n'
 import { CATALOG } from '../voice/catalog'
-import { AisleArt, Pic } from '../ui2/ItemArt'
+import { AisleArt, guessCat, kindOf, Pic } from '../ui2/ItemArt'
+import { alike, packsOf, splitSize } from '../lib/aisle'
+import { PACKS } from '../ui2/packs'
+import { nameHit } from '../lib/find'
+import { useWide } from '../lib/wide'
 import { navigate } from '../lib/router'
 import { tapFx, successFx, errorFx } from '../lib/feedback'
 import { logoUrl } from '../lib/logo'
@@ -31,11 +35,11 @@ const CATS: Record<string, [string, string, string]> = {
   baby: ['Bacche', 'बच्चे', 'Baby'], 'frozen-misc': ['Aur', 'और', 'Other'],
 }
 const CAT_ORDER = Object.keys(CATS)
-const catOf = (i: { catalog_id: string | null }) => { const c = i.catalog_id ? (CAT.get(i.catalog_id) as { category?: string } | undefined)?.category : undefined; return c && CATS[c] ? c : 'frozen-misc' }
+const catOf = (i: { catalog_id: string | null; name: string }) => { const c = i.catalog_id ? (CAT.get(i.catalog_id) as { category?: string } | undefined)?.category : undefined; return c && CATS[c] ? c : guessCat(i.name) }
 const T = {
-  hi: { search: 'सामान ढूँढें', clear: 'साफ़ करें', add: 'जोड़ें', out: 'खत्म है', ask: 'मँगवाएँ', asked: 'माँगा', cart: 'आपकी टोकरी', view: 'टोकरी देखें', order: 'ऑर्डर भेजें', sending: 'भेज रहे हैं…', name: 'आपका नाम', phone: 'मोबाइल नंबर', nameErr: 'नाम लिखें', phoneErr: '10 अंक का नंबर लिखें', closed: 'अभी ऑनलाइन ऑर्डर बंद है, सामान देख सकते हैं', pickup: 'दुकान से उठाना है, पैसे दुकान पर', pick: 'दुकान से उठाएँ', pay: 'पैसे दुकान पर दें', again: 'पिछला ऑर्डर दोबारा', tooMany: 'आपके 3 ऑर्डर पहले से चल रहे हैं', failed: 'ऑर्डर नहीं गया, दोबारा कोशिश करें', none: 'दुकान नहीं मिली', noneSub: 'यह लिंक ग़लत है। दुकान से सही लिंक माँग लें।', empty: 'दुकान ने अभी सामान नहीं डाला', total: 'कुल', items: 'सामान', call: 'दुकान को कॉल करें', minus: 'कम', plus: 'ज़्यादा', none2: 'कुछ नहीं मिला', askWhy: 'दुकान को पता चल जाएगा कि आपको यह चाहिए।', editing: 'ऑर्डर बदल रहे हैं', saveEdit: 'बदला हुआ ऑर्डर भेजें', close: 'बंद करें', all: 'सब देखें', aisles: 'क्या चाहिए?', more: 'और सामान', back: 'वापस' },
-  hinglish: { search: 'Saaman dhoondhein', clear: 'Saaf karein', add: 'Jodein', out: 'Khatam hai', ask: 'Mangwayein', asked: 'Maanga', cart: 'Aapki tokri', view: 'Tokri dekhein', order: 'Order bhejein', sending: 'Bhej rahe hain…', name: 'Aapka naam', phone: 'Mobile number', nameErr: 'Naam likhein', phoneErr: '10 ank ka number likhein', closed: 'Abhi online order band hai, saaman dekh sakte hain', pickup: 'Dukaan se uthana hai, paise dukaan par', pick: 'Dukaan se uthayein', pay: 'Paise dukaan par dein', again: 'Pichhla order dobara', tooMany: 'Aapke 3 order pehle se chal rahe hain', failed: 'Order nahi gaya, dobara koshish karein', none: 'Dukaan nahi mili', noneSub: 'Yeh link galat hai. Dukaan se sahi link maang lein.', empty: 'Dukaan ne abhi saaman nahi daala', total: 'Kul', items: 'saaman', call: 'Dukaan ko call karein', minus: 'Kam', plus: 'Zyada', none2: 'Kuch nahi mila', askWhy: 'Dukaan ko pata chal jayega ki aapko yeh chahiye.', editing: 'Order badal rahe hain', saveEdit: 'Badla hua order bhejein', close: 'Band karein', all: 'Sab dekhein', aisles: 'Kya chahiye?', more: 'Aur saaman', back: 'Wapas' },
-  en: { search: 'Search items', clear: 'Clear', add: 'Add', out: 'Out of stock', ask: 'Request', asked: 'Requested', cart: 'Your basket', view: 'View basket', order: 'Place order', sending: 'Sending…', name: 'Your name', phone: 'Mobile number', nameErr: 'Enter your name', phoneErr: 'Enter a 10-digit number', closed: 'Online orders are paused, you can still browse', pickup: 'Pick up and pay at the shop', pick: 'Pick up at shop', pay: 'Pay at shop', again: 'Repeat last order', tooMany: 'You already have 3 open orders', failed: 'Order did not go through, try again', none: 'Shop not found', noneSub: 'This link is wrong. Ask the shop for the right one.', empty: 'This shop has not added items yet', total: 'Total', items: 'items', call: 'Call the shop', minus: 'Less', plus: 'More', none2: 'Nothing found', askWhy: 'The shop will see that you want this.', editing: 'Changing your order', saveEdit: 'Send the changed order', close: 'Close', all: 'See all', aisles: 'Shop by category', more: 'More items', back: 'Back' },
+  hi: { search: 'सामान ढूँढें', clear: 'साफ़ करें', add: 'जोड़ें', out: 'खत्म है', ask: 'मँगवाएँ', asked: 'माँगा', cart: 'आपकी टोकरी', view: 'टोकरी देखें', order: 'ऑर्डर भेजें', sending: 'भेज रहे हैं…', name: 'आपका नाम', phone: 'मोबाइल नंबर', nameErr: 'नाम लिखें', phoneErr: '10 अंक का नंबर लिखें', closed: 'अभी ऑनलाइन ऑर्डर बंद है, सामान देख सकते हैं', pickup: 'दुकान से उठाना है, पैसे दुकान पर', pick: 'दुकान से उठाएँ', pay: 'पैसे दुकान पर दें', again: 'पिछला ऑर्डर दोबारा', tooMany: 'आपके 3 ऑर्डर पहले से चल रहे हैं', failed: 'ऑर्डर नहीं गया, दोबारा कोशिश करें', none: 'दुकान नहीं मिली', noneSub: 'यह लिंक ग़लत है। दुकान से सही लिंक माँग लें।', empty: 'दुकान ने अभी सामान नहीं डाला', total: 'कुल', items: 'सामान', call: 'दुकान को कॉल करें', minus: 'कम', plus: 'ज़्यादा', none2: 'कुछ नहीं मिला', askWhy: 'दुकान को पता चल जाएगा कि आपको यह चाहिए।', editing: 'ऑर्डर बदल रहे हैं', saveEdit: 'बदला हुआ ऑर्डर भेजें', close: 'बंद करें', all: 'सब देखें', aisles: 'क्या चाहिए?', more: 'और सामान', back: 'वापस', home: "सब कुछ", inStock: "अभी मौजूद", sBest: "पसंद से", sLow: "सस्ता पहले", sHigh: "महँगा पहले", pack: "पैक चुनें", like: "इसके जैसे और सामान", before: "पहले लिया था", emptyCart: "टोकरी खाली है", emptyCartSub: "सामान जोड़ें, यहाँ दिखेगा।", instead: "इसकी जगह यह ले सकते हैं", found: "खोज में मिला" },
+  hinglish: { search: 'Saaman dhoondhein', clear: 'Saaf karein', add: 'Jodein', out: 'Khatam hai', ask: 'Mangwayein', asked: 'Maanga', cart: 'Aapki tokri', view: 'Tokri dekhein', order: 'Order bhejein', sending: 'Bhej rahe hain…', name: 'Aapka naam', phone: 'Mobile number', nameErr: 'Naam likhein', phoneErr: '10 ank ka number likhein', closed: 'Abhi online order band hai, saaman dekh sakte hain', pickup: 'Dukaan se uthana hai, paise dukaan par', pick: 'Dukaan se uthayein', pay: 'Paise dukaan par dein', again: 'Pichhla order dobara', tooMany: 'Aapke 3 order pehle se chal rahe hain', failed: 'Order nahi gaya, dobara koshish karein', none: 'Dukaan nahi mili', noneSub: 'Yeh link galat hai. Dukaan se sahi link maang lein.', empty: 'Dukaan ne abhi saaman nahi daala', total: 'Kul', items: 'saaman', call: 'Dukaan ko call karein', minus: 'Kam', plus: 'Zyada', none2: 'Kuch nahi mila', askWhy: 'Dukaan ko pata chal jayega ki aapko yeh chahiye.', editing: 'Order badal rahe hain', saveEdit: 'Badla hua order bhejein', close: 'Band karein', all: 'Sab dekhein', aisles: 'Kya chahiye?', more: 'Aur saaman', back: 'Wapas', home: "Sab kuch", inStock: "Abhi hai", sBest: "Sabse pehle", sLow: "Sasta pehle", sHigh: "Mehenga pehle", pack: "Pack chunein", like: "Aise aur saaman", before: "Pehle liya tha", emptyCart: "Tokri khaali hai", emptyCartSub: "Saaman jodein, yahan dikhega.", instead: "Iski jagah yeh le sakte hain", found: "Mila" },
+  en: { search: 'Search items', clear: 'Clear', add: 'Add', out: 'Out of stock', ask: 'Request', asked: 'Requested', cart: 'Your basket', view: 'View basket', order: 'Place order', sending: 'Sending…', name: 'Your name', phone: 'Mobile number', nameErr: 'Enter your name', phoneErr: 'Enter a 10-digit number', closed: 'Online orders are paused, you can still browse', pickup: 'Pick up and pay at the shop', pick: 'Pick up at shop', pay: 'Pay at shop', again: 'Repeat last order', tooMany: 'You already have 3 open orders', failed: 'Order did not go through, try again', none: 'Shop not found', noneSub: 'This link is wrong. Ask the shop for the right one.', empty: 'This shop has not added items yet', total: 'Total', items: 'items', call: 'Call the shop', minus: 'Less', plus: 'More', none2: 'Nothing found', askWhy: 'The shop will see that you want this.', editing: 'Changing your order', saveEdit: 'Send the changed order', close: 'Close', all: 'See all', aisles: 'Shop by category', more: 'More items', back: 'Back', home: "Everything", inStock: "In stock", sBest: "Best match", sLow: "Price: low first", sHigh: "Price: high first", pack: "Choose a pack", like: "Similar items", before: "Bought before", emptyCart: "Your basket is empty", emptyCartSub: "Add items and they show up here.", instead: "You could take one of these instead", found: "Found" },
 }
 const ERR: Record<Lang, [string, string]> = { hi: ['नेट नहीं चल रहा', 'दोबारा'], hinglish: ['Net nahi chal raha', 'Dobara'], en: ['No connection', 'Retry'] }
 const get = (k: string, d = '') => { try { return localStorage.getItem(k) ?? d } catch { return d } }
@@ -76,7 +80,7 @@ function Fail({ lang, onRetry }: { lang: Lang; onRetry: () => void }) {
   const [msg, retry] = ERR[lang]
   return <div className="po-fail" role="alert"><Icon name="cloudOff" size={40} /><h2>{msg}</h2><button className="po-btn line" onClick={onRetry}><Icon name="undo" size={20} />{retry}</button></div>
 }
-const Brand = () => <p className="po-brand"><Icon name="store" size={18} />Digi Udyog</p>
+const Brand = () => <p className="po-brand"><Icon name="store" size={18} /><span>Powered by <b>Digi Udyog</b>{PACKS.size > 0 && <small>Pack photos: Open Food Facts contributors, CC BY-SA</small>}</span></p>
 function Stepper({ n, label, less, more, onLess, onMore }: { n: number; label: string; less: string; more: string; onLess: () => void; onMore: () => void }) {
   return <div className="po-step" role="group" aria-label={label}><button aria-label={less} onClick={onLess}><Icon name="minus" size={22} stroke={2.6} /></button><b className="n" aria-live="polite">{n}</b><button aria-label={more} onClick={onMore}><Icon name="plus" size={22} stroke={2.6} /></button></div>
 }
@@ -111,7 +115,7 @@ function MeSheet({ lang, onLang, onClose, onSaved }: { lang: Lang; onLang: (l: L
   const nameOk = name.trim().length >= 2, phoneOk = phone.replace(/\D/g, '').length >= 10
   const save = () => { setTried(true); if (!nameOk || !phoneOk) return; put('omni-cust-name', name.trim()); put('omni-cust-phone', phone); successFx(); setSaved(true); setWiped(false); onSaved() }
   const wipe = () => {
-    try { Object.keys(localStorage).filter((k) => k === 'omni-cust-name' || k === 'omni-cust-phone' || k === MINE || k.startsWith('omni-last-order-')).forEach((k) => localStorage.removeItem(k)) } catch { /* private mode */ }
+    try { Object.keys(localStorage).filter((k) => k === 'omni-cust-name' || k === 'omni-cust-phone' || k === MINE || k.startsWith('omni-last-order-') || k.startsWith('omni-bought-')).forEach((k) => localStorage.removeItem(k)) } catch { /* private mode */ }
     setName(''); setPhone(''); setMine([]); setSure(false); setSaved(false); setTried(false); setWiped(true); onSaved()
   }
   const loc = lang === 'hi' ? 'hi-IN' : 'en-IN'
@@ -149,6 +153,8 @@ export function StorePage({ slug }: { slug: string }) {
   const [failed, setFailed] = useState(false)
   const [lang, setLang] = useState<Lang>(() => readLang('en'))
   const [q, setQ] = useState('')
+  const [only, setOnly] = useState(false), [sort, setSort] = useState<'best' | 'low' | 'high'>('best')
+  const wide = useWide()
   const [cart, setCart] = useState<Record<string, number>>({})
   const [asked, setAsked] = useState<Record<string, boolean>>({})
   const [sheet, setSheet] = useState<'cart' | Item | null>(null)
@@ -179,7 +185,7 @@ export function StorePage({ slug }: { slug: string }) {
   const groups = useMemo(() => {
     const m = new Map<string, Item[]>()
     for (const i of d?.items ?? []) {
-      if (qq && !`${nm(i)} ${i.name} ${i.name_hi ?? ''}`.toLowerCase().includes(qq)) continue
+      if (qq && !nameHit(nm(i), qq) && !nameHit(i.name, qq) && !(i.name_hi && nameHit(i.name_hi, qq)) && !(i.catalog_id && nameHit(CAT.get(i.catalog_id)?.hinglish ?? '', qq))) continue
       const c = catOf(i)
       const a = m.get(c); if (a) a.push(i); else m.set(c, [i])
     }
@@ -189,6 +195,8 @@ export function StorePage({ slug }: { slug: string }) {
   const count = lines.reduce((a, [, n]) => a + n, 0)
   const total = lines.reduce((s, [id, n]) => s + n * Number(byId.get(id)?.price ?? 0), 0)
   const lastLines = useMemo(() => { try { return ((JSON.parse(get('omni-last-order-' + slug) || 'null') ?? []) as { item_id: string; qty: number }[]).filter((l) => byId.get(l.item_id)?.in_stock) } catch { return [] } }, [byId, slug])
+  const before = useMemo(() => { try { return (JSON.parse(get('omni-bought-' + slug) || '[]') as string[]).map((id) => byId.get(id)).filter((i): i is Item => !!i?.in_stock) } catch { return [] } }, [byId, slug])
+  const shown = (l: readonly Item[]) => { const a = only ? l.filter((i) => i.in_stock) : [...l]; return sort === 'best' ? a : a.sort((x, y) => (+y.in_stock - +x.in_stock) || (Number(x.price) - Number(y.price)) * (sort === 'low' ? 1 : -1)) }
   const nameOk = who.name.trim().length >= 2, phoneOk = who.phone.replace(/\D/g, '').length >= 10
   const spon = useMemo(() => (d?.sponsored ?? []).filter((s) => byId.get(s.item_id)?.in_stock), [d, byId])
   const sponEvent = useCallback((s: Spon, kind: 'view' | 'add') => { pub.rpc('sponsor_event', { p_slug: slug, p_campaign: s.campaign_id, p_catalog: s.catalog_id, p_kind: kind, p_device: devId() }).then(() => {}, () => {}) }, [slug])
@@ -226,15 +234,16 @@ export function StorePage({ slug }: { slug: string }) {
     setBusy(true); setErr('')
     put('omni-cust-name', who.name.trim()); put('omni-cust-phone', who.phone)
     const p_lines = lines.map(([item_id, qty]) => ({ item_id, qty }))
+    const keep = () => put('omni-bought-' + slug, JSON.stringify([...new Set([...p_lines.map((l) => l.item_id), ...before.map((i) => i.id)])].slice(0, 24)))
     try {
       if (editTok) {
         const { error } = await pub.rpc('customer_edit_order', { p_token: editTok, p_lines, p_cancel: false })
         if (error) throw error
-        successFx(); put('omni-last-order-' + slug, JSON.stringify(p_lines)); addMine({ t: editTok, s: slug, n: d?.name ?? '', at: new Date().toISOString(), amt: total, c: count }); navigate('/o/' + editTok); return
+        successFx(); keep(); put('omni-last-order-' + slug, JSON.stringify(p_lines)); addMine({ t: editTok, s: slug, n: d?.name ?? '', at: new Date().toISOString(), amt: total, c: count }); navigate('/o/' + editTok); return
       }
       const { data, error } = await pub.rpc('place_order', { p_slug: slug, p_name: who.name.trim(), p_phone: who.phone, p_lines })
       if (error) throw error
-      successFx(); put('omni-last-order-' + slug, JSON.stringify(p_lines)); addMine({ t: String(data), s: slug, n: d?.name ?? '', at: new Date().toISOString(), amt: total, c: count })
+      successFx(); keep(); put('omni-last-order-' + slug, JSON.stringify(p_lines)); addMine({ t: String(data), s: slug, n: d?.name ?? '', at: new Date().toISOString(), amt: total, c: count })
       try { sessionStorage.setItem('po-sent-' + data, '1') } catch { /* private mode */ }
       navigate('/o/' + data)
     } catch (e) {
@@ -267,9 +276,9 @@ export function StorePage({ slug }: { slug: string }) {
     const n = cart[i.id] ?? 0, buy = i.in_stock && d.online_on
     return (
       <li key={i.id} className={`po-it${n && i.in_stock ? ' in' : ''}${i.in_stock ? '' : ' out'}${buy ? '' : ' nb'}`}>
-        <Pic i={i} size={76} />
-        <div className="t"><b>{nm(i)}</b><span>{i.in_stock ? <><span className="n">{price(i.price)}</span>{units[i.unit] ? ' / ' + units[i.unit] : ''}</> : L.out}</span>{offer && <em className="po-offer">{offer}</em>}</div>
-        {!i.in_stock ? (asked[i.id] ? <span className="po-asked"><Icon name="tick" size={18} stroke={3} />{L.asked}</span> : <button className="po-ask" onClick={() => request(i)}>{L.ask}</button>)
+        <button className="po-open" onClick={() => open(i)}><Pic i={i} size={104} />
+          <span className="t"><b>{nm(i)}</b><span>{i.in_stock ? <><span className="n">{price(i.price)}</span>{units[i.unit] ? ' / ' + units[i.unit] : ''}</> : L.out}</span>{offer && <em className="po-offer">{offer}</em>}</span></button>
+        {!i.in_stock ? (asked[i.id] ? <span className="po-asked"><Icon name="tick" size={18} stroke={3} />{L.asked}</span> : <button className="po-ask" onClick={() => open(i)}>{L.ask}</button>)
           : !d.online_on ? null
           : n ? <Stepper n={n} label={nm(i)} less={L.minus} more={L.plus} onLess={() => add(i.id, -1)} onMore={() => add(i.id, 1)} />
           : <button className="po-add" aria-label={`${L.add}: ${nm(i)}`} onClick={() => add(i.id, 1)}><Icon name="plus" size={20} stroke={2.6} />{L.add}</button>}
@@ -280,50 +289,68 @@ export function StorePage({ slug }: { slug: string }) {
   // front page: a shelf for each aisle with enough on it; the aisles with one or two items share the last block
   const big = groups.filter(([, l]) => l.length > 2), few = groups.filter(([, l]) => l.length < 3).flatMap(([, l]) => l).sort((a, b) => +b.in_stock - +a.in_stock)
   const cards = (list: readonly Item[], cls = 'po-grid') => <ul className={cls}>{list.map((x) => row(x))}</ul>
+  const bar = <div className="po-filt"><button aria-pressed={only} onClick={() => setOnly(!only)}>{only && <Icon name="tick" size={18} stroke={3} />}{L.inStock}</button><label><Icon name="sort" size={18} /><select aria-label={L.sBest} value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}><option value="best">{L.sBest}</option><option value="low">{L.sLow}</option><option value="high">{L.sHigh}</option></select></label></div>
+  const rail = <nav className="po-rail" aria-label={L.aisles}>
+    {wide && <button aria-current={!cat && !qq ? 'page' : undefined} onClick={() => { setQ(''); goCat(null) }}><i><Icon name="home" size={24} /></i>{L.home}</button>}
+    {groups.map(([c]) => <button key={c} ref={c === cat?.[0] ? railOn : undefined} aria-current={c === cat?.[0] ? 'page' : undefined} onClick={() => { setQ(''); goCat(c, !!cat) }}><i><AisleArt cat={c} /></i>{catLabel(c)}</button>)}</nav>
+  const basket = lines.length === 0 ? <div className="po-none"><Icon name="cart" size={36} /><b>{L.emptyCart}</b><p>{L.emptyCartSub}</p></div> : <>
+    <ul className="po-cl">{lines.map(([id, n]) => { const i = byId.get(id)!; return <li key={id}><Pic i={i} size={44} /><div className="t"><b>{nm(i)}</b><small><span className="n">{price(i.price)}</span>{units[i.unit] ? ' / ' + units[i.unit] : ''}</small></div><Stepper n={n} label={nm(i)} less={L.minus} more={L.plus} onLess={() => add(id, -1)} onMore={() => add(id, 1)} /><span className="a n">{rupees(n * Number(i.price))}</span></li> })}</ul>
+    <div className="po-tot"><span>{L.total}, {count} {itemsWord(count, lang, L.items)}</span><b className="n">{rupees(total)}</b></div>
+    <p className="po-note"><Icon name="store" size={20} />{L.pickup}</p>
+    {d.online_on && <>{fields}
+      {err && <p className="po-note warn" role="alert"><Icon name="alert" size={20} />{err}</p>}
+      <button className="po-btn primary po-send" disabled={busy} onClick={place}><Icon name="send" size={22} />{busy ? L.sending : editTok ? L.saveEdit : L.order}</button></>}
+  </>
+  const itemSheet = (i: Item) => {
+    const packs = packsOf(i, d.items), like = alike(i, d.items, catOf, kindOf), n = cart[i.id] ?? 0
+    return <>
+      <div className="po-big"><Pic i={i} size={220} /></div>
+      <h2 id="po-sh-t" tabIndex={-1} ref={headRef}>{nm(i)}</h2>
+      <p className="po-price"><b className="n">{price(i.price)}</b>{units[i.unit] ? ' / ' + units[i.unit] : ''}{!i.in_stock && <span className="po-tag">{L.out}</span>}</p>
+      {packs.length > 0 && <><h3 className="po-h3">{L.pack}</h3><div className="po-packs">{packs.map((x) => <button key={x.id} aria-pressed={x.id === i.id} onClick={() => open(x)}><b>{splitSize(x.name)[1]}</b><span className="n">{x.in_stock ? price(x.price) : L.out}</span></button>)}</div></>}
+      {i.in_stock ? d.online_on && <div className="po-buy">{n ? <><Stepper n={n} label={nm(i)} less={L.minus} more={L.plus} onLess={() => add(i.id, -1)} onMore={() => add(i.id, 1)} /><button className="po-btn primary" onClick={() => (wide ? close() : open('cart'))}>{L.view}</button></> : <button className="po-btn primary" onClick={() => add(i.id, 1)}><Icon name="plus" size={22} stroke={2.6} />{L.add}</button>}</div>
+        : asked[i.id] ? <p className="po-note" role="status"><Icon name="tick" size={20} stroke={3} />{L.asked}</p> : <>
+        {!like.length && <p className="po-why">{L.askWhy}</p>}
+        {(!nameOk || !phoneOk || tried) && fields}
+        {err && <p className="po-note warn" role="alert"><Icon name="alert" size={20} />{err}</p>}
+        <button className="po-btn line po-send" onClick={() => request(i)}><Icon name="send" size={22} />{L.ask}</button></>}
+      {like.length > 0 && <section className="po-sec"><h3 className="po-h3">{i.in_stock ? L.like : L.instead}</h3>{cards(like, 'po-shelf')}</section>}
+    </>
+  }
+  const list = (h: string, l: readonly Item[]) => { const s = shown(l); return <><div className="po-lh"><h1 id="h-cat">{h}<small>{s.length} {itemsWord(s.length, lang, L.items)}</small></h1>{l.length > 1 && bar}</div>{cards(s)}</> }
+  const front = <>
+    {editTok && <p className="po-note warn"><Icon name="doc" size={20} />{L.editing}</p>}
+    {d.items.length === 0 ? <div className="po-empty"><Icon name="box" size={40} /><h2>{L.empty}</h2>{d.phone && <a className="po-btn line" href={'tel:' + d.phone}><Icon name="phone" size={20} />{L.call}</a>}</div>
+      : groups.length === 0 ? <div className="po-empty"><Icon name="search" size={36} /><h2>{L.none2}</h2><button className="po-btn line" onClick={() => setQ('')}>{L.clear}</button></div>
+      : qq ? list(L.found, groups.flatMap(([, l]) => l).sort((a, b) => +nm(b).toLowerCase().startsWith(qq) - +nm(a).toLowerCase().startsWith(qq))) : <>
+      {!editTok && lastLines.length > 0 && d.online_on && <button className="po-again" onClick={() => { setCart(Object.fromEntries(lastLines.map((l) => [l.item_id, l.qty]))); if (!wide) open('cart') }}>
+        <span className="t"><b>{L.again}</b><span>{lastLines.length} {itemsWord(lastLines.length, lang, L.items)}</span></span>
+        <span className="pics" aria-hidden="true">{lastLines.slice(0, 3).map((l) => <Pic key={l.item_id} i={byId.get(l.item_id)!} size={34} />)}</span><Icon name="chev" size={22} /></button>}
+      {!wide && groups.length > 2 && <section className="po-sec"><h2>{L.aisles}</h2><nav className="po-aisles" aria-label={L.aisles}>{groups.map(([c]) => <button key={c} onClick={() => goCat(c)}><i><AisleArt cat={c} /></i>{catLabel(c)}</button>)}</nav></section>}
+      {before.length > 0 && <section className="po-sec" aria-labelledby="h-bef"><h2 id="h-bef">{L.before}</h2>{cards(before, 'po-shelf')}</section>}
+      {spon.length > 0 && <section ref={sponRef} className="po-sec po-spon" aria-labelledby="h-spon"><h2 id="h-spon">Sponsored / प्रायोजित</h2><ul className="po-shelf">{spon.map((s) => row(byId.get(s.item_id)!, s.offer))}</ul></section>}
+      {big.map(([c, l]) => <section key={c} className="po-sec" aria-labelledby={'h-' + c}><header><h2 id={'h-' + c}>{catLabel(c)}</h2><button onClick={() => goCat(c)} aria-label={`${L.all}: ${catLabel(c)}`}>{L.all}<Icon name="chev" size={18} /></button></header>{cards(l.slice(0, 10), 'po-shelf')}</section>)}
+      {few.length > 0 && <section className="po-sec" aria-labelledby="h-few"><h2 id="h-few">{L.more}</h2>{cards(few)}</section>}
+    </>}
+    <Brand />
+  </>
+  const main = cat ? <section className="po-aisle" aria-labelledby="h-cat">{list(catLabel(cat[0]), cat[1])}</section> : front
   return (
-    <main className={`po${showBar ? ' has-bar' : ''}`}>
-      {!cat && head}
+    <main className={`po po-shopp${showBar && !wide ? ' has-bar' : ''}`}>
+      {(!cat || wide) && head}
       {d.items.length > 0 && <div className={`po-stick${cat ? ' in' : ''}`}>
-        {cat && <button className="po-tool" aria-label={L.back} onClick={() => ((history.state as { d?: number } | null)?.d ? history.back() : goCat(null, true))}><Icon name="back" size={24} /></button>}
+        {cat && !wide && <button className="po-tool" aria-label={L.back} onClick={() => ((history.state as { d?: number } | null)?.d ? history.back() : goCat(null, true))}><Icon name="back" size={24} /></button>}
         <label className="po-find"><Icon name="search" size={22} /><input type="search" enterKeyHint="search" placeholder={L.search} aria-label={L.search} value={q} onChange={(e) => setQ(e.target.value)} />{q && <button aria-label={L.clear} onClick={() => setQ('')}><Icon name="x" size={20} /></button>}</label>
       </div>}
-      {cat ? <div className="po-shop">
-        <nav className="po-rail" aria-label={L.aisles}>{groups.map(([c]) => <button key={c} ref={c === cat[0] ? railOn : undefined} aria-current={c === cat[0] ? 'page' : undefined} onClick={() => goCat(c, true)}><i><AisleArt cat={c} /></i>{catLabel(c)}</button>)}</nav>
-        <section className="po-aisle" aria-labelledby="h-cat"><h1 id="h-cat">{catLabel(cat[0])}<small>{cat[1].length} {itemsWord(cat[1].length, lang, L.items)}</small></h1>{cards(cat[1])}</section>
-      </div> : <div className="po-body">
-      {editTok && <p className="po-note warn"><Icon name="doc" size={20} />{L.editing}</p>}
-      {d.items.length === 0 ? <div className="po-empty"><Icon name="box" size={40} /><h2>{L.empty}</h2>{d.phone && <a className="po-btn line" href={'tel:' + d.phone}><Icon name="phone" size={20} />{L.call}</a>}</div>
-        : groups.length === 0 ? <div className="po-empty"><Icon name="search" size={36} /><h2>{L.none2}</h2><button className="po-btn line" onClick={() => setQ('')}>{L.clear}</button></div>
-        : qq ? cards(groups.flatMap(([, l]) => l)) : <>
-        {!editTok && lastLines.length > 0 && d.online_on && <button className="po-again" onClick={() => { setCart(Object.fromEntries(lastLines.map((l) => [l.item_id, l.qty]))); open('cart') }}>
-          <span className="t"><b>{L.again}</b><span>{lastLines.length} {itemsWord(lastLines.length, lang, L.items)}</span></span>
-          <span className="pics" aria-hidden="true">{lastLines.slice(0, 3).map((l) => <Pic key={l.item_id} i={byId.get(l.item_id)!} size={34} />)}</span><Icon name="chev" size={22} /></button>}
-        {groups.length > 2 && <section className="po-sec"><h2>{L.aisles}</h2><nav className="po-aisles" aria-label={L.aisles}>{groups.map(([c]) => <button key={c} onClick={() => goCat(c)}><i><AisleArt cat={c} /></i>{catLabel(c)}</button>)}</nav></section>}
-        {spon.length > 0 && <section ref={sponRef} className="po-sec po-spon" aria-labelledby="h-spon"><h2 id="h-spon">Sponsored / प्रायोजित</h2><ul className="po-shelf">{spon.map((s) => row(byId.get(s.item_id)!, s.offer))}</ul></section>}
-        {big.map(([c, list]) => <section key={c} className="po-sec" aria-labelledby={'h-' + c}><header><h2 id={'h-' + c}>{catLabel(c)}</h2><button onClick={() => goCat(c)} aria-label={`${L.all}: ${catLabel(c)}`}>{L.all}<Icon name="chev" size={18} /></button></header>{cards(list.slice(0, 8), 'po-shelf')}</section>)}
-        {few.length > 0 && <section className="po-sec" aria-labelledby="h-few"><h2 id="h-few">{L.more}</h2>{cards(few)}</section>}
-      </>}
-      <Brand />
-      </div>}
+      {wide ? <div className="po-wide">{rail}<div className="po-main">{main}</div><aside className="po-side" aria-label={L.cart}><h2>{editTok ? L.editing : L.cart}</h2>{basket}</aside></div>
+        : cat ? <div className="po-shop">{rail}{main}</div> : <div className="po-body">{main}</div>}
       {meSheet}
-      {showBar && <div className="po-bar"><button ref={barRef} onClick={() => open('cart')}><span className="pics" aria-hidden="true">{lines.slice(-3).map(([id]) => <Pic key={id} i={byId.get(id)!} size={28} />)}</span><span className="m"><span className="n">{rupees(total)}</span><small>{count} {itemsWord(count, lang, L.items)}</small></span><span className="go">{L.view}<Icon name="chev" size={20} /></span></button></div>}
+      {showBar && !wide && <div className="po-bar"><button ref={barRef} onClick={() => open('cart')}><span className="pics" aria-hidden="true">{lines.slice(-3).map(([id]) => <Pic key={id} i={byId.get(id)!} size={28} />)}</span><span className="m"><span className="n">{rupees(total)}</span><small>{count} {itemsWord(count, lang, L.items)}</small></span><span className="go">{L.view}<Icon name="chev" size={20} /></span></button></div>}
       {sheet && <>
         <div className="po-scrim" onClick={close} />
-        <section className="po-sheet" role="dialog" aria-modal="true" aria-labelledby="po-sh-t">
-          <header><h2 id="po-sh-t" tabIndex={-1} ref={headRef}>{sheet === 'cart' ? (editTok ? L.editing : L.cart) : nm(sheet)}</h2><button className="po-x" aria-label={L.close} onClick={close}><Icon name="x" size={22} /></button></header>
-          {sheet === 'cart' ? <>
-            <ul className="po-cl">{lines.map(([id, n]) => { const i = byId.get(id)!; return <li key={id}><Pic i={i} size={40} /><div className="t"><b>{nm(i)}</b><small><span className="n">{price(i.price)}</span>{units[i.unit] ? ' / ' + units[i.unit] : ''}</small></div><Stepper n={n} label={nm(i)} less={L.minus} more={L.plus} onLess={() => add(id, -1)} onMore={() => add(id, 1)} /><span className="a n">{rupees(n * Number(i.price))}</span></li> })}</ul>
-            <div className="po-tot"><span>{L.total}, {count} {itemsWord(count, lang, L.items)}</span><b className="n">{rupees(total)}</b></div>
-            <p className="po-note"><Icon name="store" size={20} />{L.pickup}</p>
-            {fields}
-            {err && <p className="po-note warn" role="alert"><Icon name="alert" size={20} />{err}</p>}
-            <button className="po-btn primary po-send" disabled={busy} onClick={place}><Icon name="send" size={22} />{busy ? L.sending : editTok ? L.saveEdit : L.order}</button>
-          </> : <>
-            <p className="po-why">{L.askWhy}</p>
-            {fields}
-            {err && <p className="po-note warn" role="alert"><Icon name="alert" size={20} />{err}</p>}
-            <button className="po-btn primary po-send" onClick={() => request(sheet)}><Icon name="send" size={22} />{L.ask}</button>
-          </>}
+        <section key={sheet === 'cart' ? 'cart' : sheet.id} className={`po-sheet${sheet === 'cart' ? '' : ' po-item'}`} role="dialog" aria-modal="true" aria-labelledby="po-sh-t">
+          {sheet === 'cart' ? <><header><h2 id="po-sh-t" tabIndex={-1} ref={headRef}>{editTok ? L.editing : L.cart}</h2><button className="po-x" aria-label={L.close} onClick={close}><Icon name="x" size={22} /></button></header>{basket}</>
+            : <><button className="po-x" aria-label={L.close} onClick={close}><Icon name="x" size={22} /></button>{itemSheet(sheet)}</>}
         </section>
       </>}
     </main>

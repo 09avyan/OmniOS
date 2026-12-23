@@ -1,0 +1,10 @@
+import { expect, it } from 'vitest'
+import { alike, packsOf, sizeNum, splitSize } from '../aisle'
+import { guessCat } from '../../ui2/ItemArt'
+
+const I = (id: string, name: string, in_stock = true) => ({ id, name, in_stock, price: 1 })
+const all = [I('a', 'Aashirvaad Atta 5 kg'), I('b', 'Aashirvaad Atta 500 g'), I('c', 'Fortune Atta 5 kg'), I('d', 'Aashirvaad Atta 10 kg', false), I('e', 'Lux Soap')]
+it('splits the size off a name', () => { expect(splitSize('Aashirvaad Atta 5 kg')).toEqual(['Aashirvaad Atta', '5 kg']); expect(splitSize('Lux Soap')).toEqual(['Lux Soap', '']); expect(sizeNum('1.5 L')).toBe(1500) })
+it('finds the other packs, small to large', () => { expect(packsOf(all[0], all).map((x) => x.id)).toEqual(['b', 'a', 'd']); expect(packsOf(all[4], all)).toEqual([]) })
+it('offers what is in stock from the same aisle, never another pack of the same thing', () => { expect(alike(all[0], all, (x) => (x.id === 'e' ? 's' : 'a'), () => 'k').map((x) => x.id)).toEqual(['c']) })
+it('gives items from the big list an aisle by name', () => { expect(guessCat('Sprite 750 ml')).toBe('beverages'); expect(guessCat('Harpic Toilet Cleaner')).toBe('cleaning'); expect(guessCat('Unibic Choco Cookies')).toBe('snacks-biscuits'); expect(guessCat('Xyz')).toBe('frozen-misc') })
