@@ -14,6 +14,13 @@
 >
 > **Decide with pilot data:** how many shops send an order list every week, and to how many different suppliers. Under half the shops, or one supplier each, and this is not worth building.
 
+> **23 Dec 2026, owner's answers (these win over anything older below):**
+> - No distributor is known yet. First a decent network of shops, then those shops introduce their own distributors.
+> - First type: a wholesaler with many brands, not a single-company agent.
+> - Problems to solve: taking orders, and salesmen's visits.
+> - Orders stay inside the app in version 1. WhatsApp copies and salesman (agent) accounts are version 2.
+> - Letting a distributor see a shop's low stock is for later (see "Later").
+
 ## Goal
 A distributor (wholesaler / agent / salesman's company) gets a simple app. Shops link to them, see their price list, and send a restock order from the Maal screen. The distributor sees orders, confirms, and marks them delivered.
 
@@ -39,6 +46,10 @@ A distributor (wholesaler / agent / salesman's company) gets a simple app. Shops
 ## Not in v1
 Online payment or credit lending, delivery tracking, GST invoices, scheme and discount engines, salesman accounts, distributor-to-company ordering, ratings.
 
+## Later
+- **Version 2:** salesman (agent) accounts with visits, and WhatsApp copies of orders.
+- **Low stock shared with the distributor:** only if the shop agrees, per distributor, and it can be switched off at any time. Not dated.
+
 ## Data (new tables, all with row-level security)
 - `distributors(id, code, name, phone, area, active)`
 - `distributor_items(distributor_id, universe_id, rate, min_qty, in_stock)`
@@ -52,7 +63,7 @@ Access rules: a shop sees only its own links and orders, and only approved distr
 - **Distributor app** (same PWA, route `/d`, own tab bar: Orders, Price list, Shops, Settings), same new look, same 56px buttons and voice-first rules. No mic needed on the price list; keep the rest.
 
 ## Risks (ranked)
-1. **Distributors may not adopt it.** Salesmen prefer WhatsApp. Mitigation: pilot with 3 distributors and 10 shops before building more; the order also gets sent as a WhatsApp message so a distributor who ignores the app still receives it.
+1. **Distributors may not adopt it.** Salesmen prefer WhatsApp. Mitigation: pilot with 3 distributors and 10 shops before building more. With no WhatsApp copy in version 1, a distributor who does not open the app misses the order, so the shop must see "not seen yet" and be able to call.
 2. **Rates go stale.** Distributor price lists change weekly. Mitigation: show "rate updated N days ago"; the distributor confirms final rates on accept.
 3. **Wrong pack mapping.** Distributors sell in cases, shops count in pieces. Mitigation: one case size per item in v1, shown on the line.
 
@@ -60,6 +71,8 @@ Access rules: a shop sees only its own links and orders, and only approved distr
 Find 3 distributors in Indore and 10 of our pilot shops. Run it for two weeks with the smallest version (steps 1, 2, 4, 5). Success: at least 5 shops send 3+ orders and 2 distributors confirm most of them within a day. If not, stop and rethink before building steps 3, 6 and 7.
 
 ## Open questions for the owner
-1. Do you already know distributors who would join the pilot?
-2. Should the distributor see which of their items each shop is low on? Useful for them, but it shares shop data, so it needs the shop's consent.
-3. Is the WhatsApp copy of every order acceptable?
+1. How many active shops before the first distributor is approached?
+2. May we count which suppliers our shops use most, to know whom to ask for?
+3. Do all shops see one rate, or may a distributor set a rate per shop?
+4. Who pays, and when: distributor monthly, commission per order, or free at first?
+5. What should version 1 do about visits, if salesman accounts wait for version 2?
