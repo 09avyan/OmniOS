@@ -65,21 +65,21 @@ const AISLE: Record<string, [string, number]> = { 'atta-rice-dal': ['sack', 1], 
 const ONLY: Record<string, string[]> = { 'snacks-biscuits': ['biscuit', 'choc', 'candy', 'chips', 'jar'], spices: ['pouch'], 'atta-rice-dal': ['sack', 'bowl'], 'sugar-salt': ['bowl', 'jar'], 'noodles-pasta': ['noodles'], 'tea-coffee': ['tea', 'jar'], 'oil-ghee': ['oil', 'tin'], household: ['sticks', 'match', 'bulb', 'spray', 'bottle', 'tube', 'jar', 'box'] }
 const GRAIN: [RegExp, string][] = [[/toor|arhar|chana|moong|besan|gram flour|haldi|turmeric/, A], [/masoor|red lentil|mirch|chilli|rajma/, R], [/urad|black|kali|mustard|rai\b/, '#4A5468'], [/jaggery|gud|khand|cumin|jeera/, B]]
 
-export function artOf(name: string, cat?: string | null): [string, Ink] {
+export function artOf(name: string, cat?: string | null, seed = name): [string, Ink] {
   const n = name.toLowerCase()
   const only = ONLY[cat ?? '']
   let kind = WORDS.find(([r, k]) => (!only || only.includes(k)) && r.test(n))?.[1] ?? BY_CAT[cat ?? ''] ?? 'box'
   if (kind === 'bowl' && /salt|namak|poha|suji|maida|besan|sugar|oats|flour/.test(n) && /\d ?k?g/.test(n)) kind = 'pouch'
-  let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0
+  let h = 0; for (const c of seed.toLowerCase()) h = (h * 31 + c.charCodeAt(0)) >>> 0
   const ink = INKS[h % INKS.length]
   return [kind, kind === 'bowl' ? [T, D, GRAIN.find(([r]) => r.test(n))?.[1] ?? W] : ink]
 }
 const Art = ({ kind, ink, size }: { kind: string; ink: Ink; size: number }) => <svg className="art" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" dangerouslySetInnerHTML={{ __html: DRAW[kind](ink) }} />
-const ItemArt = ({ name, cat, size = 40 }: { name: string; cat?: string | null; size?: number }) => { const [kind, ink] = artOf(name, cat); return <Art kind={kind} ink={ink} size={size} /> }
+const ItemArt = ({ name, cat, seed, size = 40 }: { name: string; cat?: string | null; seed?: string; size?: number }) => { const [kind, ink] = artOf(name, cat, seed); return <Art kind={kind} ink={ink} size={size} /> }
 const CAT = new Map(CATALOG.map((c) => [c.id, c as { en?: string; hinglish?: string; category?: string }]))
 /** The picture for one shop item, in its own soft square. */
 export const Pic = ({ i, size }: { i: { name: string; catalog_id: string | null }; size: number }) => {
   const c = i.catalog_id ? CAT.get(i.catalog_id) : undefined
-  return <span className="pic" aria-hidden="true"><ItemArt name={`${c?.hinglish ?? ''} ${c?.en ?? ''} ${i.name}`} cat={c?.category} size={size} /></span>
+  return <span className="pic" aria-hidden="true"><ItemArt name={`${c?.hinglish ?? ''} ${c?.en ?? ''} ${i.name}`} cat={c?.category} seed={c?.hinglish} size={size} /></span>
 }
 export const AisleArt = ({ cat, size = 52 }: { cat: string; size?: number }) => { const [k, i] = AISLE[cat] ?? AISLE['frozen-misc']; return <Art kind={k} ink={k === 'bowl' ? [T, D, W] : INKS[i]} size={size} /> }

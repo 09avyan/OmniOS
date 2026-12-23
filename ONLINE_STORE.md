@@ -26,3 +26,5 @@ Pickup only (delivery = "Coming soon"). Orders can be placed any time (shop clos
 - Bill: after payment, optional "Number?" keypad (pre-filled for saved customers); WhatsApp goes to that number. Phone can be added/changed from Bill detail.
 - Same-name customers: tag ("Pehchaan", e.g. "gali 4"); "Yeh nahi, naya …" on review; phone match auto-selects.
 - Security: PIN lockout after 5 wrong tries (10 min); logged-in phones listed for owner (Settings) and admin, with "Log out this phone".
+
+Since 23 Dec 2026: pickup time on accept, 30-minute auto-close, shop hours and phone notifications (see DECISIONS.md, migration 0043).

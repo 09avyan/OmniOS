@@ -15,13 +15,13 @@ import { errorFx, successFx } from '../../lib/feedback'
 import { LoadError, Tap, toast, TopBar } from '../../components/ui'
 import { NumberSheet } from '../../components/Pad'
 import { Icon } from '../../components/Icon'
+import { PlusNote, rsPaise, usePlusPrice } from '../../components/PlusNote'
 
 // What every Pilot Plus tool shares: the locked page, loading data, sending on WhatsApp, and catching items by voice.
 
 export type { Say }
-export { useL }
+export { PlusNote, rsPaise, useL, usePlusPrice }
 export const qtyText = (n: number, unit?: string | null) => `${+(+n).toFixed(3)}${unit && unit !== 'pc' ? ' ' + unit : ''}`
-export const rsPaise = (p: number) => '₹' + Math.round(p / 100).toLocaleString('en-IN')
 export const daysSince = (iso: string) => Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400e3))
 export const waTo = (phone: string | null | undefined, text: string) => {
   const p = (phone ?? '').replace(/\D/g, '')
@@ -40,19 +40,6 @@ export const TOOLS: { feature: string; path: string; icon: string; name: [string
   { feature: 'gullak', path: '/gullak', icon: 'lock', name: ['Bachat gullak', 'बचत गुल्लक', 'Savings box'], why: ['Kisi kaam ke liye roz thoda alag rakho. Roz kitna rakhna hai, app batayega.', 'किसी काम के लिए रोज़ थोड़ा अलग रखो। रोज़ कितना रखना है, ऐप बताएगा।', 'Put a little aside each day for a goal. The app tells you how much.'] },
 ]
 export const pick = (x: [string, string, string], lang: string) => (lang === 'en' ? x[2] : lang === 'hi' ? x[1] : x[0])
-/** What the paid plan for this shop costs, from the database ("₹149"). */
-export function usePlusPrice() {
-  const { plan } = usePlan()
-  const p = plan?.plans.find((x) => x.month > 0)
-  return p ? { name: p.name, rs: rsPaise(p.month) } : null
-}
-
-/** One line of what Plus adds, with the way to it. Never blocks what the free plan already does. */
-export function PlusNote({ children }: { children: ReactNode }) {
-  const { L } = useL()
-  return <div className="vc pt-plus"><p>{children}</p><Tap className="btn outline s" onClick={() => navigate('/plans')}>{L('Plan dekhein', 'प्लान देखें', 'See the plan')}</Tap></div>
-}
-
 function Locked({ feature }: { feature: string }) {
   const { L, lang } = useL()
   const price = usePlusPrice()

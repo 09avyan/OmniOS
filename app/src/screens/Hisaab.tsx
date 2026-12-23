@@ -109,7 +109,7 @@ function SalesChart({ pts, period }: { pts: Pt[]; period: Period }) {
         </svg>
       </div>
       <div className="hs-axis"><span>{short(bars[0])}</span>{n > 4 && <span>{short(bars[Math.floor(n / 2)])}</span>}<span>{n > 1 ? short(bars[n - 1]) : ''}</span></div>
-      <div className="hs-read" aria-live="polite">{b ? <><b>{label(b)}</b><span><i className="n">{rupees(Math.round(b.sales))}</i>, {b.bills} {t('billsWord')}</span></> : <span>{t('hsTapBar')}</span>}</div>
+      <div className="hs-read" aria-live="polite">{b ? <><b>{label(b)}</b><span><i className="n">{rupees(Math.round(b.sales))}</i>, {b.bills} {t(b.bills === 1 ? 'billWord1' : 'billsWord')}</span></> : <span>{t('hsTapBar')}</span>}</div>
     </div>
   )
 }
@@ -159,7 +159,7 @@ export function Hisaab() {
       <div className="vc hs-hero">
         <div className="vlab">{t('totalSales')}</div>
         <div className="vbig n">{rupees(R)}</div>
-        <div className="hs-sub"><span><b className="n">{s.bills}</b> {t('billsWord')}</span>{s.bills > 0 && <span>{t('avgBill')} <b className="n">{rupees(Math.round(s.sales / s.bills))}</b></span>}</div>
+        <div className="hs-sub"><span><b className="n">{s.bills}</b> {t(s.bills === 1 ? 'billWord1' : 'billsWord')}</span>{s.bills > 0 && <span>{t('avgBill')} <b className="n">{rupees(Math.round(s.sales / s.bills))}</b></span>}</div>
         {pct != null && <div className={`hs-chg ${pct >= 0 ? 'up' : 'dn'}`}><b className="n">{pct > 0 ? '+' : pct < 0 ? '−' : ''}{Math.abs(pct)}%</b><span>{n === 1 ? t('hsVs1') : t('hsVsN').replace('{n}', String(n))}</span></div>}
       </div>
     )
@@ -195,10 +195,10 @@ export function Hisaab() {
           <Split cash={cash} upi={upi} ud={ud} total={R} />
           <div className="vc">
             <div className="vrow" style={{ minHeight: 64 }}><span className="t"><b>{t('udhaarBack')}</b>{net !== 0 && <span className={net > 0 ? 'ud' : ''}>{t(net > 0 ? 'hsNetUp' : 'hsNetDown').replace('{x}', rupees(Math.abs(net)))}</span>}</span><span className="a n">{rupees(Math.round(s.udhaar_collected))}</span></div>
-            {s.busy_hour != null && <div className="vrow" style={{ minHeight: 64 }}><Icon name="tools" size={24} /><span className="t"><b>{t('busyHour')}</b><span>{hourLabel(s.busy_hour, lang)}</span></span></div>}
+            {s.busy_hour != null && <div className="vrow" style={{ minHeight: 64 }}><span className="t"><b>{t('busyHour')}</b><span>{hourLabel(s.busy_hour, lang)}</span></span></div>}
           </div>
           {top.length > 0 && <>
-            <div className="vhead" style={{ margin: '8px 4px 0' }}><span className="vlab">{t('topItems')}</span></div>
+            <div className="vhead" style={{ margin: '8px 0 0' }}><span className="vlab">{t('topItems')}</span></div>
             <div className="vc">{top.map((it, i) => (
               <div key={i} className="vrow hs-top">
                 <span className="t"><b>{itemName({ ...it, price: 0 }, lang)}</b><span className="n">{+it.qty} {it.unit}</span></span>
@@ -323,7 +323,7 @@ export function Galla() {
             </>}
             <Tap className="btn outline" onClick={() => navigate('/gullak')}><Icon name="lock" size={22} />{L('Gullak mein kuch rakhein', 'गुल्लक में कुछ रखें', 'Put some in the savings box')}</Tap>
           </>}
-          {tool.locked && <PlusNote>{L('Subah ka cash jodna, roz ka hisaab save karna aur pichhle 7 din dekhna Plus mein milta hai.', 'सुबह का कैश जोड़ना, रोज़ का हिसाब सेव करना और पिछले 7 दिन देखना Plus में मिलता है।', 'Adding the morning cash, saving each day and seeing the last 7 days come with Plus.')}</PlusNote>}
+          {tool.locked && <PlusNote>{L('Subah ka cash jodna, roz ka hisaab save karna aur pichhle 7 din dekhna bhi ho sakta hai.', 'सुबह का कैश जोड़ना, रोज़ का हिसाब सेव करना और पिछले 7 दिन देखना भी हो सकता है।', 'You can also add the morning cash, save each day and see the last 7 days.')}</PlusNote>}
         </div>
       )}
       <div style={{ marginTop: 16 }} />

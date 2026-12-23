@@ -222,3 +222,13 @@ html[data-scrolled] .vtop{box-shadow:0 1px 0 var(--line)}.hm .vtop{position:stat
 
 .vgrid2>.btn{margin-top:0}
 .vc>div+div>.vrow:first-child::before{content:"";position:absolute;top:0;right:0;left:0;height:1px;background:var(--line)}
+
+/* online orders: notes under an order, pickup time, shop hours */
+.od-when{display:flex!important;align-items:center;gap:8px;margin-top:4px;font:500 17px/24px var(--font);color:var(--ink)}.od-when svg{flex:none;color:var(--ink2)}
+.od-min{display:grid;gap:8px;margin:16px 0 8px}
+.od-bell{margin-bottom:12px}
+.od-hrs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.od-hrs label,.od-hrs span{display:block}.od-hrs input{width:100%;min-width:0;min-height:52px;margin-top:4px;padding:0 12px;border:0;border-radius:var(--r2);background:var(--bg);box-shadow:inset 0 0 0 1px var(--line2);color:var(--ink);font:500 18px/26px var(--font)}
+.od-who2{flex-wrap:wrap}.od-notes{flex-basis:100%}.od-notes:empty{display:none}
+.vc.vrow+.vc.vrow::before{display:none}.vstack>.vc.vblock{padding-block:16px}
+.vrow.hs-top::before{left:0!important}.pt-plus .pt-more{color:var(--ink2)}
+.vc.vrow.od-sw{padding-block:14px}.vseg:not(.one) button svg{display:inline-block;vertical-align:-3px;margin-right:6px}@media (max-width:359px){.od-hrs{gap:8px}.od-hrs input{padding:0 8px;font-size:17px}.od-hrs input::-webkit-calendar-picker-indicator{margin-left:0;width:18px}}

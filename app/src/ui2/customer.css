@@ -79,3 +79,5 @@ html.po-doc{background:#F3F5F9}.po.has-bar{padding-bottom:calc(112px + var(--saf
 
 /* the ready order: number and amount to show at the counter */
 .po-code{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin:12px 0;padding:16px;border-radius:12px;background:var(--po-soft,var(--s2,#F3F5F9))}.po-code span,.po-code b{display:block}.po-code b{font:700 28px/36px var(--font)}.po-code p{grid-column:1/-1;margin-top:4px}
+
+.po-by{display:flex;align-items:center;gap:8px;margin:-12px 0 20px;font:700 19px/26px var(--font)}.po-by svg{flex:none;color:var(--ac)}

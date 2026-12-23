@@ -77,7 +77,7 @@ export function Home() {
           {/* 1. today, once: tap the card for the full Hisaab */}
           <Tap className="vc" style={{ textAlign: 'left', padding: 20, display: 'block' }} onClick={() => navigate('/hisaab')}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span className="vlab">{t('todaySales')}, {sum!.bills} {t('billsWord')}</span>
+              <span className="vlab">{t('todaySales')}, {sum!.bills} {t(sum!.bills === 1 ? 'billWord1' : 'billsWord')}</span>
               <span className="ulink vlab" style={{ color: 'var(--ink)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>{t('hisaabTitle')}<Icon name="chev" size={18} /></span>
             </div>
             <div className="vbig" style={{ margin: '8px 0 16px' }}>{rupees(sum!.sales)}</div>

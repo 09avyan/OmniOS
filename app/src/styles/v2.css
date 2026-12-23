@@ -1187,3 +1187,10 @@ a.btn.wa,.btn.wa{white-space:normal;text-align:center;height:auto;min-height:64p
 .od-st{list-style:none;margin:0 0 12px;padding:16px 4px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.od-st li{display:grid;justify-items:center;gap:6px;text-align:center;font:500 18px/22px var(--font);color:var(--ink2)}.od-st i{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--s2);font-style:normal}.od-st .on i{background:var(--ink);color:var(--on-ac)}.od-st .now{color:var(--ink);font-weight:700}.od-st .now i{background:var(--ac);color:var(--on-ac)}
 .od-shut{padding:16px;margin-bottom:12px}.od-who2{display:flex;align-items:center;gap:8px;padding:12px 16px;margin-bottom:20px}.od-who2 .t{flex:1;min-width:0}.od-who2 .t b,.od-who2 .t span{display:block}.od-who2 .t b{font:700 22px/28px var(--font)}
 .od-r{display:grid;justify-items:end}.od-r em{font-style:normal;font-weight:700}.ro .od-chk i{display:none}.od-line.ro{padding-left:12px}.od-line .od-no{min-height:44px;background:none;box-shadow:none;padding:0}.od-hint{padding:12px 16px 0}.od-rc{justify-content:space-between}.od-more{padding:0 16px;margin-top:16px}
+
+/* online orders: notes under an order, pickup time, shop hours */
+.od-when{display:flex!important;align-items:center;gap:8px;margin-top:4px;font-weight:600}.od-when svg{flex:none}
+.od-min{display:grid;gap:8px;margin:16px 0 8px}.od-bell{margin-bottom:12px}
+.od-hrs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.od-hrs label,.od-hrs span{display:block}.od-hrs input{width:100%;min-width:0;min-height:52px;margin-top:4px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
+.od-who2{flex-wrap:wrap}.od-notes{flex-basis:100%}.od-notes:empty{display:none}
+.vc.vrow.od-sw .t>span{white-space:normal}@media (max-width:359px){.od-hrs{gap:8px}.od-hrs input{padding:0 6px;font-size:16px}.od-hrs input::-webkit-calendar-picker-indicator{margin-left:0;width:18px}}

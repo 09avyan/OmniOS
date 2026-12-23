@@ -7,6 +7,7 @@ import { Language } from './screens/Language'
 import { Login } from './screens/Login'
 import { NeedsNet, NetNote } from './components/NetNote'
 import { useOnline } from './lib/offlineQueue'
+import { pushRefresh } from './lib/push'
 import { useOrderAlert, useOrderCounts } from './lib/orders'
 const Home = lazy(() => import('./screens/Home').then((m) => ({ default: m.Home })))
 const Settings = lazy(() => import('./screens/Settings').then((m) => ({ default: m.Settings })))
@@ -84,6 +85,8 @@ function Owner({ path }: { path: string }) {
 /** A new online order: the bell and a line on whichever screen is open. While a bill is being made there is no button, so a tap cannot lose the bill. */
 function OrderBell() {
   const { L } = useL()
+  const { lang } = useT()
+  useEffect(() => { pushRefresh(lang).catch(() => {}) }, [lang])
   useOrderCounts() // keeps the count fresh on every screen
   const say = useRef(L); say.current = L
   useOrderAlert(useCallback((n: number) => toast({

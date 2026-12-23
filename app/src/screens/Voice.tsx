@@ -817,7 +817,7 @@ function PaymentView({ draft, shop, mic, onSaved }: { draft: Draft; shop: Shop; 
           <>
             <p className="vlab" style={{ marginBottom: 12 }}>{draft.customerName ? `"${draft.customerName}", ` : ''}{t('noSuchCustomer')}</p>
             <div className="vc">
-              {choices.map((c) => <Tap key={c.id} className="vrow" onClick={() => setCust(c)}><span className="vav">{c.name.trim().slice(0, 2).toUpperCase()}</span><span className="t"><b>{c.name}</b></span><span className="a ud">{rupees(c.balance)}</span></Tap>)}
+              {choices.map((c) => <Tap key={c.id} className="vrow" onClick={() => setCust(c)}><span className="vav">{(Array.from(c.name.trim())[0] ?? '•').toUpperCase()}</span><span className="t"><b>{c.name}</b></span><span className="a ud">{rupees(c.balance)}</span></Tap>)}
             </div>
           </>
         )}

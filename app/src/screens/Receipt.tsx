@@ -8,6 +8,7 @@ import { navigate, UI2 } from '../lib/router'
 import { EmptyText, askText, HomeBtn, LoadError, Sheet, Tap, toast, TopBar } from '../components/ui'
 import { NumberSheet } from '../components/Pad'
 import { Icon } from '../components/Icon'
+import { PlusNote } from '../components/PlusNote'
 import { successFx, errorFx } from '../lib/feedback'
 import { dayWord } from '../lib/when'
 
@@ -125,7 +126,7 @@ export function Receipt() {
     <div className="app">
       <main className="screen v2 has-flow">
         <TopBar back="/maal" title={t('rcCheck')} />
-        {planFull && <div className="vnote" style={{ marginBottom: 12 }}><b>{t('rcPlanFull')}</b><Tap className="btn outline s" onClick={() => navigate('/plans')}>{t('phonesPlans')}</Tap></div>}
+        {planFull && <div style={{ marginBottom: 12 }}><PlusNote>{t('rcPlanFull')}</PlusNote></div>}
         {aiFailed && <div className="vnote" style={{ marginBottom: 12 }}><b>{t('rcAiFail')}</b>{photo && <Tap className="btn outline s" onClick={() => read(photo)}>{t('tryAgain')}</Tap>}</div>}
         {photo && <details className="vc vblock" style={{ marginBottom: 12 }}><summary style={{ fontWeight: 700 }}>{t('rcSeePhoto')}</summary><img src={photo} alt="" style={{ width: '100%', borderRadius: 14, marginTop: 12 }} /></details>}
         <Tap className="vrow vc" style={{ minHeight: 64 }} onClick={async () => { const v = await askText({ title: t('rcSupplierAsk'), initial: supplier }); if (v != null) setSupplier(v.trim()) }}>

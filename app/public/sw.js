@@ -3,7 +3,7 @@
 // Supabase and other sites are never touched.
 const V = 'omni-v2'
 self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.add('/index.html')).catch(() => {}).then(() => self.skipWaiting())))
-self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())))
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V && k !== 'omni-push').map((k) => caches.delete(k)))).then(() => self.clients.claim())))
 const immutable = (p) => p.startsWith('/assets/') || /^\/universe\/u\.[0-9a-f]+\.json$/.test(p)
 self.addEventListener('fetch', (e) => {
   const r = e.request, u = new URL(r.url)
@@ -32,3 +32,17 @@ async function tidy(us) {
     if (p.startsWith('/assets/') ? !keep.has(p) : uni && /^\/universe\/u\.[0-9a-f]+\.json$/.test(p) && p !== uni) await c.delete(r)
   }
 }
+// A new online order (lib/push.ts). The push itself is empty; the words are here, in the shop's language.
+const ORDER = { hi: ['नया ऑनलाइन ऑर्डर', 'देखने के लिए दबाएँ'], hinglish: ['Naya online order', 'Dekhne ke liye dabayein'], en: ['New online order', 'Tap to see it'] }
+self.addEventListener('push', (e) => e.waitUntil(caches.open('omni-push').then((c) => c.match('/push-lang')).then((r) => (r ? r.text() : 'hinglish')).catch(() => 'hinglish').then((l) => {
+  const [title, body] = ORDER[l] || ORDER.hinglish
+  return self.registration.showNotification(title, { body, tag: 'order', renotify: true, icon: '/icon-192.png', vibrate: [300, 150, 300], data: '/orders' })
+})))
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close()
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then((ws) => {
+    // only a window of the shop's app: customer pages (/s /o /b /k) and admin are left alone
+    const w = ws.find((x) => !/^\/(s|o|b|k|admin)(\/|$)/.test(new URL(x.url).pathname))
+    return w ? w.focus().then((x) => (x || w).navigate('/orders')).catch(() => self.clients.openWindow('/orders')) : self.clients.openWindow('/orders')
+  }))
+})

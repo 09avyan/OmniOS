@@ -7,6 +7,7 @@ import { supabase } from '../lib/supabase'
 import { notifyFx, setSound, soundEnabled } from '../lib/feedback'
 import { askText, Sheet, Tap, toast, TopBar } from '../components/ui'
 import { Icon, Logo } from '../components/Icon'
+import { pushOff } from '../lib/push'
 import { navigate } from '../lib/router'
 import { setTheme, theme, type Theme } from '../lib/prefs'
 
@@ -99,7 +100,7 @@ export function Settings() {
         <p style={{ color: 'var(--ink)' }}>{t('logoutAskBody')}</p><div className="gap24" />
         <div className="stack">
           <Tap className="btn primary" onClick={() => setAskOut(false)}>{t('logoutNo')}</Tap>
-          <Tap className="btn outline" onClick={async () => { const n = queuedCount(); if (n) { void flushQueue(); toast({ text: t('logoutWait').replace('{n}', String(n)) }); return } /* waiting bills would be lost */ await supabase.auth.signOut(); clearPlanCache(); navigate('/', true); toast({ text: t('loggedOut') }) }}>{t('logoutYes')}</Tap>
+          <Tap className="btn outline" onClick={async () => { const n = queuedCount(); if (n) { void flushQueue(); toast({ text: t('logoutWait').replace('{n}', String(n)) }); return } /* waiting bills would be lost */ await pushOff().catch(() => {}); await supabase.auth.signOut(); clearPlanCache(); navigate('/', true); toast({ text: t('loggedOut') }) }}>{t('logoutYes')}</Tap>
         </div>
       </Sheet>
     </main>

@@ -179,8 +179,8 @@ export function Poochho() {
       {heard && <div className="pl-q"><span className="vsay" style={{ margin: 0 }}><Icon name="mic" size={22} />{heard}</span></div>}
       {busy && <div className="vc pl-ans"><i className="vsk" style={{ height: 20, width: 120 }} /><i className="vsk" style={{ height: 48, width: 200, marginTop: 10 }} /><i className="vsk" style={{ height: 20, width: 240, marginTop: 10 }} /></div>}
       {wall && <PlusNote>{wall === 'old'
-        ? L(`आपके प्लान में ${shopPlan?.limits.history_days} दिन तक का जवाब मिलता है। पुराना हिसाब सुरक्षित है।`, `Aapke plan mein ${shopPlan?.limits.history_days} din tak ka jawab milta hai. Purana hisaab safe hai.`, `Your plan answers for the last ${shopPlan?.limits.history_days} days. Older records are safe.`)
-        : L(`आज के ${shopPlan?.limits.asks_day ?? 5} सवाल पूरे हो गए। कल फिर पूछें, या Plus में जितने चाहें पूछें।`, `Aaj ke ${shopPlan?.limits.asks_day ?? 5} sawaal poore ho gaye. Kal phir poochhein, ya Plus mein jitne chahein poochhein.`, `Today's ${shopPlan?.limits.asks_day ?? 5} questions are used. Ask again tomorrow, or ask as many as you like with Plus.`)}</PlusNote>}
+        ? L(`अभी ${shopPlan?.limits.history_days} दिन तक का जवाब मिलता है। पुराना सब सुरक्षित है, कुछ मिटता नहीं।`, `Abhi ${shopPlan?.limits.history_days} din tak ka jawab milta hai. Purana sab safe hai, kuch mitta nahi.`, `Answers cover the last ${shopPlan?.limits.history_days} days. Everything older is safe, nothing is deleted.`)
+        : L(`आज के ${shopPlan?.limits.asks_day ?? 5} सवाल पूरे हो गए। कल फिर पूछ सकते हैं।`, `Aaj ke ${shopPlan?.limits.asks_day ?? 5} sawaal poore ho gaye. Kal phir poochh sakte hain.`, `Today's ${shopPlan?.limits.asks_day ?? 5} questions are used. You can ask again tomorrow.`)}</PlusNote>}
       {fail && <LoadError onRetry={() => ask(heard)} />}
       {ans && !busy && (
         <div className="vc pl-ans" aria-live="polite">

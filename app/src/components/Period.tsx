@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useT } from '../lib/i18n'
-import { navigate, UI2 } from '../lib/router'
+import { UI2 } from '../lib/router'
 import { historyFrom, usePlan } from '../lib/plan'
 import { Icon } from './Icon'
-import { Tap } from './ui'
+import { PlusNote } from './PlusNote'
 
 export type PeriodKey = 'today' | 'yday' | 'week' | 'month' | 'all' | 'custom'
 export type Period = { key: PeriodKey; from: string; to: string }
@@ -45,7 +45,7 @@ export function PeriodBar({ value, onChange }: { value: Period; onChange: (p: Pe
         {seen.map(([k, label]) => <button key={k} aria-pressed={value.key === k} onClick={() => { if (min && k === 'all') { setLocked(true); return } setLocked(false); if (min && k === 'month') { setOpen(false); onChange({ key: 'month', from: min, to: today }); return } if (k === 'custom') { setOpen(true); onChange(periodOf('custom', value)) } else { setOpen(false); onChange(periodOf(k)) } }}>{min && k === 'all' && <Icon name="lock" size={18} />}{label}</button>)}
         {!all && <button onClick={() => setAll(true)}>{L('और', 'Aur', 'More')}<Icon name="more" size={20} stroke={3} /></button>}
       </div>
-      {locked && <div className="vc pt-plus" role="status" style={{ marginTop: 12 }}><p>{L(`आपके प्लान में ${days} दिन का हिसाब दिखता है। पुराना सब सुरक्षित है, Plus में पूरा दिखेगा।`, `Aapke plan mein ${days} din ka hisaab dikhta hai. Purana sab safe hai, Plus mein pura dikhega.`, `Your plan shows ${days} days. Everything older is safe, and Plus shows all of it.`)}</p><Tap className="btn outline s" onClick={() => navigate('/plans')}><Icon name="spark" size={22} />{L('प्लान देखें', 'Plan dekhein', 'See the plan')}</Tap></div>}
+      {locked && <div style={{ marginTop: 12 }}><PlusNote>{L(`आपको ${days} दिन का हिसाब दिखता है। पुराना सब सुरक्षित है, कुछ मिटता नहीं।`, `Aapko ${days} din ka hisaab dikhta hai. Purana sab safe hai, kuch mitta nahi.`, `You see the last ${days} days. Everything older is safe, nothing is deleted.`)}</PlusNote></div>}
       {open && value.key === 'custom' && (
         <div className="vgrid2" style={{ marginTop: 12 }}>
           <label className="vlab">{L('से', 'Se', 'From')}<input className="input" type="date" min={min ?? undefined} max={value.to || today} value={value.from} onChange={(e) => e.target.value && onChange({ key: 'custom', from: e.target.value, to: value.to < e.target.value ? e.target.value : value.to })} /></label>

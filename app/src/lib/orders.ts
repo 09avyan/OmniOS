@@ -19,9 +19,21 @@ export const REASONS: Reason[] = [
   { id: 'nocollect', when: ['ready'], text: { hinglish: 'Koi lene nahi aaya', hi: 'कोई लेने नहीं आया', en: 'Not collected' } },
   { id: 'closed', when: ['new', 'pack'], text: { hinglish: 'Dukaan band hai', hi: 'दुकान बंद है', en: 'Shop is closed' } },
   { id: 'time', when: ['new', 'pack'], text: { hinglish: 'Abhi time nahi', hi: 'अभी समय नहीं', en: 'No time right now' } },
+  { id: 'noreply', when: [], text: { hinglish: 'Dukaan se jawab nahi aaya', hi: 'दुकान से जवाब नहीं आया', en: 'No reply from the shop' } }, // the server closes it (0043)
   { id: 'asked', when: ['new', 'pack', 'ready'], text: { hinglish: 'Grahak ne mana kiya', hi: 'ग्राहक ने मना किया', en: 'Customer asked to cancel' } },
 ]
 export const reasonOf = (stored: string | null) => stored ? REASONS.find((r) => Object.values(r.text).includes(stored)) ?? null : null
+
+/** Phones that ordered before and never came: 10-digit number -> how many times. */
+export async function noShows(): Promise<Record<string, number>> {
+  const { data } = await supabase.from('orders').select('phone').eq('status', 'rejected').in('reason', Object.values(REASONS.find((r) => r.id === 'nocollect')!.text)).limit(1000)
+  return countPhones((data ?? []) as { phone: string }[])
+}
+export const phone10 = (p: string) => p.replace(/\D/g, '').slice(-10)
+export const countPhones = (rows: { phone: string }[]) => rows.reduce<Record<string, number>>((a, r) => { const p = phone10(r.phone); a[p] = (a[p] ?? 0) + 1; return a }, {})
+/** Whole minutes left until a time, never below 0. */
+export const minsLeft = (iso: string, now = Date.now()) => Math.max(0, Math.ceil((+new Date(iso) - now) / 60000))
+export const READY_IN = [15, 30, 60]
 
 /** Which items of an order are already in the bag. Kept on the phone, so leaving the page does not lose the ticks. */
 const PACKED = 'omni-packed'

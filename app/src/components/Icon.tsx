@@ -3,6 +3,7 @@ import { UI2 } from '../lib/router'
 
 // The first look's line-icon set, 24px grid, 2px stroke. Same icons everywhere.
 const P: Record<string, string> = {
+  bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M10.3 21a2 2 0 0 0 3.4 0"/>',
   grid: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
   stockin: '<path d="M4 12v8h16v-8M12 3v11M8 10l4 4 4-4"/>',
   bills: '<path d="M9 3h10v15"/><path d="M5 7h10v14l-2.500-2-2.500 2-2.500-2L5 21zM8.500 11.500h3"/>',

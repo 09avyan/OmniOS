@@ -14,7 +14,7 @@ import { clock, dayWord } from '../lib/when'
 
 type BillRow = { id: string; total: number; pay: 'cash' | 'upi' | 'udhaar'; status: string; created_at: string; share_token: string; customers: { id: string; name: string; phone: string | null } | null; order_id?: string | null; bill_lines: { returned_qty?: number; name: string; variant?: string | null; variant_hi?: string | null; qty: number; unit: string; price: number; amount: number; items: { catalog_id: string | null; name_hi: string | null } | null }[]; subtotal: number; discount: number }
 
-const initials = (n: string) => n.trim().slice(0, 2).toUpperCase()
+const initials = (n: string) => (Array.from(n.trim())[0] ?? '•').toUpperCase()
 const ArtBills = () => (
   <svg width="120" height="104" viewBox="0 0 120 104" fill="none" stroke="var(--ink3)" strokeOpacity=".55" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M28 8h64v88l-10-6-11 6-11-6-11 6-11-6-10 6z" fill="var(--s)" /><path d="M42 30h36M42 44h36M42 58h20" strokeDasharray="1 7" strokeWidth="3" /><path d="M78 58h0" stroke="var(--vt)" strokeOpacity="1" strokeWidth="6" />
@@ -52,7 +52,8 @@ export function Bills() {
     setLoadingMore(false)
   }
   const multiDay = period.from !== period.to
-  const payLabel = (p: BillRow['pay']) => p === 'udhaar' ? t('udhaar') : p === 'upi' ? 'UPI' : 'Cash'
+  const nBills = sum?.bills ?? bills?.filter((b) => b.status === 'saved').length ?? 0
+  const payLabel = (p: BillRow['pay']) => p === 'udhaar' ? t('udhaar') : p === 'upi' ? 'UPI' : t('payCash')
   const dayLabel = (s: string) => dayWord(s, lang)
   return (
     <main className="screen v2 has-bar">
@@ -71,7 +72,7 @@ export function Bills() {
         ) : (
           <>
             <div className="pl-hero">
-              <div className="vlab">{(sum?.bills ?? bills.filter((b) => b.status === 'saved').length)} {t('billsWord')}</div>
+              <div className="vlab">{nBills} {t(nBills === 1 ? 'billWord1' : 'billsWord')}</div>
               {sum ? <div className="vbig">{rupees(sum.sales)}</div> : <i className="vsk" style={{ height: 48, width: 180, marginTop: 8 }} />}
             </div>
             <div className="vc">
@@ -124,7 +125,7 @@ export function BillDetail({ id }: { id: string }) {
   const retVal = lines.reduce((x, l) => x + (Number(l.returned_qty ?? 0) > 0 && Number(l.qty) > 0 ? Math.round(Number(l.returned_qty) * l.amount / Number(l.qty)) : 0), 0)
   const disc = Number(b.discount) > 0 ? Math.round(Number(b.discount)) : 0
   const quiet = [retVal > 0 || disc > 0 ? `${t('plBill')} ${rupees(gross)}` : '', retVal > 0 ? `${t('plWapasWord')} −${rupees(retVal)}` : '', disc > 0 ? `${t('plChhoot')} −${rupees(disc)}` : ''].filter(Boolean).join(', ')
-  const payLabel = removed ? t('removedWord') : b.pay === 'udhaar' ? t('udhaar') : b.pay === 'upi' ? 'UPI' : 'Cash'
+  const payLabel = removed ? t('removedWord') : b.pay === 'udhaar' ? t('udhaar') : b.pay === 'upi' ? 'UPI' : t('payCash')
   return (
     <main className="screen v2 has-bar">
       <TopBar back="/bill" title={`${t('billWord')} #${b.share_token.slice(0, 4).toUpperCase()}`} />

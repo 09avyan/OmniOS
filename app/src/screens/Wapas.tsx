@@ -7,9 +7,10 @@ import { fold } from '../voice/normalize'
 import { errorFx, successFx } from '../lib/feedback'
 import { HomeBtn, LoadError, Tap, toast, TopBar } from '../components/ui'
 import { Icon } from '../components/Icon'
+import { itemName } from '../components/BillCard'
 import { clock, dayWord } from '../lib/when'
 
-type BLine = { id: string; name: string; variant: string | null; qty: number; returned_qty: number; unit: string | null; amount: number; price: number }
+type BLine = { id: string; name: string; variant: string | null; qty: number; returned_qty: number; unit: string | null; amount: number; price: number; items?: { catalog_id: string | null; name_hi: string | null } | null }
 type RBill = { id: string; total: number; pay: string; created_at: string; customers: { name: string } | null; bill_lines: BLine[] }
 const WAPAS = /\b(wapas|vapas|wapis|return|returns|लौटा|लौटाया|वापस)\b/gi
 
@@ -17,6 +18,7 @@ const WAPAS = /\b(wapas|vapas|wapis|return|returns|लौटा|लौटाय�
 export function Wapas() {
   const { t, lang } = useT()
   const L = (hi: string, hl: string, en: string) => (lang === 'hi' ? hi : lang === 'en' ? en : hl)
+  const nm = (l: BLine) => itemName({ ...l, unit: l.unit ?? '', catalog_id: l.items?.catalog_id, name_hi: l.items?.name_hi }, lang)
   const qs = new URLSearchParams(location.search)
   const billId = qs.get('bill'), said = qs.get('q') ?? ''
   const [bills, setBills] = useState<RBill[] | null>(null)
@@ -30,7 +32,7 @@ export function Wapas() {
   const load = async () => {
     setFailed(false)
     try {
-      let q = supabase.from('bills').select('id,total,pay,created_at,customers(name),bill_lines(id,name,variant,qty,returned_qty,unit,amount,price)').eq('status', 'saved').order('created_at', { ascending: false })
+      let q = supabase.from('bills').select('id,total,pay,created_at,customers(name),bill_lines(id,name,variant,qty,returned_qty,unit,amount,price,items(catalog_id,name_hi))').eq('status', 'saved').order('created_at', { ascending: false })
       q = billId ? q.eq('id', billId) : q.limit(60)
       const { data, error } = await q
       if (error) throw error
@@ -95,14 +97,14 @@ export function Wapas() {
             <p className="vlab" style={{ margin: '0 4px 12px' }}>{L('कौन सा बिल?', 'Kaunsa bill?', 'Which bill?')}</p>
             <div className="vc">{rank(bills, hint).slice(0, 15).map(({ b }) => (
               <Tap key={b.id} className="vrow" onClick={() => pick(b)}>
-                <span className="t"><b>{b.customers?.name ?? t('walkInShort')}</b><span>{dayWord(b.created_at, lang)}, {clock(b.created_at)}, {b.bill_lines.map((l) => l.name).slice(0, 2).join(', ')}</span></span>
+                <span className="t"><b>{b.customers?.name ?? t('walkInShort')}</b><span>{dayWord(b.created_at, lang)}, {clock(b.created_at)}, {b.bill_lines.slice(0, 2).map(nm).join(', ')}</span></span>
                 <span className="a">{rupees(b.total)}</span>
               </Tap>))}</div>
           </>
         ) : (
           <>
             <div className="pl-hero">
-              <div className="vlab">{sel.customers?.name ?? t('walkInShort')}, {dayWord(sel.created_at, lang)}, {clock(sel.created_at)}, {sel.pay === 'udhaar' ? L('उधार', 'Udhaar', 'Udhaar') : sel.pay === 'upi' ? 'UPI' : 'Cash'}, {rupees(sel.total)}</div>
+              <div className="vlab">{sel.customers?.name ?? t('walkInShort')}, {dayWord(sel.created_at, lang)}, {clock(sel.created_at)}, {sel.pay === 'udhaar' ? L('उधार', 'Udhaar', 'Udhaar') : sel.pay === 'upi' ? 'UPI' : t('payCash')}, {rupees(sel.total)}</div>
               <div className="vbig">{rupees(refund)}</div>
               <div className="vlab">{sel.pay === 'udhaar' ? L('उधार इतना कम होगा', 'Udhaar itna kam hoga', 'The udhaar balance will drop by this') : L('ग्राहक को यह रकम वापस दें', 'Grahak ko yeh paisa wapas dein', 'Hand this amount back to the customer')}</div>
             </div>
@@ -111,7 +113,7 @@ export function Wapas() {
               const left = l.qty - l.returned_qty, v = qty[l.id] ?? 0, st = step(l), per = l.qty > 0 ? l.amount / l.qty : 0
               return (
                 <div key={l.id} className="vc" style={{ padding: 16, opacity: left <= 0 ? 0.55 : 1, boxShadow: v > 0 ? 'inset 0 0 0 2px var(--ink)' : undefined }}>
-                  <b style={{ font: '700 20px/28px var(--font)' }}>{l.name}{l.variant ? ` ${l.variant}` : ''}</b>
+                  <b style={{ font: '700 20px/28px var(--font)' }}>{nm(l)}</b>
                   <div className="vlab">{L('बिल में', 'Bill mein', 'On the bill')}: {+l.qty.toFixed(3)} {l.unit ?? ''}, {rupees(per)} {L('प्रति', 'per', 'per')} {l.unit ?? L('पीस', 'piece', 'piece')}{l.returned_qty > 0 ? `, ${L('पहले वापस', 'pehle wapas', 'already returned')}: ${+l.returned_qty.toFixed(3)}` : ''}</div>
                   {left > 0 ? (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 12, flexWrap: 'wrap' }}>

@@ -7,24 +7,26 @@ import { supabase } from '../lib/supabase'
 import { useStore } from '../lib/store'
 import { navigate, href } from '../lib/router'
 import { errorFx, successFx } from '../lib/feedback'
-import { orderCode, packedOf, REASONS, reasonOf, refreshOrders, savePacked, STAGES, stageOf, type Stage } from '../lib/orders'
+import { minsLeft, noShows, orderCode, packedOf, phone10, READY_IN, REASONS, reasonOf, refreshOrders, savePacked, STAGES, stageOf, type Stage } from '../lib/orders'
 import { HomeBtn, LoadError, Sheet, Tap, toast, TopBar } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { itemName } from '../components/BillCard'
+import { onIphone, pushOff, pushOn, pushState, type PushState } from '../lib/push'
 import { dayWord } from '../lib/when'
 
 type OLine = { id: string; item_id: string | null; name: string; unit: string; qty: number; price: number; available: boolean; items?: { catalog_id: string | null; name_hi: string | null } | null }
-type Order = { id: string; token: string; customer_name: string; phone: string; status: string; reason: string | null; bill_id: string | null; created_at: string; order_lines: OLine[] }
+type Order = { id: string; token: string; customer_name: string; phone: string; status: string; reason: string | null; bill_id: string | null; created_at: string; ready_by: string | null; reply_by: string | null; order_lines: OLine[] }
 type Req = { id: string; item_id: string; name: string; customer_name: string; phone: string; status: string; created_at: string }
-const COLS = 'id,token,customer_name,phone,status,reason,bill_id,created_at,order_lines(id,item_id,name,unit,qty,price,available,items(catalog_id,name_hi))'
+const COLS = 'id,token,customer_name,phone,status,reason,bill_id,created_at,ready_by,reply_by,order_lines(id,item_id,name,unit,qty,price,available,items(catalog_id,name_hi))'
 const time = (s: string) => new Date(s).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+const clock = (s: string) => new Date(s).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
 const wa = (phone: string, msg: string) => `https://wa.me/${phone.length === 10 ? '91' + phone : phone}?text=${encodeURIComponent(msg)}`
 
 const whole = (x: number) => Math.round(x)
 const money = (x: number) => rupees(whole(x))
 const lineTot = (l: OLine) => whole(l.qty * l.price)
 const sumW = (o: Order) => o.order_lines.filter((l) => l.available).reduce((s, l) => s + lineTot(l), 0)
-const initials = (n: string) => (n.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('') || '?').toUpperCase()
+const initials = (n: string) => (Array.from(n.trim())[0] ?? '?').toUpperCase()
 const lname = (l: OLine, lang: Parameters<typeof itemName>[1]) => itemName({ ...l, amount: 0, catalog_id: l.items?.catalog_id, name_hi: l.items?.name_hi }, lang)
 const Sk = () => <div className="od-list">{[0, 1, 2].map((k) => <div key={k} className="od-card"><i className="vsk" style={{ width: 160, height: 22 }} /><i className="vsk" style={{ width: '80%', height: 18, marginTop: 10 }} /><i className="vsk" style={{ width: '100%', height: 56, marginTop: 14, borderRadius: 14 }} /></div>)}</div>
 
@@ -34,9 +36,11 @@ function useOrderMoves(reload: () => void) {
   const { L } = useL()
   const { store } = useStore()
   const [busy, setBusy] = useState('')
-  async function move(o: Order, status: string, reason?: string) {
+  const accept = (o: Order, min: number) => run(o, supabase.rpc('order_accept', { p_order: o.id, p_min: min }))
+  const move = (o: Order, status: string, reason?: string) => run(o, supabase.rpc('order_action', { p_order: o.id, p_status: status, p_reason: reason ?? null }))
+  async function run(o: Order, call: PromiseLike<{ error: { message: string } | null }>) {
     setBusy(o.id)
-    const { error } = await supabase.rpc('order_action', { p_order: o.id, p_status: status, p_reason: reason ?? null })
+    const { error } = await call
     setBusy('')
     refreshOrders(); reload()
     if (error) {
@@ -51,7 +55,7 @@ function useOrderMoves(reload: () => void) {
     `${store?.name}: ${o.customer_name} ji, aapka order #${orderCode(o.token)} taiyaar hai. Kul ${money(sumW(o))}. Dukaan se le jaayein. ${location.origin}/o/${o.token}`,
     `${store?.name}: ${o.customer_name} जी, आपका ऑर्डर #${orderCode(o.token)} तैयार है। कुल ${money(sumW(o))}। दुकान से ले जाएँ। ${location.origin}/o/${o.token}`,
     `${store?.name}: ${o.customer_name}, your order #${orderCode(o.token)} is ready. Total ${money(sumW(o))}. Please pick it up at the shop. ${location.origin}/o/${o.token}`))
-  return { busy, move, readyMsg }
+  return { busy, move, accept, readyMsg }
 }
 
 function useAgo(full = false) {
@@ -63,6 +67,53 @@ function useAgo(full = false) {
     if (m < 24 * 60) return `${Math.floor(m / 60)} ${t('odHr')}`
     return full ? time(s) : dayWord(s, lang)
   }
+}
+
+/** Taking an order: one tap on when it will be ready. The customer sees that time at once. */
+function AcceptSheet({ o, onClose, onPick }: { o: Order | null; onClose: () => void; onPick: (min: number) => void }) {
+  const { t } = useT()
+  const { L } = useL()
+  return (
+    <Sheet open={!!o} onClose={onClose}>
+      <h2 className="h2">{L('Kitni der mein taiyaar hoga?', 'कितनी देर में तैयार होगा?', 'Ready in how long?')}</h2>
+      <p className="vlab">{L('Grahak ko yeh time dikhega.', 'ग्राहक को यह समय दिखेगा।', 'The customer will see this time.')}</p>
+      <div className="od-min">{READY_IN.map((m) => <Tap key={m} className="btn outline" onClick={() => onPick(m)}>{m < 60 ? L(`${m} minute`, `${m} मिनट`, `${m} minutes`) : L('1 ghanta', '1 घंटा', '1 hour')}</Tap>)}</div>
+      <Tap className="btn quiet" onClick={onClose}>{t('back')}</Tap>
+    </Sheet>
+  )
+}
+/** This phone's order notifications. null while the phone is being asked. */
+function usePush() {
+  const { lang } = useT()
+  const { L } = useL()
+  const [st, setSt] = useState<PushState | null>(null)
+  useEffect(() => { pushState().then(setSt, () => setSt('no')) }, [])
+  const flip = async () => {
+    if (st === 'on') { await pushOff(); setSt('off'); return }
+    try {
+      const s = await pushOn(lang); setSt(s)
+      if (s === 'on') { successFx(); toast({ text: L('Ab order aate hi phone batayega', 'अब ऑर्डर आते ही फ़ोन बताएगा', 'Your phone will now tell you about new orders') }) }
+    } catch { errorFx(); toast({ text: L('Chalu nahi hua, dobara koshish karein', 'चालू नहीं हुआ, दोबारा कोशिश करें', 'Could not turn it on, try again') }) }
+  }
+  return { st, flip }
+}
+function useNoShows() {
+  const [gone, setGone] = useState<Record<string, number>>({})
+  useEffect(() => { noShows().then(setGone, () => {}) }, [])
+  return (o: Order) => gone[phone10(o.phone)] ?? 0
+}
+type Say = ReturnType<typeof useL>['L']
+/** More than the usual half hour left: the order came while the shop was closed. */
+const replyWord = (by: string, L: Say) => { const m = minsLeft(by); return m > 30 ? L(`${clock(by)} tak jawab dein`, `${clock(by)} तक जवाब दें`, `Answer by ${clock(by)}`) : L(`${m} minute mein jawab dein`, `${m} मिनट में जवाब दें`, `Answer within ${m} min`) }
+const readyWord = (by: string, L: Say) => L(`${clock(by)} tak taiyaar karna hai`, `${clock(by)} तक तैयार करना है`, `To be ready by ${clock(by)}`)
+/** The lines under an order: when to answer or finish, and whether this customer did not come before. */
+function OrderNotes({ o, gone }: { o: Order; gone: number }) {
+  const { L } = useL()
+  const st = stageOf(o.status), when = st === 'new' && o.reply_by ? replyWord(o.reply_by, L) : st === 'pack' && o.ready_by ? readyWord(o.ready_by, L) : ''
+  return <>
+    {when && <span className="od-when"><Icon name="clock" size={20} />{when}</span>}
+    {gone > 0 && st !== 'old' && <span className="od-when"><Icon name="alert" size={20} />{L(`Pehle ${gone} order lene nahi aaye`, `पहले ${gone} ऑर्डर लेने नहीं आए`, `${gone} earlier ${gone === 1 ? 'order' : 'orders'} not collected`)}</span>}
+  </>
 }
 
 /** Closing an order: tap one reason, then confirm. Nothing is pre-selected. */
@@ -109,7 +160,9 @@ export function Orders() {
   }
   useEffect(() => visibleInterval(load, 20000), [])
   useEffect(() => { supabase.from('stores').select('online_on').maybeSingle().then(({ data }) => { if (data) setOn(data.online_on !== false) }) }, [])
-  const { busy, move, readyMsg } = useOrderMoves(load)
+  const { busy, move, accept, readyMsg } = useOrderMoves(load)
+  const push = usePush(), gone = useNoShows()
+  const [acc, setAcc] = useState<Order | null>(null)
   const words: Record<Stage, string> = { new: t('ordNew'), pack: L('Pack karein', 'पैक करें', 'To pack'), ready: t('st_ready'), old: L('Purane', 'पुराने', 'Past') }
   const list = (s: Stage) => (orders ?? []).filter((o) => stageOf(o.status) === s)
   const mine = list(tab), qq = q.trim().toLowerCase()
@@ -124,8 +177,8 @@ export function Orders() {
     if (status === 'arrived') people.forEach((p, i) => setTimeout(() => window.open(wa(p.phone, `Namaste ${p.customer_name}, aapka maanga hua "${name}" aa gaya hai. 🙏`), '_blank'), i * 600))
     load()
   }
-  async function take(o: Order) {
-    if (await move(o, 'accepted')) toast({ text: L(`Order #${orderCode(o.token)} le liya`, `ऑर्डर #${orderCode(o.token)} ले लिया`, `Order #${orderCode(o.token)} accepted`), action: { label: words.pack, run: () => navigate('/orders/' + o.id) } })
+  async function take(o: Order, min: number) {
+    if (await accept(o, min)) toast({ text: L(`Order #${orderCode(o.token)} le liya`, `ऑर्डर #${orderCode(o.token)} ले लिया`, `Order #${orderCode(o.token)} accepted`), action: { label: words.pack, run: () => navigate('/orders/' + o.id) } })
   }
   const empty: Record<Stage, string> = {
     new: L('Abhi koi naya order nahi. Aate hi ghanti bajegi.', 'अभी कोई नया ऑर्डर नहीं। आते ही घंटी बजेगी।', 'No new orders. A bell rings when one comes.'),
@@ -143,6 +196,7 @@ export function Orders() {
       {!showReq && find && <label className="od-find"><Icon name="search" size={22} /><input type="search" inputMode="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={L('Naam, phone ya order number', 'नाम, फ़ोन या ऑर्डर नंबर', 'Name, phone or order number')} aria-label={L('Naam, phone ya order number', 'नाम, फ़ोन या ऑर्डर नंबर', 'Name, phone or order number')} />
         {q && <Tap className="od-clr" aria-label={t('back')} onClick={() => setQ('')}><Icon name="x" size={22} /></Tap>}</label>}</div>
       {!on && <Tap className="vrow vc need" onClick={() => navigate('/dukaan')}><i><Icon name="alert" size={24} /></i><span className="t"><b>{L('Online order band hain', 'ऑनलाइन ऑर्डर बंद हैं', 'Online orders are off')}</b><span>{L('Chalu karne ke liye dabayein', 'चालू करने के लिए दबाएँ', 'Tap to turn them on')}</span></span><Icon name="chev" size={20} /></Tap>}
+      {on && push.st === 'off' && <Tap className="vrow vc od-bell" onClick={push.flip}><Icon name="bell" size={24} /><span className="t"><b>{L('Naye order ki khabar', 'नए ऑर्डर की ख़बर', 'New order alerts')}</b><span>{L('App band ho tab bhi. Dabayein', 'ऐप बंद हो तब भी। दबाएँ', 'Even when closed. Tap')}</span></span><Icon name="chev" size={20} /></Tap>}
       {byItem.length > 0 && <Tap className="od-req" aria-pressed={showReq} onClick={() => setShowReq(!showReq)}><Icon name="asked" size={24} /><span className="grow">{t('odReqBtn')}</span><span className="vchip">{byItem.length}</span></Tap>}
       {showReq ? <div className="vstack">{byItem.map((g) => (
         <div key={g.item_id} className="vc vblock">
@@ -167,18 +221,20 @@ export function Orders() {
                 <i className="od-av" aria-hidden>{initials(o.customer_name)}</i>
                 <span className="od-who"><b>{o.customer_name}</b><span>{ago(o.created_at)}</span></span>
                 <span className="od-items">#{orderCode(o.token)}, {some.length} {t('odCheez')}: {lines.slice(0, 2).map((l) => lname(l, lang)).join(', ')}{lines.length > 2 ? ` +${lines.length - 2}` : ''}</span>
+                <OrderNotes o={o} gone={gone(o)} />
                 <span className="od-ft"><span className={`od-amt ${dead ? 'dead' : ''}`}>{money(sumW(o))}</span>
-                  {st === 'pack' && done > 0 ? <span className="vchip">{done}/{some.length} {t('odPackedN')}</span> : st === 'old' && <span className="vchip">{t(('st_' + o.status) as 'st_new')}</span>}</span>
+                  {st === 'pack' && done > 0 ? <span className="vchip">{done}/{some.length} {t('odPackedN')}</span> : st === 'old' && <span className="vchip">{reasonOf(o.reason)?.id === 'noreply' ? L('Jawab nahi diya', 'जवाब नहीं दिया', 'Not answered') : t(('st_' + o.status) as 'st_new')}</span>}</span>
               </Tap>
               {st !== 'old' && <div className={st === 'pack' ? 'od-acts one' : 'od-acts'}>
                 {st === 'new' && <><Tap className="btn outline s" disabled={busy === o.id} onClick={() => setRej(o)}>{t('reject')}</Tap>
-                  <Tap className="btn primary s" disabled={busy === o.id} onClick={() => take(o)}><Icon name="tick" size={22} stroke={3} />{t('accept')}</Tap></>}
+                  <Tap className="btn primary s" disabled={busy === o.id} onClick={() => setAcc(o)}><Icon name="tick" size={22} stroke={3} />{t('accept')}</Tap></>}
                 {st === 'pack' && <Tap className="btn primary s" onClick={open}><Icon name="box" size={24} />{words.pack}</Tap>}
                 {st === 'ready' && <><a className="btn outline s tap" style={{ textDecoration: 'none' }} href={readyMsg(o)} target="_blank" rel="noreferrer">{L('Batayein', 'बताएँ', 'Tell them')}</a>
                   <Tap className="btn primary s" onClick={() => navigate('/bolo?order=' + o.id)}>{t('odBillShort')}</Tap></>}
               </div>}
             </article>)
         })}</div>}
+      <AcceptSheet o={acc} onClose={() => setAcc(null)} onPick={(m) => { const o = acc!; setAcc(null); void take(o, m) }} />
       <RejectSheet stage={rej && stageOf(rej.status)} onClose={() => setRej(null)} onConfirm={(r) => { const o = rej!; setRej(null); void move(o, 'rejected', r) }} />
     </main>
   )
@@ -198,7 +254,9 @@ export function OrderDetail({ id }: { id: string }) {
     .then(({ data, error }) => { if (error) setFailed(true); else { setFailed(false); setO(data as unknown as Order | null) } }, () => setFailed(true)) }
   // the customer can still change or cancel a new order, so the page keeps itself fresh
   useEffect(() => visibleInterval(load, 15000), [id]) // eslint-disable-line react-hooks/exhaustive-deps
-  const { busy, move, readyMsg } = useOrderMoves(load)
+  const { busy, move, accept, readyMsg } = useOrderMoves(load)
+  const [acc, setAcc] = useState(false)
+  const gone = useNoShows()
   if (failed && !o) return <main className="screen v2 has-bar"><TopBar back="/orders" /><LoadError onRetry={() => { setO(undefined); setFailed(false); load() }} /></main>
   if (o === undefined) return <main className="screen v2 has-bar"><TopBar back="/orders" /><div className="vstack"><i className="vsk" style={{ height: 120, borderRadius: 18 }} /><Sk /></div></main>
   if (!o) return <main className="screen v2 has-bar"><TopBar back="/orders" /><div className="vempty"><h2>{t('noMatch')}</h2></div><div className="vfoot flat"><HomeBtn className="primary" /></div></main>
@@ -222,12 +280,13 @@ export function OrderDetail({ id }: { id: string }) {
       <TopBar back="/orders" title={`${t('odOrder')} #${orderCode(o.token)}`} />
       {live
         ? <ol className="od-st vc" aria-label={t('odTime')}>{steps.map((k, i) => <li key={k} className={i < idx ? 'on' : i === idx ? 'now' : ''} aria-current={i === idx ? 'step' : undefined}><i>{i < idx ? <Icon name="tick" size={18} stroke={3} /> : i + 1}</i><span>{k}</span></li>)}</ol>
-        : <div className="vc od-shut" role="status"><b>{o.status === 'cancelled' ? L('Grahak ne order radd kiya', 'ग्राहक ने ऑर्डर रद्द किया', 'The customer cancelled') : L('Aapne order band kiya', 'आपने ऑर्डर बंद किया', 'You closed this order')}</b>{reason && <p className="vlab">{reason}</p>}</div>}
+        : <div className="vc od-shut" role="status"><b>{o.status === 'cancelled' ? L('Grahak ne order radd kiya', 'ग्राहक ने ऑर्डर रद्द किया', 'The customer cancelled') : reasonOf(o.reason)?.id === 'noreply' ? L('Samay par jawab nahi diya, order band ho gaya', 'समय पर जवाब नहीं दिया, ऑर्डर बंद हो गया', 'Not answered in time, so it closed') : L('Aapne order band kiya', 'आपने ऑर्डर बंद किया', 'You closed this order')}</b>{reason && reasonOf(o.reason)?.id !== 'noreply' && <p className="vlab">{reason}</p>}</div>}
 
       <section className="od-who2 vc">
         <span className="t"><b>{o.customer_name}</b><span>{o.phone}</span><span>{ago(o.created_at)}</span></span>
         <a className="ib tap" href={`tel:${o.phone.replace(/\D/g, '')}`} aria-label={t('odCall')}><Icon name="phone" size={24} /></a>
         <a className="ib tap" href={wa(o.phone, `${store?.name}: ${o.customer_name} ji, order #${orderCode(o.token)}: `)} target="_blank" rel="noreferrer" aria-label="WhatsApp"><Icon name="wa" size={24} /></a>
+        <div className="od-notes"><OrderNotes o={o} gone={gone(o)} /></div>
       </section>
 
       <section className="od-sec">
@@ -260,7 +319,7 @@ export function OrderDetail({ id }: { id: string }) {
         {canEdit && !avail.length ? <Tap className="btn primary" disabled={!!busy} onClick={() => setRej(true)}>{L('Order band karein', 'ऑर्डर बंद करें', 'Close the order')}</Tap>
         : st === 'new' ? <div className="vgrid2 w">
           <Tap className="btn outline" disabled={!!busy} onClick={() => setRej(true)}>{t('reject')}</Tap>
-          <Tap className="btn primary" disabled={!!busy} onClick={() => move(o, 'accepted')}><Icon name="tick" size={22} stroke={3} />{t('accept')}</Tap>
+          <Tap className="btn primary" disabled={!!busy} onClick={() => setAcc(true)}><Icon name="tick" size={22} stroke={3} />{t('accept')}</Tap>
         </div>
         : canPack ? <Tap className={`btn ${nPacked === avail.length ? 'primary' : 'outline'}`} disabled={!!busy} onClick={() => nPacked === avail.length ? move(o, 'ready') : setLeft(true)}><Icon name="tick" size={22} stroke={3} />{t('odPacked')}</Tap>
         : st === 'ready' ? <div className="vgrid2 w">
@@ -285,6 +344,7 @@ export function OrderDetail({ id }: { id: string }) {
         <div className="gap8" />
         <Tap className="btn quiet" onClick={() => setLeft(false)}>{t('back')}</Tap>
       </Sheet>
+      <AcceptSheet o={acc ? o : null} onClose={() => setAcc(false)} onPick={(m) => { setAcc(false); void accept(o, m) }} />
       <RejectSheet stage={rej ? st : null} onClose={() => setRej(false)} onConfirm={(r) => { setRej(false); void move(o, 'rejected', r) }} />
     </main>
   )
@@ -293,6 +353,9 @@ export function OrderDetail({ id }: { id: string }) {
 // "Meri online dukaan": on/off, link, QR on screen / print / share.
 export function MyStore() {
   const { t } = useT()
+  const { L } = useL()
+  const push = usePush()
+  const [hrs, setHrs] = useState({ open_at: '08:00', close_at: '21:00' })
   const { store, reload } = useStore()
   const [qr, setQr] = useState('')
   const [slug, setSlug] = useState<string | null | undefined>(undefined)
@@ -303,7 +366,7 @@ export function MyStore() {
   const fileRef = useRef<HTMLInputElement>(null)
   const load = () => {
     setFailed(false)
-    supabase.from('stores').select('public_slug,online_on,logo_path').maybeSingle().then(({ data, error }) => { if (error) { setFailed(true); return } setSlug(data?.public_slug ?? null); setOn(data?.online_on ?? true); setLogo(data?.logo_path ?? null) }, () => setFailed(true))
+    supabase.from('stores').select('public_slug,online_on,logo_path,open_at,close_at').maybeSingle().then(({ data, error }) => { if (error) { setFailed(true); return } setSlug(data?.public_slug ?? null); setOn(data?.online_on ?? true); setLogo(data?.logo_path ?? null); if (data) setHrs({ open_at: String(data.open_at).slice(0, 5), close_at: String(data.close_at).slice(0, 5) }) }, () => setFailed(true))
   }
   // owner picks a photo -> squared and shrunk on the phone -> <store_id>/logo.* in the public logos bucket
   async function upload(f?: File) {
@@ -329,6 +392,12 @@ export function MyStore() {
   useEffect(load, [])
   const link = slug ? `${location.origin}/s/${slug}` : ''
   useEffect(() => { if (link) QRCode.toDataURL(link, { width: 480, margin: 1, color: { dark: '#1F1A14', light: '#FFFFFF' } }).then(setQr) }, [link])
+  async function saveHours(p: Partial<typeof hrs>) {
+    if (!Object.values(p)[0]) return // the time was cleared: keep the old one
+    const old = hrs; setHrs({ ...hrs, ...p })
+    const { error } = await supabase.from('stores').update(p).eq('id', store!.id)
+    if (error) { errorFx(); setHrs(old); toast({ text: t('saveFailed') }) } else { successFx(); toast({ text: t('saved') }) }
+  }
   async function toggle() {
     const { error } = await supabase.from('stores').update({ online_on: !on }).eq('id', store!.id)
     if (error) { errorFx(); return } successFx(); setOn(!on); reload()
@@ -339,6 +408,18 @@ export function MyStore() {
       {failed ? <LoadError onRetry={() => { setSlug(undefined); load() }} /> : slug === undefined ? <i className="vsk" style={{ height: 300, borderRadius: 18 }} />
         : !slug ? <div className="vempty"><h2>{t('noSlug')}</h2></div> : <div className="vstack">
         <Tap className="vrow vc" style={{ minHeight: 72 }} onClick={toggle} role="switch" aria-checked={on}><span className="t"><b>{t('onlineOrders')}</b></span><span className={`pl-sw ${on ? 'on' : ''}`} aria-hidden="true" /></Tap>
+        {push.st && <Tap className="vrow vc od-sw" role="switch" aria-checked={push.st === 'on'} aria-disabled={push.st === 'no' || push.st === 'blocked'} onClick={() => { if (push.st === 'on' || push.st === 'off') void push.flip() }}><span className="t"><b>{L('Naye order ki khabar', 'नए ऑर्डर की ख़बर', 'New order alerts')}</b>
+          <span>{push.st === 'blocked' ? L('Phone ne roka hai. Browser ki settings mein Notifications ko Allow karein.', 'फ़ोन ने रोका है। ब्राउज़र की सेटिंग में Notifications को Allow करें।', 'Blocked on this phone. Allow notifications in the browser settings.')
+            : push.st === 'no' ? onIphone() ? L('iPhone par pehle app ko Home Screen par jodein.', 'iPhone पर पहले ऐप को होम स्क्रीन पर जोड़ें।', 'On iPhone, first add the app to the Home Screen.') : L('Is phone par nahi chalega. App khula rakhein, ghanti bajegi.', 'इस फ़ोन पर नहीं चलेगा। ऐप खुला रखें, घंटी बजेगी।', 'Not possible on this phone. Keep the app open and the bell will ring.')
+            : L('App band ho tab bhi', 'ऐप बंद हो तब भी', 'Even with the app closed')}</span></span>{(push.st === 'on' || push.st === 'off') && <span className={`pl-sw ${push.st === 'on' ? 'on' : ''}`} aria-hidden="true" />}</Tap>}
+        <div className="vc vblock">
+          <b>{L('Dukaan ka time', 'दुकान का समय', 'Shop hours')}</b>
+          <div className="od-hrs">
+            <label><span className="vlab">{L('Khulti hai', 'खुलती है', 'Opens')}</span><input type="time" value={hrs.open_at} onChange={(e) => saveHours({ open_at: e.target.value })} /></label>
+            <label><span className="vlab">{L('Band hoti hai', 'बंद होती है', 'Closes')}</span><input type="time" value={hrs.close_at} onChange={(e) => saveHours({ close_at: e.target.value })} /></label>
+          </div>
+          <p className="vlab">{L('30 minute mein jawab na mile to order apne aap band hota hai. Raat ke order ka time dukaan khulne se ginte hain.', '30 मिनट में जवाब न मिले तो ऑर्डर अपने आप बंद होता है। रात के ऑर्डर का समय दुकान खुलने से गिनते हैं।', 'An order closes by itself if not answered in 30 minutes. For orders at night, the time counts from opening.')}</p>
+        </div>
         <div className="vc vblock vlogo">
           <span className="vlogo-img">{logoUrl(logo) ? <img src={logoUrl(logo)} alt="" /> : <Icon name="camera" size={28} />}</span>
           <span className="t"><b>{t('logoTitle')}</b><small>{t('logoHint')}</small></span>

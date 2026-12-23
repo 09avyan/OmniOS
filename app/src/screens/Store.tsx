@@ -17,7 +17,7 @@ import { logoUrl } from '../lib/logo'
 // No login: name + phone are remembered on the customer's own phone.
 const CAT = new Map(CATALOG.map((c) => [c.id, c]))
 type Item = { id: string; name: string; name_hi: string | null; catalog_id: string | null; unit: string; price: number; in_stock: boolean }
-type StoreData = { name: string; area: string | null; phone?: string | null; logo?: string | null; online_on: boolean; items: Item[]; sponsored?: Spon[] }
+type StoreData = { name: string; area: string | null; phone?: string | null; logo?: string | null; online_on: boolean; opens?: string | null; items: Item[]; sponsored?: Spon[] }
 type Spon = { item_id: string; campaign_id: string; catalog_id: string; offer: string | null }
 /** anonymous id for sponsored-item counts (the server keeps only a hash); no name or phone */
 const devId = () => { let v = get('omni-cust-dev'); if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); put('omni-cust-dev', v) } return v }
@@ -250,7 +250,7 @@ export function StorePage({ slug }: { slug: string }) {
     successFx(); setAsked((a) => ({ ...a, [i.id]: true })); if (sheet) close()
   }
 
-  const facts = d && (d.online_on ? <p className="po-facts"><Icon name="store" size={18} />{L.pick}, {L.pay.charAt(0).toLowerCase() + L.pay.slice(1)}</p> : <p className="po-shut"><Icon name="alert" size={18} />{L.closed}</p>)
+  const facts = d && (d.online_on ? <><p className="po-facts"><Icon name="store" size={18} />{L.pick}, {L.pay.charAt(0).toLowerCase() + L.pay.slice(1)}</p>{d.opens && <p className="po-facts"><Icon name="clock" size={18} />{OPENS[lang](clockIn(d.opens, lang))}</p>}</> : <p className="po-shut"><Icon name="alert" size={18} />{L.closed}</p>)
   const head = <Head gone={d === null} name={d?.name} area={d?.area} logo={d?.logo} phone={d?.phone} call={L.call} me={M[lang].title} onMe={() => setMe(true)}>{facts}</Head>
   const meSheet = me && <MeSheet lang={lang} onLang={pickLang} onClose={() => setMe(false)} onSaved={() => setWho({ name: get('omni-cust-name'), phone: get('omni-cust-phone') })} />
   if (failed) return <main className="po">{head}<div className="po-body"><Fail lang={lang} onRetry={load} /></div>{meSheet}</main>
@@ -336,8 +336,19 @@ const S = {
   hinglish: { none: ['Order nahi mila', 'Yeh link galat ya purana hai. Dukaan se poochh lein.'], steps: ['Bheja', 'Maan liya', 'Pack ho raha', 'Taiyaar hai'], heads: ['Order dukaan ko bhej diya', 'Dukaan ne order maan liya', 'Aapka saaman pack ho raha hai'], ready: 'Aapka saaman taiyaar hai! Dukaan se le lein.', done: 'Ho gaya, Dhanyavaad', cancelled: 'Aapne yeh order radd kiya', rejected: 'Dukaan yeh order nahi le payi', ended: 'Dukaan ne yeh order band kar diya', num: 'Number', wait: 'Dukaan dekh kar yahin jawab degi.', pick: 'Counter par yeh number batayein. Paise wahin dein, cash ya UPI.', cut: (n: number) => `${n} saaman nahi mila, kul se hata diya.`, nothing: 'Aapko kuch nahi dena hai', which: 'Dukaan ne nahi bataya kaunsa saaman nahi tha, call karke poochh lein.', cancel: 'Radd karein', sure: 'Pakka yeh order radd karna hai?', yes: 'Haan, radd karein', no: 'Nahi', failed: 'Nahi ho paya, dobara koshish karein', na: 'Nahi mila', total: 'Kul', bill: 'Bill dekhein', back: 'Dukaan par wapas', again: 'Dobara order karein', call: 'Dukaan ko call karein', edit: 'Order badlein', order: 'Order', why: 'Kaaran', live: 'Yeh page apne aap badalta rehta hai' },
   en: { none: ['Order not found', 'This link is wrong or old. Please ask the shop.'], steps: ['Sent', 'Accepted', 'Packing', 'Ready'], heads: ['Order sent to the shop', 'The shop accepted your order', 'Your items are being packed'], ready: 'Your order is ready! Pick it up at the shop.', done: 'Done, Thank you', cancelled: 'You cancelled this order', rejected: 'The shop could not take this order', ended: 'The shop closed this order', num: 'Number', wait: 'The shop will check it and reply here.', pick: 'Show this number at the counter. Pay there, cash or UPI.', cut: (n: number) => `${n} ${n === 1 ? 'item was' : 'items were'} not available and ${n === 1 ? 'is' : 'are'} not in the total.`, nothing: 'You owe nothing', which: 'The shop did not say which item was missing, please call to ask.', cancel: 'Cancel', sure: 'Cancel this order?', yes: 'Yes, cancel', no: 'No', failed: 'That did not work, try again', na: 'Not available', total: 'Total', bill: 'See bill', back: 'Back to shop', again: 'Order again', call: 'Call the shop', edit: 'Change order', order: 'Order', why: 'Reason', live: 'This page updates by itself' },
 }
+/** 5:45 pm; with the day in front when it is not today */
+const clockIn = (iso: string, lang: Lang) => {
+  const at = new Date(iso), loc = lang === 'hi' ? 'hi-IN' : 'en-IN', h = at.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' })
+  return at.toDateString() === new Date().toDateString() ? h : at.toLocaleDateString(loc, { weekday: 'long' }) + ' ' + h
+}
+const OPENS: Record<Lang, (t: string) => string> = { hi: (t) => `अभी बंद है, ${t} पर खुलेगी। ऑर्डर अभी भेज सकते हैं`, hinglish: (t) => `Abhi band hai, ${t} par khulegi. Order abhi bhej sakte hain`, en: (t) => `Closed now, opens ${t}. You can still order` }
+const TIMES: Record<Lang, { reply: (t: string) => string; ready: (t: string) => string; late: string; noreply: string }> = {
+  hi: { reply: (t) => `दुकान ${t} तक जवाब देगी, नहीं तो ऑर्डर अपने आप रद्द हो जाएगा।`, ready: (t) => `${t} तक तैयार`, late: 'थोड़ी देर और लग रही है', noreply: 'दुकान से जवाब नहीं आया, ऑर्डर रद्द हो गया' },
+  hinglish: { reply: (t) => `Dukaan ${t} tak jawab degi, nahi to order apne aap radd ho jayega.`, ready: (t) => `${t} tak taiyaar`, late: 'Thodi der aur lag rahi hai', noreply: 'Dukaan se jawab nahi aaya, order radd ho gaya' },
+  en: { reply: (t) => `The shop will reply by ${t}. If not, the order is cancelled by itself.`, ready: (t) => `Ready by ${t}`, late: 'Taking a little longer', noreply: 'The shop did not reply, so the order was cancelled' },
+}
 const MARK_ICONS = ['send', 'tick', 'box', 'bag']
-type OS = { store: string; slug: string; phone: string | null; logo?: string | null; status: string; reason: string | null; name: string; at: string; bill: string | null; area?: string | null; lines: { item_id: string; name: string; catalog_id: string | null; name_hi: string | null; unit: string; qty: number; price: number; available: boolean }[] }
+type OS = { store: string; slug: string; phone: string | null; logo?: string | null; status: string; reason: string | null; name: string; at: string; bill: string | null; area?: string | null; ready_by?: string | null; reply_by?: string | null; lines: { item_id: string; name: string; catalog_id: string | null; name_hi: string | null; unit: string; qty: number; price: number; available: boolean }[] }
 export function OrderPage({ token }: { token: string }) {
   usePoDoc()
   const [o, setO] = useState<OS | null | undefined>(undefined)
@@ -372,7 +383,7 @@ export function OrderPage({ token }: { token: string }) {
   const loc = lang === 'hi' ? 'hi-IN' : 'en-IN', at = new Date(o.at)
   const when = at.toLocaleString(loc, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
   const time = at.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' })
-  const state = o.status === 'ready' || o.status === 'billing' ? L.ready : o.status === 'done' ? L.done : o.status === 'cancelled' ? L.cancelled : o.status === 'rejected' ? (known?.id === 'nocollect' || known?.id === 'asked' ? L.ended : L.rejected) : L.heads[idx] ?? L.steps[0]
+  const state = o.status === 'ready' || o.status === 'billing' ? L.ready : o.status === 'done' ? L.done : o.status === 'cancelled' ? L.cancelled : o.status === 'rejected' ? (known?.id === 'noreply' ? TIMES[lang].noreply : known?.id === 'nocollect' || known?.id === 'asked' ? L.ended : L.rejected) : L.heads[idx] ?? L.steps[0]
   return (
     <main className="po">
       <Head name={o.store} area={o.area} logo={o.logo} phone={o.phone} call={L.call} me={M[lang].title} onMe={() => setMe(true)} />
@@ -381,16 +392,17 @@ export function OrderPage({ token }: { token: string }) {
       <section className="po-card" aria-live="polite">
         <p className="po-meta">{L.order} #{code}, {when}</p>
         <h2 className="po-state">{state}</h2>
+        {(idx === 1 || idx === 2) && o.ready_by && <p className="po-by"><Icon name="clock" size={22} />{+new Date(o.ready_by) > Date.now() ? TIMES[lang].ready(clockIn(o.ready_by, lang)) : TIMES[lang].late}</p>}
         {idx === 3 && <div className="po-code"><span>{L.num}<b className="n">#{code}</b></span><span>{L.total}<b className="n">{rupees(total)}</b></span><p>{L.pick}</p></div>}
         {!closed && idx >= 0 && <ol className="po-marks">{L.steps.map((st, i) => {
           const k = i < idx ? 'past' : i === idx ? 'now' : 'next'
           return <li key={st} className={k} aria-current={k === 'now' ? 'step' : undefined}><span className={`po-pm${k === 'now' && fresh ? ' land' : ''}`} aria-hidden="true"><Icon name={k === 'past' ? 'tick' : MARK_ICONS[i]} size={22} stroke={k === 'past' ? 3 : 2.2} /></span><div><b>{st}</b>{i === 0 && <small className="n">{time}</small>}</div></li>
         })}</ol>}
-        {o.status === 'rejected' && reason && <p className="po-why">{L.why}: {reason}</p>}
+        {o.status === 'rejected' && reason && known?.id !== 'noreply' && <p className="po-why">{L.why}: {reason}</p>}
         {known?.id === 'oos' && !cut && <p className="po-why">{L.which}</p>}
         {closed && <p className="po-owe"><Icon name="tick" size={22} stroke={3} />{L.nothing}</p>}
         {!closed && cut > 0 && <p className="po-why">{L.cut(cut)}</p>}
-        {!closed && idx < 4 && <p className="po-live">{idx === 0 && L.wait + ' '}{L.live}</p>}
+        {!closed && idx < 4 && <p className="po-live">{idx === 0 && (o.reply_by ? TIMES[lang].reply(clockIn(o.reply_by, lang)) : L.wait) + ' '}{L.live}</p>}
       </section>
       <ul className={`po-list po-ol${closed ? ' gone' : ''}`}>
         {o.lines.map((l) => <li key={l.item_id} className={`po-it${l.available ? '' : ' out'}`}>
