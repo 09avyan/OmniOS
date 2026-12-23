@@ -23,7 +23,10 @@
 > - Approach the first distributor at about 30 active shops in one area.
 > - We may count which suppliers our shops use most, to know whom to ask for; shops are told first.
 > - One fixed rate for every shop, plus discounts the distributor can give.
-> - Free at first. Later part of the shop's paid plans, and a separate distributor plan with a really small fee.
+> - Free at first. After that, ordering stays free for every shop; paid shop plans add extras (order history, comparing rates, repeat orders). Distributors pay ₹249 a month.
+> - All three discounts: percent off for a chosen shop, a lower rate by quantity, and "buy 10 get 1 free". Suggested build order is this order.
+> - The distributor may change rate or quantity after an order is sent, but the shop must tap OK before dispatch.
+> - Udhaar: either side enters an amount and the other agrees. It works both ways round.
 > - Version 1 handles visits with a visit day per shop: the shop is reminded the evening before to send its order.
 
 ## Goal
@@ -45,11 +48,11 @@ A distributor (wholesaler / agent / salesman's company) gets a simple app. Shops
 3. **Link:** shop adds a distributor by their code (Settings > Distributors). Distributor approves once. One shop can link to several distributors.
 4. **Restock order:** from Maal, tap "Distributor se mangayein". Low-stock items are pre-filled. Shop picks a distributor, adjusts quantities, sends. Price shown is the distributor's rate, marked "rate may change".
 5. **Distributor inbox:** new orders list (sound + badge), per-line accept / out of stock, then Confirmed, Dispatched, Delivered.
-6. **Delivery closes the loop:** on Delivered, the shop gets a prompt "Maal aaya, stock mein jodein?" using the existing add-stock flow, and the amount is added to that supplier's ledger.
+6. **Delivery closes the loop:** on Delivered, the shop gets a prompt "Maal aaya, stock mein jodein?" using the existing add-stock flow, and the amount goes to that supplier's ledger once the other side agrees.
 7. **Payment:** recorded by hand on both sides (cash, UPI outside the app). No online payment in v1 (zero spend, no regulatory work).
 
 ## Not in v1
-Online payment or credit lending, delivery tracking, GST invoices, scheme and discount engines, salesman accounts, distributor-to-company ordering, ratings.
+Online payment or credit lending, delivery tracking, GST invoices, salesman accounts, distributor-to-company ordering, ratings.
 
 ## Later
 - **Version 2:** salesman (agent) accounts with visits, and WhatsApp copies of orders.
@@ -76,8 +79,8 @@ Access rules: a shop sees only its own links and orders, and only approved distr
 Find 3 distributors in Indore and 10 of our pilot shops. Run it for two weeks with the smallest version (steps 1, 2, 4, 5). Success: at least 5 shops send 3+ orders and 2 distributors confirm most of them within a day. If not, stop and rethink before building steps 3, 6 and 7.
 
 ## Open questions for the owner
-1. When it stops being free, what does a shop on the free plan keep: ordering itself, or nothing?
-2. The distributor's fee: how much a month, and from when?
-3. Which discounts come first: per shop, by quantity, or "buy 10 get 1"?
-4. May the distributor change rate or quantity after the shop has sent the order?
-5. Does the distributor's record of what a shop owes link with the shop's own supplier book?
+1. What happens to an udhaar entry the other side never answers?
+2. Can a shop find distributors in a list, or only join by a link or code?
+3. Who puts in the price list of the first 3 distributors?
+4. Is there a smallest order amount?
+5. What if fewer goods arrive than were ordered, or some are damaged?
