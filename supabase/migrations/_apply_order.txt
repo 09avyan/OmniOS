@@ -25,3 +25,4 @@ Then deploy: supabase functions deploy hear ; supabase functions deploy understa
 0042_order_flow.sql           order_action: close an order after packing (not collected), ready back to packing, no 'ready' without items
 0043_order_alerts.sql         online orders: phone notification (push_subs, push_keys, order-push function), opening hours, pickup time (order_accept), no answer in 30 min closes the order (pg_cron)
 0044_undo.sql                 undo for 24 hours: udhaar payment, opening udhaar, stock in, count, returns, supplier payment, savings box (recent_actions, undo_action, undo_log); bills 24 hours too
+0045_admin_shops.sql           admin: edit a shop, set up its items by ticking, clear its sales or everything (admin_store_edit, admin_shop_items, admin_shop_items_set, admin_store_wipe)

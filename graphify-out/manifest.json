@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "app/src/App.tsx": {
-    "mtime": 1798017887.4389017,
-    "seen": 1798018150.7266674,
-    "ast_hash": "369decc553229d5ffdd6157ab11e4f1f",
+    "mtime": 1798021712.6772864,
+    "seen": 1798022094.1547794,
+    "ast_hash": "a046339cb14a2bca6bb1e9bcbb378a3b",
     "semantic_hash": ""
   },
   "app/src/components/BillCard.tsx": {
@@ -198,9 +198,9 @@
     "semantic_hash": ""
   },
   "app/src/screens/Admin.tsx": {
-    "mtime": 1798017338.0117729,
-    "seen": 1798017751.4402642,
-    "ast_hash": "948dcce723d767798d9368c791d72be0",
+    "mtime": 1798021712.67688,
+    "seen": 1798022094.1548705,
+    "ast_hash": "8bf84bb642ebd3e5d1017da1d5d2d25b",
     "semantic_hash": ""
   },
   "app/src/screens/Balance.tsx": {
@@ -348,9 +348,9 @@
     "semantic_hash": ""
   },
   "app/src/screens/admin/Money.tsx": {
-    "mtime": 1797938578.639608,
-    "seen": 1797941059.1616516,
-    "ast_hash": "7b0f59b2565d4ce1efd55ba278fe3071",
+    "mtime": 1798021712.676273,
+    "seen": 1798022094.1549065,
+    "ast_hash": "9eed13b98dedf3fde09a75ca71e9a828",
     "semantic_hash": ""
   },
   "app/src/screens/admin/More.tsx": {
@@ -648,9 +648,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/admin/index.ts": {
-    "mtime": 1797821118.769147,
-    "seen": 1797844282.678578,
-    "ast_hash": "01b2a900087517001b285710d9299681",
+    "mtime": 1798021479.2941272,
+    "seen": 1798022094.155114,
+    "ast_hash": "17dbf95c4a739e206f63f3e846957653",
     "semantic_hash": ""
   },
   "supabase/functions/hear/index.ts": {
@@ -996,9 +996,9 @@
     "semantic_hash": ""
   },
   "supabase/migrations/_apply_order.txt": {
-    "mtime": 1798017846.8143833,
-    "seen": 1798018150.7271068,
-    "ast_hash": "36c4742c392becd5a001d594baf82ece",
+    "mtime": 1798021479.29291,
+    "seen": 1798022094.155228,
+    "ast_hash": "18f21722057090e66b50de0f50e00f53",
     "semantic_hash": ""
   },
   "docs/DigiDukaan-Pitch-Brief.pdf": {
@@ -1413,6 +1413,66 @@
     "mtime": 1798018722.243987,
     "seen": 1798018853.6239705,
     "ast_hash": "20919ee491562ec46d8a389000dc1478",
+    "semantic_hash": ""
+  },
+  "app/src/screens/desk/Desk.tsx": {
+    "mtime": 1798021825.3063142,
+    "seen": 1798022094.154927,
+    "ast_hash": "532cf08fe0e9d5f0933bc01caaf33815",
+    "semantic_hash": ""
+  },
+  "app/src/screens/desk/ItemSetup.tsx": {
+    "mtime": 1798021825.3070982,
+    "seen": 1798022094.154929,
+    "ast_hash": "eda5b1440b6a6ce24a0ab7ac7aead283",
+    "semantic_hash": ""
+  },
+  "app/src/screens/desk/ShopList.tsx": {
+    "mtime": 1798021712.6549718,
+    "seen": 1798022094.1549306,
+    "ast_hash": "aea7581a72cf67f0a12c84d2b831ec6c",
+    "semantic_hash": ""
+  },
+  "app/src/screens/desk/ShopPage.tsx": {
+    "mtime": 1798021971.1623178,
+    "seen": 1798022094.1549325,
+    "ast_hash": "99efb68e3815ce7f62e82a88aa49f63f",
+    "semantic_hash": ""
+  },
+  "app/src/screens/desk/Today.tsx": {
+    "mtime": 1798021825.3056183,
+    "seen": 1798022094.1549337,
+    "ast_hash": "70232f2b01bdc61946b7aed6b72f5a04",
+    "semantic_hash": ""
+  },
+  "app/src/screens/desk/bits.tsx": {
+    "mtime": 1798021712.6509717,
+    "seen": 1798022094.1549354,
+    "ast_hash": "91dc77ee9848726bc0b086fa1e39e558",
+    "semantic_hash": ""
+  },
+  "app/src/screens/desk/desk.css": {
+    "mtime": 1798021825.3081772,
+    "seen": 1798022094.154937,
+    "ast_hash": "3e98dc05226b169527eeedfdef7777e7",
+    "semantic_hash": ""
+  },
+  "app/src/screens/desk/health.test.ts": {
+    "mtime": 1798021712.650053,
+    "seen": 1798022094.1549387,
+    "ast_hash": "11f4ffb59625ba888ec1c73e2febc20f",
+    "semantic_hash": ""
+  },
+  "app/src/screens/desk/health.ts": {
+    "mtime": 1798021712.6480587,
+    "seen": 1798022094.1549404,
+    "ast_hash": "08963c13d9c47be1371dcd517d6639a8",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/0045_admin_shops.sql": {
+    "mtime": 1798021487.0389583,
+    "seen": 1798022094.155192,
+    "ast_hash": "37afbc893c4eb74b9c37be33c38bbc31",
     "semantic_hash": ""
   },
   "app/package-lock.json": {

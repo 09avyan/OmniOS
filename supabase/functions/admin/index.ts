@@ -96,6 +96,11 @@ Deno.serve(async (req) => {
     plan_update: () => rpc("admin_plan_update", { p_who: who, p_id: body.id, p }),
     discount_upsert: () => rpc("admin_discount_upsert", { p_who: who, p }),
     settings_set: () => rpc("admin_settings_set", { p_who: who, p_key: body.key, p_value: body.value }),
+    // shop control (migration 0045)
+    store_edit: () => rpc("admin_store_edit", { p_who: who, p }),
+    shop_items: () => rpc("admin_shop_items", { p_store: body.store_id }),
+    shop_items_set: () => rpc("admin_shop_items_set", { p_who: who, p }),
+    store_wipe: () => rpc("admin_store_wipe", { p_who: who, p_store: body.store_id, p_what: body.what, p_code: body.code }),
     // sponsored items (migration 0037)
     sponsor_list: () => rpc("admin_sponsor_list"),
     sponsor_brand: () => rpc("admin_sponsor_brand", { p_who: who, p }),

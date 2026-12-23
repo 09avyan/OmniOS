@@ -12,7 +12,9 @@ const KEY = 'omni-admin-theme'
 type Mode = 'light' | 'dark'
 function savedMode(): Mode | null { try { const v = localStorage.getItem(KEY); return v === 'light' || v === 'dark' ? v : null } catch { return null } }
 
-export function Admin() {
+const Desk = lazy(() => import('./desk/Desk').then((m) => ({ default: m.Desk })))
+
+export function Admin({ next }: { next?: boolean }) {
   const [saved, setSaved] = useState<Mode | null>(savedMode)
   const mode = saved ?? 'dark'
   const toggle = () => { const n: Mode = mode === 'dark' ? 'light' : 'dark'; setSaved(n); try { localStorage.setItem(KEY, n) } catch { /* private mode */ } }
@@ -31,11 +33,11 @@ export function Admin() {
   }, [session])
 
   return (
-    <div className="admin adm" data-theme={mode}>
+    <div className={`admin adm ${next ? 'dkm' : ''}`} data-theme={mode}>
       {!ready ? <main className="ad-center"><p className="ad-meta">Loading…</p></main>
         : !session ? <AdminLogin mode={mode} toggle={toggle} />
         : !isAdmin ? <main className="ad-center"><h1>Admin only</h1><p className="ad-meta">This account is not an admin.</p><button className="ad-b" onClick={() => adb.auth.signOut()}>Log out</button></main>
-        : <Dashboard mode={mode} toggle={toggle} />}
+        : next ? <Suspense fallback={<main className="ad-center"><p className="ad-meta">Loading…</p></main>}><Desk mode={mode} toggle={toggle} /></Suspense> : <Dashboard mode={mode} toggle={toggle} />}
     </div>
   )
 }

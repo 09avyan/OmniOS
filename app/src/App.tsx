@@ -54,7 +54,7 @@ const Aur = lazy(() => import('./ui2/Aur').then((m) => ({ default: m.Aur })))
 export default function App() {
   const path = usePath()
   const wait = <main className="screen" />
-  if (path.startsWith('/admin')) return <Suspense fallback={wait}><Admin /><ToastHost /></Suspense>
+  if (path.startsWith('/admin')) return <Suspense fallback={wait}><Admin next={!UI2} /><ToastHost /></Suspense>
   if (path.startsWith('/b/')) return <Suspense fallback={wait}><BillPage token={linkId(path)} /></Suspense>
   if (path.startsWith('/k/')) return <Suspense fallback={wait}><BalancePage token={linkId(path)} /></Suspense>
   if (path.startsWith('/s/')) return <Suspense fallback={wait}><StorePage key={path} slug={linkId(path).toLowerCase()} /></Suspense>
