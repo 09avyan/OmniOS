@@ -20,6 +20,11 @@
 > - Problems to solve: taking orders, and salesmen's visits.
 > - Orders stay inside the app in version 1. WhatsApp copies and salesman (agent) accounts are version 2.
 > - Letting a distributor see a shop's low stock is for later (see "Later").
+> - Approach the first distributor at about 30 active shops in one area.
+> - We may count which suppliers our shops use most, to know whom to ask for; shops are told first.
+> - One fixed rate for every shop, plus discounts the distributor can give.
+> - Free at first. Later part of the shop's paid plans, and a separate distributor plan with a really small fee.
+> - Version 1 handles visits with a visit day per shop: the shop is reminded the evening before to send its order.
 
 ## Goal
 A distributor (wholesaler / agent / salesman's company) gets a simple app. Shops link to them, see their price list, and send a restock order from the Maal screen. The distributor sees orders, confirms, and marks them delivered.
@@ -71,8 +76,8 @@ Access rules: a shop sees only its own links and orders, and only approved distr
 Find 3 distributors in Indore and 10 of our pilot shops. Run it for two weeks with the smallest version (steps 1, 2, 4, 5). Success: at least 5 shops send 3+ orders and 2 distributors confirm most of them within a day. If not, stop and rethink before building steps 3, 6 and 7.
 
 ## Open questions for the owner
-1. How many active shops before the first distributor is approached?
-2. May we count which suppliers our shops use most, to know whom to ask for?
-3. Do all shops see one rate, or may a distributor set a rate per shop?
-4. Who pays, and when: distributor monthly, commission per order, or free at first?
-5. What should version 1 do about visits, if salesman accounts wait for version 2?
+1. When it stops being free, what does a shop on the free plan keep: ordering itself, or nothing?
+2. The distributor's fee: how much a month, and from when?
+3. Which discounts come first: per shop, by quantity, or "buy 10 get 1"?
+4. May the distributor change rate or quantity after the shop has sent the order?
+5. Does the distributor's record of what a shop owes link with the shop's own supplier book?
