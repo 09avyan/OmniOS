@@ -17,10 +17,14 @@ beforeAll(async () => {
 })
 
 describe('universe data', () => {
-  it('has exactly 13949 distinct top-level items; variants are not counted', () => {
-    expect(src.items).toHaveLength(13949)
-    expect(new Set(src.items.map((i) => i.id)).size).toBe(13949)
+  it('has exactly 17500 distinct top-level items; variants are not counted', () => {
+    expect(src.items).toHaveLength(17500)
+    expect(new Set(src.items.map((i) => i.id)).size).toBe(17500)
     expect(src.items.reduce((n, i) => n + (i.variants?.length ?? 0), 0)).toBeGreaterThan(11000)
+  })
+  it('every packed food item has its pack sizes or flavours', () => {
+    const bare = src.items.filter((i) => !i.loose && !i.variants?.length && ['snacks', 'biscuits', 'spices', 'drinks', 'noodles', 'oil-ghee', 'tea-coffee', 'dal', 'sauces', 'chocolates'].includes(i.category))
+    expect(bare.map((i) => i.id)).toEqual([])
   })
   it('no two variants of one item share a name', () => {
     for (const it of src.items) { const k = (it.variants ?? []).map((v) => v.hinglish.toLowerCase()); expect(new Set(k).size, it.id).toBe(k.length) }
@@ -322,7 +326,8 @@ describe('universe data', () => {
     expect(new Set(fresh.map((i) => i.id)).size).toBe(fresh.length)
     expect(new Set(fresh.map((i) => i.category)).size).toBeGreaterThanOrEqual(25)
     // most new items carry spoken mis-spellings; the rest are matched by name only (their suggested spellings clashed with older names)
-    expect(fresh.filter((i) => i.aliases.length >= 2).length).toBeGreaterThan(fresh.length * 0.75)
+    // (the v24 items, 13,950 to 17,500, are matched by name only)
+    const spelled = src.items.slice(7871, 13949); expect(spelled.filter((i) => i.aliases.length >= 2).length).toBeGreaterThan(spelled.length * 0.75)
     const old = src.items.slice(0, 7871)
     const oldNames = new Set(old.flatMap((i) => [i.hinglish, i.en, i.id.replace(/-/g, ' ')].map(norm)))
     const oldAlias = new Set(old.flatMap((i) => i.aliases.map(norm)))
@@ -518,11 +523,11 @@ describe('packed universe file', () => {
   // the file leaves out aliases that read the same as the item's own names (see dedupe in scripts/build-universe.mjs)
   const keep = (names: string[], aliases: string[]) => { const seen = new Set(names.map(norm)); return aliases.filter((a) => { const k = norm(a); if (!k || seen.has(k)) return false; seen.add(k); return true }) }
   it('is the version-12 format, small, and says how many items it holds', () => {
-    expect(pointer.v).toBe(23); expect(file.v).toBe(23); expect(file.p).toBe(2)
-    expect(pointer.items).toBe(13949); expect(file.i).toHaveLength(13949)
+    expect(pointer.v).toBe(24); expect(file.v).toBe(24); expect(file.p).toBe(2)
+    expect(pointer.items).toBe(17500); expect(file.i).toHaveLength(17500)
     expect(pointer.variants).toBe(src.items.reduce((n, i) => n + (i.variants?.length ?? 0), 0))
-    // phones download it once: stay well under the old format (290 KB gzipped at 5,000 items); budget 220 KB at 5,500, 290 KB at 7,871, 480 KB at ~13,000 (v20)
-    expect(gzipSync(raw).length).toBeLessThan(480 * 1024)
+    // phones download it once: stay well under the old format (290 KB gzipped at 5,000 items); budget 220 KB at 5,500, 290 KB at 7,871, 480 KB at ~13,000 (v20), 520 KB at 17,500 with sizes (v24)
+    expect(gzipSync(raw).length).toBeLessThan(520 * 1024)
   })
   it('unpacks to exactly what universe.json says: every item, variant, alias, flag and Hindi name', () => {
     const d = unpackUniverse(file)
