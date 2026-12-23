@@ -930,6 +930,7 @@ function SavedView({ saved, onUndo }: { saved: Saved; onUndo: () => void }) {
             <Tap className="btn outline s" onClick={onUndo}><Icon name="undo" size={22} />{t('undoBill')}</Tap>
           </div>
         )}
+        {saved.kind !== 'bill' && !(saved.kind === 'payment' && saved.queued) && <div className="fl-undo"><span>{t('oops')}</span><Tap className="btn outline s" onClick={() => navigate('/galti')}><Icon name="undo" size={22} />{lang === 'en' ? 'Undo' : lang === 'hi' ? 'वापस लें' : 'Wapas lein'}</Tap></div>}
       </main>
       <div className="fl-foot fl-foot2">
         {saved.kind === 'bill' && !saved.queued && <a className="btn fl-wa tap" href={wa} target="_blank" rel="noreferrer"><Icon name="wa" size={24} />{t('waSend')}</a>}

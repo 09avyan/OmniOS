@@ -87,6 +87,7 @@ export function UdhaarList() {
 
 // One customer's khata: balance, collect payment, WhatsApp reminder, history.
 export function UdhaarCustomer({ id }: { id: string }) {
+  const { L } = useL()
   const { t, lang } = useT()
   const { store } = useStore()
   const [c, setC] = useState<Cust | null | undefined>(undefined)
@@ -128,9 +129,9 @@ export function UdhaarCustomer({ id }: { id: string }) {
     // no internet (or a person added offline, not on the server yet): the payment waits on this phone and goes later
     const later = () => { if (!offlineOk() && !isTmp(id)) { errorFx(); toast({ text: t('noNetKeep') }); return } payKey.current = null; enqueuePay(p); successFx(); invalidateShop(); toast({ text: `${t('paySaved')}, ${rupees(amount)}, ${t('syncLater')}` }) }
     if (isTmp(id) || navigator.onLine === false) return later()
-    const { error } = await supabase.rpc('pay_udhaar', { p })
+    const { data, error } = await supabase.rpc('pay_udhaar', { p })
     if (error) { if (isOffline(error)) return later(); errorFx(); toast({ text: t('saveFailed') }); return }
-    payKey.current = null; successFx(); invalidateShop(); toast({ text: `${t('paySaved')}, ${rupees(amount)}` }); load()
+    payKey.current = null; successFx(); invalidateShop(); toast({ text: `${t('paySaved')}, ${rupees(amount)}`, action: { label: L('Wapas lein', 'वापस लें', 'Undo'), run: async () => { const r = await supabase.rpc('undo_action', { p_kind: 'pay', p_ref: String((data as { entry_id: number }).entry_id) }); if (r.error) { errorFx(); toast({ text: t('saveFailed') }) } else { invalidateShop(); toast({ text: L('Wapas le liya', 'वापस ले लिया', 'Undone') }) } load() } } }); load()
   }
   async function savePhone(n: number) {
     const p = String(Math.round(n))
@@ -176,6 +177,7 @@ export function UdhaarCustomer({ id }: { id: string }) {
             return e.bill_id ? <Tap key={e.id} className="vrow" onClick={() => navigate('/bill/' + e.bill_id)}>{inner}</Tap> : <div key={e.id} className="vrow">{inner}</div>
           })}</div>
         </section>))}
+      {entries.length > 0 && <Tap className="btn quiet" onClick={() => navigate('/galti')}><Icon name="undo" size={22} />{L('Galat likha gaya? Wapas lein', 'गलत लिखा गया? वापस लें', 'Wrong entry? Undo it')}</Tap>}
       <NumberSheet open={pay} title={t('gaveHow').replace('{x}', cu.name)} initial={null} unit="₹" onClose={() => { setPay(false); if (location.search) navigate('/udhaar/' + id, true) }} onDone={collect} />
       <NumberSheet open={phoneOpen} title={t('addPhone')} initial={cu.phone ? Number(cu.phone) : null} decimals={false} onClose={() => setPhoneOpen(false)} onDone={savePhone} />
     </main>

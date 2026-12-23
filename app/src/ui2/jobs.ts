@@ -23,7 +23,8 @@ export function useJobs(): [string, Tile[]][] {
     ]],
     [L('Bill aur hisaab', 'बिल और हिसाब', 'Bills and accounts'), [
       { word: L('Saare bill', 'सारे बिल', 'All bills'), to: '/bill', icon: 'bills' },
-      { word: L('Saaman wapas', 'सामान वापस', 'Items returned'), to: '/wapas', icon: 'undo' },
+      { word: L('Galti sudhaarein', 'गलती सुधारें', 'Fix a mistake'), to: '/galti', icon: 'undo' },
+      { word: L('Saaman wapas', 'सामान वापस', 'Items returned'), to: '/wapas', icon: 'bag' },
       { word: L('Hisaab', 'हिसाब', 'Sales report'), to: '/hisaab', icon: 'chart' },
       { word: L('Din band karein', 'दिन बंद करें', 'Close the day'), to: '/galla', icon: 'close' },
       { word: L('Mahine ka khata', 'महीने का खाता', 'Monthly khata'), to: '/mahina', icon: 'book' },

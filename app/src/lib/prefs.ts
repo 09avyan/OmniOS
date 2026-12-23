@@ -13,6 +13,6 @@ export const applyTheme = (t: Theme = theme()) => {
 }
 export const setTheme = (t: Theme) => { set('omni-theme', t); applyTheme(t) }
 
-// A bill can be taken back ("Wapas lo") only for 30 minutes after it is saved.
-export const UNDO_MS = 30 * 60 * 1000
+// A bill can be taken back ("Wapas lo") only for 24 hours after it is saved.
+export const UNDO_MS = 24 * 3600 * 1000
 export const canUndo = (savedAt: string | number | Date) => Date.now() - new Date(savedAt).getTime() <= UNDO_MS

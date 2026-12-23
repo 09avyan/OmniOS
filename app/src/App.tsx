@@ -42,6 +42,7 @@ const StockCheck = lazy(() => import('./screens/Briefing').then((m) => ({ defaul
 const OrderList = lazy(() => import('./screens/plus/Stock').then((m) => ({ default: m.OrderList })))
 const AskedList = lazy(() => import('./screens/plus/Stock').then((m) => ({ default: m.AskedList })))
 const Damage = lazy(() => import('./screens/plus/Stock').then((m) => ({ default: m.Damage })))
+const UndoList = lazy(() => import('./screens/Undo').then((m) => ({ default: m.UndoList })))
 const DeadStock = lazy(() => import('./screens/plus/Stock').then((m) => ({ default: m.DeadStock })))
 const RateAlerts = lazy(() => import('./screens/plus/Stock').then((m) => ({ default: m.RateAlerts })))
 const MonthKhata = lazy(() => import('./screens/plus/Money').then((m) => ({ default: m.MonthKhata })))
@@ -61,7 +62,7 @@ export default function App() {
   return <I18nProvider><StoreProvider><Owner path={path} /><ToastHost /><AskHost /></StoreProvider></I18nProvider>
 }
 
-const NEEDS_NET = new Set(['/receipt', '/wapas', '/poochho', '/galla', '/orders', '/dukaan', '/plans', '/receipts', '/suppliers', '/check', '/bags', '/hisaab', '/mangwana', '/mangi', '/kharab', '/ruka', '/rate', '/mahina', '/gullak'])
+const NEEDS_NET = new Set(['/receipt', '/wapas', '/poochho', '/galla', '/orders', '/dukaan', '/plans', '/receipts', '/suppliers', '/check', '/bags', '/hisaab', '/mangwana', '/mangi', '/kharab', '/ruka', '/rate', '/mahina', '/gullak', '/galti'])
 
 function Owner({ path }: { path: string }) {
   const { t } = useT()
@@ -130,6 +131,7 @@ function Screens({ path, online }: { path: string; online: boolean }) {
     case '/mangwana': screen = <OrderList />; break
     case '/mangi': screen = <AskedList />; break
     case '/kharab': screen = <Damage />; break
+    case '/galti': screen = <UndoList />; break
     case '/ruka': screen = <DeadStock />; break
     case '/rate': screen = <RateAlerts />; break
     case '/mahina': screen = <MonthKhata />; break
