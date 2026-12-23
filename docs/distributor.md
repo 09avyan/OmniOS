@@ -1,86 +1,72 @@
-# Distributor side: design (nothing built yet)
+# Distributor side: agreed plan (nothing built yet)
 
-> **22 Dec 2026, owner:** all distributor planning stays in this one file. Start about 4 months after the pilot begins, when there are shops whose orders are worth showing to a distributor. Not before: a distributor app with no ordering shops has nothing to offer.
->
-> **Already built in the pilot, and what each one feeds here**
-> | Pilot tool | What it gives the distributor side |
-> |---|---|
-> | Order list by voice (sent on WhatsApp) | The restock order itself: step 4 becomes "send to the app" instead of WhatsApp |
-> | "Mangi par nahi thi" list | Demand a distributor cannot see today |
-> | Rate alert | A record of each item's buying rate over time, to compare price lists |
-> | Expiry and damage claims | The claim, with item, quantity and reason, ready to send |
-> | Supplier book | The ledger a linked distributor joins |
-> | Wholesale words (bori, peti, carton) | Case sizes per item, asked from the shop. Kept on the phone today; must move to the database first |
->
-> **Decide with pilot data:** how many shops send an order list every week, and to how many different suppliers. Under half the shops, or one supplier each, and this is not worth building.
-
-> **23 Dec 2026, owner's answers (these win over anything older below):**
-> - No distributor is known yet. First a decent network of shops, then those shops introduce their own distributors.
-> - First type: a wholesaler with many brands, not a single-company agent.
-> - Problems to solve: taking orders, and salesmen's visits.
-> - Orders stay inside the app in version 1. WhatsApp copies and salesman (agent) accounts are version 2.
-> - Letting a distributor see a shop's low stock is for later (see "Later").
-> - Approach the first distributor at about 30 active shops in one area.
-> - We may count which suppliers our shops use most, to know whom to ask for; shops are told first.
-> - One fixed rate for every shop, plus discounts the distributor can give.
-> - Free at first. After that, ordering stays free for every shop; paid shop plans add extras (order history, comparing rates, repeat orders). Distributors pay ₹249 a month.
-> - All three discounts: percent off for a chosen shop, a lower rate by quantity, and "buy 10 get 1 free". Suggested build order is this order.
-> - The distributor may change rate or quantity after an order is sent, but the shop must tap OK before dispatch.
-> - Udhaar: either side enters an amount and the other agrees. It works both ways round.
-> - Version 1 handles visits with a visit day per shop: the shop is reminded the evening before to send its order.
+Planned with the owner, finished 23 Dec 2026. Build it when the start signal below is met. Everything about distributors stays in this one file. "Owner" marks a decision; the rest is a design suggestion and may change when we build.
 
 ## Goal
-A distributor (wholesaler / agent / salesman's company) gets a simple app. Shops link to them, see their price list, and send a restock order from the Maal screen. The distributor sees orders, confirms, and marks them delivered.
+A wholesaler gets a simple app. Shops join by a link, see the rates and send restock orders from the Maal screen. This solves the two problems the owner named: taking orders, and salesmen's visits.
 
-## Who and why
-- **Shop owner (existing user):** today restocks by phone call or WhatsApp to the distributor's salesman. Pain: forgetting items, wrong rates, no record.
-- **Distributor:** takes orders by voice note and paper. Pain: unclear orders, no shop-wise history, chasing payment.
+## Start signal
+- About 30 active shops in one area (owner). Until then, do not build.
+- No distributor is known yet: the shops introduce their own (owner). Test this first, at no cost: ask 3 merchants "who is your main wholesaler, and would you introduce me?" If they hesitate, this way of finding distributors must change before building.
+- Count which suppliers our shops use most, to know whom to ask for. Tell the shops first (owner).
+- Also check how many shops send an order list every week. If under half do, rethink.
 
-## What we reuse (already in the app)
-- `suppliers` + `supplier_entries`: the shop's own ledger of what it owes a supplier. A linked distributor becomes one of these automatically, so "kitna dena hai" works with no new ledger.
-- Maal screen "Kam hai" list: the natural place to start a restock order.
-- Shop code + PIN login pattern: same pattern for the distributor (distributor code + PIN).
-- Order notification jingle: distributors get the same sound for new orders.
+## Decided by the owner
+| Topic | Decision |
+|---|---|
+| Who first | A wholesaler with many brands |
+| Shop's cost | Ordering is free for good. Paid shop plans add order history, comparing rates and repeat orders |
+| Distributor's cost | Free at first, then ₹249 a month |
+| Rates | One fixed rate for every shop, plus discounts |
+| Discounts | Percent off for a chosen shop; lower rate by quantity; buy 10 get 1 free. Suggested build order: this one |
+| Where orders live | Only inside the app in version 1 |
+| Changing a sent order | The distributor may change rate or quantity; the shop taps OK before dispatch |
+| Joining | Only by a link or code the distributor shares. No public list |
+| First 3 price lists | We enter them from the distributor's paper or Excel list |
+| Smallest order | Each distributor sets one, or none. The shop sees how much more is needed |
+| Short or damaged goods | The shop marks what arrived; only that goes into stock and udhaar. The distributor sees the difference |
+| Udhaar | Either side enters an amount and the other agrees. No answer: it stays "waiting", outside the agreed total, with a reminder after 3 days |
+| Visits | A visit day per shop; the evening before, the shop is reminded to send its order |
 
-## Version 1 scope (smallest useful)
-1. **Distributor account:** code + PIN, name, phone, area. Created by us (admin page), not self sign-up, so we control quality during the pilot.
-2. **Price list:** distributor adds items from the Universe catalogue with their rate per pack and minimum quantity. They can switch an item "out of stock".
-3. **Link:** shop adds a distributor by their code (Settings > Distributors). Distributor approves once. One shop can link to several distributors.
-4. **Restock order:** from Maal, tap "Distributor se mangayein". Low-stock items are pre-filled. Shop picks a distributor, adjusts quantities, sends. Price shown is the distributor's rate, marked "rate may change".
-5. **Distributor inbox:** new orders list (sound + badge), per-line accept / out of stock, then Confirmed, Dispatched, Delivered.
-6. **Delivery closes the loop:** on Delivered, the shop gets a prompt "Maal aaya, stock mein jodein?" using the existing add-stock flow, and the amount goes to that supplier's ledger once the other side agrees.
-7. **Payment:** recorded by hand on both sides (cash, UPI outside the app). No online payment in v1 (zero spend, no regulatory work).
+## Version 1, step by step
+1. We create the distributor in the admin: code, PIN, name, phone, area. No self sign-up.
+2. Price list from the Universe: rate per pack, case size, smallest quantity, in or out of stock.
+3. The distributor shares a link; the shop joins; the distributor approves once. A shop can join several.
+4. In Maal, "Distributor se mangayein": low items are filled in, the shop changes quantities and sends.
+5. The distributor's orders ring and show a badge: accept, out of stock, change, then confirmed, dispatched, delivered.
+6. No WhatsApp copy means an unopened order is a missed one: the shop sees "not seen yet" and a call button.
+7. On delivery the shop marks what arrived; it goes into stock, and the amount waits for agreement in both books.
+8. Payment is outside the app (cash, UPI) and recorded by hand.
 
-## Not in v1
-Online payment or credit lending, delivery tracking, GST invoices, salesman accounts, distributor-to-company ordering, ratings.
+**Screens.** Shop: Settings > Distributors, Maal > order, order status. Distributor: same app at `/d` with Orders, Price list, Shops, Settings.
 
 ## Later
-- **Version 2:** salesman (agent) accounts with visits, and WhatsApp copies of orders.
-- **Low stock shared with the distributor:** only if the shop agrees, per distributor, and it can be switched off at any time. Not dated.
+- **Version 2:** salesman (agent) accounts with visits; WhatsApp copies of orders.
+- **Low stock shared with the distributor:** only if the shop agrees, per distributor, switched off at any time.
+- **Not planned:** online payment, lending, delivery tracking, GST invoices, ratings.
+
+## What the app already has for this
+| Tool | Use here |
+|---|---|
+| Order list by voice | Becomes the restock order |
+| "Mangi par nahi thi" list | Demand the distributor cannot see today |
+| Rate alert | Buying rates over time, to compare price lists |
+| Expiry and damage claims | The claim, ready to send |
+| Supplier book (`suppliers`, `supplier_entries`) | The book a joined distributor links to |
+| Wholesale words (bori, peti, carton) | Case sizes. Kept on the phone today; must move to the database first |
 
 ## Data (new tables, all with row-level security)
-- `distributors(id, code, name, phone, area, active)`
-- `distributor_items(distributor_id, universe_id, rate, min_qty, in_stock)`
-- `distributor_links(store_id, distributor_id, status: pending|approved|blocked, supplier_id)`
-- `restock_orders(id, store_id, distributor_id, status, created_at, note)` and `restock_order_lines(order_id, universe_id, qty, rate, state)`
+- `distributors(id, code, name, phone, area, active, min_order)`
+- `distributor_items(distributor_id, universe_id, rate, case_size, min_qty, in_stock)`
+- `distributor_discounts(distributor_id, kind: shop|quantity|free_goods, store_id, universe_id, values)`
+- `distributor_links(store_id, distributor_id, status: pending|approved|blocked, supplier_id, visit_day)`
+- `restock_orders(id, store_id, distributor_id, status, seen_at, created_at, note)`, `restock_order_lines(order_id, universe_id, qty, rate, received_qty, state)`
+- Agreed udhaar: amount, who entered it, waiting / agreed / marked wrong
 
-Access rules: a shop sees only its own links and orders, and only approved distributors' price lists. A distributor sees only orders addressed to them and only the name, phone and area of the linked shops. Functions follow the existing pattern (`_store()` for shops, a new `_distributor()` guard), and are not executable by anon.
+A shop sees only its own links and orders and the price lists it was approved for. A distributor sees only orders sent to them, and only the name, phone and area of joined shops. Functions follow the `_store()` pattern with a new `_distributor()` guard; none can be run without login.
 
-## Screens
-- **Shop:** Settings > Distributors (list, add by code); Maal "Distributor se mangayein"; order status page.
-- **Distributor app** (same PWA, route `/d`, own tab bar: Orders, Price list, Shops, Settings), same new look, same 56px buttons and voice-first rules. No mic needed on the price list; keep the rest.
-
-## Risks (ranked)
-1. **Distributors may not adopt it.** Salesmen prefer WhatsApp. Mitigation: pilot with 3 distributors and 10 shops before building more. With no WhatsApp copy in version 1, a distributor who does not open the app misses the order, so the shop must see "not seen yet" and be able to call.
-2. **Rates go stale.** Distributor price lists change weekly. Mitigation: show "rate updated N days ago"; the distributor confirms final rates on accept.
-3. **Wrong pack mapping.** Distributors sell in cases, shops count in pieces. Mitigation: one case size per item in v1, shown on the line.
-
-## Test before building more (pilot plan)
-Find 3 distributors in Indore and 10 of our pilot shops. Run it for two weeks with the smallest version (steps 1, 2, 4, 5). Success: at least 5 shops send 3+ orders and 2 distributors confirm most of them within a day. If not, stop and rethink before building steps 3, 6 and 7.
-
-## Open questions for the owner
-1. What happens to an udhaar entry the other side never answers?
-2. Can a shop find distributors in a list, or only join by a link or code?
-3. Who puts in the price list of the first 3 distributors?
-4. Is there a smallest order amount?
-5. What if fewer goods arrive than were ordered, or some are damaged?
+## Risks
+1. **Distributors do not open the app.** Test with 3 distributors and 10 shops for two weeks. Go on only if 5 shops send 3 or more orders and 2 distributors confirm most within a day.
+2. **Too few shops order**, so the fee is not worth it to the distributor.
+3. **Old rates.** Show "rate updated N days ago"; final rates are confirmed on accept.
+4. **Cases against pieces.** One case size per item, shown on the line.

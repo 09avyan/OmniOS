@@ -14,7 +14,7 @@
 |---|---|---|
 | Brand promos | Paid offers shown to kirana customers (bill page, store site) | Small build, steady income [likely] |
 | POS for bigger stores | Paid edition for medium/big kiranas & mini-supermarkets: barcode, PC/tablet counter, printer, multi-cashier, GST bills, staff logins, purchase orders | Big build; high price per store; ask pricing/hardware [likely] |
-| Distributor ordering | Kiranas reorder from distributors in-app (from "Maange gaye" + low stock); commission from distributors | Medium–big; strong lock-in, uses data we already have [likely] |
+| Distributor ordering | Kiranas reorder from distributors in-app (from "Maange gaye" + low stock); ₹249 a month from distributors, free for shops ([distributor.md](distributor.md)) | Medium–big; strong lock-in, uses data we already have [likely] |
 | Group buying | Pool orders across many stores for better rates; small cut | Medium; needs scale first [guessing] |
 | NBFC loan referral | Commission from licensed lenders using store ledger (Phase 2) | Medium; partner + compliance [likely] |
 | Insurance referral | Shop/stock/health micro-insurance via partners | Small build, referral fees [guessing] |
@@ -25,3 +25,15 @@
 | Phase 3 quick-commerce | Commission on network/delivery orders | Big; Phase 3 |
 
 **Best to do now (high payoff, little build):** ads on WhatsApp bills, sponsored items in store (already planned), branded bags. Then distributor ordering — biggest long-term value.
+
+## 3. Recommended order (proposal, 23 Dec 2026; waiting for the owner)
+Rule: add one income source at a time, and only when the one before works.
+
+| Active shops | Earn from | Go on when |
+|---|---|---|
+| 0 to 30 | Pilot Plus, ₹149 a month | 10 of the first 30 shops pay after their free week |
+| 30 to 100, one area | Local ads on the customer's bill page, sold by hand; branded bags | 3 advertisers pay a second time |
+| 100+ | Distributors at ₹249; launch prices ₹249 and ₹399 | Shops restock in the app every week |
+| 500+ | Brand offers and sponsored items; loan referral; the bigger-store edition | Brands ask for the area |
+
+Not now: selling data (trust and privacy law; only totals over many shops, after a lawyer has read the terms), group buying, insurance, product sampling, hardware.

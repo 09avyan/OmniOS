@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "docs/distributor.md": {
-    "mtime": 1798037625.7554233,
-    "seen": 1798037628.8414636,
-    "ast_hash": "316a96e2b71fb29da8d960c5a9d04e75",
+    "mtime": 1798037831.1269968,
+    "seen": 1798037834.1468446,
+    "ast_hash": "3d406fe8787e3ed381e3b55e8eb91da3",
     "semantic_hash": ""
   },
   "docs/merchant-walkthrough.md": {
@@ -960,9 +960,9 @@
     "semantic_hash": ""
   },
   "docs/next-steps.md": {
-    "mtime": 1798028570.613328,
-    "seen": 1798029187.8336556,
-    "ast_hash": "11b97585db15b05751490eb0db522d32",
+    "mtime": 1798037831.1768024,
+    "seen": 1798037834.1468506,
+    "ast_hash": "cd4b8e0af13a3310e79c5e9de86c6ade",
     "semantic_hash": ""
   },
   "docs/pricing.md": {
@@ -1482,9 +1482,9 @@
     "semantic_hash": ""
   },
   "docs/revenue.md": {
-    "mtime": 1798028570.6179144,
-    "seen": 1798029187.8336685,
-    "ast_hash": "58a3771dc1e418ba37d7b8c3bf8da404",
+    "mtime": 1798037831.1777747,
+    "seen": 1798037834.146859,
+    "ast_hash": "69d87df2f776b803b35b38f8eb874357",
     "semantic_hash": ""
   },
   "app/public/packs/bourbon.webp": {

@@ -3,8 +3,8 @@
 ## Now
 1. **3 to 5 real shops, one week.** The design has had many rounds against made-up owners; another will not teach more. Watch: can they save a spoken udhaar bill unaided, do they come back on day 3, which items do customers search and not find.
 2. Fix the top problems those shops hit, before new features. Read "heard vs saved" in Admin → Logs.
-3. Studio-quality photos for 1,500 items (source is the owner's decision; see DECISIONS.md).
-4. Distributor side and revenue: being planned with the owner ([distributor.md](distributor.md), [revenue.md](revenue.md)).
+3. Revenue: being planned with the owner ([revenue.md](revenue.md)).
+4. Distributor side: planned, built at about 30 active shops in one area ([distributor.md](distributor.md)). Until then, ask 3 merchants for an introduction to their wholesaler.
 
 ## Only the owner can do
 Find the pilot shops · change the admin password before the first real shop · have the Terms read by a lawyer · approve the new admin (`/v2/admin`) so it can replace `/admin`.
