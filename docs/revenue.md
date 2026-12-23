@@ -3,7 +3,7 @@
 ## 1. Current / planned (Phase 1)
 | Source | How it earns | Build needed |
 |---|---|---|
-| Kirana subscription | **Live (21 Dec):** Pilot free, Pilot Pro ₹99/month; Plus/Pro hidden. Paid by UPI/cash to the owner, recorded in Admin → Money | Built (docs/pricing.md) |
+| Kirana subscription | **Live (21 Dec):** Pilot free, Pilot Plus ₹149/month; launch plans Plus ₹249 and Pro ₹399 stored, switched off. Paid by UPI/cash to the owner, recorded in Admin → Money | Built (docs/pricing.md) |
 | Branded carry bags | Brands/local businesses pay for ads on free bags given to kiranas ("Free thaile mangao") | Request flow exists; ad-order tracking in admin (small) |
 | Data selling | Anonymised, aggregated demand/sales insights sold to brands/distributors (T&C clause) | Aggregation + export reports (medium) |
 | Ads on WhatsApp bills | One local/brand offer on every customer bill page | Tiny (start now) |

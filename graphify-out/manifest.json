@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "app/package.json": {
-    "mtime": 1797958070.8769057,
-    "seen": 1797958988.3911045,
-    "ast_hash": "adaa21d64bc6101a61b16159b9a959ba",
+    "mtime": 1798028570.6123805,
+    "seen": 1798029187.8330827,
+    "ast_hash": "ceecf527680b0d864dbcd501df58a624",
     "semantic_hash": ""
   },
   "app/public/sw.js": {
@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/__tests__/universe.test.ts": {
-    "mtime": 1798025883.6392086,
-    "seen": 1798026035.8197598,
-    "ast_hash": "de11e5c10698b5916eff669219eaca6f",
+    "mtime": 1798029078.4370532,
+    "seen": 1798029187.8331518,
+    "ast_hash": "fdf69acc381e9b07f2e96e39e4d076ec",
     "semantic_hash": ""
   },
   "app/src/lib/assistant.ts": {
@@ -912,9 +912,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798025683.5298038,
-    "seen": 1798026035.8199759,
-    "ast_hash": "0197f5e54f6a87a74b57b8633c2ed66b",
+    "mtime": 1798028967.9702024,
+    "seen": 1798029187.8336372,
+    "ast_hash": "94f8c63d759396af281c4e093e3fbba7",
     "semantic_hash": ""
   },
   "app/index.html": {
@@ -960,9 +960,9 @@
     "semantic_hash": ""
   },
   "docs/next-steps.md": {
-    "mtime": 1798023470.6064446,
-    "seen": 1798023932.7813716,
-    "ast_hash": "a76e21b4a39353505e444144481c16d4",
+    "mtime": 1798028570.613328,
+    "seen": 1798029187.8336556,
+    "ast_hash": "11b97585db15b05751490eb0db522d32",
     "semantic_hash": ""
   },
   "docs/pricing.md": {
@@ -1032,9 +1032,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1797844299.120487,
-    "seen": 1797844668.8525667,
-    "ast_hash": "2571a3d3a1d5ba2b464f61955bc27cda",
+    "mtime": 1798028570.6105397,
+    "seen": 1798029187.833626,
+    "ast_hash": "a175e0fd2267b28096671a4134b134eb",
     "semantic_hash": ""
   },
   "docs/offline-plan.md": {
@@ -1482,9 +1482,9 @@
     "semantic_hash": ""
   },
   "docs/revenue.md": {
-    "mtime": 1798023470.609831,
-    "seen": 1798023932.7813776,
-    "ast_hash": "b3ef639c951da424d2928db4fa54ae80",
+    "mtime": 1798028570.6179144,
+    "seen": 1798029187.8336685,
+    "ast_hash": "58a3771dc1e418ba37d7b8c3bf8da404",
     "semantic_hash": ""
   },
   "app/public/packs/amul-mishti-doi.webp": {

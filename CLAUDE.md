@@ -1,19 +1,25 @@
-# CLAUDE.md — standing rules for every session in this repo
+# Digi Udyog
 
-## Always on
-- **Ponytail** (`.claude/skills/ponytail`, level full): smallest complete change; end each reply with what was skipped or not checked and any risk. Stays on unless the owner says "stop ponytail" or "normal mode".
-- **Graphify** (`.claude/skills/graphify`): the code map lives in `graphify-out/` (`graph.json`, `GRAPH_REPORT.md`, `manifest.json` are committed).
-  - Before exploring the code, query it: `graphify query "<question>"`, `graphify def NAME`, `graphify callers NAME`, `graphify importers FILE`.
-  - After any code change and before committing, run `graphify update .` from the repo root and commit the updated `graphify-out/` files with the change. Code-only rebuild: no AI calls, no cost.
-  - Keep graphify current: `pip install -U "graphifyy[sql]"` at the start of a session if it is older than the latest.
-  - What the map leaves out is in `.graphifyignore` (tooling, build output, item catalogue data).
-  - The graphify **git hook is NOT approved** (owner decision). Update by hand as above.
+Voice-first PWA for kirana shops in Indore; owners are 40–65 on old, slow phones. The person you report to owns the product and does not read code: say in plain words what changed, what you checked and what you did not.
 
-## Owner rules (short form; details in DECISIONS.md)
-- Push straight to `main`; no preview branches, PRs or new links. Keep both Vercel projects (`omnidukaan`, `omnios-dukaan`); never delete `omnios-dukaan`.
-- ₹0 spend: ask before anything that costs money. Sarvam within the ₹100 credit is approved.
-- Never commit secrets; the Sarvam key lives only in Supabase secrets. No model names in commits or PRs. The owner's email is private.
-- Money in integer paise; dates in Asia/Kolkata. Migrations additive and re-runnable, each listed in `supabase/migrations/_apply_order.txt`; RLS on every table.
-- Shop UI through i18n (Hindi / Hinglish / English); admin UI in English. No fake data in real shops.
-- Report to the owner in plain words (they don't read code): what changed, what was and wasn't checked.
-- Checks before every push: `cd app && npm run build && npm test`, and `npx eslint .` (0 errors).
+## Commands (run in `app/`)
+- Everything that must pass before a push: `npm run check` (build with types, lint, all tests; about 2 minutes; run nothing heavy beside it, the voice tests time out)
+- One test file: `npx vitest run src/lib/__tests__/universe.test.ts`
+- Code map, from the repo root: `graphify query "<question>"`, `graphify def NAME`, `graphify callers NAME`. After a code change run `graphify update .` and commit `graphify-out/` with it. No graphify git hook (owner's decision).
+
+## Shipping
+- Commit and push straight to `main`: it updates both live sites (Vercel projects `omnidukaan` and `omnios-dukaan`). No preview branches or pull requests, and neither project may be deleted.
+- Ask before anything that costs money. Sarvam speech is approved within its ₹100 credit.
+- Secrets live only in Supabase secrets. Keep model names and the owner's email out of commits and files.
+
+## Not obvious from the code
+- `/` is the new look (`src/ui2/`), `/v2` is the first look, still live: do not copy its patterns. `/v2/admin` is the new admin, waiting for approval; `/admin` stays until then. Both looks share one database.
+- Money is integer paise. Days are Asia/Kolkata days.
+- Migrations only add, can be run twice, and are listed in `supabase/migrations/_apply_order.txt`. Every table has row-level security.
+- Shop screens go through i18n in Hindi, Hinglish and English; admin is English only.
+- `TEST` and `FREE` are the owner's test shops. No other shop ever gets made-up data.
+- Items and photos: follow the `item-catalogue` skill. Item names only, never prices.
+
+## Working style
+- `ponytail` skill at level full, always: the smallest complete change; end with what was skipped and any risk.
+- Owner decisions are in `DECISIONS.md`; add new ones there. What comes next is in `docs/next-steps.md`.

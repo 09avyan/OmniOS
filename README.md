@@ -25,7 +25,7 @@ A voice-first app that runs a kirana (neighbourhood grocery) shop, built for own
 | Screens | `app/src/screens/` (new look: `app/src/ui2/`, first look: `app/src/ui1/` + `app/src/styles/`) |
 | Database tables and functions (Supabase, RLS on every table) | `supabase/migrations/` (order in `_apply_order.txt`) |
 | Server functions: login, hear (speech), understand (AI), admin, order-push (new-order notifications; call once with `{"init":true}` to make its key) | `supabase/functions/` |
-| Item catalogue + Universe (17,500 items) | `supabase/seed/`, built into `app/public/universe/` |
+| Item catalogue + Universe (19,000 items) | `supabase/seed/`, built into `app/public/universe/` |
 | Pack photos | `app/public/packs/`, mapped in `app/src/ui2/packs.ts` |
 | Database checks (undo themselves) | `supabase/checks/` |
 
@@ -45,8 +45,7 @@ A voice-first app that runs a kirana (neighbourhood grocery) shop, built for own
 ## For developers
 ```bash
 cd app && npm ci && npm run dev    # local app
-npm test                           # unit tests
-npm run build                      # type check + production build
+npm run check                      # all checks: types, build, lint, tests
 ```
 Tooling (21 Dec 2026): Vite 8, Vitest 5, TypeScript 6, ESLint 10. TypeScript 7 is not used yet: the lint tool does not support it.
 
