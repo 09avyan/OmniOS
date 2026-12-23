@@ -15,9 +15,9 @@ import { onIphone, pushOff, pushOn, pushState, type PushState } from '../lib/pus
 import { dayWord } from '../lib/when'
 
 type OLine = { id: string; item_id: string | null; name: string; unit: string; qty: number; price: number; available: boolean; items?: { catalog_id: string | null; name_hi: string | null } | null }
-type Order = { id: string; token: string; customer_name: string; phone: string; status: string; reason: string | null; bill_id: string | null; created_at: string; ready_by: string | null; reply_by: string | null; order_lines: OLine[] }
+export type Order = { id: string; token: string; customer_name: string; phone: string; status: string; reason: string | null; bill_id: string | null; created_at: string; ready_by: string | null; reply_by: string | null; order_lines: OLine[] }
 type Req = { id: string; item_id: string; name: string; customer_name: string; phone: string; status: string; created_at: string }
-const COLS = 'id,token,customer_name,phone,status,reason,bill_id,created_at,ready_by,reply_by,order_lines(id,item_id,name,unit,qty,price,available,items(catalog_id,name_hi))'
+export const COLS = 'id,token,customer_name,phone,status,reason,bill_id,created_at,ready_by,reply_by,order_lines(id,item_id,name,unit,qty,price,available,items(catalog_id,name_hi))'
 const time = (s: string) => new Date(s).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
 const clock = (s: string) => new Date(s).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
 const wa = (phone: string, msg: string) => `https://wa.me/${phone.length === 10 ? '91' + phone : phone}?text=${encodeURIComponent(msg)}`
@@ -25,13 +25,13 @@ const wa = (phone: string, msg: string) => `https://wa.me/${phone.length === 10 
 const whole = (x: number) => Math.round(x)
 const money = (x: number) => rupees(whole(x))
 const lineTot = (l: OLine) => whole(l.qty * l.price)
-const sumW = (o: Order) => o.order_lines.filter((l) => l.available).reduce((s, l) => s + lineTot(l), 0)
+export const sumW = (o: Order) => o.order_lines.filter((l) => l.available).reduce((s, l) => s + lineTot(l), 0)
 const initials = (n: string) => (Array.from(n.trim())[0] ?? '?').toUpperCase()
-const lname = (l: OLine, lang: Parameters<typeof itemName>[1]) => itemName({ ...l, amount: 0, catalog_id: l.items?.catalog_id, name_hi: l.items?.name_hi }, lang)
+export const lname = (l: OLine, lang: Parameters<typeof itemName>[1]) => itemName({ ...l, amount: 0, catalog_id: l.items?.catalog_id, name_hi: l.items?.name_hi }, lang)
 const Sk = () => <div className="od-list">{[0, 1, 2].map((k) => <div key={k} className="od-card"><i className="vsk" style={{ width: 160, height: 22 }} /><i className="vsk" style={{ width: '80%', height: 18, marginTop: 10 }} /><i className="vsk" style={{ width: '100%', height: 56, marginTop: 14, borderRadius: 14 }} /></div>)}</div>
 
 /** Everything the shop can do to an order, for the list and the order's own page. */
-function useOrderMoves(reload: () => void) {
+export function useOrderMoves(reload: () => void) {
   const { t } = useT()
   const { L } = useL()
   const { store } = useStore()
@@ -58,7 +58,7 @@ function useOrderMoves(reload: () => void) {
   return { busy, move, accept, readyMsg }
 }
 
-function useAgo(full = false) {
+export function useAgo(full = false) {
   const { t, lang } = useT()
   return (s: string) => {
     const m = Math.max(0, Math.round((Date.now() - new Date(s).getTime()) / 60000))
@@ -70,7 +70,7 @@ function useAgo(full = false) {
 }
 
 /** Taking an order: one tap on when it will be ready. The customer sees that time at once. */
-function AcceptSheet({ o, onClose, onPick }: { o: Order | null; onClose: () => void; onPick: (min: number) => void }) {
+export function AcceptSheet({ o, onClose, onPick }: { o: Order | null; onClose: () => void; onPick: (min: number) => void }) {
   const { t } = useT()
   const { L } = useL()
   return (
@@ -117,7 +117,7 @@ function OrderNotes({ o, gone }: { o: Order; gone: number }) {
 }
 
 /** Closing an order: tap one reason, then confirm. Nothing is pre-selected. */
-function RejectSheet({ stage, onClose, onConfirm }: { stage: Stage | null; onClose: () => void; onConfirm: (reason: string) => void }) {
+export function RejectSheet({ stage, onClose, onConfirm }: { stage: Stage | null; onClose: () => void; onConfirm: (reason: string) => void }) {
   const { t, lang } = useT()
   const { L } = useL()
   const [pick, setPick] = useState('')

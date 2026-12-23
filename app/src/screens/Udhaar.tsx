@@ -1,17 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
-import { useT, rupees } from '../lib/i18n'
+import { useL, useT, rupees } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
 import { readCache, swr } from '../lib/swr'
 import { billTotal, enqueuePay, isOffline, isTmp, newClientKey, pendingEffects, useQueued, type Queued } from '../lib/offlineQueue'
 import { offlineOk } from '../lib/plan'
 import { useStore } from '../lib/store'
 import { navigate, UI2 } from '../lib/router'
-import { custLabel, invalidateShop } from '../lib/shop'
+import { custLabel, invalidateShop, loadShop } from '../lib/shop'
 import { errorFx, successFx } from '../lib/feedback'
 import { LoadError, Sheet, Tap, toast, TopBar } from '../components/ui'
 import { NumberSheet } from '../components/Pad'
 import { Icon } from '../components/Icon'
 import { clock, dayWord } from '../lib/when'
+import { remindUrl, reminded } from '../lib/remind'
+import { nameHit } from '../lib/find'
+import { markedAt } from '../lib/marks'
+import { Chips, SortBy } from '../components/Filters'
+
+type Flt = 'all' | 'old' | 'unasked' | 'adv'
+type Sort = 'most' | 'old' | 'name' | 'new'
 
 type Cust = { id: string; name: string; tag: string | null; phone: string | null; share_token: string; balance: number; last_at: string | null }
 type Entry = { id: number; amount: number; kind: string; created_at: string; bill_id: string | null }
@@ -31,7 +38,12 @@ export function UdhaarList() {
   const [raw, setList] = useState<Cust[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [find, setQ] = useState('')
+  const { L } = useL()
   const [adding, setAdding] = useState(false)
+  const [flt, setFlt] = useState<Flt>('all')
+  const [sort, setSort] = useState<Sort>('most')
+  const [since, setSince] = useState<Map<string, number>>(new Map()) // owes since, in days
+  useEffect(() => { loadShop().then((s) => setSince(new Map(s.customers.filter((c) => c.since).map((c) => [c.id, Math.floor((Date.now() - +new Date(c.since!)) / 864e5)]))), () => {}) }, [])
   const load = () => {
     setFailed(false)
     swr('udhaar:list', async () => { const { data, error } = await supabase.from('customer_balances').select('id,name,tag,phone,share_token,balance,last_at').order('balance', { ascending: false }); if (error) throw error; return ((data ?? []) as Cust[]).map((c) => ({ ...c, balance: Number(c.balance) })) }, setList).catch(() => setFailed(true))
@@ -42,7 +54,11 @@ export function UdhaarList() {
   const owing = (list ?? []).filter((c) => c.balance > 0)
   const total = owing.reduce((s, c) => s + c.balance, 0)
   const paying = new URLSearchParams(location.search).has('pay') // opened from "Paisa mila": tap the person, the amount pad opens
-  const shown = (list ?? []).filter((c) => (find ? c.name.toLowerCase().includes(find.toLowerCase()) : paying ? c.balance > 0 : c.balance !== 0))
+  const days = (c: Cust) => since.get(c.id) ?? 0
+  const inFlt: Record<Flt, (c: Cust) => boolean> = { all: () => true, old: (c) => c.balance > 0 && days(c) >= 30, unasked: (c) => c.balance > 0 && !(markedAt('remind', c.id) > Date.now() - 7 * 864e5), adv: (c) => c.balance < 0 }
+  const by: Record<Sort, (a: Cust, b: Cust) => number> = { most: (a, b) => b.balance - a.balance, old: (a, b) => days(b) - days(a) || b.balance - a.balance, name: (a, b) => a.name.localeCompare(b.name), new: (a, b) => +new Date(b.last_at ?? 0) - +new Date(a.last_at ?? 0) }
+  const cnt = (f: Flt) => (list ?? []).filter((c) => c.balance !== 0).filter(inFlt[f]).length
+  const shown = (list ?? []).filter((c) => (find.trim() ? nameHit(custLabel(c), find) || (c.phone ?? '').includes(find.trim()) : paying ? c.balance > 0 : c.balance !== 0)).filter(inFlt[flt]).sort(by[sort])
   return (
     <main className="screen v2 has-bar">
       <TopBar title={paying ? t('whoPaid') : t('tabUdhaar')} back={paying ? '/' : undefined} right={!paying && <Tap className="pl-topbtn" aria-label={t('addPerson')} onClick={() => setAdding(true)}><Icon name="plus" size={22} />{t('plNew')}</Tap>} />
@@ -51,13 +67,15 @@ export function UdhaarList() {
           <div className="vlab">{t('udhaarOut')}{list ? `, ${owing.length} ${t('peopleOwe')}` : ''}</div>
           {list ? <div className="vbig ud">{rupees(total)}</div> : <i className="vsk" style={{ height: 48, width: 200, marginTop: 8 }} />}
         </div>}
-        <div className="vstick"><label className="pl-search"><Icon name="search" size={22} /><input type="search" enterKeyHint="search" placeholder={t('searchName')} aria-label={t('searchName')} value={find} onChange={(e) => setQ(e.target.value)} />{find && <Tap className="od-clr" aria-label={t('back')} onClick={() => setQ('')}><Icon name="x" size={22} /></Tap>}</label></div>
+        <div className="vstick"><div className="pl-find"><label className="pl-search"><Icon name="search" size={22} /><input type="search" enterKeyHint="search" placeholder={t('searchName')} aria-label={t('searchName')} value={find} onChange={(e) => setQ(e.target.value)} />{find && <Tap className="od-clr" aria-label={t('back')} onClick={() => setQ('')}><Icon name="x" size={22} /></Tap>}</label>
+          <SortBy value={sort} onChange={setSort} label={L('Kram', 'क्रम', 'Sort')} list={[['most', L('Sabse zyada udhaar', 'सबसे ज़्यादा उधार', 'Owes most')], ['old', L('Sabse purana', 'सबसे पुराना', 'Oldest first')], ['new', L('Abhi ka len-den', 'अभी का लेन-देन', 'Latest activity')], ['name', L('Naam se', 'नाम से', 'By name')]]} /></div>
+          {!paying && <Chips value={flt} onChange={setFlt} list={[['all', L('Sab', 'सब', 'All'), cnt('all')], ['old', L('30+ din', '30+ दिन', '30+ days'), cnt('old')], ['unasked', L('Yaad nahi dilaya', 'याद नहीं दिलाया', 'Not reminded'), cnt('unasked')], ['adv', t('advance'), cnt('adv')]]} />}</div>
         {!list ? <RowSk />
           : shown.length === 0 ? <div className="vempty"><h2>{find ? t('noMatch') : t('noUdhaar')}</h2>{!find && <Tap className="btn outline pl-one" onClick={() => setAdding(true)}><Icon name="plus" size={22} />{t('addPerson')}</Tap>}</div>
           : <div className="vc">{shown.map((c) => (
             <Tap key={c.id} className="vrow" onClick={() => navigate('/udhaar/' + c.id + (paying ? '?pay=1' : ''), paying)}>
               <span className="vav">{initials(c.name)}</span>
-              <span className="t"><b>{custLabel(c)}</b>{c.last_at && <span>{dayWord(c.last_at, lang)}</span>}</span>
+              <span className="t"><b>{custLabel(c)}</b>{(c.last_at || days(c) > 0) && <span>{c.balance > 0 && days(c) > 0 ? L(`${days(c)} din se baaki`, `${days(c)} दिन से बाकी`, `Due for ${days(c)} ${days(c) === 1 ? 'day' : 'days'}`) : dayWord(c.last_at!, lang)}</span>}</span>
               {c.balance > 0 ? <span className="a ud">{rupees(c.balance)}</span>
                 : <span className="a adv">{rupees(-c.balance)}<small>{t('advance')}</small></span>}
             </Tap>))}</div>}
@@ -100,12 +118,8 @@ export function UdhaarCustomer({ id }: { id: string }) {
   if (!base) return <main className="screen v2 has-bar"><TopBar back="/udhaar" title={UI2 ? t('tabUdhaar') : undefined} /><div className="vempty"><h2>{t('noMatch')}</h2></div></main>
   const cu = added ? base : withPending([base], q)[0]
 
-  const link = `${location.origin}/k/${cu.share_token}`
-  const msg = lang === 'en'
-    ? `Namaste ${cu.name}, your pending amount at ${store?.name} is ${rupees(cu.balance)}. Details: ${link}`
-    : `Namaste ${cu.name}, ${store?.name} par aapka ${rupees(cu.balance)} udhaar baaki hai. Poora hisaab: ${link}`
   const phone = (cu.phone ?? '').replace(/\D/g, '')
-  const wa = `https://wa.me/${phone ? (phone.length === 10 ? '91' + phone : phone) : ''}?text=${encodeURIComponent(msg)}`
+  const wa = remindUrl(cu, store?.name ?? '', lang)
 
   async function collect(amount: number) {
     // the same amount tried again after a lost reply keeps its key, so it can never count twice
@@ -138,7 +152,7 @@ export function UdhaarCustomer({ id }: { id: string }) {
       </div>
       <div className={cu.balance > 0 ? 'pl-acts2' : 'pl-acts'}>
         <Tap className="btn primary" onClick={() => setPay(true)}><Icon name="cash" size={24} />{t('collect')}</Tap>
-        {cu.balance > 0 && cu.share_token && <a className="btn wa tap" style={{ textDecoration: 'none' }} href={wa} target="_blank" rel="noreferrer"><Icon name="wa" size={24} />{t('plRemind')}</a>}
+        {cu.balance > 0 && cu.share_token && <a className="btn wa tap" style={{ textDecoration: 'none' }} href={wa} target="_blank" rel="noreferrer" onClick={() => reminded(cu.id)}><Icon name="wa" size={24} />{t('plRemind')}</a>}
       </div>
       <div className="pl-callrow">
         <Tap className="vrow vc pl-phone" onClick={() => setPhoneOpen(true)}>

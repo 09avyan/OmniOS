@@ -10,18 +10,11 @@ import { Planned } from './admin/Planned'
 
 const KEY = 'omni-admin-theme'
 type Mode = 'light' | 'dark'
-const phoneMode = (): Mode => (typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
 function savedMode(): Mode | null { try { const v = localStorage.getItem(KEY); return v === 'light' || v === 'dark' ? v : null } catch { return null } }
 
 export function Admin() {
   const [saved, setSaved] = useState<Mode | null>(savedMode)
-  const [sys, setSys] = useState<Mode>(phoneMode)
-  useEffect(() => {
-    if (typeof matchMedia !== 'function') return
-    const m = matchMedia('(prefers-color-scheme: dark)'), f = () => setSys(m.matches ? 'dark' : 'light')
-    m.addEventListener?.('change', f); return () => m.removeEventListener?.('change', f)
-  }, [])
-  const mode = saved ?? sys
+  const mode = saved ?? 'dark'
   const toggle = () => { const n: Mode = mode === 'dark' ? 'light' : 'dark'; setSaved(n); try { localStorage.setItem(KEY, n) } catch { /* private mode */ } }
 
   const [session, setSession] = useState<Session | null>(null)

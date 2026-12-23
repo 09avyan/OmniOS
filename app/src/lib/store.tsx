@@ -3,7 +3,7 @@ import { supabase, type Session } from './supabase'
 import { deviceKey, deviceLabel } from './auth'
 import { clearCache, setCacheScope } from './swr'
 
-export type Store = { id: string; code: string; name: string; upi_id: string | null; owner_name: string | null; language: 'hi' | 'hinglish' | 'en'; status: string }
+export type Store = { id: string; code: string; name: string; upi_id: string | null; logo_path?: string | null; owner_name: string | null; language: 'hi' | 'hinglish' | 'en'; status: string }
 type State = { session: Session | null; store: Store | null; ready: boolean; storeMissing: boolean; reload: () => void }
 const Ctx = createContext<State>({ session: null, store: null, ready: false, storeMissing: false, reload: () => {} })
 
@@ -39,7 +39,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
     if (store) setReady(true); else setReady(false)
     // the shop row on this phone is recent: no need to ask again (a paused shop is still noticed within 10 minutes)
-    if (!store || tick > 0 || due('store', 10 * 60_000)) supabase.from('stores').select('id,code,name,owner_name,language,status,upi_id').maybeSingle().then(({ data, error }) => {
+    if (!store || tick > 0 || due('store', 10 * 60_000)) supabase.from('stores').select('id,code,name,owner_name,language,status,upi_id,logo_path').maybeSingle().then(({ data, error }) => {
       if (!live || error) return // no internet: keep the shop already on this phone (offline billing), ask again next time
       setStore(data as Store | null); setMissing(!data); setReady(true)
       if (data) setCacheScope(data.id)

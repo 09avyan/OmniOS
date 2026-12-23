@@ -70,7 +70,7 @@ export function BottomBar({ active, flow = false, micLabel, listening = false, o
   const { t, lang } = useT()
   if (flow) return <FlowBar mic={{ listening, micLabel, onMic }} />
   if (UI2) {
-    const tab2 = (x: (typeof TABS2)[number]) => <Tap key={x.id} className={active === x.id ? 'on' : ''} onClick={() => navigate(x.path, true)} aria-current={active === x.id ? 'page' : undefined}><Icon name={active === x.id ? x.icon + '!' : x.icon} size={26} />{x.key ? t(x.key) : lang === 'en' ? 'More' : lang === 'hi' ? 'और' : 'Aur'}</Tap>
+    const tab2 = (x: (typeof TABS2)[number]) => <Tap key={x.id} className={active === x.id ? 'on' : ''} onClick={() => navigate(x.path, true)} aria-current={active === x.id ? 'page' : undefined}><Icon name={x.icon + (active === x.id ? '!' : '-')} size={26} />{x.key ? t(x.key) : lang === 'en' ? 'More' : lang === 'hi' ? 'और' : 'Aur'}</Tap>
     return (
       <nav className="bar2" aria-label="tabs">
         {TABS2.slice(0, 2).map(tab2)}

@@ -47,6 +47,11 @@ export function Settings() {
       <div className="vset pl-set">
         <div className="vc"><div className="vrow" style={{ minHeight: 80 }}><Logo size={48} /><span className="t"><b>{store?.name}</b><span>{store?.code}</span></span></div></div>
 
+        <h2 className="pl-sec">{t('themeTitle')}</h2>
+        <div className="vseg vseg3 pl-look" role="group" aria-label={t('themeTitle')}>
+          {([['dark', t('themeDark'), 'moon'], ['light', t('themeLight'), 'sun'], ['auto', t('themeAuto'), 'devices']] as [Theme, string, string][]).map(([k, l, ic]) => <button key={k} aria-pressed={look === k} onClick={() => { setTheme(k); setLook(k) }}><Icon name={ic} size={24} />{l}</button>)}
+        </div>
+
         <h2 className="pl-sec">{t('plSecShop')}</h2>
         <div className="vc">
           <R icon="store" label={t('myStore')} onClick={() => navigate('/dukaan')} />
@@ -61,11 +66,6 @@ export function Settings() {
         <div className="vseg vseg3" role="group" aria-label={t('language')}>
           {LANGS.map((l) => <button key={l.id} aria-pressed={lang === l.id} onClick={() => pickLang(l.id)}>{l.label}</button>)}
         </div>
-        <h2 className="pl-sec">{t('themeTitle')}</h2>
-        <div className="vseg vseg3" role="group" aria-label={t('themeTitle')}>
-          {([['light', t('themeLight')], ['dark', t('themeDark')], ['auto', t('themeAuto')]] as [Theme, string][]).map(([k, l]) => <button key={k} aria-pressed={look === k} onClick={() => { setTheme(k); setLook(k) }}>{l}</button>)}
-        </div>
-
         <h2 className="pl-sec">{t('plSecVoice')}</h2>
         <div className="vc">
           <Tap className="vrow" role="switch" aria-checked={snd} onClick={() => { setSound(!snd); setSnd(!snd) }}><Icon name="sound" size={24} /><span className="t"><b>{t('sound')}</b></span><span className={`pl-sw ${snd ? 'on' : ''}`}>{snd ? t('on') : t('off')}</span></Tap>

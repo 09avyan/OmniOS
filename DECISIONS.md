@@ -92,3 +92,10 @@
 - **Online order flow (22 Dec 2026):** new, packing, ready, bill. An order can be closed with a reason at any step before the bill, so one nobody collects does not stay open; a ready order can go back to packing; it cannot be marked ready with nothing available. The customer sees an order number to say at the counter, the total, and the reason in their own language. The app rings while it is open; closed phones get a notification (next entry).
 - **Online orders, pay at pickup only (23 Dec 2026, owner):** no advance payment, so no refunds; free for every shop. New-order notifications are the phone's own free ones, never WhatsApp; each phone turns them on in the online shop page. When accepting, the shop picks when it will be ready (15, 30 or 60 minutes) and the customer sees that time. No answer in 30 minutes closes the order and tells the customer; an order placed while the shop is shut counts from opening (hours set by the shop, 8 am to 9 pm until changed). The shop sees when a number has left orders uncollected before; nobody is blocked for it.
 - **One upgrade message (23 Dec 2026):** every limit says what the free plan includes, then the plan and price, then that the rest stays free (`components/PlusNote.tsx`). A paid shop at its own limit is not told to buy its own plan.
+
+## 23 Dec 2026: shop app round
+- **Dark is the default** in the shop and the admin; Light and "same as phone" are in Settings, top. Customer pages are always light.
+- On a laptop the shop app shows at phone width.
+- A bill or stock list in progress is kept on that phone for 12 hours and opens again; an online order's bill is not kept (it reopens from the order).
+- "Yahi wali?" never offers two sizes, flavours or spellings of the same thing. An item no list has can be typed in; the list is checked first.
+- The owner's TEST shop is always Pro, price 0, not income.

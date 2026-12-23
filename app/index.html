@@ -10,6 +10,17 @@
     <link rel="manifest" href="/manifest.webmanifest?v=5" />
     <link rel="preconnect" href="https://msqmuvqhbxyrhogbhtta.supabase.co" crossorigin />
     <script>
+      // The look before the first paint, so a dark app never flashes white (same rule as src/lib/prefs.ts).
+      (function () {
+        var p = location.pathname, d = document.documentElement, t = 'dark', shop = !/^\/(s|o|b|k)\//.test(p)
+        try { t = shop ? localStorage.getItem(/^(\/v2)?\/admin/.test(p) ? 'omni-admin-theme' : 'omni-theme') || 'dark' : 'light' } catch (e) {}
+        if (t === 'auto') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        d.setAttribute('data-theme', t)
+        d.style.background = t === 'dark' ? '#0B1220' : '#F3F5F9'
+        // the shop app is made for a phone: a laptop shows it at phone width
+        if (shop && !/^\/(v2|admin)(\/|$)/.test(p)) d.setAttribute('data-shop', '')
+        window.addEventListener('load', function () { d.style.background = '' })
+      })();
       // Boot watchdog (plain old JS on purpose): if the app has not drawn anything in 8 s, show why instead of a blank page.
       (function () {
         var errs = []

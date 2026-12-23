@@ -47,6 +47,7 @@ const RateAlerts = lazy(() => import('./screens/plus/Stock').then((m) => ({ defa
 const MonthKhata = lazy(() => import('./screens/plus/Money').then((m) => ({ default: m.MonthKhata })))
 const Gullak = lazy(() => import('./screens/plus/Money').then((m) => ({ default: m.Gullak })))
 const HomeV2 = lazy(() => UI2 ? import('./ui2/Home').then((m) => ({ default: m.Home2 })) : import('./screens/v2/Home').then((m) => ({ default: m.HomeV2 })))
+const Search = lazy(() => import('./ui2/Search').then((m) => ({ default: m.Search })))
 const Aur = lazy(() => import('./ui2/Aur').then((m) => ({ default: m.Aur })))
 
 export default function App() {
@@ -110,6 +111,7 @@ function Screens({ path, online }: { path: string; online: boolean }) {
   let screen
   switch (path) {
     case '/v1': screen = <Home />; break // the previous Home, kept but no longer the default
+    case '/dhoondo': screen = <Search />; break
     case '/aur': screen = <Aur />; break
     case '/settings': screen = <Settings />; break
     case '/bill': screen = <Bills />; break

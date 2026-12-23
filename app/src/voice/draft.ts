@@ -1,6 +1,7 @@
 import type { Parsed, ParsedItem, Rate } from './parse'
-import { isCase, type CaseWord } from './normalize'
-import { matchName, type Candidate } from './match'
+import { isCase, phonKey, type CaseWord } from './normalize'
+import { dice, matchName, type Candidate } from './match'
+import { nameHit } from '../lib/find'
 import { chooseFlavour, type FlavourChoice } from './flavour'
 import { priceOf, findCustomer, type Shop, type ShopMatchable, type Customer } from '../lib/shop'
 
@@ -31,6 +32,7 @@ export type Draft = {
   newCustomer?: boolean            // owner said "Yeh nahi, naya …"
   tag?: string                     // pehchaan for a new same-name customer
   phone?: string                   // typed after payment; WhatsApp goes here
+  disc?: number                    // discount in rupees
   orderId?: string                 // bill made from an online order
   lines: Line[]
   amount: number | null
@@ -170,7 +172,8 @@ export function dropSaid(cur: Line[], items: ParsedItem[], shop: Shop): Line[] {
 
 /** Search for the "Doosri / kuch aur" picker: any catalogue or shop item by name. */
 export function searchItems(q: string, shop: Shop, limit = 6): ShopMatchable[] {
-  return toMatchables(matchName(q, shop.index, limit), shop)
+  const own = q.trim().length > 1 ? shop.items.map((i) => shop.byMatchId.get(i.catalog_id ?? 'shop:' + i.id)).filter((m) => m && (nameHit(m.hinglish, q) || nameHit(m.hi, q))) as ShopMatchable[] : []
+  return distinctItems([...own, ...toMatchables(matchName(q, shop.index, limit + 6), shop)]).slice(0, limit)
 }
 
 /** A bill line is a whole rupee (rounded half up; the database rounds the same way), so a bill always adds up exactly. */
@@ -185,9 +188,67 @@ export const linesReady = (d: Draft) => d.lines.length > 0 && d.lines.every((l) 
 export function billLinePayload(l: Line) {
   const m = l.match!
   return {
-    item_id: m.shop?.id ?? null, catalog_id: m.id.startsWith('shop:') ? null : m.id,
+    item_id: m.shop?.id ?? null, catalog_id: /^(shop|new):/.test(m.id) ? null : m.id,
     name: m.shop?.name ?? m.hinglish, name_hi: m.shop?.name_hi ?? m.hi,
     unit: m.shop?.unit ?? m.unit, loose: m.loose, said: l.said, qty: l.qty, price: l.price,
     variant: m.variant ?? null, variant_hi: m.variantHi ?? null, family: m.family ?? null,
   }
+}
+
+const SIZE = /\b\d+([.,]\d+)?\s*(kg|g|gm|gram|l|ltr|litre|liter|ml|pc|pcs|rs|rupaye)\b|₹\s*\d+/gi
+/** The words that name a product, however they are spelled; the size is kept apart. */
+const nameKey = (m: ShopMatchable) => m.hinglish.toLowerCase().replace(SIZE, ' ').split(/[^\p{L}\p{M}]+/u).filter(Boolean).map(phonKey).sort().join(' ')
+const sizeKey = (m: ShopMatchable) => (m.hinglish.toLowerCase().match(SIZE) ?? []).join(' ').replace(/\s+/g, '')
+/** Choices that really differ. The same thing listed twice (the shop's own row and the big list's) becomes one, the shop's.
+ *  `strict` is for the one-tap question "Yahi wali?": two sizes or flavours of one product, or two near-equal names, are one choice too. */
+export function distinctItems(list: ShopMatchable[], strict = false): ShopMatchable[] {
+  const out: ShopMatchable[] = []
+  for (const m of list) {
+    const k = nameKey(m), at = out.findIndex((o) => {
+      const ok = nameKey(o)
+      if (o.id === m.id || (ok === k && sizeKey(o) === sizeKey(m))) return true
+      return strict && ((!!m.family && o.family === m.family) || ok === k || dice(ok, k) >= 0.85)
+    })
+    if (at < 0) out.push(m)
+    else if (m.shop && !out[at].shop && !strict) out[at] = m
+  }
+  return out
+}
+
+/** An item the owner typed that no list has. The server adds it to the shop with the bill (matched by name, so never twice). */
+export function customItem(name: string, unit: string, shop: Shop): ShopMatchable {
+  const nm = name.trim().replace(/\s+/g, ' ').slice(0, 60), same = shop.items.find((i) => i.name.toLowerCase() === nm.toLowerCase())
+  const known = same && shop.byMatchId.get(same.catalog_id ?? 'shop:' + same.id)
+  if (known) return known
+  const m: ShopMatchable = { id: 'new:' + nm.toLowerCase(), hinglish: nm, hi: nm, en: nm, brand: null, unit, loose: unit !== 'pc', aliases: [nm.toLowerCase()] }
+  shop.byMatchId.set(m.id, m)
+  return m
+}
+
+// ---------- the bill in progress, kept on this phone ----------
+type KeptLine = Omit<Line, 'match' | 'candidates' | 'flavour'> & { id: string | null; more: string[]; own?: { name: string; unit: string } }
+export type Kept = { at: number; key: string; draft: Omit<Draft, 'lines' | 'customer' | 'customerOthers'> & { cust: string | null }; lines: KeptLine[]; total: number }
+export type Slot = 'bill' | 'stock'
+const KEEP_MS = 12 * 3600e3, slotKey = (s: Slot) => 'omni-draft-' + s
+/** Leaving the bill for another screen, or a phone that closes the app, must not lose what was said. An online order's bill opens from the order again. */
+export function keepDraft(slot: Slot, d: Draft | null, key: string, now = Date.now()) {
+  try {
+    if (!d || !d.lines.length || d.orderId) { localStorage.removeItem(slotKey(slot)); return }
+    const { lines, customer, customerOthers: _others, ...rest } = d
+    void _others
+    const kept: Kept = { at: now, key, total: draftTotal(d), draft: { ...rest, cust: customer?.id ?? null }, lines: lines.map(({ match, candidates, ...full }) => ({ ...full, flavour: undefined, id: match?.id ?? null, more: candidates.map((c) => c.id), ...(match?.id.startsWith('new:') ? { own: { name: match.hinglish, unit: match.unit } } : {}) })) }
+    localStorage.setItem(slotKey(slot), JSON.stringify(kept))
+  } catch { /* private mode or full */ }
+}
+export function keptDraft(slot: Slot, now = Date.now()): Kept | null {
+  try { const k = JSON.parse(localStorage.getItem(slotKey(slot)) ?? 'null') as Kept | null; return k?.lines?.length && now - k.at < KEEP_MS ? k : null } catch { return null }
+}
+export function openKept(k: Kept, shop: Shop): Draft {
+  const { cust, ...d } = k.draft, customer = shop.customers.find((c) => c.id === cust) ?? null
+  const lines = k.lines.map(({ id, more, own, ...l }): Line => {
+    const match = own ? customItem(own.name, own.unit, shop) : id ? shop.byMatchId.get(id) ?? null : null
+    const candidates = more.map((x) => shop.byMatchId.get(x)).filter(Boolean) as ShopMatchable[]
+    return { ...l, match, candidates, sure: l.sure && !!match, flavour: match ? chooseFlavour(match, l.said, shop, shop.flavour) : null }
+  })
+  return { ...d, lines, customer, customerSure: d.customerSure && (!cust || !!customer), customerOthers: [] }
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useT, rupees } from '../lib/i18n'
+import { useL, useT, rupees } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
 import { swr } from '../lib/swr'
 import { navigate, UI2 } from '../lib/router'
@@ -11,26 +11,47 @@ import { EmptyText, LoadError, Sheet, Tap, toast, TopBar } from '../components/u
 import { NumberSheet } from '../components/Pad'
 import { Icon } from '../components/Icon'
 import { ForecastCard } from './Forecast'
+import { usePlan } from '../lib/plan'
+import { nameHit } from '../lib/find'
+import { markedAt } from '../lib/marks'
+import { Chips, SortBy } from '../components/Filters'
 
 const CAT = new Map(CATALOG.map((c) => [c.id, c]))
 const units: Record<string, string> = { kg: 'kg', g: 'g', l: 'L', ml: 'ml', pc: '', pack: 'pkt' }
 const fmt = (n: number) => +n.toFixed(3)
 
+type Flt = 'all' | 'low' | 'out' | 'price' | 'dead'
+type Sort = 'low' | 'name' | 'dear' | 'cheap' | 'most'
 // Maal tab: every item the shop has, what is running low first.
 export function Maal() {
   const { t, lang } = useT()
   const [items, setItems] = useState<ShopItem[] | null>(null)
   const [failed, setFailed] = useState(false)
-  const [q, setQ] = useState('')
-  const [flt, setFlt] = useState<'all' | 'low' | 'out'>(() => (new URLSearchParams(location.search).get('f') === 'low' ? 'low' : 'all'))
+  const { L } = useL()
+  const { has } = usePlan()
+  const [q, setQ] = useState(() => new URLSearchParams(location.search).get('q') ?? '')
+  const [flt, setFlt] = useState<Flt>(() => (new URLSearchParams(location.search).get('f') === 'low' ? 'low' : 'all'))
+  const [sort, setSort] = useState<Sort>('low')
+  const [dead, setDead] = useState<Set<string> | null>(null) // items that have not sold in 30 days
+  const pickFlt = (f: Flt) => {
+    if (f === 'dead' && !has('dead_stock')) { navigate('/ruka'); return } // its own page says what the plan needs
+    if (f === 'dead' && !dead) supabase.rpc('dead_stock', { p_days: 30 }).then(({ data }) => setDead(new Set(((data ?? []) as { id: string }[]).map((x) => x.id))), () => setDead(new Set()))
+    setFlt(f)
+  }
   const [open, setOpen] = useState<ShopItem | null>(null)
   const [priceOpen, setPriceOpen] = useState(false)
   const [countOpen, setCountOpen] = useState(false)
   const load = () => swr('maal:items', async () => { const { data, error } = await supabase.from('items').select('id,catalog_id,name,name_hi,unit,loose,price,learned_price,stock,stock_known,hidden_online').order('name'); if (error) throw error; return ((data ?? []) as ShopItem[]).map((i) => ({ ...i, stock: Number(i.stock), price: i.price == null ? null : Number(i.price), learned_price: i.learned_price == null ? null : Number(i.learned_price) })) }, (v) => { setFailed(false); setItems(v) }).catch(() => setFailed(true))
   useEffect(() => { load() }, [])
   const nameOf = (i: ShopItem) => { const c = i.catalog_id ? CAT.get(i.catalog_id) : undefined; return lang === 'hi' ? c?.hi ?? i.name_hi ?? i.name : lang === 'en' ? c?.en ?? i.name : i.name }
-  const shown = (items ?? []).filter((i) => flt === 'all' || (flt === 'out' ? i.stock_known && i.stock <= 0 : isLow(i))).filter((i) => !q || nameOf(i).toLowerCase().includes(q.toLowerCase()) || i.name.toLowerCase().includes(q.toLowerCase()))
-    .sort((a, b) => Number(isLow(b)) - Number(isLow(a)))
+  const price = (i: ShopItem) => i.price ?? i.learned_price
+  const inFlt: Record<Flt, (i: ShopItem) => boolean> = { all: () => true, low: isLow, out: (i) => i.stock_known && i.stock <= 0, price: (i) => price(i) == null, dead: (i) => !!dead?.has(i.id) }
+  const by: Record<Sort, (a: ShopItem, b: ShopItem) => number> = {
+    low: (a, b) => Number(isLow(b)) - Number(isLow(a)), name: (a, b) => nameOf(a).localeCompare(nameOf(b), lang === 'hi' ? 'hi' : 'en'),
+    dear: (a, b) => (price(b) ?? -1) - (price(a) ?? -1), cheap: (a, b) => (price(a) ?? 1e9) - (price(b) ?? 1e9), most: (a, b) => (b.stock_known ? b.stock : -1) - (a.stock_known ? a.stock : -1),
+  }
+  const shown = (items ?? []).filter(inFlt[flt]).filter((i) => !q.trim() || nameHit(nameOf(i), q) || nameHit(i.name, q)).sort(by[sort])
+  const n = (f: Flt) => (items ?? []).filter(inFlt[f]).length
   const lowCount = (items ?? []).filter(isLow).length
 
   async function update(patch: Partial<ShopItem>) {
@@ -39,7 +60,6 @@ export function Maal() {
     if (error) { errorFx(); toast({ text: t('saveFailed') }); return }
     successFx(); invalidateShop(); setOpen({ ...open, ...patch }); load()
   }
-  const price = (i: ShopItem) => i.price ?? i.learned_price
   return (
     <main className="screen v2 has-bar">
       <TopBar title={t('tabMaal')} right={<Tap className="pl-topbtn" onClick={() => navigate('/bolo?manual=stock')}><Icon name="plus" size={22} />{t('plMaalAaya')}</Tap>} />
@@ -52,15 +72,14 @@ export function Maal() {
             <div className="pl-n">{lowCount > 0 ? <><span className="ud">{lowCount}</span> {t('lowStock')}</> : t('plAllGood')}</div>
           </div>
           <div className="vstick">
-            <label className="pl-search"><Icon name="search" size={22} /><input type="search" enterKeyHint="search" placeholder={t('searchItem')} aria-label={t('searchItem')} value={q} onChange={(e) => setQ(e.target.value)} />{q && <Tap className="od-clr" aria-label={t('back')} onClick={() => setQ('')}><Icon name="x" size={22} /></Tap>}</label>
-            <div className="vseg vseg3" role="group">
-              {([['all', t('plAll')], ['low', t('plLow')], ['out', t('plOut')]] as const).map(([k, l]) => <button key={k} aria-pressed={flt === k} onClick={() => setFlt(k)}>{l}</button>)}
-            </div>
+            <div className="pl-find"><label className="pl-search"><Icon name="search" size={22} /><input type="search" enterKeyHint="search" placeholder={t('searchItem')} aria-label={t('searchItem')} value={q} onChange={(e) => setQ(e.target.value)} />{q && <Tap className="od-clr" aria-label={t('back')} onClick={() => setQ('')}><Icon name="x" size={22} /></Tap>}</label>
+              <SortBy value={sort} onChange={setSort} label={L('Kram', 'क्रम', 'Sort')} list={[['low', L('Kam wala pehle', 'कम वाला पहले', 'Running low first')], ['most', L('Sabse zyada stock', 'सबसे ज़्यादा स्टॉक', 'Most in stock')], ['name', L('Naam se', 'नाम से', 'By name')], ['dear', L('Mehnga pehle', 'महँगा पहले', 'Costliest first')], ['cheap', L('Sasta pehle', 'सस्ता पहले', 'Cheapest first')]]} /></div>
+            <Chips value={flt} onChange={pickFlt} list={[['all', t('plAll'), items.length], ['low', t('plLow'), n('low')], ['out', t('plOut'), n('out')], ['price', L('Daam nahi', 'दाम नहीं', 'No price'), n('price')], ['dead', L('Nahi bik raha', 'नहीं बिक रहा', 'Not selling'), dead ? n('dead') : null]]} />
           </div>
-          {shown.length === 0 ? <div className="vempty" style={{ paddingTop: 24 }}><h2>{t('noMatch')}</h2></div> : <div className="vc">{shown.map((i) => (
+          {shown.length === 0 ? <div className="vempty" style={{ paddingTop: 24 }}><h2>{flt === 'dead' && !dead ? t('loading') : t('noMatch')}</h2></div> : <div className="vc">{shown.map((i) => (
             <Tap key={i.id} className="vrow" onClick={() => setOpen(i)}>
               {UI2 && <Pic i={i} size={36} />}
-              <span className="t"><b>{nameOf(i)}</b><span>{price(i) != null ? `₹${Math.round(price(i)!)}${units[i.unit] ? '/' + units[i.unit] : ''}` : t('noPrice')}</span></span>
+              <span className="t"><b>{nameOf(i)}</b><span>{price(i) != null ? `₹${Math.round(price(i)!)}${units[i.unit] ? '/' + units[i.unit] : ''}` : t('noPrice')}{markedAt('ordered', i.id) ? `, ${L('mangaya hai', 'मँगाया है', 'ordered')}` : ''}</span></span>
               <span className={`a ${isLow(i) ? 'ud' : ''}`}>{!i.stock_known ? '—' : i.stock <= 0 ? <span className="vchip out">{t('plOut')}</span> : `${fmt(i.stock)} ${units[i.unit]}`}</span>
             </Tap>))}</div>}
           {!UI2 && <div className="pl-ways">
