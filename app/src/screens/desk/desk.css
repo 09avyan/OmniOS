@@ -8,8 +8,8 @@
 @font-face { font-family: Anek; ascent-override: 112%; descent-override: 58%; font-weight: 400; font-display: swap; src: url(@fontsource/anek-devanagari/files/anek-devanagari-devanagari-400-normal.woff2) format('woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC }
 @font-face { font-family: Anek; ascent-override: 112%; descent-override: 58%; font-weight: 600; font-display: swap; src: url(@fontsource/anek-devanagari/files/anek-devanagari-devanagari-600-normal.woff2) format('woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC }
 
-:root { color-scheme: light; --bg: #fff; --ink: #06232B; --ink2: #4A6067; --line: #DCE3E2; --hover: #F1F5F4; --field: #8A9C9F; --act: #0B6E6A; --on: #fff; --need: #8F4A00; --mark: #F8AE1B; --stop: #B3261E; --bar: #07252D }
-:root[data-theme=dark] { color-scheme: dark; --bg: #0B1A1E; --ink: #E9F0EF; --ink2: #A3B6B8; --line: #24373C; --hover: #13262B; --field: #6D8488; --act: #55BFB6; --on: #04201F; --need: #F3B04A; --stop: #F49289; --bar: #051417 }
+:root { color-scheme: light; --bg: #fff; --ink: #06232B; --ink2: #4A6067; --line: #DCE3E2; --hover: #F1F5F4; --field: #8A9C9F; --act: #0B6E6A; --act2: #B0D3D1; --on: #fff; --need: #8F4A00; --mark: #F8AE1B; --stop: #B3261E; --bar: #07252D }
+:root[data-theme=dark] { color-scheme: dark; --bg: #0B1A1E; --ink: #E9F0EF; --ink2: #A3B6B8; --line: #24373C; --hover: #13262B; --field: #6D8488; --act: #55BFB6; --act2: #2B5F5E; --on: #04201F; --need: #F3B04A; --stop: #F49289; --bar: #051417 }
 
 *, ::before, ::after { box-sizing: border-box }
 html { background: var(--bg); -webkit-text-size-adjust: 100%; scroll-padding-top: 72px }
@@ -49,6 +49,8 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
 .find input:focus::placeholder { color: #4A6067 }
 .find:focus-within > svg { color: #4A6067; z-index: 1 }
 #found, .menu > div { position: absolute; right: 0; top: 48px; min-width: 240px; padding: 6px 0; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 10px 28px #0424 }
+.help { margin: 0 -12px; padding: 10px 12px; text-decoration: none; color: #C2D3D4 }
+.help[aria-current] { color: #fff; font-weight: 600 }
 #found { left: 0 }
 #found p { padding: 10px 14px; color: var(--ink2) }
 #found button, .menu > div button { display: block; width: 100%; min-height: 44px; padding: 8px 14px }
@@ -141,8 +143,7 @@ legend { color: var(--ink2); padding: 0 }
 .t .off > td:not(.r) { color: var(--ink2) }
 .t.roomy td { padding-block: 16px; font-size: 16px }
 .name { font-weight: 600; font-size: 16px; text-decoration: none; overflow-wrap: anywhere }
-.t.tap tbody tr, .t.jobs tr { cursor: pointer }
-.jobs td:first-child { width: 170px }
+.t.tap tbody tr { cursor: pointer }
 .reach { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 18px }
 .reach a { min-height: 32px; display: inline-flex; align-items: center; color: var(--act); text-underline-offset: 3px; white-space: nowrap }
 .facts { font-size: 15px }
@@ -163,22 +164,58 @@ legend { color: var(--ink2); padding: 0 }
 .pager { margin-top: 16px }
 pre { margin-top: 12px; padding: 14px; background: var(--hover); border-radius: 6px; font: 13px/19px ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere }
 
+/* ---- The first screen: numbers, chart, who to call; then the register ---- */
+.fresh { display: inline-flex; align-items: center; gap: 12px; margin-right: 8px; font-size: 15px; color: var(--ink2) }
+.first { display: flex; flex-wrap: wrap; align-items: center; gap: 0 5px }
+.first .link { margin-left: auto }
+.head p a { text-underline-offset: 3px; text-decoration-color: var(--field) }
+.glance { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px 56px; align-items: start }
+.glance > section { margin-top: 0 }
+.glance .sech { min-height: 45px; margin-bottom: 0; align-items: center; border-bottom: 1px solid var(--line) }
+.glance .tabs { margin-bottom: 0 }
+.board { display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 32px }
+.nums { margin-left: -12px }
+.nums button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 12px; width: 100%; align-content: center; min-height: 62px; padding: 6px 12px; box-shadow: inset 0 -1px 0 var(--line) }
+.nums b { font-size: 22px; line-height: 26px; text-align: right; white-space: nowrap }
+.nums b small { font-size: 15px; font-weight: 400; color: var(--ink2) }
+.nums > button > small { grid-column: 1 / -1; font-size: 14px; line-height: 18px; color: var(--ink2) }
+.nums [aria-pressed=true] { background: var(--hover) }
+.nums [aria-pressed=true] span { font-weight: 600 }
+.chart { display: flex; flex-direction: column; margin: 0; padding-top: 12px }
+.chart figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px }
+.chart figcaption span { color: var(--ink2) }
+.plot { position: relative; flex: 1; min-height: 200px; margin: 22px 0 6px 44px }
+.plot i { position: absolute; left: 0; right: 0; border-bottom: 1px solid var(--line) }
+.plot small { position: absolute; right: 100%; bottom: -9px; margin-right: 8px; font-style: normal; font-size: 13px; line-height: 18px; color: var(--ink2) }
+.bars { position: absolute; inset: 0; display: flex }
+.bars span { flex: 1; display: flex; align-items: flex-end; padding: 0 1px; cursor: pointer }
+.bars u { flex: 1; border-radius: 2px 2px 0 0; background: var(--act2) }
+.bars .on u { background: var(--act) }
+.bars .at { background: var(--hover); box-shadow: 0 0 0 1px var(--line) }
+.bars .at u { background: var(--ink) }
+.when { display: flex; margin-left: 44px; height: 20px; font-size: 13px; line-height: 18px; color: var(--ink2) }
+.when span { position: relative; flex: 1; display: flex; justify-content: center; white-space: nowrap; width: 0 }
+.when span:last-child { justify-content: flex-end }
+.jobs li { padding: 11px 0 5px; border-bottom: 1px solid var(--line) }
+.jobs .reach { justify-content: flex-start }
+.jobs .hot { font-weight: 600 }
+
 /* ---- The register: shops down, days across ---- */
 .reg { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 14px; line-height: 20px }
-.reg th, .reg td { padding: 0; height: 32px; text-align: center; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); font-weight: 400 }
-.reg th:first-child { width: 190px; text-align: left; border-right-width: 2px }
+.reg th, .reg td { padding: 0; height: 32px; text-align: center; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); font-weight: 400; cursor: pointer }
+.reg th:first-child { width: 190px; text-align: left; border-right-width: 2px; cursor: default }
 .reg thead th { height: 44px; color: var(--ink2); vertical-align: bottom; border-right-color: transparent }
 .reg thead th:first-child { padding-bottom: 6px }
 .reg thead small { display: block; font-size: 13px; line-height: 16px }
-.reg thead .sun { color: var(--need); font-weight: 600 }
+.reg thead .sun { color: var(--ink); font-weight: 600 }
+.reg td { font-size: 13px }
 .reg td span { color: var(--ink2) }
 .reg td.pre { background: var(--hover) }
-.reg tr > :last-child { font-weight: 600; border-right: 0 }
-.reg thead th:last-child { color: var(--ink) }
-.reg tbody tr { cursor: pointer }
+.reg .at { font-weight: 600; box-shadow: inset 2px 0 0 var(--ink), inset -2px 0 0 var(--ink) }
+.reg thead .at { color: var(--ink); box-shadow: inset 2px 0 0 var(--ink), inset -2px 0 0 var(--ink), inset 0 2px 0 var(--ink) }
+.reg .sum { width: 92px; padding-left: 8px; font-size: 15px; font-weight: 600; text-align: right; border-right: 0; cursor: default }
+.reg thead .sum { padding-bottom: 6px; color: var(--ink); font-size: 14px }
 .reg tbody button { display: block; width: 100%; min-height: 32px; padding: 5px 8px 5px 0; font-size: 15px; line-height: 20px; overflow-wrap: anywhere }
-.reg tfoot th, .reg tfoot td { border-bottom: 0; border-right-color: transparent; color: var(--ink2); font-size: 13px }
-.reg tfoot tr:first-child > * { border-top: 2px solid var(--line) }
 .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; max-width: 520px; margin-top: 4px }
 .month b { font-size: 14px; font-weight: 400; color: var(--ink2) }
 .month span { display: flex; flex-direction: column; min-height: 54px; padding: 4px 6px; outline: 1px solid var(--line); text-align: right }
@@ -213,6 +250,15 @@ pre { margin-top: 12px; padding: 14px; background: var(--hover); border-radius: 
 .results { margin-top: 24px }
 .results .two { margin: 16px 0 24px }
 
+/* ---- The guide ---- */
+.steps { margin: 0; padding-left: 22px }
+.steps li, .plain li { padding: 0 0 12px 4px; max-width: 60ch }
+.steps li::marker { color: var(--ink2) }
+.plain { padding-left: 18px; list-style: disc }
+.tasks td:first-child { width: 300px }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px 56px }
+.words dt { font-weight: 600 }
+
 /* ---- Loading, failure, messages ---- */
 .skel i { display: block; height: 20px; margin: 22px 0; background: var(--hover); max-width: 92% }
 .skel i:first-child { height: 32px; max-width: 320px }
@@ -225,7 +271,7 @@ pre { margin-top: 12px; padding: 14px; background: var(--hover); border-radius: 
 .toast button { text-decoration: underline; font-weight: 600 }
 
 @media (hover: hover) and (pointer: fine) {
-  .t.tap tbody tr:hover, .t.jobs tr:hover, .reg tbody tr:hover th, .menu > div button:hover, .b:not(.go, .red, :disabled):hover { background: var(--hover) }
+  .t.tap tbody tr:hover, .nums button:hover, .menu > div button:hover, .b:not(.go, .red, :disabled):hover { background: var(--hover) }
   .places a:hover { color: #fff }
   .tabs button:hover, .pick nav button:hover { color: var(--ink) }
   .name:hover, .reg tbody button:hover { text-decoration: underline; text-underline-offset: 3px }
@@ -236,10 +282,11 @@ pre { margin-top: 12px; padding: 14px; background: var(--hover); border-radius: 
   .reg .o30 { display: none }
   .t .x { display: none }
   .two { gap: 40px }
+  .glance { grid-template-columns: minmax(0, 1fr) }
 }
 @media (max-width: 899px) {
   .bar { gap: 12px; padding-left: 16px; padding-right: 16px }
-  .bar .places { display: none }
+  .bar .places, .bar .help { display: none }
   .find { flex: 1; width: auto }
   .mark b { display: none }
   main { padding: 20px 16px calc(96px + env(safe-area-inset-bottom)) }
@@ -259,12 +306,18 @@ pre { margin-top: 12px; padding: 14px; background: var(--hover); border-radius: 
   h1 { font-size: 24px; line-height: 30px }
   section, .two { margin-top: 36px }
   .t .w, .reg .o14 { display: none }
-  .reg th:first-child { width: 36% }
+  .reg th:first-child { width: 30% }
+  .reg .sum { width: 74px }
+  .reg th, .reg td { height: 44px }
+  .reg tbody button { min-height: 44px }
+  .board { grid-template-columns: minmax(0, 1fr); gap: 20px }
+  .nums { margin-inline: -16px }
+  .nums button { padding-inline: 16px; min-height: 58px }
+  .plot { min-height: 180px }
+  .tasks tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--line) }
+  .t.tasks td { display: block; width: auto; padding: 0; border: 0 }
   .head { margin-bottom: 24px }
   .tabs { margin-inline: -16px; padding-inline: 16px; gap: 22px }
-  .jobs tr { display: grid; grid-template-columns: minmax(0, 1fr); padding: 12px 0; border-bottom: 1px solid var(--line) }
-  .jobs td { width: auto !important; padding: 0; border: 0 }
-  .jobs .r { text-align: left }
   .reach { justify-content: flex-start; gap: 0 24px; margin-right: 20px }
   .reach + .b { margin-left: 0 }
   .head > div:last-child:not(:first-child) { row-gap: 4px }

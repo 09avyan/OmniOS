@@ -1,50 +1,72 @@
-import { useState } from 'react'
-import { call, inr, num, useLoad, type Shop } from '../admin/core'
-import type { Eff } from '../admin/moneyLogic'
-import { Head, Load, None, Reach, Register, Sec, many } from './parts'
+import { useEffect, useRef, useState } from 'react'
+import { call, num, useLoad, type Shop } from '../admin/core'
+import { rupees, type Eff } from '../admin/moneyLogic'
+import { Chart } from './Chart'
+import { HEALTH, healthOf } from './health'
+import { MEASURES, active, before, daily, range, show, tell, total, versus, type M, type Span } from './measures'
+import { Head, Load, None, Reach, Register, Sec, clock, days30, many } from './parts'
 import { todo, type Feed } from './todo'
 
-// First screen: who needs you today, then the register (which shops made bills, day by day).
+// First screen: how it is going (five numbers, one chart), who needs a call, and the register underneath. One choice of measure and of days drives all three.
 type Due = Feed['due'][number]
 type Rev = { month: Record<string, number>; due7: Due[]; grace: Due[] }
 type Bill = { plans: { id: string; name: string }[]; stores: { id: string; name: string; phone: string | null; eff: Eff; request: { plan: string; at: string } | null }[] }
 type On = { recent: { sid: string; shop: string; status: string; at: string }[] }
 type BagOrders = { orders: { created_at: string; stores: { code: string; name: string; phone: string | null } | null }[] }
 type Req = { bag_requests: { id: string; store_id: string; qty: number; status: string; created_at: string }[] }
-type An = { daily: { day: string; active_shops: number; bills: number; sales: number }[] }
-type ShopsLoad = { data: Shop[] | null; err: string; reload: () => void }
+type ShopsLoad = { data: Shop[] | null; err: string; reload: () => void; silent: () => void }
 
-const FIRST = 8, ROWS = 20
-const short = (n: number) => (n === 0 ? '–' : n < 1000 ? String(Math.round(n)) : n < 1e4 ? `${(n / 1000).toFixed(1).replace('.0', '')}k` : n < 1e5 ? `${Math.round(n / 1000)}k` : `${(n / 1e5).toFixed(1)}L`)
+const FIRST = 4, ROWS = 20, SPANS: [Span, string][] = [[1, 'Today'], [7, '7 days'], [30, '30 days']]
+const SEEN = 'omni-admin-help'
 
-export function Today({ sh, go }: { sh: ShopsLoad; go: (to: string) => void }) {
-  const d = useLoad<{ rev: Rev; bill: Bill; on: On; bags: BagOrders; req: Req; an: An }>(async () => {
-    const [rev, bill, on, bags, req, an] = await Promise.all([call('revenue'), call('billing'), call('online'), call('bag_orders_list', { status: 'new' }), call('requests'), call('analytics')])
-    return { rev, bill, on, bags, req, an }
-  })
-  const [all, setAll] = useState(false), [every, setEvery] = useState(false)
-  const title = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' })
-  const both = { data: sh.data && d.data ? { shops: sh.data, ...d.data } : null, err: sh.err || d.err, reload: () => { sh.reload(); d.reload() } }
-  return <Load s={both} rows={9}>{({ shops, rev, bill, on, bags, req, an }) => {
-    const live = shops.filter((s) => s.status === 'active'), t = an.daily[an.daily.length - 1], money = Object.values(rev.month).reduce((a, v) => a + num(v), 0), left = [...rev.grace, ...rev.due7].reduce((a, x) => a + num(x.price), 0)
-    const half = Date.now() - 30 * 6e4
-    const jobs = todo({ shops, due: rev.due7, grace: rev.grace, asked: bill.stores.filter((s) => s.request).map((s) => ({ id: s.id, name: s.name, phone: s.phone, plan: bill.plans.find((p) => p.id === s.request!.plan)?.name ?? s.request!.plan, at: s.request!.at })),
+export function Today({ sh, rev, late, refresh, go }: { sh: ShopsLoad; rev: number; late: boolean; refresh: () => void; go: (to: string) => void }) {
+  const d = useLoad<{ rev: Rev; bill: Bill; on: On; bags: BagOrders; req: Req; at: string }>(async () => {
+    const [r, bill, on, bags, req] = await Promise.all([call('revenue'), call('billing'), call('online'), call('bag_orders_list', { status: 'new' }), call('requests')])
+    return { rev: r, bill, on, bags, req, at: new Date().toISOString() }
+  }, [rev])
+  const [m, setM] = useState<M>('bills'), [span, setSpan] = useState<Span>(1), [day, setDay] = useState<number | null>(null) // day = place in the last 30, today = 29
+  const [all, setAll] = useState(false), [every, setEvery] = useState(false), [hint, setHint] = useState(() => { try { return !localStorage.getItem(SEEN) } catch { return false } })
+  const last = useRef(Date.now())
+  useEffect(() => { // several people keep this open all day: fresh numbers when it is looked at again, and every 2 minutes while it is
+    if (sh.data) sh.silent()
+    const f = () => { if (!document.hidden && Date.now() - last.current > 115e3) { last.current = Date.now(); refresh() } }
+    const t = setInterval(f, 3e4); document.addEventListener('visibilitychange', f)
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', f) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refresh])
+  const seen = () => { setHint(false); try { localStorage.setItem(SEEN, '1') } catch { /* private mode */ } }
+  const s = { data: sh.data && d.data ? { shops: sh.data, ...d.data } : null, err: sh.err || (d.data ? '' : d.err), reload: () => { sh.reload(); d.reload() } }
+  return <Load s={s} rows={9}>{({ shops, rev: money, bill, on, bags, req, at }) => {
+    const mine = shops.filter((x) => x.trend && (x.status === 'active' || active(x.trend))), ts = mine.map((x) => x.trend!), days = days30()
+    const cur = range(span, day == null ? null : day + 30), was = before(cur), name = MEASURES.find((x) => x[0] === m)![1], key = m === 'shops' ? 'bills' : m
+    const got = Object.values(money.month).reduce((a, v) => a + num(v), 0), left = [...money.grace, ...money.due7].reduce((a, x) => a + num(x.price), 0), half = Date.now() - 30 * 6e4
+    const jobs = todo({ shops, due: money.due7, grace: money.grace, asked: bill.stores.filter((x) => x.request).map((x) => ({ id: x.id, name: x.name, phone: x.phone, plan: bill.plans.find((p) => p.id === x.request!.plan)?.name ?? x.request!.plan, at: x.request!.at })),
       waiting: on.recent.filter((r) => r.status === 'new' && Date.parse(r.at) < half), bags: bags.orders.map((b) => ({ code: b.stores?.code ?? '', name: b.stores?.name ?? 'A shop', phone: b.stores?.phone ?? null, at: b.created_at })),
       bagAsks: req.bag_requests.filter((r) => r.status === 'new').map((r) => ({ id: r.id, store_id: r.store_id, qty: r.qty, at: r.created_at })) })
-    const rows = live.filter((s) => s.days).map((s) => ({ id: s.id, name: s.name, since: s.created_at, days: s.days! })).sort((a, b) => b.days.reduce((x, y) => x + y, 0) - a.days.reduce((x, y) => x + y, 0))
+    const rows = mine.map((x) => ({ id: x.id, name: x.name, since: x.created_at, trend: x.trend!, sum: total([x.trend!], key, cur) })).sort((a, b) => b.sum - a.sum || total([b.trend], key, [30, 59]) - total([a.trend], key, [30, 59]))
+    const groups = HEALTH.map(([k, l]) => [k, l.toLowerCase(), shops.filter((x) => healthOf(x) === k).length] as const).filter((g) => g[2] > 0), when = day != null ? days[day].long : span === 1 ? 'Today' : `${span} days`
     return <>
-      <Head title={title} say={live.length === 0 ? 'No shops yet. Add the first one to begin.' : <>
-        <b>{num(t?.active_shops)} of {many(live.length, 'shop')}</b> made bills today: <b>{many(num(t?.bills), 'bill')}</b> worth <b>{inr(t?.sales)}</b>. This month you received <b>{inr(money / 100)}</b>{left > 0 ? <>, and <b>{inr(left / 100)}</b> is due by next week.</> : '.'}</>}>
-        <button className="b go" onClick={() => go('shops/new')}>Add a shop</button></Head>
-      <Sec title="To do" note={jobs.length ? undefined : 'Nobody is waiting for you.'}>
-        {jobs.length > 0 && <table className="t jobs"><tbody>{jobs.slice(0, all ? undefined : FIRST).map((j) => <tr key={j.key} onClick={() => go(j.go)}>
-          <td className={j.w < 2 ? 'hot' : ''}>{j.about}</td><td><button className="name" onClick={(e) => { e.stopPropagation(); go(j.go) }}>{j.who}</button><span className="sub">{j.what}</span></td>
-          <td className="r" onClick={(e) => e.stopPropagation()}><Reach phone={j.phone} name={j.who} say={j.say} /></td></tr>)}</tbody></table>}
-        {jobs.length > FIRST && <button className="link" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${jobs.length}`}</button>}
-      </Sec>
-      {live.length > 0 && <Sec title="Register" note="Bills made by each shop, day by day. A dash is a day without a bill.">
-        {rows.length === 0 ? <None>The register fills in once the database update is on.</None> : <Register open={(id) => go('shop/' + id)} rows={rows.slice(0, every ? undefined : ROWS)}
-          foot={[['Shops billing', an.daily.slice(-30).map((x) => String(num(x.active_shops) || '–'))], ['All bills', an.daily.slice(-30).map((x) => String(num(x.bills) || '–'))], ['Sales, ₹', an.daily.slice(-30).map((x) => short(num(x.sales)))]]} />}
+      <Head title={new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' })} say={shops.length === 0 ? 'No shops yet. Add the first one to begin.' : <>
+        <a href="#/shops">{many(shops.length, 'shop')}</a>: {groups.map(([k, l, n], i) => <span key={k}>{i > 0 && ', '}<a href={`#/shops/${k}`}>{n} {l}</a></span>)}. <a href="#/money/income">{rupees(got)} received</a> this month{left > 0 ? <>, <a href="#/money/collect">{rupees(left)} to collect</a>.</> : ', nothing to collect.'}</>}>
+        <span className="fresh" role="status">{late || d.err ? 'Could not update' : `Updated ${clock(at)}`}<button className="link" onClick={() => { last.current = Date.now(); refresh() }}>Refresh</button></span><button className="b go" onClick={() => go('shops/new')}>Add a shop</button></Head>
+      {hint && <p className="note first">New here? <a href="#/help" onClick={seen}>How to use this</a> takes 2 minutes to read.<button className="link" onClick={seen}>Close</button></p>}
+      {shops.length > 0 && <div className="glance">
+        <section>
+          <div className="tabs" role="group" aria-label="Which days">{SPANS.map(([k, l]) => <button key={k} aria-pressed={day == null && span === k} onClick={() => { setDay(null); setSpan(k) }}>{l}</button>)}{day != null && <button aria-pressed="true" onClick={() => setDay(null)}>{days[day].long}</button>}</div>
+          <div className="board">
+            <div className="nums" role="group" aria-label="What to show">{MEASURES.map(([k, l]) => { const now = total(ts, k, cur)
+              return <button key={k} aria-pressed={m === k} onClick={() => setM(k)}><span>{l}</span><b>{show(k, now)}{k === 'shops' && <small> of {mine.length}</small>}</b><small>{versus(k, now, total(ts, k, was), span, day)}</small></button> })}</div>
+            <Chart m={m} title={name} vals={daily(ts, m).slice(30)} on={[cur[0] - 30, cur[1] - 30]} day={day} pick={setDay} tell={(i) => tell(ts, m, i + 30)} />
+          </div>
+        </section>
+        <Sec title="To do" side={jobs.length > 0 && <span className="dim">{jobs.length}</span>}>
+          {jobs.length === 0 ? <None>Nobody is waiting for you.</None> : <ul className="jobs">{jobs.slice(0, all ? undefined : FIRST).map((j) => <li key={j.key}>
+            <button className="name" onClick={() => go(j.go)}>{j.who}</button><span className="sub"><span className={j.w < 2 ? 'hot' : ''}>{j.about}.</span> {j.what}</span><Reach phone={j.phone} name={j.who} say={j.say} /></li>)}</ul>}
+          {jobs.length > FIRST && <button className="link" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${jobs.length}`}</button>}
+        </Sec>
+      </div>}
+      {rows.length > 0 && <Sec title={`${m === 'shops' ? 'Bills' : name}, shop by shop`} note="Tap a box to see that day above. Tap a name to open the shop.">
+        <Register m={key} sum={when} rows={rows.slice(0, every ? undefined : ROWS)} day={day} pick={(i) => setDay(i === day ? null : i)} open={(id) => go('shop/' + id)} />
         {rows.length > ROWS && <button className="link" onClick={() => setEvery(!every)}>{every ? 'Show fewer' : `Show all ${rows.length} shops`}</button>}
       </Sec>}
     </> }}</Load>

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { successFx, errorFx } from '../../lib/feedback'
-import { adb, call, useAdmin, useLoad, type Act, type Shop } from '../admin/core'
+import { adb, call, signOut, useAdmin, useLoad, type Act, type Shop } from '../admin/core'
 import { Ic, Load, None, Tabs } from './parts'
 import { Today } from './Today'
 import { NewShop, Shops } from './Shops'
@@ -9,6 +9,9 @@ import { Adverts } from './Adverts'
 import { Collect, Income, Pilot, Prices } from './Money'
 import { Bags, Customers, Requests } from './Orders'
 import { Activity, Download, Tables, Use } from './Reports'
+import { Help } from './Help'
+import { HEALTH } from './health'
+import { TASKS, findTasks, linkOf } from './tasks'
 import './desk.css'
 
 // The admin at /v2/admin, waiting for the owner's yes before it takes over /admin. Five places; what used to be separate screens are parts of them.
@@ -23,8 +26,9 @@ type At = { place: string; part: string; tab: string }
 function fromHash(): At {
   const [a = '', b = '', c = ''] = location.hash.replace(/^#\/?/, '').split('/')
   if (a === 'shop' && b) return { place: 'shop', part: b, tab: c }
+  if (a === 'help' || (a === 'pick' && TASKS.some((t) => t.id === b && t.tab))) return { place: a, part: b, tab: '' }
   const n = NAV.find((x) => x[0] === a) ?? NAV[0]
-  return { place: n[0], part: n[3].some((p) => p[0] === b) || (a === 'shops' && b === 'new') ? b : n[3][0]?.[0] ?? '', tab: '' }
+  return { place: n[0], part: n[3].some((p) => p[0] === b) || (a === 'shops' && (b === 'new' || HEALTH.some((h) => h[0] === b))) ? b : n[3][0]?.[0] ?? '', tab: '' }
 }
 
 const KEY = 'omni-admin-theme'
@@ -36,22 +40,23 @@ function useTheme() {
 
 export function Desk() {
   const who = useAdmin(), [theme, flip] = useTheme()
-  return <div className="desk">{who === 'wait' ? null : who === 'out' ? <SignIn /> : who === 'no' ? <main className="gate"><h1>Not an admin</h1><p>This account cannot open the admin.</p><button className="b" onClick={() => adb.auth.signOut()}>Sign out</button></main> : <Shell theme={theme} flip={flip} />}</div>
+  return <div className="desk">{who === 'wait' ? null : who === 'out' ? <SignIn /> : who === 'no' ? <main className="gate"><h1>Not an admin</h1><p>This account cannot open the admin.</p><button className="b" onClick={() => signOut()}>Sign out</button></main> : <Shell theme={theme} flip={flip} />}</div>
 }
 
 function Shell({ theme, flip }: { theme: string; flip: () => void }) {
   const [at, setAt] = useState<At>(fromHash), [msg, setMsg] = useState<{ t: string; bad: boolean } | null>(null), [rev, setRev] = useState(0), [menu, setMenu] = useState(false)
-  const sh = useLoad<Shop[]>(() => call('shops_list'), [rev])
+  const got = useLoad<Shop[]>(() => call('shops_list'), [rev]), sh = { ...got, err: got.data ? '' : got.err } // a failed refresh keeps the list that is there
   useEffect(() => { const f = () => { setAt(fromHash()); setMenu(false); scrollTo(0, 0) }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
   useEffect(() => { if (msg && !msg.bad) { const t = setTimeout(() => setMsg(null), 5000); return () => clearTimeout(t) } }, [msg])
   useEffect(() => { if (!menu) return; const f = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === 'Escape' : !(e.target as HTMLElement).closest('.menu')) setMenu(false) }; addEventListener('pointerdown', f); addEventListener('keydown', f); return () => { removeEventListener('pointerdown', f); removeEventListener('keydown', f) } }, [menu])
+  const refresh = useCallback(() => setRev((x) => x + 1), [])
   const go = (to: string) => { location.hash = '#/' + to }, open = (id: string) => go('shop/' + id)
   const act: Act = async (fn, done) => { setMsg(null); try { await fn(); successFx(); setMsg({ t: done, bad: false }); setRev((x) => x + 1) } catch (e) { errorFx(); setMsg({ t: (e as Error).message, bad: true }) } }
-  const on = at.place === 'shop' ? 'shops' : at.place, here = NAV.find((n) => n[0] === on)!, shops = sh.data ?? []
+  const on = at.place === 'shop' || at.place === 'pick' ? 'shops' : at.place, here = NAV.find((n) => n[0] === on) ?? (['help', 'How to use this', '', []] as const), shops = sh.data ?? []
   useEffect(() => { document.title = `${here[1]}, Digi Udyog admin` }, [here])
   const screen = () => { switch (`${at.place}/${at.part}`) {
-    case 'today/': return <Today key={rev} sh={sh} go={go} />
-    case 'shops/': return <Shops sh={sh} go={go} />
+    case 'today/': return <Today sh={sh} rev={rev} late={!!got.err} refresh={refresh} go={go} />
+    case 'help/': return <Help go={go} />
     case 'shops/new': return <NewShop act={act} go={go} />
     case 'money/collect': return <Collect act={act} go={go} />
     case 'money/income': return <Income act={act} />
@@ -65,7 +70,7 @@ function Shell({ theme, flip }: { theme: string; flip: () => void }) {
     case 'reports/activity': return <Activity shops={shops} />
     case 'reports/tables': return <Tables shops={shops} />
     case 'reports/download': return <Download act={act} />
-    default: return at.place === 'shop' ? <Load s={sh}>{(l) => <ShopPage key={at.part} id={at.part} tab={at.tab} row={l.find((s) => s.id === at.part)} act={act} go={go} />}</Load> : <None>Nothing here.</None>
+    default: return at.place === 'shops' || at.place === 'pick' ? <Shops sh={sh} go={go} show={at.part} task={at.place === 'pick' ? TASKS.find((t) => t.id === at.part) : undefined} /> : at.place === 'shop' ? <Load s={sh}>{(l) => <ShopPage key={at.part} id={at.part} tab={at.tab} row={l.find((s) => s.id === at.part)} act={act} go={go} />}</Load> : <None>Nothing here.</None>
   } }
   const Places = () => <>{NAV.map(([id, l, i]) => <a key={id} href={`#/${id}`} aria-current={on === id ? 'page' : undefined}><Ic n={i} s={22} /><span>{l}</span></a>)}</>
   return <>
@@ -73,11 +78,12 @@ function Shell({ theme, flip }: { theme: string; flip: () => void }) {
       <a className="mark" href="#/today" aria-label="Digi Udyog admin, Today"><img src="/icon-192.png" alt="" width="32" height="32" /><b>Digi Udyog</b></a>
       <nav className="places" aria-label="Main"><Places /></nav>
       <Find list={shops} open={open} go={go} />
+      <a className="help" href="#/help" aria-current={on === 'help' ? 'page' : undefined}>Help</a>
       <div className="menu"><button className="you" aria-expanded={menu} aria-label="Menu" onClick={() => setMenu(!menu)}><Ic n="gear" s={22} /></button>
         {menu && <div>
-          <button onClick={() => { setRev((x) => x + 1); setMenu(false) }}>Refresh numbers</button>
+          <button onClick={() => go('help')}>How to use this</button>
           <button onClick={flip}>{theme === 'dark' ? 'Light screen' : 'Dark screen'}</button>
-          <button onClick={() => adb.auth.signOut()}>Sign out</button></div>}</div>
+          <button onClick={() => signOut()}>Sign out</button></div>}</div>
     </header>
     <main>
       {here[3].length > 0 && <Tabs label={here[1]} v={at.part} set={(p) => go(`${on}/${p}`)} opts={here[3] as readonly (readonly [string, string])[] as (readonly [string, string])[]} />}
@@ -88,17 +94,18 @@ function Shell({ theme, flip }: { theme: string; flip: () => void }) {
   </>
 }
 
-// Type a shop's name, code, area or phone, or a screen. "/" puts the cursor here.
+// Type a shop's name, code, area or phone, a task from the guide ("pin", "payment") or a screen. "/" puts the cursor here.
 function Find({ list, open, go }: { list: Shop[]; open: (id: string) => void; go: (to: string) => void }) {
   const [t, setT] = useState(''), [i, setI] = useState(0)
   useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === '/' && !(e.target as HTMLElement).closest('input,textarea,select')) { e.preventDefault(); document.getElementById('find')?.focus() } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
   const k = t.trim().toLowerCase(), screens = NAV.flatMap(([id, l, , parts]) => parts.length ? parts.map(([p, pl]) => ({ to: `${id}/${p}`, a: pl, b: l })) : [{ to: id as string, a: l as string, b: 'Screen' }])
   const hits = !k ? [] : [...list.filter((s) => `${s.name} ${s.code} ${s.area ?? ''} ${s.phone ?? ''} ${s.owner_name ?? ''}`.toLowerCase().includes(k)).slice(0, 7).map((s) => ({ key: s.id, a: s.name, b: [s.code, s.area].filter(Boolean).join(', '), f: () => open(s.id) })),
+    ...findTasks(k).slice(0, 4).map((x) => ({ key: x.id, a: x.a, b: x.tab ? 'Pick a shop, then do it' : x.group, f: () => go(linkOf(x)) })),
     ...screens.filter((x) => x.a.toLowerCase().includes(k)).slice(0, 4).map((x) => ({ key: x.to, a: x.a, b: x.b, f: () => go(x.to) }))]
   const run = (f?: () => void) => { if (f) { setT(''); setI(0); (document.activeElement as HTMLElement | null)?.blur(); f() } }
-  return <div className="find"><Ic n="search" /><input id="find" type="search" placeholder="Find a shop" autoComplete="off" value={t} aria-label="Find a shop or a screen" role="combobox" aria-expanded={!!k} aria-controls="found"
+  return <div className="find"><Ic n="search" /><input id="find" type="search" placeholder="Find a shop or a task" autoComplete="off" value={t} aria-label="Find a shop or a task" role="combobox" aria-expanded={!!k} aria-controls="found"
     onChange={(e) => { setT(e.target.value); setI(0) }} onKeyDown={(e) => { if (e.key === 'Enter') run(hits[i]?.f); else if (e.key === 'Escape') setT(''); else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setI((x) => Math.min(hits.length - 1, Math.max(0, x + (e.key === 'ArrowDown' ? 1 : -1)))) } }} />
-    {k && <div id="found" role="listbox">{hits.length === 0 ? <p>No shop or screen called “{t.trim()}”.</p> : hits.map((h, x) => <button key={h.key} role="option" aria-selected={x === i} onPointerEnter={() => setI(x)} onClick={() => run(h.f)}>{h.a}<small>{h.b}</small></button>)}</div>}</div>
+    {k && <div id="found" role="listbox">{hits.length === 0 ? <p>Nothing called “{t.trim()}”.</p> : hits.map((h, x) => <button key={h.key} role="option" aria-selected={x === i} onPointerEnter={() => setI(x)} onClick={() => run(h.f)}>{h.a}<small>{h.b}</small></button>)}</div>}</div>
 }
 
 function SignIn() {

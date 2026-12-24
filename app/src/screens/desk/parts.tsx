@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ICONS } from '../../ui2/icons'
 import { waLink } from '../admin/moneyLogic'
+import { short, show, type Trend } from './measures'
 
 // The few pieces every admin screen is made of. Look: desk.css; the rules behind it: docs/design-rules.md.
 
@@ -66,23 +67,23 @@ export function when(s?: string | null, now = Date.now()) {
 }
 export const many = (n: number, one: string, more = one + 's') => `${n.toLocaleString('en-IN')} ${n === 1 ? one : more}`
 
-/** The register: one row a shop, one column a day, the number of bills in the box. Darker = more bills. */
-const shade = (n: number) => (n === 0 ? undefined : { background: `rgba(20,125,120,${n < 5 ? .12 : n < 15 ? .24 : n < 40 ? .38 : .54})` })
-const days30 = () => { const t = dayNo(Date.now()); return Array.from({ length: 30 }, (_, i) => { const d = new Date((t - 29 + i) * DAY); return { no: d.getUTCDate(), wd: 'SMTWTFS'[d.getUTCDay()], sun: d.getUTCDay() === 0, name: d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' }) } }) }
+/** The register: one row a shop, one column a day, the chosen measure in the box. Darker = more. A tap on a box chooses that day; the name opens the shop. */
+const tint = (n: number, [a, b, c]: number[]) => (n === 0 ? undefined : { background: `rgba(20,125,120,${n < a ? .12 : n < b ? .24 : n < c ? .38 : .54})` })
+const STEP: Record<keyof Trend, number[]> = { bills: [5, 15, 40], sales: [1000, 4000, 12000], orders: [2, 4, 8], paid: [100, 300, 1000] }
+export const days30 = () => { const t = dayNo(Date.now()); return Array.from({ length: 30 }, (_, i) => { const d = new Date((t - 29 + i) * DAY), s = (o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-IN', { ...o, timeZone: 'UTC' }), name = s({ day: 'numeric', month: 'short' }); return { no: d.getUTCDate(), wd: 'SMTWTFS'[d.getUTCDay()], sun: d.getUTCDay() === 0, name, long: `${s({ weekday: 'short' })} ${name}` } }) }
 const old = (i: number) => (i < 16 ? 'o30' : i < 23 ? 'o14' : '')
-export type RegRow = { id: string; name: string; since: string; days: number[] }
-export function Register({ rows, foot, open }: { rows: RegRow[]; foot: [string, string[]][]; open: (id: string) => void }) {
-  const ds = days30()
-  return <table className="reg"><thead><tr><th scope="col">Shop</th>{ds.map((d, i) => <th key={i} scope="col" className={`${old(i)} ${d.sun ? 'sun' : ''}`} aria-label={d.name}><small>{d.wd}</small>{d.no}</th>)}</tr></thead>
+export type RegRow = { id: string; name: string; since: string; trend: Trend; sum: number }
+export function Register({ rows, m, sum, day, pick, open }: { rows: RegRow[]; m: keyof Trend; sum: string; day: number | null; pick: (i: number) => void; open: (id: string) => void }) {
+  const ds = days30(), at = (i: number) => (i === day ? 'at' : '')
+  return <table className="reg"><thead><tr><th scope="col">Shop</th>{ds.map((d, i) => <th key={i} scope="col" className={`${old(i)} ${d.sun ? 'sun' : ''} ${at(i)}`} aria-label={d.name} onClick={() => pick(i)}><small>{d.wd}</small>{d.no}</th>)}<th scope="col" className="sum">{sum}</th></tr></thead>
     <tbody>{rows.map((r) => { const from = 29 - (dayNo(Date.now()) - dayNo(Date.parse(r.since)))
-      return <tr key={r.id} onClick={() => open(r.id)}><th scope="row"><button onClick={(e) => { e.stopPropagation(); open(r.id) }}>{r.name}</button></th>
-        {r.days.map((n, i) => <td key={i} className={`${old(i)} ${i < from ? 'pre' : ''}`} style={shade(n)} title={`${r.name}, ${ds[i].name}: ${many(n, 'bill')}`}>{n || (i < from ? '' : <span aria-hidden="true">–</span>)}</td>)}</tr> })}</tbody>
-    <tfoot>{foot.map(([l, v]) => <tr key={l}><th scope="row">{l}</th>{v.map((x, i) => <td key={i} className={old(i)}>{x}</td>)}</tr>)}</tfoot></table>
+      return <tr key={r.id}><th scope="row"><button onClick={() => open(r.id)}>{r.name}</button></th>
+        {r.trend[m].slice(-30).map((n, i) => <td key={i} className={`${old(i)} ${i < from ? 'pre' : ''} ${at(i)}`} style={tint(n, STEP[m])} title={`${r.name}, ${ds[i].long}: ${show(m, n)}`} onClick={() => pick(i)}>{short(n) || (i < from ? '' : <span aria-hidden="true">–</span>)}</td>)}<td className="sum">{show(m, r.sum)}</td></tr> })}</tbody></table>
 }
 /** One shop's month as a wall calendar, week by week. */
 export function Month({ days, since }: { days: number[]; since: string }) {
   const ds = days30(), lead = (new Date((dayNo(Date.now()) - 29) * DAY).getUTCDay() + 6) % 7, from = 29 - (dayNo(Date.now()) - dayNo(Date.parse(since)))
   return <div className="month" role="img" aria-label={`Bills a day: ${ds.map((d, i) => `${d.name} ${days[i]}`).join(', ')}`}>
     {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((w) => <b key={w}>{w}</b>)}{Array.from({ length: lead }, (_, i) => <i key={'x' + i} />)}
-    {ds.map((d, i) => <span key={i} style={shade(days[i])} className={i < from ? 'pre' : i === 29 ? 'now' : ''}><small>{i === 0 || d.no === 1 ? d.name : d.no}</small>{i < from ? '' : days[i] || '–'}</span>)}</div>
+    {ds.map((d, i) => <span key={i} style={tint(days[i], STEP.bills)} className={i < from ? 'pre' : i === 29 ? 'now' : ''}><small>{i === 0 || d.no === 1 ? d.name : d.no}</small>{i < from ? '' : days[i] || '–'}</span>)}</div>
 }

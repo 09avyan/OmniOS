@@ -33,7 +33,7 @@ function Now({ x, row, run }: { x: Detail; row?: Shop; run: Act }) {
   const phones = x.phones.filter((v) => !v.revoked), use = Object.entries(x.usage_30d).sort((a, b) => b[1] - a[1])
   return <div className="two">
     <div>
-      {row?.days && <Sec title="Bills a day" note={`${many(num(row.bills_30d), 'bill')} in 30 days, worth ${inr(row.sales_30d)}.`}><Month days={row.days} since={row.created_at} /></Sec>}
+      {row?.trend && <Sec title="Bills a day" note={`${many(num(row.bills_30d), 'bill')} in 30 days, worth ${inr(row.sales_30d)}.`}><Month days={row.trend.bills.slice(-30)} since={row.created_at} /></Sec>}
       <Sec title="Last bills">{x.last_bills.length === 0 ? <None>No bills yet.</None> : <table className="t"><tbody>{x.last_bills.slice(0, 10).map((b) => <tr key={b.id}><td>{b.customer ?? 'Walk-in customer'}<span className="sub">{when(b.at)}, {clock(b.at)}</span></td><td className={b.status === 'saved' ? '' : 'dim'}>{b.status === 'saved' ? PAY[b.pay] ?? b.pay : b.status}</td><td className="n">{inr(b.total)}</td></tr>)}</tbody></table>}</Sec>
     </div>
     <div>
@@ -51,6 +51,8 @@ function Details({ p, run }: { p: Profile; run: Act }) {
   const diff = Object.fromEntries(Object.entries(f).filter(([k, v]) => v !== first[k as keyof typeof first]))
   const T = (k: 'name' | 'owner_name' | 'phone' | 'area' | 'city' | 'pincode' | 'upi_id' | 'open_at' | 'close_at', l: string, o: object = {}) => <label>{l}<input value={f[k]} onChange={(e) => setF({ ...f, [k]: k === 'phone' || k === 'pincode' ? e.target.value.replace(/\D/g, '') : e.target.value })} {...o} /></label>
   return <>
+    <Sec title="PIN" note="A new PIN signs out every phone of this shop."><form className="form" onSubmit={(e) => { e.preventDefault(); const v = pin; setPin(''); void run(() => call('reset_pin', { store_id: p.id, pin: v }), `PIN changed for ${p.name}. Its phones are signed out.`) }}>
+      <label>New PIN, 6 digits<input inputMode="numeric" maxLength={6} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} /></label><div className="end"><button className="b" disabled={pin.length !== 6}>Change PIN</button></div></form></Sec>
     <Sec title="Shop"><form className="form" onSubmit={(e) => { e.preventDefault(); void run(() => call('store_edit', { p: { store_id: p.id, ...diff } }), 'Details saved.') }}>
       {T('name', 'Shop name', { maxLength: 60 })}{T('owner_name', 'Owner’s name')}{T('phone', 'Phone', { inputMode: 'tel', maxLength: 10 })}{T('upi_id', 'UPI ID')}{T('area', 'Area')}{T('city', 'City')}{T('pincode', 'PIN code', { inputMode: 'numeric', maxLength: 6 })}
       <label>App language<select value={f.language} onChange={(e) => setF({ ...f, language: e.target.value })}><option value="hinglish">Hinglish</option><option value="hi">Hindi</option><option value="en">English</option></select></label>
@@ -59,8 +61,6 @@ function Details({ p, run }: { p: Profile; run: Act }) {
       <div className="end"><button className="b go" disabled={!Object.keys(diff).length || f.name.trim().length < 2}>Save details</button></div></form></Sec>
     <Sec title="Online shop address" note={p.public_slug ? 'If you change it, the old address stops working.' : 'The shop has no address yet.'}><form className="form" onSubmit={(e) => { e.preventDefault(); void run(async () => { const { error } = await adb.rpc('set_store_slug', { p_store: p.id, p_slug: slug }); if (error) throw new Error(error.message.includes('taken') ? 'Another shop has that address.' : 'Use 4 to 40 letters, numbers or dashes.') }, `The address is now /s/${slug}.`) }}>
       <label>After {location.host}/s/<input value={slug} placeholder="sharma-kirana" onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))} /></label><div className="end"><button className="b" disabled={slug.length < 4 || slug === p.public_slug}>Save address</button></div></form></Sec>
-    <Sec title="PIN" note="A new PIN signs out every phone of this shop."><form className="form" onSubmit={(e) => { e.preventDefault(); const v = pin; setPin(''); void run(() => call('reset_pin', { store_id: p.id, pin: v }), `PIN changed for ${p.name}. Its phones are signed out.`) }}>
-      <label>New PIN, 6 digits<input inputMode="numeric" maxLength={6} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} /></label><div className="end"><button className="b" disabled={pin.length !== 6}>Change PIN</button></div></form></Sec>
   </>
 }
 

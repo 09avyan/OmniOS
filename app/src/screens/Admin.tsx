@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState } from 'react'
 import { Icon } from '../components/Icon'
 import { successFx, errorFx } from '../lib/feedback'
-import { adb, call, ago, useAdmin, useLoad, type Shop } from './admin/core'
+import { adb, call, ago, signOut, useAdmin, useLoad, type Shop } from './admin/core'
 import { lazy } from 'react'
 import { GROUPS, MODULES, byId } from './admin/registry'
 import { Planned } from './admin/Planned'
@@ -22,7 +22,7 @@ export function Admin() {
     <div className="admin adm" data-theme={mode}>
       {who === 'wait' ? <main className="ad-center"><p className="ad-meta">Loading…</p></main>
         : who === 'out' ? <AdminLogin mode={mode} toggle={toggle} />
-        : who === 'no' ? <main className="ad-center"><h1>Admin only</h1><p className="ad-meta">This account is not an admin.</p><button className="ad-b" onClick={() => adb.auth.signOut()}>Log out</button></main>
+        : who === 'no' ? <main className="ad-center"><h1>Admin only</h1><p className="ad-meta">This account is not an admin.</p><button className="ad-b" onClick={() => signOut()}>Log out</button></main>
         : <Dashboard mode={mode} toggle={toggle} />}
     </div>
   )
@@ -94,7 +94,7 @@ function Dashboard({ mode, toggle }: { mode: Mode; toggle: () => void }) {
           <span className="ad-stamp" title={new Date(stamp).toLocaleString('en-IN')}>Updated {ago(stamp)}</span>
           <button className="ad-b" onClick={refresh}>Refresh</button>
           <button className="ad-b" onClick={toggle} aria-label={`Switch to ${mode === 'dark' ? 'light' : 'dark'} mode`}>{mode === 'dark' ? 'Light' : 'Dark'}</button>
-          <button className="ad-b" onClick={() => adb.auth.signOut()}>Sign out</button>
+          <button className="ad-b" onClick={() => signOut()}>Sign out</button>
         </div>
         {msg && <div className={msg.bad ? 'ad-fail' : 'ad-ok'} role="status">{msg.t}</div>}
         <div className="ad-page">

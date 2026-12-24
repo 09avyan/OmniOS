@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import { SUPABASE_KEY, SUPABASE_URL } from '../../lib/config'
+import type { Trend } from '../desk/measures'
 
 // Admin has its own login session, separate from any shop logged in on the same phone.
 export const adb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, storageKey: 'omni-admin' } })
+/** Only this device: the whole team shares one account, and the usual sign-out would sign everybody out. */
+export const signOut = () => adb.auth.signOut({ scope: 'local' })
 
 /** The admin's own sign-in: not ready yet, signed out, signed in but not an admin, or in. */
 export function useAdmin(): 'wait' | 'out' | 'no' | 'in' {
@@ -18,15 +21,15 @@ export function useAdmin(): 'wait' | 'out' | 'no' | 'in' {
   return at
 }
 
-/** One shop as the admin's list has it. `days` = bills on each of the last 30 days, today last (migration 0046). */
-export type Shop = { id: string; code: string; name: string; status: string; area: string | null; phone?: string | null; owner_name?: string | null; days?: number[]; created_at: string; last_active: string | null; bills_30d: number; sales_30d: number; udhaar_outstanding: number; phones: number }
+/** One shop as the admin's list has it. `trend` = four lists of 60 days, today last (migration 0047). */
+export type Shop = { id: string; code: string; name: string; status: string; area: string | null; phone?: string | null; owner_name?: string | null; trend?: Trend; created_at: string; last_active: string | null; bills_30d: number; sales_30d: number; udhaar_outstanding: number; phones: number }
 
 export async function call(action: string, body: object = {}) {
   const { data, error } = await adb.functions.invoke('admin?forceFunctionRegion=ap-southeast-1', { body: { action, ...body } })
   if (error) {
     let msg = error.message
     try { msg = (await (error as { context?: Response }).context?.json())?.error ?? msg } catch { /* keep msg */ }
-    throw new Error(msg)
+    throw new Error(/^Failed to (send|fetch)/.test(msg) ? 'Could not reach the server. Check the internet.' : msg)
   }
   return data
 }

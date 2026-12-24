@@ -2,12 +2,14 @@ import { useState } from 'react'
 import { call, inr, num, type Act, type Shop } from '../admin/core'
 import { Head, Load, None, Tabs, when } from './parts'
 import { HEALTH, healthOf, type Health } from './health'
+import type { Task } from './tasks'
 
 type K = 'name' | 'bills_30d' | 'sales_30d' | 'udhaar_outstanding' | 'last_active' | 'created_at'
 const COLS: [K, string, string][] = [['last_active', 'Last used', ''], ['bills_30d', 'Bills, 30 days', 'n'], ['sales_30d', 'Sales, 30 days', 'n w'], ['udhaar_outstanding', 'Udhaar', 'n w'], ['created_at', 'Joined', 'n x']]
 
-export function Shops({ sh, go }: { sh: { data: Shop[] | null; err: string; reload: () => void }; go: (to: string) => void }) {
-  const [q, setQ] = useState(''), [h, setH] = useState<Health | 'all'>('all'), [sort, setSort] = useState<[K, boolean]>(['sales_30d', false])
+/** `show` = which shops, from the address. `task` = the guide asked "which shop?": a tap then opens the part of the shop where that task is done. */
+export function Shops({ sh, go, show, task }: { sh: { data: Shop[] | null; err: string; reload: () => void }; go: (to: string) => void; show?: string; task?: Task }) {
+  const [q, setQ] = useState(''), h = HEALTH.find((x) => x[0] === show)?.[0] ?? 'all', open = (id: string) => go(`shop/${id}${task ? '/' + task.tab : ''}`), [sort, setSort] = useState<[K, boolean]>(['sales_30d', false])
   const val = (s: Shop, k: K) => (k === 'name' ? s.name.toLowerCase() : k === 'last_active' || k === 'created_at' ? (s[k] ? Date.parse(s[k]!) : 0) : num(s[k]))
   const Th = ({ k, l, c }: { k: K; l: string; c: string }) => <th className={c} aria-sort={sort[0] !== k ? 'none' : sort[1] ? 'ascending' : 'descending'}><button onClick={() => setSort(([o, up]) => [k, o === k ? !up : k === 'name'])}>{l}</button></th>
   return <Load s={sh} rows={8}>{(all) => {
@@ -15,12 +17,12 @@ export function Shops({ sh, go }: { sh: { data: Shop[] | null; err: string; relo
     const rows = all.filter((s) => (h === 'all' || healthOf(s) === h) && `${s.name} ${s.code} ${s.area ?? ''} ${s.phone ?? ''} ${s.owner_name ?? ''}`.toLowerCase().includes(k))
       .sort((a, b) => { const x = val(a, sort[0]), y = val(b, sort[0]); return (x < y ? -1 : x > y ? 1 : 0) * (sort[1] ? 1 : -1) })
     return <>
-      <Head title="Shops"><button className="b go" onClick={() => go('shops/new')}>Add a shop</button></Head>
-      <Tabs label="Which shops" v={h} set={setH} opts={[['all', 'All', all.length], ...HEALTH.filter(([x]) => n(x) > 0).map(([x, l]) => [x, l, n(x)] as const)]} />
+      {task ? <Head title={task.a} say={`Which shop? ${task.how}`} /> : <Head title="Shops"><button className="b go" onClick={() => go('shops/new')}>Add a shop</button></Head>}
+      {!task && <Tabs<Health | 'all'> label="Which shops" v={h} set={(k) => go(k === 'all' ? 'shops' : `shops/${k}`)} opts={[['all', 'All', all.length], ...HEALTH.filter(([x]) => n(x) > 0).map(([x, l]) => [x, l, n(x)] as const)]} />}
       {all.length > 8 && <input className="only" type="search" placeholder="Name, code, area or phone" aria-label="Search shops" value={q} onChange={(e) => setQ(e.target.value)} />}
       {rows.length === 0 ? <None>{all.length ? 'No shop matches.' : 'No shops yet.'}</None> : <table className="t tap"><thead><tr><Th k="name" l="Shop" c="" />{COLS.map(([x, l, c]) => <Th key={x} k={x} l={l} c={c} />)}</tr></thead>
-        <tbody>{rows.map((s) => { const x = healthOf(s); return <tr key={s.id} onClick={() => go('shop/' + s.id)}>
-          <td><button className="name" onClick={(e) => { e.stopPropagation(); go('shop/' + s.id) }}>{s.name}</button><span className="sub">{[s.code, s.area].filter(Boolean).join(', ')}</span></td>
+        <tbody>{rows.map((s) => { const x = healthOf(s); return <tr key={s.id} onClick={() => open(s.id)}>
+          <td><button className="name" onClick={(e) => { e.stopPropagation(); open(s.id) }}>{s.name}</button><span className="sub">{[s.code, s.area].filter(Boolean).join(', ')}</span></td>
           <td className={`nw ${x === 'quiet' || x === 'never' ? 'hot' : x === 'paused' ? 'dim' : ''}`}>{x === 'paused' ? 'Paused by you' : x === 'never' ? 'Never' : when(s.last_active).replace(/^./, (c) => c.toUpperCase())}</td>
           <td className="n">{num(s.bills_30d).toLocaleString('en-IN')}</td><td className="n w">{inr(s.sales_30d)}</td><td className="n w">{inr(s.udhaar_outstanding)}</td><td className="n x">{when(s.created_at)}</td></tr> })}</tbody></table>}
     </> }}</Load>

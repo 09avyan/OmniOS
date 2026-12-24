@@ -105,3 +105,8 @@
 - **Photos stop at 1,310 items for now (23 Dec 2026, owner).** Brands whose sites refuse automatic visits (Aashirvaad, Amul, Surf and others) keep their drawings.
 - A merchant can undo a bill, udhaar entry, stock change or return for 24 hours (Aur > Undo).
 - The new admin is at `/v2/admin` until the owner approves it; then it replaces `/admin`.
+
+## 24 Dec 2026: all three sides redesigned again (owner)
+- The owner called the admin, the shop screens and the customer pages badly made and AI-looking, and asked for each from scratch. Nothing may look AI-made; the rules are in `docs/design-rules.md`.
+- **Admin:** five places (Today, Shops, Money, Orders, Reports), no cards. Today is the dashboard: five numbers, one chart, who needs a call, and a register of shops by days; one choice of measure and day drives all of it. It refreshes by itself every 2 minutes.
+- **The team shares one admin account** (owner). So signing out signs out only that device, and a guide for teammates is inside the admin (`#/help`); the search box finds its tasks. The app cannot tell which teammate did what.
