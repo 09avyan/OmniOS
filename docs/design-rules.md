@@ -90,3 +90,29 @@ For customers who order:
 | 17 | A good checkout needs 12 parts or fewer; the average has 23 | Baymard | order on one page |
 
 Not proven, so not used as a reason: "people hold a phone like this", "this colour builds trust", and numbers without a study behind them. Tricks that push people (false hurry, false scarcity, hidden costs, a guilty "no") are never used.
+
+## What each side looks like
+
+Exact colours, sizes and spacing live in the first lines of each style file, not here, so they cannot disagree. Shared by all: one typeface (Anek Devanagari, so Hindi and English match) in two weights, teal means "press this", amber means "needs you now".
+
+### Shopkeeper app, `/` (`app/src/ui2/shop.css`)
+- White page, one solid teal bar on top like the shop's signboard, sums written as on paper: lines, a rule, the total. Keys like a calculator's. No cards, no shadows.
+- Four tabs (Home, Udhaar, Maal, Aur) with amber Bolo in the middle, on every main screen.
+- Home, in the order an owner needs it: search, today's sum, shortcuts, what to do today, who owes, what to pay, today's bills. A block with nothing in it is left out. The plan line stays near the top (owner). There is no button that hides the amounts (owner, 24 Dec 2026).
+- A bill is one screen: items on top, total and Cash / UPI / Udhaar at the bottom; that button saves.
+- Light by default, dark by choice. On a laptop it stays phone width.
+
+### Customer pages, `/s /o /b /k` (`app/src/ui2/customer.css`)
+- Laid out like the quick-commerce apps people already use (owner, 24 Dec 2026). **This side may use what the lists above forbid elsewhere:** tinted picture tiles and product cards. Everything else above still holds.
+- **Phone:** teal head with the shop's name, white search with a mic, a strip of picture categories, last order again, usual items, tiles in four groups, shelves that slide. A category page has a picture rail on the left. "Add" on the picture turns into minus, number, plus. A "View basket" pill floats above three tabs.
+- **Laptop, from 900 px:** wide search and basket in the head, two rows of categories, shelves with arrows, five products a row, the basket as a drawer on the right.
+- Only the layout is borrowed. Never another app's name, logo or colours, and no delivery times, discounts or ratings: we have no such facts. Pick up only.
+- Always light, because it opens on other people's phones. Drawings stand in for missing photos and are never shown as a brand's photo.
+
+### Admin, `/v2/admin` (`app/src/screens/desk/desk.css`)
+- Five places: Today, Shops, Money, Orders, Reports. Lists and tables on the page itself, no cards. English only.
+- Today answers "how are we doing and who needs a call": five numbers, one chart, a list, and a register of shops by days.
+- The guide for teammates is inside, under Help; the search box also finds its tasks.
+
+### First look, `/v2`
+Kept so shops can go back. Its rules are in [DESIGN.md](../DESIGN.md). Do not copy from it.

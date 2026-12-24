@@ -11,7 +11,7 @@ Source: `supabase/seed/universe.json` (one line, one object per item). The app d
 
 Fields: `id hinglish hi en category unit loose brand aliases variants`. Sizes and flavours are `variants`; exactly one has `default: true`. Food and drink items must have at least one.
 
-- Names only, never a price. A pack sold by its price tag is the size `Rs 10`.
+- Names only, never a price. Prefer the weight as the size: price-tag sizes (`Rs 10`) go out of date when a brand changes its pack. Use one only if a source from the last few weeks shows it; if nothing does, write `Single pack` or `Pack of 4`. Sizes come from a dated source, never from memory; citymall.live worked on 24 Dec 2026, BigBasket and QuickPantry refuse automatic visits.
 - The size must suit the thing: ml for liquids, g for powders and solids, `pcs` for pads, blades and tablets of soap. Single goods (toothbrush, razor, cooker) have no `variants`. Read the list by size group before saving; toothbrushes in grams have shipped once.
 - A new name must not repeat or sound like an old one. Compare names, aliases and `phonKey` from `app/src/voice/normalize.ts`; the voice bill picks the wrong item otherwise.
 - `hi` is Devanagari only, spelled the way it is said.

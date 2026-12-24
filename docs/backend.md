@@ -1,7 +1,7 @@
 # Backend notes (Supabase)
 
-## Status (22 Dec 2026)
-All migrations up to 0041 are applied to the live project (`msqmuvqhbxyrhogbhtta`, Singapore) and all four functions are deployed. The history below explains each part.
+## Status
+All migrations up to 0047 are applied to the live project (`msqmuvqhbxyrhogbhtta`, Singapore) and all five functions are deployed (24 Dec 2026). The history below explains each part.
 
 ## Money (0032–0037)
 - Tables: `plans`, `discounts`, `store_subscriptions` (one active per shop; old ones `replaced`), `payments` (paise, receipt numbers per financial year), `plan_requests`, `audit_log`, sponsor tables. RLS on all; shops read only through RPCs.

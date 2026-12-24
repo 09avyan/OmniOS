@@ -1,5 +1,7 @@
 # Merchant walkthrough — simulated, not real feedback
 
+**History, kept as a record.** The looks described here were replaced on 24 Dec 2026 ([design-rules.md](design-rules.md)); no more simulated rounds.
+
 **Date:** 19 Dec 2026. **What this is:** I ran the real app (TEST shop, live database, phone-size screen) through everyday tasks. Then I judged each step through five made-up shop owners. **No real merchant was asked.** Treat every "persona" line as a guess. Only the measured numbers (taps, seconds, text size) are facts.
 
 ## The five made-up owners

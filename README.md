@@ -11,7 +11,7 @@ A voice-first app that runs a kirana (neighbourhood grocery) shop, built for own
 - Hindi / Hinglish / English. Shop code + 6-digit PIN login; wrong-PIN lockout; list of logged-in phones.
 - One mic on every screen: "Sharma ji, 2 kilo cheeni, 1 Maggi" → check card → bill saved, stock drops, WhatsApp link. Speech: the phone's own recogniser first, Sarvam when needed (₹100 credit, budget-capped), Gemini to understand hard sentences.
 - Stock in by voice or supplier-bill photo, udhaar payments, returns ("wapas"), galla (cash drawer) check, Poochho (ask anything about sales or stock), Hisaab by day/week/month.
-- Online shop for customers (pickup only) with orders the owner accepts and packs; customer bill and khata pages.
+- Online shop for customers (pickup only), laid out like a quick-commerce app on phone and laptop, with orders the owner accepts and packs; customer bill and khata pages.
 - Plans: **Pilot** (free, 1 phone, 21 days of history) and **Pilot Plus** (₹149/month, 2 phones, offline, full history, 45 min of better voice, 10 shop tools). Launch plans (Free, Plus ₹249, Pro ₹399) are stored but switched off. Payments are manual (UPI or cash, recorded by the admin). Limits: [docs/pricing.md](docs/pricing.md).
 - **Two looks, one app and one database:** `/` is the new look (since 22 Dec 2026), for shops and customers. `/v2` is the first look of the shop app, kept so shops can go back. The new admin waits for approval at `/v2/admin`; `/admin` is the first one. Old `/v3` links open the same page at `/`.
 - Admin (English): shops, plans and payments, revenue, pilots, sponsored items, usage, logs, bags, CSV export.
@@ -34,9 +34,11 @@ A voice-first app that runs a kirana (neighbourhood grocery) shop, built for own
 |---|---|
 | Rules for every session | [CLAUDE.md](CLAUDE.md) |
 | What the owner decided | [DECISIONS.md](DECISIONS.md) |
-| The product: brief, who it is for, overview | [PROJECT.md](PROJECT.md), [PRODUCT.md](PRODUCT.md), [docs/product-overview.md](docs/product-overview.md) |
-| Plan and next steps | [docs/plan.md](docs/plan.md), [docs/next-steps.md](docs/next-steps.md) |
-| Design: new look, first look | [docs/design-v2.md](docs/design-v2.md), [DESIGN.md](DESIGN.md) |
+| The product: brief, short profile, overview | [PROJECT.md](PROJECT.md), [PRODUCT.md](PRODUCT.md), [docs/product-overview.md](docs/product-overview.md) |
+| Next steps | [docs/next-steps.md](docs/next-steps.md) |
+| Design: rules and all three sides, nothing may look AI-made | [docs/design-rules.md](docs/design-rules.md) |
+| Design: the first look (`/v2`) | [DESIGN.md](DESIGN.md) |
+| Made-up test users and what they said (history) | [docs/merchant-walkthrough.md](docs/merchant-walkthrough.md) |
 | Online shop | [docs/online-store.md](docs/online-store.md) |
 | Money: prices, revenue, plan history | [docs/pricing.md](docs/pricing.md), [docs/revenue.md](docs/revenue.md), [docs/monetisation-plan.md](docs/monetisation-plan.md) |
 | Backend, offline, voice assistant | [docs/backend.md](docs/backend.md), [docs/offline-plan.md](docs/offline-plan.md), [docs/assistant-plan.md](docs/assistant-plan.md) |

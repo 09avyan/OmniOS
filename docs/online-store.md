@@ -1,30 +1,21 @@
-# docs/online-store.md — flows (agreed 23 Nov 2026)
+# Online shop: how it works
 
-Pickup only (delivery = "Coming soon"). Orders can be placed any time (shop closed = order for later).
+Pick up only, pay at the counter only. What it looks like: [design-rules.md](design-rules.md). Why: [DECISIONS.md](../DECISIONS.md).
 
 ## How customers find it
-- Public link `/s/<public-name>` (e.g. `/s/sharma-kirana-rajwada`), set by admin, **separate from the login code**.
-- QR poster: printable, and a "Meri online dukaan" section in the shop app shows the QR on screen (no stand needed).
-- Every WhatsApp bill footer: "Online order karein: <link>".
+- Link `/s/<public-name>`, set by the admin, separate from the login code.
+- QR in the shop app (show, print, share) and a line under every WhatsApp bill.
 
-## Customer flow (/s/<name>, no login)
-1. Shop header + "Online order on/off" state. If off: "Abhi online order band hai" (browse only).
-2. Search bar + category chips + "Pichhla order dobara" (repeat last, remembered on their phone).
-3. Only visible, priced items. In stock → "+ Add". Out of stock → **"Mangwao" (request)**.
-4. Cart → name + phone (remembered on their phone) → "Order bhejo".
-5. Status page `/o/<token>`: Bheja → Mana/accepted → Pack ho raha → Ready (pickup) → Done, or Cancelled/Rejected with reason. Customer can cancel until accepted. Changed items (nahi hai) shown with new total.
-6. Pay at pickup.
+## What the customer does (no login)
+1. **Find.** Search forgives spelling mistakes and knows Hindi, Hinglish, English and sizes ("atta 5kg"); it can be spoken. If nothing fits it shows the closest items. Or go by category. A returning customer sees the last order and usual items first.
+2. **Or bring a list.** "Have a list?" takes a typed, pasted or spoken list and matches it to the shop's items.
+3. **Add.** Only items with a price that the shop shows. Out of stock: ask for it, and the shop sees who asked. The basket stays on the phone for 3 days.
+4. **Send.** Name and phone, remembered on that phone. At most 3 open orders for one number.
+5. **Follow** at `/o/<token>`: sent, accepted (with a ready time), packing, ready, with the number to say at the counter. If the shop could not take it, the reason is shown. It can be changed or cancelled until accepted.
 
-## Merchant flow (app)
-- Home row "Online orders" shows count badge; new order plays a sound while app is open.
-- Orders screen tabs: Naye · Chal rahe · Ho gaye.
-- Order: Accept / Reject (reason) → Packing checklist (tick, or mark "nahi hai" → customer sees new total) → "Ready" → at pickup "Bill banao" opens normal review (cash/UPI/udhaar, phone prefilled) → bill saved, order Done.
-- **Requests ("Mangwao")**: separate list "Grahak ne maanga": item, how many customers, who (name+phone), when. Owner taps "Order karunga" / "Aa gaya" (when stock arrives, customers can be told on WhatsApp).
-- Settings → "Meri online dukaan": on/off switch, link, QR (show / print / share).
-
-## Other agreed changes
-- Bill: after payment, optional "Number?" keypad (pre-filled for saved customers); WhatsApp goes to that number. Phone can be added/changed from Bill detail.
-- Same-name customers: tag ("Pehchaan", e.g. "gali 4"); "Yeh nahi, naya …" on review; phone match auto-selects.
-- Security: PIN lockout after 5 wrong tries (10 min); logged-in phones listed for owner (Settings) and admin, with "Log out this phone".
-
-Since 23 Dec 2026: pickup time on accept, 30-minute auto-close, shop hours and phone notifications (see DECISIONS.md, migration 0043).
+## What the shop does
+- A new order rings while the app is open and sends a phone notification if turned on.
+- Accept with a ready time (15, 30 or 60 minutes) or reject with a reason. No answer in 30 minutes closes the order; one placed while the shop is shut counts from opening.
+- Pack (tick, or mark "not there", and the customer sees the new total), then ready, then bill.
+- Items customers asked for: one list with the item, how many people and who.
+- Settings: online on or off, hours, link, QR.
