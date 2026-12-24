@@ -888,9 +888,9 @@
     "semantic_hash": ""
   },
   "DECISIONS.md": {
-    "mtime": 1798133103.4644463,
-    "seen": 1798136795.030407,
-    "ast_hash": "73f40a62c04c4cc28f92ca3720ea85b3",
+    "mtime": 1798137032.4339721,
+    "seen": 1798137036.6382194,
+    "ast_hash": "bcf342b952571b1e08a96ef838a764a2",
     "semantic_hash": ""
   },
   "DESIGN.md": {
@@ -960,9 +960,9 @@
     "semantic_hash": ""
   },
   "docs/next-steps.md": {
-    "mtime": 1798133103.4647095,
-    "seen": 1798136795.0304463,
-    "ast_hash": "f39f5bf244c7ec5a0ff64b4ac8278588",
+    "mtime": 1798137032.4355428,
+    "seen": 1798137036.6382723,
+    "ast_hash": "11da3f1147061c42f5f8377e7f566e77",
     "semantic_hash": ""
   },
   "docs/pricing.md": {
@@ -18147,6 +18147,24 @@
     "mtime": 1798133078.2756965,
     "seen": 1798136795.0304372,
     "ast_hash": "e2958c01e25599bda049570a5c7fcb5c",
+    "semantic_hash": ""
+  },
+  "docs/design-source/k.css": {
+    "mtime": 1798136992.3746514,
+    "seen": 1798137036.6379557,
+    "ast_hash": "7eec836d627e70ebb4cef45dc068ea07",
+    "semantic_hash": ""
+  },
+  "docs/design-source/k.js": {
+    "mtime": 1798137032.4094737,
+    "seen": 1798137036.6379602,
+    "ast_hash": "bbc6d8788a37ed87e3ab504237f9325c",
+    "semantic_hash": ""
+  },
+  "docs/design-source/k.html": {
+    "mtime": 1798136992.374724,
+    "seen": 1798137036.6382568,
+    "ast_hash": "4ec33a0199382b0ea008755380680380",
     "semantic_hash": ""
   },
   "app/package-lock.json": {
