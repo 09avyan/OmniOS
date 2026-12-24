@@ -126,7 +126,7 @@ export function Voice() {
       const c = await clip.stop()
       if (!c || !live() || !worthPaying(alts, c.voicedMs)) return alts
       setBusy(true)
-      const terms = sh ? [...topItems(sh, 35).map((m) => m.hinglish), ...sh.customers.slice(0, 15).map((x) => x.name)] : []
+      const terms = sh ? [...topItems(sh, 35).map((m) => m.hinglish), ...sh.customers.slice(0, 15).map((x) => x.name), ...topItems(sh, 150).slice(35).map((m) => m.hinglish)] : [] // Sarvam reads the first 50, Google all
       const s2 = await hear(c.blob, sl, terms, c.secs, c.voicedMs)
       if (live()) setBusy(false)
       return s2 && acceptSarvam(s2, nothing, c.secs) ? [s2, ...alts.filter((x) => x !== s2)] : alts

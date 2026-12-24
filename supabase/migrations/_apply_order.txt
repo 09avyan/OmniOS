@@ -30,3 +30,5 @@ Then deploy: supabase functions deploy hear ; supabase functions deploy understa
 0047_admin_dashboard.sql      admin: 60 days of bills, sales, online orders and payments for each shop, instead of 30 days of bills (admin_shops_list)
 0048_staff.sql                helpers with their own PIN and limits (store_staff, _may, staff_list, staff_set); who made each bill (bills.by_user)
 0049_shop_tools.sql           first-day setup, profit, expiry dates, barcodes, GST invoice, app errors for Admin
+0050_free_hearing.sql          better hearing: Google's free clips don't count as paid minutes (sarvam_seconds, hear_gate returns free/paid); Pilot Plus 90 minutes a month
+0051_lock_down.sql             security: a phone can't write fake speech-usage rows, visitors hold no table rights, limits against floods of false orders

@@ -33,6 +33,7 @@ const titleName = (s: string) => s.split(' ').map((w) => HONORIFIC.has(w) ? w : 
 const has = (toks: string[], words: string[]) => words.some((w) => w.includes(' ') ? toks.join(' ').includes(w) : toks.includes(w))
 const STOCK_IN = ['maal aaya', 'maal aya', 'maal aa gaya', 'maal aagaya', 'stock aaya', 'stock aya', 'naya maal', 'maal', 'aaya', 'aya', 'aa gaya', 'aagaya', 'aaye', 'received', 'माल', 'आया', 'आ गया', 'आए']
 const PAY_VERBS = ['diye', 'diya', 'de diye', 'jama', 'jamaa', 'chukaye', 'chukaya', 'lautaye', 'paid', 'pay', 'दिए', 'दिया', 'दिये', 'जमा', 'चुकाए']
+const JAMA = new Set(['jama', 'jamaa', 'जमा', 'khate', 'khaate', 'khata', 'khaata', 'mein', 'me', 'karo', 'kar', 'karna', 'hue', 'hua', 'kiye', 'खाते', 'खाता', 'में', 'करो', 'कर', 'करना', 'हुए', 'किए'])
 const QUERY = ['kitna', 'kitni', 'kitne', 'bacha', 'bachi', 'bache', 'bachaa', 'how much', 'left', 'कितना', 'कितनी', 'कितने', 'बचा', 'बची', 'बचे']
 const GALLA = ['galla', 'galle', 'gala', 'gale', 'gulla', 'drawer', 'cash count', 'गल्ला', 'गल्ले', 'गल्ले में']
 const HONORIFIC = new Set(['ji', 'jee', 'bhai', 'bhaiya', 'bhaiyya', 'bhaiyaa', 'didi', 'aunty', 'auntie', 'uncle', 'sahab', 'saheb', 'sahib', 'saab', 'sir', 'madam', 'mam', 'maam', 'seth', 'bhabhi', 'chacha', 'chachi', 'babu', 'pandit', 'mr', 'mrs', 'shri', 'shree',
@@ -51,7 +52,7 @@ function cleanName(words: string[]) { return words.filter((w) => !FILLER.has(w) 
 // "sharmaji" is "sharma" + "ji"; "शर्माजी" too
 const HON_SUFFIX = ['ji', 'jee', 'bhaiya', 'bhai', 'didi', 'sahab', 'saheb', 'sahib', 'जी', 'भैया', 'भाई', 'दीदी', 'साहब']
 const stripGlued = (w: string) => { for (const h of HON_SUFFIX) if (w.length - h.length >= 3 && w.endsWith(h)) return w.slice(0, -h.length); return w }
-const nameKey = (s: string) => s.toLowerCase().split(/\s+/).filter((w) => w && !HONORIFIC.has(w)).map(stripGlued).join(' ')
+const nameKey = (s: string) => s.toLowerCase().split(/\s+/).filter((w) => w && !HONORIFIC.has(w)).map(stripGlued).map((w) => (w === 'वर्मा' || w === 'varma' ? 'verma' : w)).join(' ')
 /** How alike two names sound (0..1): honorifics ignored, spelling AND phonetics compared, so "sarma ji" / "शर्मा जी" / "sharmaji" all meet "Sharma ji". */
 export function nameScore(a: string, b: string): number {
   const x = nameKey(a), y = nameKey(b)
@@ -236,6 +237,14 @@ export function parseItems(toks: string[], idx: MatchIndex): ParsedItem[] {
   let cur: Draft = fresh()
   const rateOf = ({ value, each, per }: RateAt): Rate => (per ? { value, each, per } : { value, each })
   const push = () => { if (cleanName(cur.words) || cur.qty !== null) drafts.push(cur); cur = fresh() }
+  // "chawal 5 kilo rajma 1 kilo" (no pauses heard): starts with a name and ends with a number, so every number belongs to the name before it
+  const namesFirst = (from: number) => {
+    let a = from; while (a < toks.length && FILLER.has(toks[a]) && !SEPARATORS.has(toks[a])) a++
+    let e = a; while (e < toks.length && !SEPARATORS.has(toks[e])) e++
+    e--; while (e > a && (FILLER.has(toks[e]) || unitOf(toks[e]))) e--
+    return e > a && !isNumberWord(toks[a]) && isNumberWord(toks[e])
+  }
+  let nameFirst = namesFirst(0)
   const nextReal = (k: number) => { while (k < toks.length && FILLER.has(toks[k]) && !SEPARATORS.has(toks[k])) k++; return toks[k] }
 
   for (let i = 0; i < toks.length; i++) {
@@ -244,6 +253,10 @@ export function parseItems(toks: string[], idx: MatchIndex): ParsedItem[] {
       // "2 kilo cheeni, 45 rupaye kilo": the price after a pause belongs to the item just said
       const r = cur.rate === null && cleanName(cur.words) && isNumberWord(toks[i + 1] ?? '') ? priceAt(toks, i + 1, cur.qty !== null) : null
       if (r && (r.end >= toks.length || SEPARATORS.has(toks[r.end]) || isNumberWord(toks[r.end]))) { cur.rate = rateOf(r); i = r.end - 1; continue }
+      nameFirst = namesFirst(i + 1)
+      // "cheeni 45 rupaye kilo, do kilo, ...": only a quantity between two pauses belongs to the name before it
+      const q = cur.qty === null && cur.rupees === null && cleanName(cur.words) && isNumberWord(toks[i + 1] ?? '') ? readNumber(toks, i + 1) : null
+      if (q) { let k = i + 1 + q.used; const u = unitOf(toks[k] ?? ''); if (u) k++; if (u !== 'rs' && (k >= toks.length || SEPARATORS.has(toks[k]))) continue }
       push(); continue
     }
     // "cheeni ka rate 45", "bhav 45 rupaye kilo"
@@ -271,12 +284,16 @@ export function parseItems(toks: string[], idx: MatchIndex): ParsedItem[] {
         const weightTail = (nextUnit === 'kg' && u3 === 'g') || (nextUnit === 'l' && u3 === 'ml')
         if (!weightTail && (after === undefined || SEPARATORS.has(after) || isNumberWord(after))) { cur.size = { value: n.value, unit: nextUnit }; i += n.used; continue }
       }
+      // "aata 10 kilo ka ek katta", "doodh 1 litre wala do": the first was the size, this is how many
+      if (nameFirst && cur.size === null && cur.qty !== null && cur.unit && SIZE_UNITS.has(cur.unit) && (OF.has(toks[i - 1]) || WALA.has(toks[i - 1])) && !(nextUnit && (nextUnit === 'rs' || SIZE_UNITS.has(nextUnit)))) {
+        cur.size = { value: cur.qty, unit: cur.unit }; cur.qty = n.value; cur.unit = nextUnit; i += n.used - 1 + (nextUnit ? 1 : 0); continue
+      }
       const hasQty = cur.qty !== null || cur.rupees !== null
       if (hasQty || (cur.words.length && cleanName(cur.words) === '')) push()   // a price said before the name ("10 rupaye wala parle g 2") stays with its item
       else if (cur.words.length && !hasQty) {
         // name then number: "cheeni 2 kilo" — but if the number is followed by another name and no unit, it starts a new item
         const after = toks[i + n.used + (nextUnit ? 1 : 0)]
-        const startsNew = !nextUnit && after && !SEPARATORS.has(after) && !isNumberWord(after)
+        const startsNew = !nameFirst && !nextUnit && after && !SEPARATORS.has(after) && !isNumberWord(after)
         if (startsNew) push()
       }
       if (nextUnit === 'rs') cur.rupees = n.value; else { cur.qty = n.value; cur.unit = nextUnit }
@@ -297,6 +314,7 @@ export function parseItems(toks: string[], idx: MatchIndex): ParsedItem[] {
       if ((t === 'g' || t === 'l') && base && (matchName(base + ' ' + t, idx, 1)[0]?.score ?? 0) >= 0.99) { cur.words.push(t); continue }
       cur.unit = u; continue
     }
+    if (nameFirst && cur.qty !== null && !FILLER.has(t) && !OF.has(t) && !WALA.has(t) && cleanName(cur.words)) push() // this name's number is said: a new name starts
     cur.words.push(t)
   }
   push()
@@ -347,6 +365,14 @@ export function parse(text: string, idx: MatchIndex, knownCustomers: string[] = 
     const said = toks.slice(0, neIdx).join(' ')
     const customer = knownCustomer(said, knownCustomers) ?? titleName(said)
     return { ...base, intent: 'payment', customer, amount, sure: amount !== null && !!customer }
+  }
+
+  // "Verma ji ke khate mein 500 jama", "Sharma ji 500 rupaye jama karo"
+  if (has(toks, ['jama', 'jamaa', 'जमा'])) {
+    const amount = firstAmount(toks), i = firstNumberIndex(toks), used = i < 0 ? 0 : readNumber(toks, i)!.used
+    const words = toks.filter((t, k) => (k < i || k >= i + used) && !JAMA.has(t) && !FILLER.has(t) && !SEPARATORS.has(t) && unitOf(t) !== 'rs')
+    const said = trimTail(words).join(' '), kn = knownCustomer(said, knownCustomers)
+    if (amount !== null && said && words.length <= 4) return { ...base, pay: null, intent: 'payment', customer: kn ?? titleName(said), amount, sure: !!kn }
   }
 
   // "Cheeni kitni bachi?"

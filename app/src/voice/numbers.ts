@@ -111,8 +111,8 @@ export function readNumber(tokens: string[], i: number): { value: number; used: 
     } else if (small(t) !== undefined) {
       if (any && current % 100 !== 0 && current !== 0 && !(ENG_TENS.has(tokens[j - 1]) && ENG_ONES.has(t))) break   // "twenty five" is one number, "do teen" is two
       current += small(t)!; any = true; j++
-    } else if (t in MULT && any) {
-      const m = MULT[t]
+    } else if (t in MULT && (any || t !== 'so')) { // a bare "sau gram" is 100; a bare "so" is only a word
+      const m = MULT[t]; any = true
       // "saade teen sau" = 350: the prefix belongs to the number before the multiplier
       if (mod && current < 100) { current = mod(current); mod = null }
       if (m >= 1000) { total += (current || 1) * m; current = 0 } else { current = (current || 1) * m }

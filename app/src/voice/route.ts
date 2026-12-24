@@ -1,8 +1,7 @@
-// Who reads what the owner said, cheapest first (decision: Sarvam credit is limited, Gemini runs on the free tier).
+// Who reads what the owner said, cheapest first.
 //   1. The phone's own recogniser + the app's rules: free, instant. Most bills stop here.
-//   2. Sarvam speech-to-text: only when the rules are NOT sure of the phone's words (paid per second, ~0.8 s).
-//   3. Gemini Flash-Lite (server `understand`): only when the rules are still unsure of the best words (free tier).
-//   4. Sarvam 105B text: only when every Gemini model is busy or out of free calls (server side, ~2 paise).
+//   2. Speech service (server `hear`), only when the rules are NOT sure of the phone's words: Google's free one first, Sarvam (paid per second) as backup. ~0.5 s.
+//   3. Text model (server `understand`), only when the rules are still unsure of the best words: Sarvam's (~2 paise), Gemini 4 as backup. Photos: Gemini 4.
 import { parse } from './parse'
 import { pickBest } from './pickBest'
 import { hasSubstance } from './vad'
@@ -17,7 +16,7 @@ export function bestReading(alts: string[], s: Shop): string {
   return pickBest(alts, s.index, names(s), { recent: recent(s) })?.text ?? alts[0]
 }
 
-/** Do the rules fully understand these words? Then paying Sarvam to listen again adds nothing. */
+/** Do the rules fully understand these words? Then listening again on the server adds nothing. */
 export function rulesSure(text: string, s: Shop): boolean {
   if (!text.trim()) return false
   const p = parse(text, s.index, names(s))
@@ -27,7 +26,7 @@ export function rulesSure(text: string, s: Shop): boolean {
 }
 
 /**
- * Is this clip worth paying Sarvam for? Not when nobody really spoke (a cough, a horn), and not when the phone already heard plain small talk.
+ * Is this clip worth sending to the server? Not when nobody really spoke (a cough, a horn), and not when the phone already heard plain small talk.
  * voicedMs null = this phone can't measure it: then the phone's words decide.
  */
 export function worthPaying(alts: string[], voicedMs: number | null): boolean {
@@ -37,7 +36,7 @@ export function worthPaying(alts: string[], voicedMs: number | null): boolean {
 }
 
 /**
- * Use Sarvam's words? When the phone heard nothing, the clip may be only noise, and Sarvam's hint words can turn noise
+ * Use the server's words? When the phone heard nothing, the clip may be only noise, and the hint words can turn noise
  * into a brand name ("Parle-G" from a beep, seen in testing). So then: a clip of 1.5 s or more AND at least two words.
  */
 export function acceptSarvam(text: string | null, phoneHeardNothing: boolean, secs: number): boolean {

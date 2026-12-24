@@ -1,6 +1,6 @@
-// Better hearing with Sarvam (server function `hear`). Records the owner while the phone's own recogniser runs; the clip is
-// read by Sarvam and its reading is tried first. Off by itself when: no key on the server, the phone can't record, the two
-// recorders fight over the mic, or Sarvam fails. Then the phone's own words are used, exactly as before.
+// Better hearing (server function `hear`: Google's free speech service first, Sarvam second). Records the owner while the phone's own
+// recogniser runs; the clip is read there and that reading is tried first. Off by itself when: no key on the server, the phone can't record, the two
+// recorders fight over the mic, or both services fail. Then the phone's own words are used, exactly as before.
 import { supabase } from './supabase'
 import { makeVad, type Vad } from '../voice/vad'
 
@@ -72,13 +72,13 @@ export function record(maxMs = 29_000): Clip {
   }
 }
 
-/** Sarvam's reading of the clip, or null (no key, limit, slow, error). Never throws. */
+/** The server's reading of the clip, or null (no key, limit, slow, error). Never throws. */
 export async function hear(clip: Blob, lang: 'hi-IN' | 'en-IN', keyterms: string[], secs: number, voicedMs: number | null = null, timeoutMs = 6_000): Promise<string | null> {
   try {
     const f = new FormData()
     f.append('file', clip, clip.type.includes('mp4') ? 'clip.m4a' : clip.type.includes('ogg') ? 'clip.ogg' : 'clip.webm')
     f.append('lang', lang)
-    f.append('keyterms', JSON.stringify(keyterms.slice(0, 50)))
+    f.append('keyterms', JSON.stringify(keyterms.slice(0, 200)))
     f.append('secs', String(Math.ceil(secs)))
     if (voicedMs != null) f.append('voiced', String(voicedMs))
     const call = supabase.functions.invoke('hear?forceFunctionRegion=ap-southeast-1', { body: f })

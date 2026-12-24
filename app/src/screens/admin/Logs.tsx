@@ -4,8 +4,8 @@ import type { ShopRef } from './Data'
 
 type Ev = { id?: number | string; store_id: string | null; kind: string; meta: Record<string, unknown> | null; at: string }
 type Page = { rows: Ev[]; count: number | null }
-const KINDS = ['all', 'voice_save', 'voice', 'bill', 'return', 'galla', 'stock_in', 'stock_check', 'receipt', 'order', 'ai', 'open'] as const
-const NAME: Record<string, string> = { voice_save: 'Voice bill', voice: 'Voice heard', bill: 'Bill', return: 'Return', galla: 'Cash drawer', stock_in: 'Stock in', stock_check: 'Stock count', receipt: 'Receipt', order: 'Online order', ai: 'AI call', open: 'App opened' }
+const KINDS = ['all', 'voice_save', 'voice', 'bill', 'return', 'galla', 'stock_in', 'stock_check', 'receipt', 'order', 'ai', 'open', 'error'] as const
+const NAME: Record<string, string> = { voice_save: 'Voice bill', voice: 'Voice heard', bill: 'Bill', return: 'Return', galla: 'Cash drawer', stock_in: 'Stock in', stock_check: 'Stock count', receipt: 'Receipt', order: 'Online order', ai: 'AI call', open: 'App opened', error: 'App error' }
 const s = (v: unknown) => (v == null ? '' : String(v))
 
 // one plain sentence per event, so a log line reads without opening it

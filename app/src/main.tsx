@@ -8,8 +8,10 @@ import { applyTheme } from './lib/prefs'
 import App from './App'
 import { DESK, UI2 } from './lib/router'
 import { startQueueSync } from './lib/offlineQueue'
+import { watchErrors } from './lib/crash'
 
 if (UI2) document.documentElement.dataset.ui = '2'
+if (import.meta.env.PROD) watchErrors()
 applyTheme()
 startQueueSync()
 // A hairline under the sticky title/search shows only once the page has scrolled (CSS: html[data-scrolled]).

@@ -3,38 +3,14 @@
 const SB = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!, SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
 const SARVAM = Deno.env.get("SARVAM_API_KEY") ?? "";
-// Models change often (old ones get retired), so ask Google which exist and prefer the newest Flash ones.
-let FOUND: string[] | null = null, finding: Promise<string[]> | null = null;
-function found(): Promise<string[]> {
-  if (FOUND) return Promise.resolve(FOUND);
-  return finding ??= (async () => {
-    let f: string[] = [];
-    try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${KEY}`, { signal: AbortSignal.timeout(8_000) });
-      const j = await r.json();
-      f = (j.models ?? [])
-        .filter((m: { name: string; supportedGenerationMethods?: string[] }) => m.supportedGenerationMethods?.includes("generateContent") && /flash/.test(m.name) && !/image|tts|audio|live|embed|thinking|exp|preview/.test(m.name))
-        .map((m: { name: string }) => m.name.replace(/^models\//, ""))
-        .sort((a: string, b: string) => (parseFloat(b.match(/(\d+(\.\d+)?)/)?.[1] ?? "0") - parseFloat(a.match(/(\d+(\.\d+)?)/)?.[1] ?? "0")) || a.length - b.length);
-    } catch { /* fall back below */ }
-    FOUND = f;
-    finding = null;
-    return f;
-  })();
-}
-if (KEY) found(); // ask Google at start-up, so a spoken sentence never waits for the list (it used to eat the 3 s budget)
-// Best value per job. Spoken text -> structure is easy: the newest Flash-Lite (fastest, most free calls per day), then Flash.
-// A receipt photo needs eyes: the newest Flash first, then Flash-Lite. Pinned GEMINI_MODEL always goes first.
-async function models(what: string): Promise<string[]> {
-  // spoken text: use the list if it is ready, else the "-latest" names now (the list is fetched in the background)
-  const f = what === "receipt" ? await found() : (FOUND ?? []), pinned = Deno.env.get("GEMINI_MODEL");
-  const lite = f.filter((m) => /lite/.test(m)).slice(0, 2), full = f.filter((m) => !/lite/.test(m)).slice(0, 2);
-  const order = what === "receipt" ? [...full, ...lite, "gemini-flash-latest", "gemini-flash-lite-latest"] : [...lite, ...full, "gemini-flash-lite-latest", "gemini-flash-latest"];
-  return [...new Set([...(pinned ? [pinned] : []), ...order])];
-}
+// Owner's rule (24 Dec 2026): only Gemini 4. Hydrogen is the one with a free tier.
+const MODEL = "gemini-4-hydrogen";
 
 // Max-Age: the phone asks "may I?" (preflight) once per 2 hours instead of before every call
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Max-Age": "7200" };
+// Only our own two sites (and a developer's computer) may call this from a browser. A new web address goes into the APP_SITES secret, comma separated.
+const SITES = (Deno.env.get("APP_SITES") ?? "omnidukaan.vercel.app,omnios-dukaan.vercel.app").split(",");
+const fromUs = (req: Request) => { const o = req.headers.get("origin"); return !o || SITES.includes(o.replace("https://", "")) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o); };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 // Fair-use + plan limit in one database call (migration 0038), run as the shop itself: the database checks the token.
 async function gate(token: string, what: string): Promise<Record<string, unknown> | null> {
@@ -117,6 +93,7 @@ unclear: true if the name or the amount is not clearly readable. Skip headings, 
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (!fromUs(req)) return json({ error: "origin" }, 403);
   if (!KEY && !SARVAM) return json({ error: "not_configured" }, 503);
   const t0 = Date.now(); // the phone's 3.5 s wait started before this; count the checks too
   const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
@@ -144,51 +121,47 @@ Deno.serve(async (req) => {
   // no real word in it (a number, "ok", a cough written as letters): nothing to understand, so no AI call
   if (!/[\p{L}\p{M}]{3}/u.test(text)) return json({ intent: "unknown", customer: null, amount: null, items: [] });
 
-  return await ask(store, t0, "voice", [{ text: prompt(text, (Array.isArray(body.customers) ? body.customers : []).filter((c) => typeof c === "string").slice(0, 60)) }], SCHEMA);
+  return await ask(store, t0, "voice", [{ text: prompt(text, (Array.isArray(body.customers) ? body.customers : []).filter((c) => typeof c === "string").slice(0, 60).map((c) => c.slice(0, 40))) }], SCHEMA);
 });
 
-// Try each model in turn; a busy/limited/missing/slow model falls through to the next.
+// Nothing long comes back: the answer is names and numbers for one bill, so this can't be used as a free writing or chat service.
+const trim = (v: unknown): unknown => typeof v === "string" ? v.slice(0, 80) : Array.isArray(v) ? v.slice(0, 120).map(trim) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, trim(x)])) : v;
 async function ask(store: string, t0: number, what: string, parts: unknown[], schema: unknown) {
-  const tried: string[] = [];
+  const tried: string[] = [], voice = what === "voice";
   // The phone stops waiting for spoken text after 3.5 s, so the voice path must finish inside that; never pay for an answer nobody reads.
-  const start = t0, per = what === "receipt" ? 40_000 : 2_600, total = what === "receipt" ? 120_000 : 3_200, floor = what === "receipt" ? 5_000 : 700;
-  for (const model of KEY ? await models(what) : []) {
-    const left = total - (Date.now() - start);
-    if (left < floor) { tried.push("out_of_time"); break; }
+  const total = voice ? 3_300 : 100_000, left = () => total - (Date.now() - t0);
+  // Spoken text: Sarvam's text model first (about 0.8 s and 2 paise). Free Gemini 4 answered none of 11 test sentences in time (24 Dec 2026).
+  if (voice && SARVAM) {
+    const out = await sarvamText(parts, schema, Math.min(2_600, left()));
+    if (out) { log({ store_id: store, kind: "ai", meta: { model: "sarvam-105b-conversations", what, ms: Date.now() - t0, intent: out.intent ?? null } }); return json(trim(out)); }
+    tried.push("sarvam");
+  }
+  for (let go = 0; KEY && go < (voice ? 1 : 4) && left() > 800; go++) {
+    if (go) await new Promise((r) => setTimeout(r, 2_000 * go)); // "high demand" passes in seconds
     let r: Response;
-    try { r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${KEY}`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(Math.min(per, left)),
-      body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: "application/json", responseSchema: schema, temperature: 0 } }),
-    }); } catch { tried.push(`${model}:timeout`); continue; }
+    try { r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": KEY }, signal: AbortSignal.timeout(Math.max(500, voice ? left() : Math.min(50_000, left()))),
+      body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: "application/json", responseSchema: schema, thinkingConfig: { thinkingLevel: voice ? "low" : "medium" } } }),
+    }); } catch { tried.push("timeout"); continue; }
     if (!r.ok) {
       let msg = ""; try { msg = (await r.json())?.error?.message ?? ""; } catch { /* ignore */ }
-      tried.push(`${model}:${r.status}:${msg.slice(0, 80)}`);
-      if ([404, 429, 500, 503].includes(r.status)) continue;
-      if (what !== "voice") return json({ error: "ai_failed", status: r.status, tried }, 502);
-      break; // a key/request problem: no point trying other Gemini models; spoken text still gets the Sarvam fallback
+      console.log("gemini", r.status, msg.slice(0, 200));
+      tried.push(String(r.status));
+      if ([500, 503].includes(r.status)) continue;
+      if (!voice) return json({ error: r.status === 429 ? "ai_busy" : "ai_failed", status: r.status }, r.status === 429 ? 503 : 502);
+      break; // free calls used up or a key problem: the app uses its own rules
     }
-    const out = await r.json();
-    const raw = out?.candidates?.[0]?.content?.parts?.[0]?.text;
     try {
-      const parsed = JSON.parse(raw);
-      log({ store_id: store, kind: "ai", meta: { model, what, intent: parsed.intent ?? null } });
+      const out = await r.json(), ps = (out?.candidates?.[0]?.content?.parts ?? []) as { text?: string; thought?: boolean }[];
+      const parsed = trim(JSON.parse(ps.filter((p) => !p.thought).map((p) => p.text ?? "").join(""))) as Record<string, unknown>;
+      log({ store_id: store, kind: "ai", meta: { model: MODEL, what, ms: Date.now() - t0, intent: parsed.intent ?? null } });
       return json(parsed);
-    } catch { tried.push(`${model}:bad_output`); }
-  }
-  FOUND = null; // re-check the list next time
-  // every Gemini model busy or out of free quota: spoken text goes to Sarvam's text model (paid, about 2 paise a call)
-  const left = total - (Date.now() - start);
-  if (what === "voice" && SARVAM && left >= 1_800) { // only when Gemini failed fast (quota/busy), so the answer still reaches the phone
-    const out = await sarvamText(parts, schema, left - 100);
-    if (out) { log({ store_id: store, kind: "ai", meta: { model: "sarvam-105b-conversations", provider: "sarvam", what, intent: out.intent ?? null } }); return json(out); }
-    tried.push("sarvam-105b:failed");
-  } else if (what === "voice" && SARVAM) {
-    tried.push("sarvam-105b:no_time");
+    } catch { tried.push("bad_output"); }
   }
   return json({ error: "ai_busy", tried }, 503);
 }
 
-// Last resort for spoken text only: Sarvam 105B Conversations (reasoning always off) (fast, cheap), JSON mode, answer checked before use.
+// Spoken text only: Sarvam 105B Conversations (reasoning always off) (fast, cheap), JSON mode, answer checked before use.
 async function sarvamText(parts: unknown[], schema: unknown, ms: number): Promise<Record<string, unknown> | null> {
   const text = (parts as { text?: string }[]).map((p) => p.text ?? "").join("\n");
   try {

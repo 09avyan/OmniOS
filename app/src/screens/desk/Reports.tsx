@@ -45,7 +45,7 @@ export function Use() {
 // ---------------- Voice and activity ----------------
 type Ev = { store_id: string | null; kind: string; meta: Record<string, unknown> | null; at: string }
 type Page = { rows: Ev[]; count: number | null }
-const KIND: Record<string, string> = { voice_save: 'Spoken bill saved', voice: 'Spoke to the app', bill: 'Bill', return: 'Return', galla: 'Cash box counted', stock_in: 'Stock added', stock_check: 'Stock counted', receipt: 'Supplier bill', order: 'Online order', ai: 'Question to the app', open: 'App opened' }
+const KIND: Record<string, string> = { voice_save: 'Spoken bill saved', voice: 'Spoke to the app', bill: 'Bill', return: 'Return', galla: 'Cash box counted', stock_in: 'Stock added', stock_check: 'Stock counted', receipt: 'Supplier bill', order: 'Online order', ai: 'Question to the app', open: 'App opened', error: 'App error' }
 const s = (v: unknown) => (v == null ? '' : String(v))
 type Said = { id: string; fixed: boolean }
 /** One event in plain words, so a line reads without opening it. */
@@ -60,6 +60,7 @@ function say(e: Ev): string {
     case 'stock_check': return `${s(m.items)} items, ${s(m.mismatch)} did not match`
     case 'receipt': return `${s(m.lines)} lines, ${inr(s(m.total))}${m.photo ? ', by photo' : ''}`
     case 'ai': return [m.what, m.intent].map(s).filter(Boolean).join(', ')
+    case 'error': return `${s(m.msg)} (${[m.path, m.phone].map(s).filter(Boolean).join(', ')})`
     default: return Object.keys(m).length ? Object.entries(m).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${typeof v === 'object' ? JSON.stringify(v) : s(v)}`).join(', ').slice(0, 140) : ''
   }
 }
