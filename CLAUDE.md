@@ -23,3 +23,9 @@ Voice-first PWA for kirana shops in Indore; owners are 40–65 on old, slow phon
 ## Working style
 - `ponytail` skill at level full, always: the smallest complete change; end with what was skipped and any risk.
 - Owner decisions are in `DECISIONS.md`; add new ones there. What comes next is in `docs/next-steps.md`.
+
+## Saving usage (owner's priority)
+- Every step re-reads the whole chat, so few steps and a short chat matter most. One subject for each chat; when it is done, write what is left in `docs/next-steps.md` and tell the owner to start a new one.
+- Find code with the `graphify` commands above, then read only the lines needed. Do not load the graphify skill for that, and never print a whole file, a big list or a full log.
+- Put commands that belong together into one step. Look at pictures only when the look changed, small and one at a time.
+- Load a design skill only for new design work, one at a time. Start helpers only when the owner asks, on the two smaller models, one round of review at most.

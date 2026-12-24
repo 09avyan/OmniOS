@@ -1,5 +1,17 @@
 # Next steps (24 Dec 2026)
 
+## In work (24 Dec, evening): start here in a new chat
+Drawn screens are web pages in `docs/design-source/` (`m.html?s=1..6` shopkeeper, add `&w=320&h=640` for a small phone; `adm.html?s=1..14` admin; `ch.html`, `cu.html?s=1,2` customer). They need `packs/` = `app/public/packs` and the Figtree and Mukta fonts beside them. Delete the folder once everything is built.
+1. **Customer pages** (approved): being built in `app/src/screens/Store.tsx`, `StoreList.tsx`, `OrderStatus.tsx`, `screens/store/`. Then compare with the drawing, full check, push.
+2. **Speed**: migration `0056_speed.sql` and a small item list on Home. Goal on a slow phone: Home busy 39 s to under 5 s. Check the live functions before applying it.
+3. **Inbox both ways**: tables and functions are live (`0055_inbox.sql`). Left: actions `inbox`, `thread`, `message` in `supabase/functions/admin/index.ts` and deploy; a Messages page in `app/src/screens/desk/`; the shop's icon with number in `app/src/ui2/Home.tsx` (`shop_pulse` already returns `inbox`, share it in `lib/orders.ts`), an `/inbox` screen in three languages, `inbox` in the read list of `lib/supabase.ts`; tests, and the attack check. Phone notifications for messages are left out for now.
+4. **Shopkeeper app at `/v3` and the new admin**: build only after the owner's yes to the pictures of 24 Dec evening.
+5. **Photos**: 11 wrong ones removed, 6 added (not pushed yet). Look at `patanjali-atta-5kg` and `tata-tea-gold-250g`; correct the counts in README. 14 photos have small holes from cutting (worst `oil-patanjali-soya`).
+6. **Research document**: chapters 1 to 5 are written; "The short version" and "Sources and trust" are empty.
+7. **New ₹149 proposal** for [pricing.md](pricing.md): WhatsApp order becomes a bill, monthly ration lists, udhaar promises followed up, calling back customers who stopped, 5 phones, 90 minutes of better hearing. Sending by itself needs the paid WhatsApp service, so every message is one press.
+8. **Coding language** (owner must say yes to any change). Advice: keep the present web app; the 39-second wait is a design fault, not a language fault. Second choice: the same app inside a thin Android shell (Play Store, better microphone). Third: a full Android rewrite in Kotlin, months of work, only if real shops hit limits of the browser.
+9. Later, at about 50 shops: row rules that use the index (`_visible_stores()`).
+
 ## Now
 1. **3 to 5 real shops, one week.** All three sides have been redesigned several times without one real user; another round will not teach more. Watch: can they save a spoken udhaar bill unaided, do they come back on day 3, can their customers send an order unaided, which items are searched and not found.
 2. Fix the top problems those shops hit, before new features. Read "heard vs saved" in Admin, Reports.
@@ -15,7 +27,6 @@
 - Turn on Google billing before the first real shop? The free speech service may keep and review recordings.
 - May the new admin replace `/admin`?
 - Should the item list carry a printed price as a hint? Today it may not (DECISIONS, 24 Nov).
-- May the shop's phone number be shown on its online shop? Today it is private, so "call" and "WhatsApp" do not appear there.
 - One shared admin account, or one for each teammate? Shared means nobody can see who did what, and the password must change whenever someone leaves.
 
 ## Only the owner can do

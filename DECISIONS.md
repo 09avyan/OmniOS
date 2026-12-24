@@ -129,3 +129,12 @@
 - **Admin: mostly white and black, other colours only where needed, and far more features** (owner). Pictures first.
 - **`/v3`: the direction is good, layout and looks need one more round** (owner).
 - **Another coding language is allowed if it is better** (owner), but only after a yes to the options.
+
+## 24 Dec 2026, evening (owner)
+- **Customer side approved**: search, checkout and order pages as drawn; Home with the slim "usual" box. Tapping only, no voice there. Same look and layout as quick-commerce apps.
+- **Shopkeeper app: the earlier modern direction** (green signboard, photo tiles, amber speak bar, 4 tabs). The two paper-like remakes (A and B) are dropped.
+- **Admin must do more**, still black and white.
+- **Messages between admin and shops go both ways**: in the app, or by a WhatsApp link with the words ready; the shop has an inbox icon with a number and can write back.
+- Review scores below 9 are not good enough.
+- **Usage limit comes first**: see "Saving usage" in CLAUDE.md.
+- The shop's phone number shows on its online shop, with a switch for each shop (our reading of the approved pictures; say so if wrong).
