@@ -354,6 +354,7 @@ const S = {
   listenAgain: { hinglish: 'Phir se bolein', hi: 'फिर से बोलें', en: 'Speak again' },
   micSpeaking: { hinglish: 'Sun raha hai', hi: 'सुन रहा है', en: 'Listening' },
   fixEg: { hinglish: '“Maggi 13 rupaye”, “Parle-G hatao”', hi: '“मैगी 13 रुपये”, “पारले-जी हटाओ”', en: '“Maggi 13 rupees”, “Remove Parle-G”' },
+  micAdd: { hinglish: 'Bolkar jodein', hi: 'बोलकर जोड़ें', en: 'Speak to add' },
   micFix: { hinglish: 'Bolke badlein', hi: 'बोलकर बदलें', en: 'Speak to change' },
   typeInstead: { hinglish: 'Ya yahan likhein', hi: 'या यहाँ लिखें', en: 'Or type here' },
   typeHint: { hinglish: 'jaise: 2 kilo cheeni', hi: 'जैसे: 2 किलो चीनी', en: 'like: 2 kilo sugar' },
@@ -715,4 +716,4 @@ export const LANGS: { id: Lang; label: string; sub: string }[] = [
 ]
 
 /** Money is shown in whole rupees, never with decimals (owner rule, 30 Nov). Bills are stored in whole rupees too, so shown = saved. */
-export const rupees = (n: number) => '₹' + Math.round(+n.toFixed(6)).toLocaleString('en-IN')
+export const rupees = (n: number) => { const r = Math.round(+n.toFixed(6)); return (r < 0 ? '−₹' : '₹') + Math.abs(r).toLocaleString('en-IN') }

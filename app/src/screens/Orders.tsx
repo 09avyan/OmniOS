@@ -5,7 +5,7 @@ import { useL, useT, rupees, type Lang } from '../lib/i18n'
 import { visibleInterval } from '../lib/poll'
 import { supabase } from '../lib/supabase'
 import { useStore } from '../lib/store'
-import { navigate, href } from '../lib/router'
+import { navigate, href, UI2 } from '../lib/router'
 import { errorFx, successFx } from '../lib/feedback'
 import { minsLeft, noShows, orderCode, packedOf, phone10, READY_IN, REASONS, reasonOf, refreshOrders, savePacked, STAGES, stageOf, type Stage } from '../lib/orders'
 import { LoadError, NotFound, Sheet, Tap, toast, TopBar } from '../components/ui'
@@ -103,7 +103,7 @@ function useNoShows() {
 }
 type Say = ReturnType<typeof useL>['L']
 /** More than the usual half hour left: the order came while the shop was closed. */
-const replyWord = (by: string, L: Say, lang: Lang) => { const m = minsLeft(by), at = whenBy(by, lang); return m > 30 ? L(`${at} tak jawab dein`, `${at} तक जवाब दें`, `Answer by ${at}`) : L(`${m} minute mein jawab dein`, `${m} मिनट में जवाब दें`, `Answer within ${m} min`) }
+const replyWord = (by: string, L: Say, lang: Lang) => { const m = minsLeft(by), at = whenBy(by, lang); return m > 30 ? L(`${at} tak jawab dein`, `${at} तक जवाब दें`, `Answer by ${at}`) : m < 1 ? L('Abhi jawab dein', 'अभी जवाब दें', 'Answer now') : L(`${m} minute mein jawab dein`, `${m} मिनट में जवाब दें`, `Answer within ${m} min`) }
 const readyWord = (by: string, L: Say, lang: Lang) => { const at = whenBy(by, lang); return L(`${at} tak taiyaar karna hai`, `${at} तक तैयार करना है`, `To be ready by ${at}`) }
 /** The lines under an order: when to answer or finish, and whether this customer did not come before. */
 function OrderNotes({ o, gone }: { o: Order; gone: number }) {
@@ -187,7 +187,7 @@ export function Orders() {
   }
   return (
     <main className="screen v2 has-bar">
-      <TopBar back="/" title={t('rowOrders')} right={<Tap className="ib b" aria-label={t('myStore')} onClick={() => navigate('/dukaan')}><Icon name="store" size={24} /></Tap>} />
+      <TopBar back="/" title={t('rowOrders')} right={UI2 ? <Tap className="pl-topbtn" onClick={() => navigate('/dukaan')}>{t('settings')}</Tap> : <Tap className="ib b" aria-label={t('myStore')} onClick={() => navigate('/dukaan')}><Icon name="store" size={24} /></Tap>} />
       <div className="vstick"><div className="od-tabs four" role="group">
         {STAGES.map((k) => <button key={k} aria-pressed={tab === k && !showReq} onClick={() => { setTab(k); setShowReq(false); setQ('') }}>
           {k !== 'old' && <b>{orders ? list(k).length : '–'}</b>}<span>{words[k]}</span></button>)}
@@ -283,9 +283,10 @@ export function OrderDetail({ id }: { id: string }) {
 
       <section className="od-who2 vc">
         <span className="t"><b>{o.customer_name}</b><span>{o.phone}</span><span>{ago(o.created_at)}</span></span>
-        <a className="ib tap" href={`tel:${o.phone.replace(/\D/g, '')}`} aria-label={t('odCall')}><Icon name="phone" size={24} /></a>
-        <a className="ib tap" href={wa(o.phone, `${store?.name}: ${o.customer_name} ji, order #${orderCode(o.token)}: `)} target="_blank" rel="noreferrer" aria-label="WhatsApp"><Icon name="wa" size={24} /></a>
-        <div className="od-notes"><OrderNotes o={o} gone={gone(o)} /></div>
+        {UI2 && <div className="od-notes"><OrderNotes o={o} gone={gone(o)} /></div>}
+        <a className={UI2 ? 'btn outline tap' : 'ib tap'} href={`tel:${o.phone.replace(/\D/g, '')}`} aria-label={t('odCall')}><Icon name="phone" size={24} />{UI2 && 'Call'}</a>
+        <a className={UI2 ? 'btn outline tap' : 'ib tap'} href={wa(o.phone, `${store?.name}: ${o.customer_name} ji, order #${orderCode(o.token)}: `)} target="_blank" rel="noreferrer" aria-label="WhatsApp"><Icon name="wa" size={24} />{UI2 && 'WhatsApp'}</a>
+        {!UI2 && <div className="od-notes"><OrderNotes o={o} gone={gone(o)} /></div>}
       </section>
 
       <section className="od-sec">

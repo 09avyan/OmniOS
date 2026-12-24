@@ -81,7 +81,7 @@ export function Maal() {
             <Tap key={i.id} className="vrow" onClick={() => setOpen(i)}>
               {UI2 && <Pic i={i} size={36} />}
               <span className="t"><b>{nameOf(i)}</b><span>{price(i) != null ? `₹${Math.round(price(i)!)}${units[i.unit] ? '/' + units[i.unit] : ''}` : t('noPrice')}{markedAt('ordered', i.id) ? `, ${L('mangaya hai', 'मँगाया है', 'ordered')}` : ''}</span></span>
-              <span className={`a ${isLow(i) ? 'ud' : ''}`}>{!i.stock_known ? '—' : i.stock <= 0 ? <span className="vchip out">{t('plOut')}</span> : `${fmt(i.stock)} ${units[i.unit]}`}</span>
+              <span className={`a ${isLow(i) ? 'ud' : ''}`}>{!i.stock_known ? '—' : i.stock <= 0 ? <span className="vchip out">{t('plOut')}</span> : `${fmt(i.stock)} ${units[i.unit] || L('nag', 'नग', 'pc')}`}</span>
             </Tap>))}</div>}
           {!UI2 && <div className="pl-ways">
             <Tap className="btn vo" onClick={() => navigate('/bolo?stock=1')}><Icon name="mic" size={26} />{t('stockByVoice')}</Tap>

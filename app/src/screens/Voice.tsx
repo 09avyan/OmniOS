@@ -636,7 +636,7 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
         )}
         <div className="fl-add">
           <Tap className="btn outline s" onClick={() => setPick({ key: 'new', said: '', match: null, candidates: [], sure: true, qty: 1, price: null, priceSure: false })}><Icon name="plus" size={22} />{t('addItemBtn')}</Tap>
-          <Tap className={`btn vo s ${listening ? 'on' : ''}`} onClick={mic.onMic}><Icon name="mic" size={22} />{listening ? t('micSpeaking') : t('micFix')}</Tap>
+          <Tap className={`btn vo s ${listening ? 'on' : ''}`} onClick={mic.onMic}><Icon name="mic" size={22} />{listening ? t('micSpeaking') : t(draft.lines.length ? 'micFix' : 'micAdd')}</Tap>
         </div>
         {isBill && draft.customer && <Tap className="ulink fl-notme" onClick={askName}>{t('notThisOne')}</Tap>}
       </main>

@@ -62,7 +62,7 @@ const TABS: { id: TabId; icon: string; key: 'tabHome' | 'tabBill' | 'tabMaal' | 
   { id: 'maal', icon: 'box', key: 'tabMaal', path: '/maal' },
 ]
 
-// Version 2: four places, and Bolo in the middle where the thumb is.
+// Four places, and Bolo as the big key at the end, under the right thumb.
 const TABS2: { id: TabId; icon: string; key?: 'tabHome' | 'tabUdhaar' | 'tabMaal'; path: string }[] = [
   { id: 'home', icon: 'home', key: 'tabHome', path: '/' }, { id: 'udhaar', icon: 'book', key: 'tabUdhaar', path: '/udhaar' },
   { id: 'maal', icon: 'box', key: 'tabMaal', path: '/maal' }, { id: 'more', icon: 'menu', path: '/aur' },
@@ -78,9 +78,8 @@ export function BottomBar({ active, flow = false, micLabel, listening = false, o
     const tab2 = (x: (typeof TABS2)[number]) => <Tap key={x.id} className={active === x.id ? 'on' : ''} onClick={() => navigate(x.path, true)} aria-current={active === x.id ? 'page' : undefined}><Icon name={x.icon + (active === x.id ? '!' : '-')} size={26} />{x.key ? t(x.key) : lang === 'en' ? 'More' : lang === 'hi' ? 'और' : 'Aur'}</Tap>
     return (
       <nav className="bar2" aria-label="tabs">
-        {TABS2.slice(0, 2).map(tab2)}
-        <Tap className="go" onClick={onMic} aria-label={t('mic')}><Icon name="mic" size={28} />{t('mic')}</Tap>
-        {TABS2.slice(2).map(tab2)}
+        {TABS2.map(tab2)}
+        <Tap className="go" onClick={onMic} aria-label={t('mic')}><Icon name="mic" size={30} />{t('mic')}</Tap>
       </nav>
     )
   }

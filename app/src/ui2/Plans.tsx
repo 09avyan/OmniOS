@@ -52,7 +52,7 @@ export function Plans2() {
 
       {x && <section className="vc pn-o" aria-labelledby="pn-h">
         {offers.length > 1 && <div className="hm-f" role="group" aria-label={L('Plan chunein', 'प्लान चुनें', 'Choose a plan')}>{offers.map((o) => <Tap key={o.id} aria-pressed={o.id === x.id} onClick={() => setSel(o.id)}>{o.name}</Tap>)}</div>}
-        <h2 id="pn-h">{x.name}</h2>
+        <h2 id="pn-h" className={offers.length < 2 && x.name === p.name ? 'same' : ''}>{x.name}</h2>
         <p className="pn-p"><b>{rsPaise(x.month)}</b> {L('mahina', 'महीना', 'a month')}</p>
         {mine && !p.in_grace ? null : asked
           ? <p className="pn-ok"><Icon name="tick" size={22} />{L('Aapne maanga hai. Hum call karenge.', 'आपने माँगा है। हम कॉल करेंगे।', 'Requested. We will call you.')}</p>

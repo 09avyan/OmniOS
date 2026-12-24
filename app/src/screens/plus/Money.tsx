@@ -36,9 +36,9 @@ export function MonthKhata() {
           <section className="vc">
             {rows.map((r) => (
               <div key={r.id} className="pt-kh">
-                <Tap className="pt-kh-t" onClick={() => navigate('/udhaar/' + r.id)}><b>{custLabel(r)}</b><b className="ud">{rupees(+r.closing)}</b></Tap>
+                <Tap className="pt-kh-t" onClick={() => navigate('/udhaar/' + r.id)}><b>{custLabel(r)}</b><b className="ud">{+r.closing < 0 ? `${L('Zyada diya', 'ज़्यादा दिया', 'Extra paid')} ${rupees(-r.closing)}` : rupees(+r.closing)}</b></Tap>
                 <p>{L(`Liya ${rupees(+r.given)}, diya ${rupees(+r.paid)}`, `लिया ${rupees(+r.given)}, दिया ${rupees(+r.paid)}`, `Took ${rupees(+r.given)}, paid ${rupees(+r.paid)}`)}{!r.phone && <>. {L('Number nahi hai, WhatsApp mein naam chunein', 'नंबर नहीं है, WhatsApp में नाम चुनें', 'No number, pick the name in WhatsApp')}</>}</p>
-                <a className="btn outline s tap" href={waTo(r.phone, text(r))} target="_blank" rel="noreferrer" onClick={() => { const x = [...new Set([...sent, r.id])]; setSent(x); try { localStorage.setItem(SENT, JSON.stringify(x)) } catch { /* full */ } }}><Icon name={sent.includes(r.id) ? 'tick' : 'wa'} size={22} />{sent.includes(r.id) ? L('Bheja, dobara bhejein', 'भेजा, दोबारा भेजें', 'Sent, send again') : L('WhatsApp par bhejein', 'WhatsApp पर भेजें', 'Send on WhatsApp')}</a>
+                <a className="btn outline s tap" href={waTo(r.phone, text(r))} target="_blank" rel="noreferrer" onClick={() => { const x = [...new Set([...sent, r.id])]; setSent(x); try { localStorage.setItem(SENT, JSON.stringify(x)) } catch { /* full */ } }}><Icon name={sent.includes(r.id) ? 'tick' : 'wa'} size={22} />{sent.includes(r.id) ? L('Bheja', 'भेजा', 'Sent') : L('Bhejein', 'भेजें', 'Send')}</a>
               </div>
             ))}
           </section>

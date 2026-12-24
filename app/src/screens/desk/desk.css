@@ -1,12 +1,6 @@
 /* The admin's own look (screens/desk). No other stylesheet is loaded with it. The rules it follows: docs/design-rules.md.
-   One family (Anek), two weights, two text tints, one accent. Lists and tables on the page itself; no cards.
-   The font sits high in its line; the two overrides centre it, so words line up in buttons. */
-@font-face { font-family: Anek; ascent-override: 112%; descent-override: 58%; font-weight: 400; font-display: swap; src: url(@fontsource/anek-devanagari/files/anek-devanagari-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+2122 }
-@font-face { font-family: Anek; ascent-override: 112%; descent-override: 58%; font-weight: 600; font-display: swap; src: url(@fontsource/anek-devanagari/files/anek-devanagari-latin-600-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+2122 }
-@font-face { font-family: Anek; ascent-override: 112%; descent-override: 58%; font-weight: 400; font-display: swap; src: url(@fontsource/anek-devanagari/files/anek-devanagari-latin-ext-400-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+20A0-20C0 }
-@font-face { font-family: Anek; ascent-override: 112%; descent-override: 58%; font-weight: 600; font-display: swap; src: url(@fontsource/anek-devanagari/files/anek-devanagari-latin-ext-600-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+20A0-20C0 }
-@font-face { font-family: Anek; ascent-override: 112%; descent-override: 58%; font-weight: 400; font-display: swap; src: url(@fontsource/anek-devanagari/files/anek-devanagari-devanagari-400-normal.woff2) format('woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC }
-@font-face { font-family: Anek; ascent-override: 112%; descent-override: 58%; font-weight: 600; font-display: swap; src: url(@fontsource/anek-devanagari/files/anek-devanagari-devanagari-600-normal.woff2) format('woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC }
+   One family (Anek), two weights, two text tints, one accent. Lists and tables on the page itself; no cards. */
+@import '../../ui2/fonts.css';
 
 :root { color-scheme: light; --bg: #fff; --ink: #06232B; --ink2: #4A6067; --line: #DCE3E2; --hover: #F1F5F4; --field: #8A9C9F; --act: #0B6E6A; --act2: #B0D3D1; --on: #fff; --need: #8F4A00; --mark: #F8AE1B; --stop: #B3261E; --bar: #07252D }
 :root[data-theme=dark] { color-scheme: dark; --bg: #0B1A1E; --ink: #E9F0EF; --ink2: #A3B6B8; --line: #24373C; --hover: #13262B; --field: #6D8488; --act: #55BFB6; --act2: #2B5F5E; --on: #04201F; --need: #F3B04A; --stop: #F49289; --bar: #051417 }

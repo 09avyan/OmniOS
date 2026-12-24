@@ -41,7 +41,7 @@ export function useJobs(): [string, Tile[]][] {
       { word: L('Thaile mangayein', 'थैले मँगाएँ', 'Order bags'), to: '/bags', icon: 'bags' },
     ]],
     [L('App', 'ऐप', 'App'), [
-      { word: L('Mera plan', 'मेरा प्लान', 'My plan'), to: '/plans', icon: 'spark' },
+      { word: L('Mera plan', 'मेरा प्लान', 'My plan'), to: '/plans', icon: 'rate' },
       { word: t('settings'), to: '/settings', icon: 'gear' },
     ]],
   ]
