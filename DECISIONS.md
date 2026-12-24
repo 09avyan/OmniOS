@@ -140,3 +140,4 @@
 - The shop's phone number shows on its online shop, with a switch for each shop (our reading of the approved pictures; say so if wrong).
 - **New admin approved** from the pictures of 24 Dec (black and white, 12 laptop pages, 6 phone screens). Build it at `/v2/admin`.
 - **Shopkeeper app: drawn again from zero** (owner; the green signboard direction is dropped too). It must be modern, very easy, and feel like an app they already use every day. Drawn as a chat list like WhatsApp; waiting for the owner's yes.
+- **WhatsApp-style shopkeeper app rejected** (owner, 24 Dec). Wanted: a professional daily app of the PhonePe kind, but not a copy: own elements, premium and modern colours and layout. Drawn as `q.html`: petrol and marigold (marigold only for speaking), the bill as a paper parchi, change to give back in notes, a bar of how today's money came, rings that show how old an udhaar is. Waiting for the owner's yes.
