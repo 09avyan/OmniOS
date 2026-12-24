@@ -12,9 +12,11 @@ export type Item = { id: string; name: string; name_hi: string | null; catalog_i
 export type Cart = Record<string, number>
 const CAT = new Map(CATALOG.map((c) => [c.id, c]))
 export const catalogOf = (i: { catalog_id: string | null }) => (i.catalog_id ? CAT.get(i.catalog_id) : undefined)
+/** "100g" reads as "100 g", like the sizes beside it */
+const airy = (n: string) => n.replace(/(\d)(kg|g|ml|l)\b/gi, '$1 $2')
 /** translated names leave the pack size out: put back the one in the shop's own name */
 const sized = (shown: string, own: string) => { const z = splitSize(own)[1]; return z && !splitSize(shown)[1] ? `${shown} ${z}` : shown }
-export const nameOf = (i: { name: string; name_hi: string | null; catalog_id: string | null }, lang: Lang) => { const c = catalogOf(i); return sized(lang === 'hi' ? c?.hi ?? i.name_hi ?? i.name : lang === 'en' ? c?.en ?? i.name : c?.hinglish ?? i.name, i.name) }
+export const nameOf = (i: { name: string; name_hi: string | null; catalog_id: string | null }, lang: Lang) => { const c = catalogOf(i); return airy(sized(lang === 'hi' ? c?.hi ?? i.name_hi ?? i.name : lang === 'en' ? c?.en ?? i.name : c?.hinglish ?? i.name, i.name)) }
 
 export const units: Record<string, string> = { kg: 'kg', g: 'g', l: 'L', ml: 'ml', pc: '', pack: 'pkt' }
 /** loose things are sold by half a kilo or half a litre too */

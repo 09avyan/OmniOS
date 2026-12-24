@@ -102,7 +102,7 @@
 - Customer shop is built like a quick-commerce app: shop name first, aisles, search, filters and sorting, works at any width, small "Powered by Digi Udyog" at the bottom.
 - **Customer pages, 23 Dec 2026** (look replaced on 24 Dec; basket, half-kilo steps and aisles still hold). Goods stand on a drawn shelf with a yellow price label; the shop's name board is navy with an amber edge on every customer page; the first screen shows 7 aisles and "See all". The basket stays on the phone for 3 days. Loose goods sold by kg or litre go up by half. An item's aisle is learned from the item list (`app/scripts/build-aisles.mjs`).
 - **Pack photos** (`app/public/packs`, about 7 KB each, mapped in `app/src/ui2/packs.ts`): only when brand, flavour and pack type match the item, checked by eye. Everything else keeps its drawing. The owner rejected the first set (shopper photos) and chose the brands' own website pictures, knowing that these belong to the brands and nobody has given permission: if a brand objects, delete its files and lines. A few clean ones from Open Food Facts (files ending `-off`, CC BY-SA) stay for brands whose sites refuse automatic visits. They are app files, so they use no database space.
-- **Photos stop at 1,310 items for now (23 Dec 2026, owner).** Brands whose sites refuse automatic visits (Aashirvaad, Amul, Surf and others) keep their drawings.
+- **3,029 items have a photo (24 Dec 2026, owner asked for 3,000;** it was 1,310). Every picture was looked at beside its name; group shots, packs with a price or "free" offer printed on them, and turned packs were left out or removed. Brands whose sites refuse automatic visits (Aashirvaad, Amul, Surf and others) keep their drawings, so only 67 of the 326 most common items have a photo.
 - A merchant can undo a bill, udhaar entry, stock change or return for 24 hours (Aur > Undo).
 - The new admin is at `/v2/admin` until the owner approves it; then it replaces `/admin`.
 
@@ -114,3 +114,13 @@
 - **Customer pages:** almost the same layout as quick-commerce apps, on phone and laptop (owner). Only the layout: no other brand's name, logo or colours, no made-up times, discounts or ratings.
 - **Every screen is checked by a second reader** against published UX research; the findings used are listed in `docs/design-rules.md`.
 - **Prices come from a dated source, never from memory** (owner). First use, 24 Dec: 47 of 88 prices in the test shops TEST and FREE were set from citymall.live (that day) and news of the Amul and Surf Excel price changes; the rest had no source and were left. Old price-tag sizes were corrected in 60 items of the list. Real shops' prices were not touched. The list itself still has no prices (24 Nov rule); whether to change that is open.
+
+## 24 Dec 2026, later the same day (owner)
+- **No screen is built or goes live before the owner has approved its picture.**
+- **Customer pages:** the new quick-commerce look is approved and live on the main link.
+- **The main link keeps its present direction** and gets refinements only. The new shopkeeper look is separate, at `/v3`; its direction is approved, the pictures were refined once more. The admin gets a new design too.
+- **Better hearing is 90 minutes a month**, free service first. Only Gemini 4 models, besides the speech model. Exception, not asked for but needed: spoken text is understood by Sarvam's text model first, because the free Gemini 4 model was too slow or busy in every test.
+- **Listening stops by itself** after 10 to 15 seconds of nothing useful, and only the useful part of the sound is sent.
+- **A shop sees from Admin only what it needs:** paid or not, until when, its receipts, what is due next. Never notes, references or names of the team.
+- **Pilot:** nothing that costs money without asking first. New tools stay open to every plan until the ₹149 plan is settled (our assumption; [pricing](docs/pricing.md)).
+- Helpers get their own PIN and limits.

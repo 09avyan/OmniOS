@@ -1,572 +1,1052 @@
 // Items with a real pack photo, one line per file in public/packs: the file, then the items it shows (same brand, flavour and pack type, checked by eye).
-// "u:" alone = the Universe item with the file's own name. An item covers all its sizes; "!size" after it = a size with another flavour, which keeps its drawing.
+// A file alone, or "u:" in a longer line = the Universe item with the file's own name. An item covers all its sizes; "!size" after it = a size with another flavour, which keeps its drawing.
 const LIST = `
-aachi-bajji-bonda-powder u:
-aachi-biryani-masala u:
-aachi-chaat-masala u:
-aachi-cut-mango-pickle u:
-aachi-dhaniya-powder u:
-aachi-fish-fry-masala u:
-aachi-garam-masala u:
-aachi-garlic-pickle u:
-aachi-haldi-powder u:
-aachi-hing-powder u:
-aachi-hotel-sambar-powder u:
-aachi-kashmiri-chilli-powder u:
-aachi-kasuri-methi u:
+aachi-adhirasam-maavu
+aachi-appalam
+aachi-bajji-bonda-powder
+aachi-biryani-masala
+aachi-chaat-masala
+aachi-chana-masala
+aachi-chemba-puttu-powder
+aachi-chicken-kabab-powder
+aachi-chilli-chicken-masala
+aachi-cumin-powder
+aachi-curry-masala
+aachi-cut-mango-pickle
+aachi-dhal-rice-powder
+aachi-dhaniya-powder
+aachi-fennel-powder
+aachi-fish-curry-masala
+aachi-fish-fry-masala
+aachi-garam-masala
+aachi-garlic-dhal-rice-powder
+aachi-garlic-pickle
+aachi-ghee
+aachi-haldi-powder
+aachi-hing-powder
+aachi-hotel-sambar-powder
+aachi-idicha-sambar-powder
+aachi-idly-chilli-powder-with-garlic
+aachi-instant-idiyappam
+aachi-karuppu-kavuni-rice
+aachi-kashmiri-chilli-powder
+aachi-kasuri-methi
+aachi-kitchen-king-masala
 aachi-kulambu-chilli-masala u: u:aachi-kulambu-chilli-powder
-aachi-lemon-rice-powder u:
-aachi-madras-sambar-powder u:
-aachi-meat-masala u:
-aachi-mirchi-powder u:
-aachi-mixed-fruit-jam u:
-aachi-mutton-masala u:
-aachi-pani-puri-masala u:
-agarbatti-patanjali u:
+aachi-lemon-rice-powder
+aachi-madras-sambar-powder
+aachi-mappillai-samba-rice
+aachi-meat-masala
+aachi-mirchi-powder
+aachi-mixed-fruit-jam
+aachi-murukku-maavu
+aachi-mutton-masala
+aachi-paneer-butter-masala
+aachi-pani-puri-masala
+aachi-pav-bhaji-masala
+aachi-pepper-powder
+aachi-poongar-rice
+aachi-ragi-flour
+aachi-rava-kesari-mix
+aachi-red-chilli-pickle
+aachi-rice-puttu-powder
+aachi-sabji-masala
+aachi-seeraga-samba-rice
+aachi-sipper-bottle
+aachi-soan-papdi-cardamom
+aachi-soan-papdi-ghee
+aachi-soan-papdi-strawberry
+aachi-spicy-sambar-powder
+aachi-tamarind-rice-powder
+aachi-thooyamalli-rice
 almonds-california-nutraj u: u:nutraj-premium-almonds
 amul-buttermilk-off u:amul-masti:spiced-buttermilk-200ml u:amul-masti-buttermilk-spice:200ml amul-chaach-200ml
-amul-masti-dahi-off u:amul-masti-dahi-cup:200g u:amul-masti-dahi-cup:400g amul-masti-dahi-400g
 amul-mishti-doi-off u:amul-mishti-doi
-baby-powder-himalaya u:
-badshah-compounded-hing u:
-badshah-dhania-jeera-powder u:
-badshah-kesari-milk-masala u:
-badshah-sabut-jeera u:
-badshah-safed-mirch-powder u:
-badshah-shaan-e-zaika-achar-gosht u:
-badshah-shaan-e-zaika-korma-masala u:
-badshah-super-hing u:
-baidyanath-abhayarishta u:
-baidyanath-amla-juice u:
-baidyanath-arjunarishta u:
-baidyanath-ashokarishta u:
-baidyanath-ashwagandharishta u:
+baby-powder-himalaya
+badshah-compounded-hing
+badshah-dhania-jeera-powder
+badshah-kesari-milk-masala
+badshah-sabut-jeera
+badshah-safed-mirch-powder
+badshah-shaan-e-zaika-achar-gosht
+badshah-shaan-e-zaika-korma-masala
+badshah-super-hing
+baidyanath-abhayarishta
+baidyanath-amla-hibiscus-hair-conditioner
+baidyanath-amla-juice
+baidyanath-arjunarishta
+baidyanath-ashokarishta
+baidyanath-ashwagandharishta
 baidyanath-chyawanprash u:chyawanprash-baidyanath u:baidyanath-chyawanprash-special
-baidyanath-dashmularishta u:
-baidyanath-giloy-juice u:
-baidyanath-gulkand u:
+baidyanath-dashmularishta
+baidyanath-giloy-juice
+baidyanath-gulkand
 baidyanath-honey u: u:baidyanath-honey-pure-honey
-baidyanath-isabgol u:
-baidyanath-karela-jamun-juice u:
-baidyanath-khadirarishta u:
+baidyanath-isabgol
+baidyanath-karela-jamun-juice
+baidyanath-kesari-kalp
+baidyanath-khadirarishta
+baidyanath-ksheerbala-taila
+baidyanath-neem-nutgrass-shampoo
+baidyanath-shilajitvadi-bati
 baking-powder u:weikfield-baking-powder
-balaji-aloo-sev u:
+balaji-aloo-sev
+balaji-amaize-flamin-hot-nachos
+balaji-amaize-simply-salted-nachos
 balaji-chaat-chaska-off u:balaji-wafers:chaat-chaska-rs-10 balaji-chaat-chaska-10 balaji-chaat-chaska-5
-balaji-chana-dal u:
-balaji-chana-jor-garam u:
+balaji-chana-dal
+balaji-chana-jor-garam
 balaji-chataka-tomato-off u:balaji-chataka-pataka:135g
-balaji-classic-sev u:
+balaji-classic-sev
 balaji-crunchem-masala-masti u: u:balaji-masala-masti balaji-masala-masti-10 balaji-masala-masti-5
 balaji-crunchem-peri-peri u: u:balaji-crunchem
-balaji-crunchem-pizzy-masala u:
-balaji-farali-chevdo u:
-balaji-farali-chivda u:
-balaji-gathiya u:
-balaji-gippi-masala-noodles u:
-balaji-katak-batak-chilli-lemon u:
-balaji-masala-sev-murmura u:
-balaji-masala-shing u:
-balaji-mung-dal u:
-balaji-poprings-masala u:
-balaji-ratlami-sev u:
-balaji-salted-peanuts u:
-balaji-sev-murmura u:
-balaji-tikha-mitha-mix u:
+balaji-crunchem-pizzy-masala
+balaji-crunchem-tomato-twist
+balaji-crunchex-chilli-tadka
+balaji-dumbar-peanut-chikki
+balaji-farali-chevdo
+balaji-farali-chivda
+balaji-gathiya
+balaji-gippi-masala-noodles
+balaji-katak-batak-chilli-lemon
+balaji-masala-sev-murmura
+balaji-masala-shing
+balaji-mitha-farali-chivda
+balaji-mung-dal
+balaji-numyums-bhatha-kani
+balaji-numyums-dal-biji
+balaji-numyums-fulwadi-gathiya
+balaji-papdi-gathiya
+balaji-poprings-masala
+balaji-ratlami-sev
+balaji-salted-peanuts
+balaji-sev-murmura
+balaji-tikha-mitha-mix
 balaji-wafers-tomato-twist u: balaji-tomato-10 balaji-tomato-5
-balaji-wheelos-masala u:
-balaji-yumstix u:
-basundi-mix-gits u:
-besan-fortune u:
+balaji-wheelos-masala
+balaji-yumstix
+bansuri-beats-agarbatti
+bansuri-classic-agarbatti
+bansuri-kisna-agarbatti
+bansuri-lavender-agarbatti
+basundi-mix-gits
+beco-dishwash-liquid
+beco-fabric-conditioner-tranquil-forest
+beco-mould-fungus-cleaner
+beco-ultra-soft-baby-tissues
+beco-washing-machine-descaler-powder
+besan-fortune
 besan-tata-sampann u: tata-sampann-besan-1kg tata-sampann-besan-500g
-bikaji-aas-paas-papad u:
-bikaji-achari-mathri u:
-bikaji-baat-cheet-papad u:
-bikaji-badam-halwa u:
-bikaji-badam-laccha-panchratna u:
+bikaji-aas-paas-papad
+bikaji-achari-mathri
+bikaji-baat-cheet-papad
+bikaji-badam-halwa
+bikaji-badam-laccha-panchratna
 bikaji-bhakarwadi u: u:bikaji-mini-bhakarwadi
-bikaji-bhavnagri-gathiya u:
+bikaji-bhavnagri-gathiya
 bikaji-bhujia u: !bikaneri-bhujia-200g !bikaneri-bhujia-400g !aloo-bhujia-200g !moong-dal-200g !khatta-meetha-200g !mixture-200g !papad !chana-dal
 bikaji-bikaneri-bhujia u: bikaji-bhujia-200g
-bikaji-bikaneri-bhujia-no-3 u:
-bikaji-bikaneri-papad u:
-bikaji-bombay-mix u:
-bikaji-boondi-bhujia u:
-bikaji-chai-puri u:
-bikaji-chakoli u:
-bikaji-chana-cracker u:
-bikaji-chana-jor-garam u:
-bikaji-chana-papad u:
-bikaji-chaska-maska u:
-bikaji-chips-mast-masala u:
-bikaji-chowpati-bhelpuri u:
-bikaji-classic-mathri u:
-bikaji-cocktail-nut-mix u:
-bikaji-corn-chips u:
-bikaji-cornflakes-mixture u:
-bikaji-cream-and-onion-chips u:
-bikaji-crushed-moongfali u:
-bikaji-crusty-nuts u:
-bikaji-dal-biji u:
-bikaji-dankoli u:
-bikaji-dil-khush-papad u:
-bikaji-disco-papad u:
-bikaji-dry-kachori u:
-bikaji-fatafat-bhelpuri u:
-bikaji-gol-mathri u:
-bikaji-gujarati-mix u:
-bikaji-gulab-jamun-tin u:
-bikaji-gur-para u:
-bikaji-heeng-jeera-moongfali u:
+bikaji-bikaneri-bhujia-no-3
+bikaji-bikaneri-papad
+bikaji-bombay-mix
+bikaji-boondi-bhujia
+bikaji-chai-puri
+bikaji-chakoli
+bikaji-chana-cracker
+bikaji-chana-jor-garam
+bikaji-chana-papad
+bikaji-chaska-maska
+bikaji-chips-mast-masala
+bikaji-chowpati-bhelpuri
+bikaji-classic-mathri
+bikaji-cocktail-nut-mix
+bikaji-corn-chips
+bikaji-cornflakes-mixture
+bikaji-cream-and-onion-chips
+bikaji-crushed-moongfali
+bikaji-crusty-nuts
+bikaji-dal-biji
+bikaji-dankoli
+bikaji-dil-khush-papad
+bikaji-disco-papad
+bikaji-dry-kachori
+bikaji-fatafat-bhelpuri
+bikaji-gol-mathri
+bikaji-gujarati-mix
+bikaji-gulab-jamun-tin
+bikaji-gur-para
+bikaji-heeng-jeera-moongfali
 bikaji-hulchul-chana-dal u: u:bikaji-chana-dal
-bikaji-jhalmuri u:
-bikaji-kaju-katli u:
+bikaji-jhalmuri
+bikaji-kaju-katli
 bikaji-kaju-kismis-mix u: u:bikaji-kaju-mixture
-bikaji-kashmiri-mix u:
+bikaji-kashmiri-mix
 bikaji-khatta-meetha u: u:bikaji-khatta-meetha-mixture
-bikaji-kolkata-chanachur u:
-bikaji-krorepati-bhujia u:
-bikaji-kuch-kuch u:
-bikaji-lite-chiwda u:
-bikaji-maida-kaju u:
-bikaji-makhan-malai-bhujia u:
-bikaji-marwari-sev u:
-bikaji-masala-boondi u:
-bikaji-masala-kaju u:
+bikaji-kolkata-chanachur
+bikaji-krorepati-bhujia
+bikaji-kuch-kuch
+bikaji-lite-chiwda
+bikaji-maida-kaju
+bikaji-makhan-malai-bhujia
+bikaji-marwari-sev
+bikaji-masala-boondi
+bikaji-masala-kaju
 bikaji-masala-moongfali u: u:bikaji-peanut-masala
-bikaji-mathri u:
-bikaji-mel-jol u:
-bikaji-methi-para u:
-bikaji-millet-bhel u:
-bikaji-mini-papad u:
-bikaji-mini-samosa u:
-bikaji-moong-dal u:
-bikaji-murukku-sticks u:
-bikaji-namak-para u:
-bikaji-namkeen-kaju u:
-bikaji-nashta-samosa u:
+bikaji-mathri
+bikaji-mel-jol
+bikaji-methi-para
+bikaji-millet-bhel
+bikaji-mini-papad
+bikaji-mini-samosa
+bikaji-moong-dal
+bikaji-murukku-sticks
+bikaji-namak-para
+bikaji-namkeen-kaju
+bikaji-nashta-samosa
 bikaji-navratan-mix u: u:bikaji-navratan-mixture
-bikaji-nimki u:
-bikaji-nut-cracker u:
-bikaji-paneer-bhujia u:
-bikaji-paneer-cube u:
-bikaji-pav-bhaji u:
-bikaji-peanut-chikki u:
-bikaji-plain-boondi u:
-bikaji-premium-falahari-mix u:
-bikaji-pudina-treat-chips u:
-bikaji-punjabi-tadka u:
-bikaji-ratlami-sev-chatpata u:
-bikaji-rimjhim u:
-bikaji-roasted-badam u:
-bikaji-roasted-kaju u:
-bikaji-salted-moongfali u:
-bikaji-shahi-mixture u:
-bikaji-shakkar-para u:
-bikaji-sidha-sada-bhujia u:
-bikaji-soan-papdi u:
-bikaji-soan-papdi-manbhavan u:
+bikaji-nimki
+bikaji-nut-cracker
+bikaji-paneer-bhujia
+bikaji-paneer-cube
+bikaji-pav-bhaji
+bikaji-peanut-chikki
+bikaji-plain-boondi
+bikaji-premium-falahari-mix
+bikaji-pudina-treat-chips
+bikaji-punjabi-tadka
+bikaji-ratlami-sev-chatpata
+bikaji-rimjhim
+bikaji-roasted-badam
+bikaji-roasted-kaju
+bikaji-salted-moongfali
+bikaji-shahi-mixture
+bikaji-shakkar-para
+bikaji-sidha-sada-bhujia
+bikaji-soan-papdi
+bikaji-soan-papdi-manbhavan
 bikaji-soya-sticks-masala-munch u: u:bikaji-soya-sticks
-bikaji-soya-sticks-tomato-bite u:
-bikaji-super-papad u:
+bikaji-soya-sticks-tomato-bite
+bikaji-super-papad
 bikaji-tana-tan-aloo-bhujia u: u:bikaji-aloo-bhujia
-bikaji-trail-nut-mix u:
-bikaji-trikoni-mathri u:
+bikaji-trail-nut-mix
+bikaji-trikoni-mathri
 bikaji-urad-papad u: u:bikaji-papad !moong-200g !udad-200g !masala-200g !bikaji-mini-samosa-200g
-bikano-all-in-one-namkeen u:
-bikano-all-time-mixture u:
-bikano-aloo-bhujia u:
-bikano-badam-lachha u:
-bikano-bhujia-namkeen-crunchy u:
-bikano-boondi u:
-bikano-chatak-masala u:
-bikano-diet-mixture u:
-bikano-dry-petha u:
-bikano-gulab-jamun u:
-bikano-kaju-dhoda-burfi u:
+bikano-all-in-one-namkeen
+bikano-all-time-mixture
+bikano-aloo-bhujia
+bikano-badam-lachha
+bikano-bhujia-namkeen-crunchy
+bikano-boondi
+bikano-chatak-masala
+bikano-diet-mixture
+bikano-dry-petha
+bikano-gulab-jamun
+bikano-kaju-dhoda-burfi
 bikano-kaju-katli u: u:bikano-kaju-katli-box
-bikano-khatta-meetha-mix u:
-bikano-lajawab-mixture u:
-bikano-moong-dal-namkeen u:
-bikano-navratan-mixture u:
-bikano-paneer-bhujia u:
-bikano-shahi-mixture u:
-bikano-soan-papdi u:
-bikano-spicy-coated-peanuts u:
-bikano-tangy-tomato u:
+bikano-khatta-meetha-mix
+bikano-lajawab-mixture
+bikano-moong-dal-namkeen
+bikano-navratan-mixture
+bikano-paneer-bhujia
+bikano-shahi-mixture
+bikano-soan-papdi
+bikano-spicy-coated-peanuts
+bikano-tangy-tomato
 biscuit-britannia-vita-marie u: u:britannia-vita-marie-gold-biscuits
 biscuit-cremica-cookies u: !butter-100g !choco-chip-100g !jeera-100g !coconut-100g
-biscuit-patanjali-doodh u:
+biscuit-patanjali-doodh
 bisleri-off u:bisleri-1l !500ml !250ml !2l !5l !20l-jar !vedica-1l !soda bisleri-1l
 bourbon u: !chocolate-rs-10 !chocolate-rs-30 !chocolate-150g !strawberry-rs-10 !orange britannia-bourbon
-breakfast-mtr-rava-idli u:
-britannia-5050-potazos u:
-britannia-cheese-cubes u:
-britannia-cheese-spread u:
-britannia-cheese-spread-garlic u:
-britannia-choco-bread u:
-britannia-choco-bun u:
-britannia-cream-cheese u:
+breakfast-mtr-rava-idli
+britannia-5050-potazos
+britannia-cheese-cubes
+britannia-cheese-spread
+britannia-cheese-spread-garlic
+britannia-choco-bread
+britannia-choco-bun
+britannia-cream-cheese
 britannia-croissant-mixed-fruit u: u:britannia-treat-croissant-mixed-fruit
 britannia-gobbles-marble-cake u: u:britannia-cake-marble u:britannia-gobbles-cake !choco-rs-10
-britannia-good-day-chunkies u:
-britannia-jim-jam-pops u:
-britannia-milk-bikis-classic u:
-britannia-milk-bikis-cream u:
-britannia-mozzarella-cheese u:
-britannia-nutri-choice-oats-cookies u:
-britannia-nutrichoice-5-grain-digestive u:
-britannia-pizza-cheese u:
-britannia-ragi-cookies u:
+britannia-good-day-chunkies
+britannia-jim-jam-pops
+britannia-milk-bikis-classic
+britannia-milk-bikis-cream
+britannia-mozzarella-cheese
+britannia-nutri-choice-oats-cookies
+britannia-nutrichoice-5-grain-digestive
+britannia-pizza-cheese
+britannia-ragi-cookies
 britannia-tiger-coconut u: u:biscuit-britannia-tiger-krunch !chocochips-rs-10 !chocochips-rs-20 !milk-rs-10 u:britannia-tiger-krunch-biscuit
 britannia-tiger-glucose u: u:britannia-tiger-glucose-biscuits u:tiger !glucose-rs-5 !glucose-rs-10 !krunch-creme-rs-10 !krunch-choco-rs-10 !krunch-coconut-rs-10
-britannia-tiger-krunch-chocochips u:
-britannia-time-pass-salt u:
+britannia-tiger-krunch-chocochips
+britannia-time-pass-salt
 britannia-treat u: !chocolate-rs-10 !strawberry-rs-10 !jam-rs-10
-britannia-treat-burst u:
+britannia-treat-burst
 britannia-treat-croissant-vanilla u: u:britannia-treat-croissant
-britannia-winkin-cow-strawberry-shake u:
-britannia-winkin-cow-vanilla-shake u:
+britannia-winkin-cow-strawberry-shake
+britannia-winkin-cow-vanilla-shake
 bru-jar-off u:bru:instant-200g u:bru:instant-50g u:bru:instant-100g u:bru-instant-coffee:200g u:bru-instant-coffee:100g u:bru-instant-coffee:50g u:bru-instant-coffee-original:200g u:bru-instant-coffee-original:100g u:bru-instant-coffee-original:50g bru-instant-50g
 cake-britannia u: !choco-vanilla-rs-10 !tea-cake-rs-10 !fruit-cake-rs-20 !mango-rs-10 !orange-rs-10 !marble-rs-10 !gobbles-rs-10
-camlin-glue-stick u:
-camlin-mechanical-pencil-klick u:
-camlin-scholar-geometry-box u:
-catch-biryani-masala u:
-catch-chana-masala u:
-catch-chicken-masala u:
-catch-chole-masala u:
-catch-dhania-powder u:
-catch-garam-masala u:
-catch-hing-asafoetida u: u:catch-hing
-catch-jaljeera u:
-catch-kasuri-methi u:
-catch-kitchen-king u:
-catch-meat-masala u:
-catch-pani-puri-masala u:
-catch-pav-bhaji-masala u:
-catch-pink-rock-salt u:
-catch-rajma-masala u:
-catch-salt-1kg u:
-catch-sambar-masala u:
-catch-super-garam-masala u:
-catch-tea-masala u:
+camlin-scholar-geometry-box
+catch-biryani-masala
+catch-chana-masala
+catch-chicken-masala
+catch-chole-masala
+catch-dhania-powder
+catch-garam-masala
+catch-jaljeera
+catch-kasuri-methi
+catch-kitchen-king
+catch-meat-masala
+catch-pani-puri-masala
+catch-pav-bhaji-masala
+catch-pink-rock-salt
+catch-rajma-masala
+catch-salt-1kg
+catch-sambar-masala
+catch-super-garam-masala
+catch-tea-masala
 cheese-slice u:dairy-britannia-cheese !spread-180g
 ching-s-manchow-instant-soup u: u:chings-secret-manchow-soup
 ching-s-secret-chowmein-hakka-noodles-ma u:ching-s-secret-chowmein-hakka-noodles-masala
-ching-s-secret-mix-veg-soup u:
-ching-s-secret-schezwan-chutney u:
-ching-s-secret-veg-hot-and-sour-soup u:
-ching-s-sweet-corn-veg-soup u:
-chings-secret-hakka-noodles u:
-chings-secret-manchurian-instant-noodles u:
-chings-secret-schezwan-fried-rice-masala u:
-cocoa-powder-weikfield u:
+ching-s-secret-mix-veg-soup
+ching-s-secret-schezwan-chutney
+ching-s-secret-veg-hot-and-sour-soup
+ching-s-sweet-corn-veg-soup
+chings-secret-chicken-65-masala
+chings-secret-chilli-sauce
+chings-secret-chowmein-stir-fry-sauce
+chings-secret-hakka-noodles
+chings-secret-jain-schezwan-chutney
+chings-secret-korean-kimchi-instant-noodles
+chings-secret-korean-ramen-hot
+chings-secret-manchurian-instant-noodles
+chings-secret-manchurian-instant-noodles-quick
+chings-secret-paneer-stir-fry-sauce
+chings-secret-schezwan-fried-rice-masala
+chings-secret-shirataki-noodles
+chitale-banana-chips-regular-salty
+chitale-banana-chips-salt-pepper
+chitale-banana-chips-spicy-masala
+chitale-banana-chips-twisted-masala
+chitale-chana-chaat-samosa
+chitale-classic-khari
+chitale-coconut-karanji
+chitale-cornflakes-chivda
+chitale-dink-ladoo
+chitale-farsan
+chitale-jeera-khari
+chitale-kaju-badam-roll
+chitale-kesar-kaju-katli
+chitale-khari-bundi
+chitale-lite-chivda
+chitale-m2-millet-poha
+chitale-m2-millet-upma
+chitale-malai-mysore-pak
+chitale-mango-burfi
+chitale-masala-shev
+chitale-methi-khari
+chitale-methi-ladoo
+chitale-mini-gul-poli
+chitale-mini-khoa-poli
+chitale-mini-puranpoli
+chitale-motichoor-ladoo
+chitale-mung-dal
+chitale-murmure-poha-chivda
+chitale-nankhatai
+chitale-nutrich-ladoo
+chitale-patal-poha-chivda
+chitale-pedha
+chitale-pista-kaju-katli
+chitale-potato-chivda
+chitale-puran-poli-with-ghee-cup
+chitale-rajkot-pedha
+chitale-rasgulla
+chitale-rose-flavoured-kaju-katli
+chitale-shev
+chitale-smart-cookies-peanuts
+chitale-smart-cookies-seeds-nuts-chocolate
+chitale-soan-papdi
+chitale-soan-papdi-blueberry
+chitale-soan-papdi-cranberry
+chitale-soan-papdi-mango
+chitale-soan-papdi-orange
+chitale-soan-papdi-royal-anjeer
+chitale-special-chivda
+chitale-spicy-potato-chivda
+chitale-tomato-shev
+cocoa-powder-weikfield
 colin-off u:colin:spray-500ml u:colin:glass-cleaner-regular-250ml u:colin:spray-250ml u:colin:glass-cleaner-regular-500ml u:clean-colin-glass:spray-500ml u:clean-colin-glass:spray-250ml colin-500ml
-cornitos-nachos-crisps-cheese-and-herbs u:
-cornitos-nachos-crisps-sea-salt u:
-cornitos-party-mix u:
-cornitos-peri-nacho-crisps u:
-cornitos-roasted-cashew u:
+cornitos-cashews-salted-mini
+cornitos-crusties-puffs-sour-cream
+cornitos-crusties-sour-cream-onion
+cornitos-hot-chunky-salsa-dip-jars
+cornitos-jalapeno-cheesy-dip-jars
+cornitos-jalapeno-nachos
+cornitos-lightly-salted-roasted-pistachios
+cornitos-mild-chunky-salsa-dip-jars
+cornitos-nacho-crisps-cheese
+cornitos-nachos-crisps-cheese-and-herbs
+cornitos-nachos-crisps-sea-salt
+cornitos-party-mix
+cornitos-peri-nacho-crisps
+cornitos-roasted-almonds-korean-barbeque
+cornitos-roasted-almonds-lightly-salted
+cornitos-roasted-california-almonds-lightly-salted
+cornitos-roasted-cashew
+cornitos-roasted-cashews-lightly-salted
+cornitos-roasted-cashews-pepper-herbs
+cornitos-roasted-crack-pepper-cashew
+cornitos-roasted-korean-bbq-almond
+cornitos-roasted-salted-almond
+cornitos-salted-pumpkin-seeds
+cornitos-super-seeds-mix
+cornitos-tortilla-wraps
+cornitos-trail-mix
+cornitos-whole-jalapeno-peppers
+cornitos-whole-pickle-gherkins
 crax-cheese-off u:crax-cheese-balls
-cremica-bourbon u:
-cremica-coconut-cookies u:
+cremica-bourbon
+cremica-coconut-cookies
 cremica-jeera-lite u: u:cremica-jeera-biscuits
+cycle-gulpan-wet-dhoop
+cycle-melody-special-dhoop
+cycle-prestige-agarbatti
 daawat-rozana-off u:daawat-pack-1kg:rozana-super-5kg u:daawat-pack-1kg:rozana-super-1kg u:rice-daawat-rozana
-dairy-paneer-milky-mist u:
-dal-makhani-mix-gits u:
-dal-tata-sampann-chana u:
+dairy-paneer-milky-mist
+dal-makhani-mix-gits
+dal-tata-sampann-chana
 dal-tata-sampann-moong u: u:tata-sampann-moong-dal-unpolished
-dal-tata-sampann-urad u:
-dant-kanti u:
+dal-tata-sampann-urad
 dark-fantasy-bourbon-off u:sunfeast-dark-fantasy-bourbon
 dark-fantasy-fills-off u:dark-fantasy:choco-fills-rs-20 u:dark-fantasy:choco-fills-75g u:sunfeast-dark-fantasy-choco-fills
-del-monte-baked-beans u:
-del-monte-black-olives-sliced u:
-del-monte-brewed-vinegar u:
+del-monte-baked-beans
+del-monte-black-olives-sliced
+del-monte-brewed-vinegar
 del-monte-classic-blend-tomato-ketchup u: u:sauce-del-monte-ketchup
 del-monte-extra-virgin-olive-oil u: u:del-monte-virgin-olive-oil
 del-monte-fruit-cocktail u: u:del-monte-fruit-cocktail-tin
-del-monte-mustard u:
-del-monte-penne-pasta u:
-del-monte-pineapple-slices-tin u:
+del-monte-mustard
+del-monte-penne-pasta
+del-monte-pineapple-slices-tin
 del-monte-pizza-pasta-sauce u: u:del-monte-pizza-sauce
-del-monte-red-chilli-sauce u:
-del-monte-spaghetti u:
+del-monte-red-chilli-sauce
+del-monte-spaghetti
 del-monte-sweet-corn-tin u: u:del-monte-whole-kernel-corn
-detergent-patanjali u:
+detergent-patanjali
 dettol-aloe-soap u: u:dettol-aloe-vera-soap
 dettol-antiseptic-liquid u: u:dettol-liquid !original-250ml !original-550ml !original-1l !original-120ml dettol-liquid-100ml
-dettol-disinfectant-liquid u:
-dettol-disinfectant-spray-original u:
-dettol-disinfectant-spray-spring-blossom u:
-dettol-foaming-handwash u:
-dettol-hand-sanitiser u:
-dettol-handwash u: !original-200ml !original-750ml !skincare-200ml !cool-200ml !sensitive-200ml !pump-200ml u:dettol-original-handwash u:dettol-original-handwash-refill dettol-handwash-200ml
-dettol-handwash-skincare u:
+dettol-disinfectant-liquid
+dettol-disinfectant-spray-original
+dettol-disinfectant-spray-spring-blossom
+dettol-foaming-handwash
+dettol-hand-sanitiser
+dettol-handwash-skincare
 dishwash-patanjali u: !gel-500ml !gel-250ml
-doms-bi-colour-pencils u:
+doms-3hx-pencil-sharpener
+doms-acrylic-colours
+doms-aqua-colour-cakes
+doms-aqua-water-colour-pens
+doms-artistic-brush-zip-case
+doms-artistic-brushes
+doms-ballpoint-pens
+doms-bi-colour-pencils
+doms-bi-colour-wax-crayons
+doms-brush-pens
+doms-colour-erasers
 doms-colour-pencil u: u:doms-pencil-colour-box
-doms-crayons-wax u:stat-doms-crayons !12-shades !24-shades !oil-pastel-25
-doms-eraser u:
-doms-eraser-dust-free u:
-doms-fusion-pencil u:
-doms-glitter-glue u:
-doms-glue-stick u:
-doms-groove-pencil u:
-doms-jumbo-wax-crayon u:
-doms-karbon-pencil u:
-doms-modelling-clay u:
-doms-neon-pencil u:
-doms-painting-kit u:
-doms-plastic-crayons u:
-doms-poster-colour u:
-doms-sharpener u:
-doms-sketch-pens u:
-doms-smart-kit u:
-doms-white-glue u:
-doms-x1-pencil u:
-doms-zoom-pencil u:
+doms-colour-pencils-50s-fsc
+doms-colour-pencils-flat
+doms-colour-pencils-round
+doms-colourmate-brushes
+doms-cubo-erasers
+doms-cuboid-ballpoint-pens
+doms-dommymate-plastic-crayons
+doms-drawing-pencil
+doms-eraser
+doms-eraser-dust-free
+doms-everyday-ballpoint-pens
+doms-extra-long-eraser
+doms-extra-long-pencil-sharpener
+doms-f9-liner-pens
+doms-fixy-fix-glue-stick
+doms-floating-markers
+doms-fluid-acrylic-colours
+doms-glitter-colours
+doms-glitter-glue
+doms-glue-stick
+doms-grip-pop-plastic-crayons
+doms-groove-pencil
+doms-groove-plastic-crayons
+doms-hex-erasers
+doms-hexel-ballpoint-pens
+doms-inxify-softy-ballpoint-pens
+doms-inxten-whiteboard-marker
+doms-inxtra-ballpoint-pens
+doms-jumbo-magic-pens
+doms-jumbo-wax-crayon
+doms-karbon-pencil
+doms-kika-r8-ballpoint-pens
+doms-long-coloured-erasers
+doms-m-tech-eraser
+doms-magic-palette-aqua-colour
+doms-metallic-brush-pens
+doms-modelling-clay
+doms-neon-eraser
+doms-neon-pencil
+doms-oil-pastels-plastic
+doms-oil-pastels-plastic-hexagonal
+doms-opti-grip-plastic-crayons
+doms-painting-kit
+doms-plastic-crayons
+doms-poster-colour
+doms-proxima-ballpoint-pen
+doms-proxima-pens
+doms-refillable-aqua-colour-cakes-12
+doms-refilo-whiteboard-marker-pens
+doms-sharpener
+doms-sketch-max-pens
+doms-sketch-pens
+doms-smart-kit
+doms-super-neon-highlighters
+doms-super-washable-pens
+doms-tempera-colours
+doms-tri-extra-long-wax-crayons
+doms-tri-jumbo-wax-crayons
+doms-triangle-fragrance-erasers
+doms-two-dooz-pencil-sharpener
+doms-ultra-click-mechanical-pencil
+doms-water-colour-pencils
+doms-white-glue
 doritos-nacho-off u:doritos:nacho-cheese-rs-20 u:doritos:nacho-cheese-rs-50 u:doritos-nacho-cheese:90g u:doritos-nacho-cheese:44g u:doritos-nacho-cheese-tortilla-chips:90g u:doritos-nacho-cheese-tortilla-chips:44g doritos-nacho-cheese-10
 dosa-mix u:gits-dosa-instant-mix u:breakfast-gits-dosa
-eastern-biryani-masala u:
-eastern-black-pepper-powder u:
-eastern-chilli-chicken-masala u:
-eastern-chilli-powder u:
-eastern-coriander-powder u:
-eastern-cumin-powder u:
-eastern-egg-masala u:
-eastern-hing-powder u:
-eastern-kashmiri-mirch-powder u:
-eastern-meat-masala u:
-eastern-mutton-masala u:
-eastern-rasam-powder u:
-erina-ep-powder u:
+eastern-5-minute-dosa-mix
+eastern-5-minute-idiyappam-mix
+eastern-5-minute-palappam-mix
+eastern-amchur-powder
+eastern-biryani-masala
+eastern-black-pepper-powder
+eastern-chilli-chicken-masala
+eastern-chilli-powder
+eastern-coriander-powder
+eastern-cumin-powder
+eastern-cumin-seeds
+eastern-dry-ginger-powder
+eastern-egg-masala
+eastern-fennel-seeds
+eastern-fenugreek-seeds
+eastern-gothambu-payasam
+eastern-hing-powder
+eastern-kashmiri-mirch-powder
+eastern-meat-masala
+eastern-mustard-seeds
+eastern-mutton-masala
+eastern-palada-payasam
+eastern-parippu-payasam
+eastern-rasam-powder
+eastern-super-garam-masala
+eastern-thani-nadan-sambar-powder
+erina-ep-powder
 everest-garam-masala-off u:everest-garam !100g everest-garam-masala-100g
 everest-raita-off u:raita-masala:everest-50g
-farmley-berry-mix u:
-farmley-chia-seeds u:
-farmley-pumpkin-seeds u:
-farmley-trail-mix u:
+farmley-basil-seeds
+farmley-berry-mix
+farmley-chia-seeds
+farmley-date-melts
+farmley-dried-turkish-apricots
+farmley-pumpkin-seeds
+farmley-trail-mix
+farmley-watermelon-seeds
+farmley-whole-cranberry
 fortune-arhar-dal u: u:fortune-dal !toor-1kg !moong-1kg !chana-1kg !masoor-1kg !urad-1kg
 fortune-biryani-special-basmati-rice u: u:fortune-biryani-special-basmati
 fortune-chakki-atta-5kg u: !multigrain-5kg !sharbati-5kg !diabetes-5kg !chakki-fresh u:fortune-chakki-fresh-atta fortune-chakki-atta-5kg fortune-chakki-fresh-atta-10kg fortune-chakki-fresh-atta-1kg
-fortune-chana-dal u:
+fortune-chana-dal
 fortune-everyday-basmati-rice u: u:rice-fortune-everyday
-fortune-kabuli-chana u:
-fortune-kala-chana u:
-fortune-maida u:
-fortune-masoor-malka u:
-fortune-moong-dal u:
-fortune-rajma u:
+fortune-kabuli-chana
+fortune-kala-chana
+fortune-maida
+fortune-masoor-malka
+fortune-moong-dal
+fortune-rajma
 fortune-rozana-basmati-rice u: u:fortune-basmati !everyday-1kg !everyday-5kg !biryani-special-1kg !biryani-special-5kg
-fortune-sharbati-atta u:
-fortune-soya-chunks u:
-fortune-soya-chunks-mini u:
-fortune-sugar u:
+fortune-sharbati-atta
+fortune-soya-chunks
+fortune-soya-chunks-mini
+fortune-sugar
 frooti-off u:frooti:mango-1.2l u:frooti:mango-600ml u:frooti-mango:1.2l u:frooti-mango:600ml
 frooti-tetra-off u:frooti:mango-rs-10 u:frooti:mango-200ml u:frooti-mango:200ml u:frooti-mango:160ml u:frooti-mango-tetra:200ml u:frooti-mango-drink:160ml u:parle-agro-frooti-mango:200ml frooti-200ml
 funfoods-veg-mayo-off u:sauce-funfoods:veg-875g u:sauce-funfoods:veg-250g u:funfoods-veg-mayonnaise u:sauce-dr-oetker-mayo:veg-mayo-875g u:sauce-dr-oetker-mayo:veg-mayo-275g
 garam-masala-mdh u: !deggi-mirch mdh-garam-masala-100g
+girnar-black-tea-bags
 girnar-cardamom-instant-chai-premix u: u:girnar-chai-premix-cardamom
-girnar-cardamom-premix u:
+girnar-cardamom-premix
+girnar-chai-nashta
 girnar-chai-premix-masala u: u:girnar-instant-masala-chai
+girnar-chamomile-infusion-with-honey
+girnar-cool-peppermint-herbal-infusion
 girnar-desi-kahwa-green-tea u: u:girnar-desi-kahwa-tea-bags
-girnar-ginger-premix u:
-girnar-green-tea u:
-girnar-green-tea-honey-lemon u:
-girnar-jeera-lime-green-tea u:
-girnar-kashmiri-kahwa u:
-girnar-lemon-black-tea u:
-girnar-lemon-green-tea u:
-girnar-low-sugar-masala-premix u:
-girnar-royal-cup-tea u:
-girnar-tulsi-green-tea u:
-gits-aloo-matar-ready u:
+girnar-filter-coffee
+girnar-finest-instant-coffee
+girnar-ginger-premix
+girnar-golden-assam
+girnar-green-tea
+girnar-green-tea-honey-lemon
+girnar-instant-tea-premix-with-lemon
+girnar-jeera-lime-green-tea
+girnar-kashmiri-kahwa
+girnar-kesari-tea
+girnar-lemon-black-tea
+girnar-lemon-green-tea
+girnar-low-sugar-masala-premix
+girnar-masala-tea
+girnar-pahelwan-ctc-tea
+girnar-pahelwan-elaichi-chai
+girnar-rosehip-hibiscus-herbal-infusion
+girnar-royal-cup
+girnar-royal-cup-tea
+girnar-saunf-infusion
+girnar-single-origin-black-tea-bags
+girnar-super-cup-tea
+girnar-swan-ctc-tea
+girnar-tulsi-green-tea
+girnar-white-tea
+gits-aloo-matar-ready
 gits-dahi-vada-mix u: u:vada-mix-gits
+gits-ghee
 gits-khaman-dhokla-mix u: u:gits-khaman-instant-mix u:gits-khaman-mix
 gits-khatta-dhokla u: u:gits-dhokla-instant-mix
-gits-masala-rice u:
-gits-medu-vada-mix u:
-gits-rabdi-mix u:
+gits-masala-rice
+gits-medu-vada-mix
+gits-rabdi-mix
 gits-rasgulla-instant-mix u: u:gits-rasgulla-mix
-gits-rava-dosa-mix u:
-gits-rava-idli-mix u:
-gits-rice-idli u:
-gits-upma-mix u:
+gits-rava-dosa-mix
+gits-rava-idli-mix
+gits-rice-idli
+gits-upma-mix
 gits-vermicelli-kheer u: u:gits-kheer-instant-mix u:gits-kheer-mix
-gopal-bhavnagari-gathiya u:
-gopal-chana-dal u:
-gopal-chana-jor u:
-gopal-cristos-salted u:
-gopal-farali-chivda u:
-gopal-gathiya u:
-gopal-lemon-chilli u:
-gopal-masala-sev-murmura u:
-gopal-moong-dal u:
-gopal-nylon-chivda u:
-gopal-nylon-sev u:
-gopal-peanuts u:
-gopal-rajasthani-bhujia-sev u:
-gopal-ratlami-sev u:
-gopal-sev u:
-gopal-sev-murmura u:
-gopal-tikha-gathiya u:
-gopal-tikha-mitha-mix u:
-gopal-tomato-cup u:
-gopal-tomato-munchies u:
-gopal-vanela-gathiya u:
-gulab-jamun-tin-gits u:
-haldiram-all-in-one u:
+good-luck-bouquet-special-wet-dhoop
+good-luck-hawan-wet-dhoop
+good-luck-kalash
+gopal-bhavnagari-gathiya
+gopal-chana-dal
+gopal-chana-jor
+gopal-cristos-salted
+gopal-farali-chivda
+gopal-gathiya
+gopal-lemon-chilli
+gopal-masala-sev-murmura
+gopal-moong-dal
+gopal-nylon-chivda
+gopal-nylon-sev
+gopal-peanuts
+gopal-rajasthani-bhujia-sev
+gopal-ratlami-sev
+gopal-sev
+gopal-sev-murmura
+gopal-tikha-gathiya
+gopal-tikha-mitha-mix
+gopal-tomato-cup
+gopal-tomato-munchies
+gopal-vanela-gathiya
+gulab-jamun-tin-gits
+haldiram-all-in-one
 haldiram-aloo-bhujia-200g u:aloo-bhujia !original-200g !original-400g !original-40g !lite-200g !masala-200g u:snack-haldiram-bhujia-sev-mini haldiram-aloo-bhujia-200g haldiram-aloo-bhujia-10
-haldiram-aloo-lachha u:
+haldiram-aloo-lachha
 haldiram-bhujia-sev u: u:haldiram-s-sev-bhujia-family-pack u:haldiram-bhujia !bhujia-sev-200g !bhujia-sev-400g !bhujia-sev-1kg !bhujia-sev-40g !aloo-bhujia-200g !bikaneri-bhujia-200g !moong-dal-200g !moong-dal-bhujia u:haldiram-sev-namkeen
-haldiram-bikaneri-bhujia u:
-haldiram-chana-jor u:
-haldiram-corn-mix u:
-haldiram-dal-biji u:
-haldiram-dry-fruit-mixture u:
+haldiram-bikaneri-bhujia
+haldiram-chana-jor
+haldiram-corn-mix
+haldiram-dal-biji
+haldiram-dry-fruit-mixture
 haldiram-gulab-jamun-tin u: u:snack-haldiram-gulab-jamun-tin
 haldiram-kaju-katli-box u: u:snack-haldiram-kaju-katli
 haldiram-kaju-mix u: u:haldiram-s-kashmiri-mixture
-haldiram-kesar-peda u:
+haldiram-kesar-peda
 haldiram-khatta-meetha-mix u: u:haldiram-khatta-meetha haldiram-khatta-meetha-10
-haldiram-mathri u:
-haldiram-mini-samosa u:
-haldiram-mixture u:
+haldiram-mathri
+haldiram-mini-samosa
+haldiram-mixture
 haldiram-moong-dal-200g u:haldiram-moong-dal haldiram-moong-dal-200g haldiram-moong-dal-10
-haldiram-mysore-pak-box u:
+haldiram-mysore-pak-box
 haldiram-rasgulla-tin u: u:snack-haldiram-rasgulla-tin
-haldiram-rasmalai-tin u:
-haldiram-s-agra-taj-petha u:
-haldiram-s-boondi u:
-haldiram-s-chai-puri u:
+haldiram-rasmalai-tin
+haldiram-s-agra-taj-petha
+haldiram-s-boondi
+haldiram-s-chai-puri
 haldiram-s-chana-nuts u: u:haldiram-s-tasty-nuts
-haldiram-s-chatpata-dal u:
-haldiram-s-farali-chiwda u:
-haldiram-s-fatafat-bhel u:
-haldiram-s-golden-mixture u:
-haldiram-s-lemon-bhel u:
-haldiram-s-mathura-peda u:
-haldiram-s-mini-bhakarwadi u:
-haldiram-s-mini-kaju-katli u:
-haldiram-s-orange-burfee u:
-haldiram-s-patisa u:
+haldiram-s-chatpata-dal
+haldiram-s-farali-chiwda
+haldiram-s-fatafat-bhel
+haldiram-s-golden-mixture
+haldiram-s-lemon-bhel
+haldiram-s-mathura-peda
+haldiram-s-mini-bhakarwadi
+haldiram-s-mini-kaju-katli
+haldiram-s-orange-burfee
+haldiram-s-patisa
 haldiram-s-punjabi-choley u: u:haldiram-s-ready-chole-masala
-haldiram-s-soan-cake u:
-haldiram-s-soan-papdi-desi-ghee u:
-haldiram-soan-papdi u:
+haldiram-s-soan-cake
+haldiram-s-soan-papdi-desi-ghee
+haldiram-soan-papdi
 haldirams-lite-chiwda u: u:haldiram-s-lite-mixture
+happilo-10-in-1-supermix
+happilo-6-in-1-seeds
+happilo-abjosh
 happilo-afghani-seedless-black-raisins u: u:happilo-afghani-black-raisins
+happilo-ajwa-dates
+happilo-all-fox-nuts
+happilo-anjeer
 happilo-arabian-dates u: u:happilo-premium-dates
-happilo-black-raisins u:
-happilo-blueberry-and-cranberry-mix u:
-happilo-cranberries-dried u:
-happilo-flax-seeds u:
+happilo-black-raisins
+happilo-black-raisins-with-seed
+happilo-blueberries-dry-fruit-sweet-bar
+happilo-blueberry-and-cranberry-mix
+happilo-butter-chilli-garlic-cashew
+happilo-cajun-almond
+happilo-californian-dried-whole-cranberries
+happilo-californian-sliced-dried-cranberries
+happilo-chilean-raw-inshell-walnuts
+happilo-chilli-garlic-makhana
+happilo-choco-almonds-sweet-bar
+happilo-classic-panchmewa-dry-fruit-mix
+happilo-cranberries-dried
+happilo-daily-super-health-mix-snack
+happilo-date-bites-cranberry
+happilo-date-bites-zesty-orange
+happilo-deluxe-kashmiri-walnut-kernels
+happilo-dried-blueberry-cranberry-duet
+happilo-dried-californian-pitted-prunes
+happilo-dried-tropical-fruit-medley
+happilo-dried-turkish-apricots
+happilo-essential-golden-royal-zahidi-dates
+happilo-exotic-brazil-nuts
+happilo-exotic-pecannut-kernels
+happilo-flax-seeds
 happilo-green-raisins u: u:happilo-premium-raisins
-happilo-inshell-walnut u:
+happilo-heart-mix
+happilo-high-protein-trail-mix
+happilo-himalayan-salt-pepper-makhana
+happilo-hot-spice-cashew
+happilo-inshell-walnut
 happilo-international-healthy-nutmix u: u:happilo-premium-international-nutmix
-happilo-premium-californian-almonds u:
-happilo-premium-cashews u:
-happilo-premium-pistachios u:
-happilo-premium-walnut-kernels u:
-happilo-pumpkin-seeds u:
-happilo-roasted-salted-almonds u:
-happilo-roasted-salted-pistachios u:
-happilo-salted-cashews u:
-happilo-sliced-cranberries u:
-happilo-smoked-almond-cashew-mix u:
-happilo-sunflower-seeds u:
+happilo-jumbo-californian-almonds
+happilo-jumbo-fox-nuts
+happilo-jumbo-salted-californian-pistachios
+happilo-jumbo-sand-roasted-peanuts
+happilo-jumbo-whole-cashew-nuts
+happilo-kashmiri-walnut-kernels
+happilo-king-medjoul-dates
+happilo-lightly-salted-californian-almonds
+happilo-lightly-salted-pumpkin-seeds
+happilo-nutritious-fitness-trail-mix
+happilo-nutritious-nutmix
+happilo-nutritious-nutty-trail-mix
+happilo-nuts-berries-mix
+happilo-omani-dates
+happilo-oven-lightly-salted-party-mix
+happilo-oven-roasted-salted-pistachios
+happilo-oven-salted-sunflower-seeds
+happilo-party-snack
+happilo-peri-makhana
+happilo-perky-pudina-makhana
+happilo-pistachios-dry-fruit-sweets-bar
+happilo-plain-prasadam-makhana
+happilo-popular-cashews
+happilo-premium-californian-almonds
+happilo-premium-cashews
+happilo-premium-pistachios
+happilo-premium-walnut-kernels
+happilo-pumpkin-seeds
+happilo-raw-black-chia-seeds
+happilo-raw-mamra-almonds
+happilo-raw-pumpkin-seeds
+happilo-raw-sunflower-seeds-no-shell
+happilo-roasted-peanuts
+happilo-roasted-salted-almonds
+happilo-roasted-salted-cashew-nuts
+happilo-roasted-salted-pistachios
+happilo-salted-black-pepper-whole-cashews
+happilo-salted-cashews
+happilo-seedless-afghani-green-raisins
+happilo-seedless-green-raisins
+happilo-sliced-cranberries
+happilo-smoked-almond-cashew-mix
+happilo-snack-makhana-cream-onion
+happilo-sports-mix
+happilo-sunflower-seeds
+happilo-super-moms-trail-mix
+happilo-super-soft-kimia-dates
+happilo-sweet-californian-dried-blueberries
+happilo-sweet-dried-berries-mix
+happilo-sweet-seeds-berries-mix
 happilo-trail-mix u: !berries-200g !nuts-seeds-200g
-himalaya-almond-and-rose-soap u:
-himalaya-aloe-vera-face-gel u:
-himalaya-aloe-vera-gel u:
-himalaya-anti-dandruff-shampoo u:
+happilo-unsalted-pistachio-kernels
+happilo-whole-cashew-nuts
+himalaya-2-in-1-baby-shampoo
+himalaya-aactaril-soap
+himalaya-acne-clear-plus-moisturizing-gel
+himalaya-active-fresh-mint-mouthwash
+himalaya-active-fresh-miswak-mouthwash
+himalaya-active-fresh-saunf-mouthwash
+himalaya-age-defying-hand-cream
+himalaya-almond-and-rose-soap
+himalaya-aloe-vera-face-gel
+himalaya-aloe-vera-gel
+himalaya-aloe-vera-refreshing-body-gel
+himalaya-althea-lotion
+himalaya-anti-dandruff-cooling-mint-shampoo
+himalaya-anti-dandruff-hair-cream
+himalaya-anti-dandruff-shampoo
+himalaya-anti-dandruff-tea-tree-conditioner
+himalaya-anti-dandruff-tea-tree-shampoo
+himalaya-anti-hair-fall-bhringaraja-conditioner
 himalaya-anti-hair-fall-bhringaraja-sham u:himalaya-anti-hair-fall-bhringaraja-shampoo
-himalaya-anti-hair-fall-hair-oil u:
-himalaya-anti-hairfall-shampoo u:
-himalaya-baby-gift-pack u:
-himalaya-baby-hair-oil u:
-himalaya-baby-laundry-wash u:
-himalaya-baby-lotion u:
-himalaya-baby-massage-oil u:
-himalaya-baby-prickly-heat-powder u:
-himalaya-clear-complexion-day-cream u:
-himalaya-cold-balm u:
-himalaya-complete-care u:
-himalaya-cucumber-and-coconut-soap u:
-himalaya-cystone-tablets u:
+himalaya-anti-hair-fall-caffeine-shampoo
+himalaya-anti-hair-fall-conditioner
+himalaya-anti-hairfall-shampoo
+himalaya-anti-wrinkle-cream
+himalaya-antiseptic-cream
+himalaya-ayurveda-clear-skin-soap
+himalaya-ayurveda-sandal-glow-soap
+himalaya-ayurveda-secrets-ghee-lip-butter
+himalaya-ayurveda-secrets-hair-growth-oil
+himalaya-baby-bar-with-cow-ghee
+himalaya-baby-cream-with-cow-ghee
+himalaya-baby-derma-cream
+himalaya-baby-diapers
+himalaya-baby-gift-pack
+himalaya-baby-hair-oil
+himalaya-baby-laundry-wash
+himalaya-baby-lotion
+himalaya-baby-lotion-with-cow-ghee
+himalaya-baby-massage-oil
+himalaya-baby-prickly-heat-powder
+himalaya-baby-rash-relief-cream
+himalaya-baby-tummy-roll-on
+himalaya-berry-shine-lip-care
+himalaya-blackhead-clearing-walnut-face-scrub
+himalaya-bonnisan-liquid
+himalaya-botanique-baby-bathing-bar
+himalaya-botanique-baby-bubble-bath
+himalaya-botanique-baby-wash-shampoo
+himalaya-botanique-complete-care-toothpaste
+himalaya-brahmi-syrup
+himalaya-brightening-blueberry-face-wash
+himalaya-cat-food-kitten
+himalaya-cherry-shine-lip-care
+himalaya-clarina-anti-acne-face-wash-gel
+himalaya-clear-complexion-brightening-day-cream
+himalaya-clear-complexion-day-cream
+himalaya-clear-complexion-mulethi-face-scrub
+himalaya-complete-care
+himalaya-cucumber-and-coconut-soap
+himalaya-cystone-tablets
+himalaya-damage-repair-argan-oil-shampoo
 himalaya-dark-spot-clearing-turmeric-fac u:himalaya-dark-spot-clearing-turmeric-face-wash u:himalaya-dark-spot-clearing-face-wash
-himalaya-diabecon u:
-himalaya-diabecon-ds u:
-himalaya-diaper-rash-cream u:
-himalaya-diarex u:
-himalaya-erina-ep-dog-conditioner u:
-himalaya-gasex u:
+himalaya-deep-cleansing-coffee-face-scrub
+himalaya-deep-cleansing-coffee-face-wash
+himalaya-diabecon
+himalaya-diabecon-ds
+himalaya-diarex
+himalaya-erina-ep-dog-conditioner
+himalaya-extra-moisturizing-baby-lotion
+himalaya-extra-moisturizing-baby-soap
+himalaya-extra-moisturizing-baby-wash
+himalaya-gasex
+himalaya-gentle-baby-lotion
 himalaya-gentle-baby-shampoo u: u:himalaya-baby-shampoo
+himalaya-gentle-baby-sunscreen-lotion
 himalaya-gentle-baby-wipes u: u:himalaya-baby-wipes
+himalaya-gentle-daily-care-protein-conditioner
+himalaya-gentle-daily-care-protein-shampoo
 himalaya-gentle-exfoliating-apricot-scru u:himalaya-gentle-exfoliating-apricot-scrub
-himalaya-gentle-shampoo u:
-himalaya-hair-cream u:
-himalaya-healthy-pet-food-puppy u:
+himalaya-gentle-shampoo
+himalaya-glow-kesar-face-cream
+himalaya-glow-kesar-face-gel
+himalaya-glow-rose-face-cream
+himalaya-glow-rose-face-gel
+himalaya-glow-rose-face-wash
+himalaya-hair-cream
+himalaya-hairzone-solution
+himalaya-head-to-toe-baby-wash
+himalaya-healthy-pet-food-puppy
 himalaya-honey-and-cream-soap u: u:himalaya-honey
-himalaya-koflet-ginger-lozenges u:
+himalaya-hydrating-aloe-vera-face-wash
+himalaya-intima-feminine-hygiene-wash
+himalaya-kids-bubble-gum-toothpaste
+himalaya-kids-cool-mint-toothpaste
+himalaya-kids-orange-toothpaste
+himalaya-koflet-ginger-lozenges
 himalaya-koflet-lozenges u: u:koflet-lozenges
+himalaya-litchi-shine-lip-care
 himalaya-liv-52 u: u:health-liv52 !ds-60
-himalaya-liv-52-ds u:
+himalaya-liv-52-ds
+himalaya-men-active-sport-face-wash
+himalaya-men-face-beard-wash
 himalaya-men-intense-oil-clear-lemon-fac u:himalaya-men-intense-oil-clear-lemon-face-wash
 himalaya-men-pimple-clear-neem-face-wash u: u:himalaya-face-wash-neem-men u:himalaya-men-pimple-clear-face-wash
-himalaya-men-power-glow-face-wash u:
-himalaya-mentat u:
-himalaya-moisturising-cream u:
+himalaya-men-power-glow-face-wash
+himalaya-mentat
+himalaya-moisturising-cream
+himalaya-moisturizing-aloe-vera-face-gel
 himalaya-moisturizing-aloe-vera-face-was u:himalaya-moisturizing-aloe-vera-face-wash
-himalaya-natural-glow-kesar-face-wash u:
-himalaya-neem-and-turmeric-soap u:
-himalaya-oil-clear-face-wash u:
-himalaya-pilex-forte u:
-himalaya-purifying-neem-mask u:
-himalaya-purifying-neem-pack u:
-himalaya-purifying-neem-scrub u:
-himalaya-quista-kidz-chocolate u:
-himalaya-refreshing-baby-soap u:
-himalaya-rich-cocoa-butter-lip-care u:
-himalaya-rumalaya u:
-himalaya-rumalaya-gel u:
-himalaya-septilin u:
-himalaya-septilin-syrup u:
-himalaya-shatavari-tablets u:
-himalaya-sparkling-white-toothpaste u:
-himalaya-speman-tablets u:
-himalaya-sun-protect-orange-lip-care u:
-himalaya-tan-removal-orange-face-wash u:
+himalaya-moisturizing-aloe-vera-facial-wipes
+himalaya-moisturizing-lip-butter
+himalaya-natural-glow-kesar-face-wash
+himalaya-neem-and-turmeric-soap
+himalaya-neem-syrup
+himalaya-newborn-total-care-baby-pants
+himalaya-nourishing-face-moisturizing-lotion
+himalaya-oil-clear-face-wash
+himalaya-olive-extra-nourishing-body-lotion
+himalaya-olive-extra-nourishing-cream
+himalaya-peach-shine-lip-care
+himalaya-pimple-clear-cream
+himalaya-pollution-detox-charcoal-face-scrub
+himalaya-pollution-detox-charcoal-face-wash
+himalaya-protective-sunscreen-lotion
+himalaya-protein-hair-cream
+himalaya-purehands-hand-sanitizer
+himalaya-purifying-neem-face-gel
+himalaya-purifying-neem-face-scrub
+himalaya-purifying-neem-facial-wipes
+himalaya-purifying-neem-mask
+himalaya-purifying-neem-pack
+himalaya-purifying-neem-scrub
+himalaya-quista-kidz-chocolate
+himalaya-refreshing-baby-lotion
+himalaya-refreshing-baby-soap
+himalaya-refreshing-baby-wash
+himalaya-refreshing-cleansing-milk
+himalaya-revitalizing-night-cream
+himalaya-rich-cocoa-butter-body-cream
+himalaya-rich-cocoa-butter-lip-care
+himalaya-rumalaya
+himalaya-rumalaya-gel
+himalaya-sensitive-baby-laundry-detergent
+himalaya-septilin
+himalaya-septilin-gummies
+himalaya-septilin-syrup
+himalaya-shatavari-syrup
+himalaya-shatavari-tablets
+himalaya-shine-henna
+himalaya-shishu-anand-baby-wipes
+himalaya-soft-vanilla-lip-care
+himalaya-soothing-baby-powder
+himalaya-soothing-baby-rub
+himalaya-sparkling-white-toothpaste
+himalaya-speman-tablets
+himalaya-stress-relief-massage-oil
+himalaya-sun-protect-orange-lip-care
+himalaya-sun-protect-plus-ultra-light-sunscreen
+himalaya-tan-removal-orange-face-scrub
+himalaya-tan-removal-orange-face-wash
 himalaya-total-care-baby-pants u: u:himalaya-total-care-baby-pants-large u:himalaya-total-care-baby-pants-medium
-himalaya-triphala-tablets u:
+himalaya-trikatu-syrup
+himalaya-triphala-syrup
+himalaya-triphala-tablets
 himalaya-tulasi u: u:himalaya-tulasi-tablets
-himalaya-under-eye-cream u:
-honey-patanjali u:
-jabsons-bajra-khakhra u:
-jabsons-banana-chips u:
-jabsons-banana-chips-black-pepper u:
-jabsons-chana-jor u:
-jabsons-chikki-peanut-gud u:
-jabsons-coconut-crunch u:
-jabsons-haldi-chana u:
-jabsons-mathri u:
-jabsons-peanut-brittle u:
-jabsons-peanuts-black-pepper u:
-jabsons-potato-chips u:
-jabsons-roasted-chana-hing-jeera u:
-jabsons-roasted-peanuts-chilli-garlic u:
-jabsons-roasted-peanuts-classic-salted u:
-jabsons-roasted-peanuts-hing-jeera u:
-jabsons-roasted-peanuts-masala u:
-jabsons-salted-sabudana-mix u:
-jabsons-soya-sticks-chinese-chatka u:
-jabsons-soya-sticks-tangy-tomato u:
-jabsons-tandoori-cashew u:
+himalaya-tulasi-syrup
+himalaya-turmeric-gummies
+himalaya-under-eye-cream
+himalaya-vasaka-syrup
+himalaya-winter-defense-moisturizing-cream
+himalaya-youth-eternity-day-cream
+himalaya-youth-eternity-face-wash
+himalaya-youth-eternity-night-cream
+honey-patanjali
+jabsons-bajra-gud
+jabsons-bajra-khakhra
+jabsons-bajra-methi-khakhra
+jabsons-banana-chips
+jabsons-banana-chips-black-pepper
+jabsons-barbeque-roasted-peanuts
+jabsons-black-pepper-cashew
+jabsons-black-pepper-roasted-peanuts
+jabsons-black-salted-roasted-chana
+jabsons-black-sesame-almond-bar
+jabsons-black-til-almond-chikki
+jabsons-chana-jor
+jabsons-chana-sattoo
+jabsons-chikki-peanut-gud
+jabsons-chilli-garlic-khakhra
+jabsons-cinnamon-brown-sugar-cashews
+jabsons-classic-salted-banana-chips
+jabsons-cocktail-nuts
+jabsons-coconut-crunch
+jabsons-coconut-crunch-chikki
+jabsons-coconut-water-khari-sing-peanuts
+jabsons-dana-chana-muri-masala
+jabsons-dry-kachori
+jabsons-dry-samosa
+jabsons-dryfruits-chikki
+jabsons-espresso-coffee-peanuts
+jabsons-golden-honey-peanuts
+jabsons-golgappa-khakhra
+jabsons-green-peas-onion-garlic-namkeen
+jabsons-gud-chana-roasted
+jabsons-gud-kaju-roll
+jabsons-gud-khasta-gajak
+jabsons-gud-revdi
+jabsons-haldi-chana
+jabsons-haldi-roasted-chana
+jabsons-halka-fulka
+jabsons-jeera-khakhra
+jabsons-kaju-badam-lachha
+jabsons-khari-sing-roasted-peanuts
+jabsons-korean-kimchi-coated-peanuts
+jabsons-lemon-chilli-roasted-peanuts
+jabsons-magic-masala-soya-sticks
+jabsons-masala-sundried-potato-chips
+jabsons-mathri
+jabsons-methi-khakhra
+jabsons-millet-mix-roasted-namkeen
+jabsons-mini-bhakharwadi
+jabsons-moong-dal-khakhra
+jabsons-moong-jor-namkeen
+jabsons-moth-dal-khakhra
+jabsons-multigrain-khakhra
+jabsons-multigrain-mix-roasted-namkeen
+jabsons-nimboo-pudina-roasted-chana
+jabsons-nimboo-pudina-roasted-peanuts
+jabsons-party-snacks
+jabsons-peanut-brittle
+jabsons-peanut-gud-laddu
+jabsons-peanuts-black-pepper
+jabsons-pizza-khakhra
+jabsons-potato-chips
+jabsons-radhe-plain-roasted-chana
+jabsons-rajwadi-mix
+jabsons-roasted-chana-hing-jeera
+jabsons-roasted-peanuts-chilli-garlic
+jabsons-roasted-peanuts-classic-salted
+jabsons-roasted-peanuts-hing-jeera
+jabsons-roasted-peanuts-masala
+jabsons-sabudana-mix
+jabsons-salted-caramel-peanuts
+jabsons-salted-pistachios
+jabsons-salted-roasted-almond
+jabsons-salted-roasted-cashew
+jabsons-salted-sabudana-mix
+jabsons-salted-sundried-potato-chips
+jabsons-sesame-brittle
+jabsons-sing-chana-lightly-salted
+jabsons-soya-sticks-chinese-chatka
+jabsons-soya-sticks-tangy-tomato
+jabsons-spicy-masala-khakhra
+jabsons-spicy-masala-roasted-peanuts
+jabsons-sriracha-coated-peanuts
+jabsons-tandoori-cashew
 jabsons-thai-sweet-chilli-roasted-peanut u:jabsons-thai-sweet-chilli-roasted-peanuts
-jabsons-tikka-masala-coated-peanuts u:
-jabsons-til-gud-chikki u:
-jalebi-mix-gits u:
+jabsons-tikka-masala-coated-peanuts
+jabsons-til-gud-chikki
+jabsons-til-gud-laddu
+jabsons-unsalted-roasted-peanuts
+jabsons-wasabi-roasted-peanuts
+jabsons-white-salted-roasted-chana
+jabsons-whole-grain-mobile-khakhra
+jalebi-mix-gits
 jim-jam u: !original-rs-10 !strawberry-rs-10 !orange-rs-10 !choco-rs-10 u:britannia-jim-jam-biscuits
 jim-jam-off u:jim-jam:original-rs-10 u:britannia-treat-jim-jam
 kissan-jam-off u:kissan-jam:mixed-fruit-90g u:kissan-jam:mixed-fruit-500g u:kissan-jam:mixed-fruit-1kg u:kissan-jam:mixed-fruit-200g u:spread-kissan-jam-mixfruit:200g u:spread-kissan-jam-mixfruit:500g u:spread-kissan-jam-mixfruit:100g u:spread-kissan-jam-mixfruit:700g kissan-jam-200g
@@ -575,535 +1055,1670 @@ kurkure-chilli-chatka-off u:kurkure-chilli-chatka:90g kurkure-chilli-chatka-10 k
 kurkure-masala-off u:kurkure:masala-munch-rs-5 u:kurkure:masala-munch-rs-50 u:kurkure:masala-munch-rs-10 u:kurkure:masala-munch-rs-20 kurkure-masala-40g kurkure-masala-munch-10 kurkure-masala-munch-5 kurkure-masala-munch-20
 kurkure-solid-masti-off u:kurkure:solid-masti-rs-20 u:kurkure-solid-masti-mast-masala kurkure-solid-masti-10 kurkure-solid-masti-5
 kwality-brownie-off u:kwality-walls-choco-brownie-fudge
-lakme-eyebrow-pencil u:
-lakme-forever-matte-lipstick u:
-lakme-mascara-eyeconic u:
-lakme-primer-lipstick u:
+lakme-eyebrow-pencil
+lakme-forever-matte-lipstick
+lakme-mascara-eyeconic
+lakme-primer-lipstick
 lays-cream-onion-off u:lays-classic:cream-onion-rs-20 u:lays-classic:american-style-cream-onion lays-american-style-cream-onion-10 lays-american-style-cream-onion-5 lays-american-style-cream-onion-20
 lays-magic-masala-off u:lays-classic:magic-masala-rs-50 u:lays-classic:magic-masala-rs-20 u:lays-classic:magic-masala-rs-10 u:lays-magic-masala:52g u:lays-magic-masala:90g lays-magic-masala-26g lays-magic-masala-10 lays-magic-masala-5 lays-magic-masala-20
 lemon-pickle-priya u:priya-lemon-pickle
-lip-balm-nivea u:
+lia-himalayan-mist-dhoop-sticks
+lip-balm-nivea
 little-hearts-off u:little-hearts !rs-10
+luvlap-anti-colic-natura-flo-teat-nipple
+luvlap-aqua-baby-sipper
+luvlap-baby-comb
+luvlap-baby-cream
+luvlap-baby-diaper-rash
+luvlap-baby-laundry-detergent
+luvlap-baby-lotion
+luvlap-baby-massage-oil
+luvlap-baby-teether
+luvlap-baby-training-toothbrush
+luvlap-baby-wash
+luvlap-baby-wash-shampoo
+luvlap-banana-time-2-in-1-straw
+luvlap-clever-frog-straw-sipper
+luvlap-diaper-pants-small
+luvlap-essential-slim-neck-feeding-bottle
+luvlap-essential-teat-nipple
+luvlap-feeding-squeezy-spoon
+luvlap-hippo-spout-cup
+luvlap-hippo-spout-sipper
+luvlap-jojoba-oil-baby-wipes
+luvlap-jumbo-sky-spout-cup
+luvlap-little-dolphin-spout-cup
+luvlap-little-dolphin-straw-sipper
+luvlap-moby-little-spout-sippy-cup
+luvlap-naughty-duck-straw-sipper
+luvlap-oral-care-disposable-mouth-swabs
+luvlap-plant-based-baby-laundry-detergent
+luvlap-plastic-baby-bath-mug
+luvlap-quick-dry-sheet
+luvlap-sensitive-baby-wipes
+luvlap-silicone-baby-bib
+luvlap-silicone-baby-teether-with-bristles
+luvlap-silicone-food-fruit-nibbler
+luvlap-silicone-food-fruit-nibbler-teether
+luvlap-steel-feeding-bottle
+luvlap-supreme-diaper-pants-medium
+luvlap-supreme-diaper-pants-xxl
+luvlap-supreme-unisex-diaper-pants-xxl
+luvlap-tiny-giffy-straw-sipper
+luvlap-ultra-soft-safety-toothbrush-toddlers
+luvlap-windease-colic-reliever
+luvlap-wise-owl-spout-cup
+luvlap-wise-owl-straw-sipper
 mad-angles-achaari-off u:bingo:mad-angles-achaari-masti-rs-10 u:bingo:mad-angles-achaari-masti-rs-20 u:bingo-mad-angles-achaari-masti bingo-mad-angles-50g bingo-mad-angles-achaari-masti-10 bingo-mad-angles-achaari-masti-5 bingo-mad-angles-achaari-masti-20
 maggi-masala-off u:maggi-70:masala-70g u:maggi-70:masala-rs-5 u:maggi-2-minute-masala:70g maggi-masala-70g
 maggi-special-off u:maggi-70:special-masala-70g u:maggi-special-masala
-mamaearth-aloe-vera-gel u:
+mamaearth-almond-beard-oil
+mamaearth-almond-hair-mask
+mamaearth-aloe-refresh-hydrating-gel-moisturizer
+mamaearth-aloe-vera-gel
+mamaearth-aloe-vera-gel-face-moisturizer
+mamaearth-aloe-vera-gel-moisturizer
+mamaearth-anti-pollution-daily-face-cream
+mamaearth-apple-cider-vinegar-hair-mask
+mamaearth-aqua-glow-gel-face-moisturizer
+mamaearth-baby-dermasoft-body-lotion
+mamaearth-beetroot-gentle-face-wash
+mamaearth-beetroot-hydraful-body-lotion
+mamaearth-beetroot-hydraful-moisturizer
+mamaearth-beetroot-hydraful-moisturizing-cream
+mamaearth-beetroot-hydraful-sunscreen
+mamaearth-berry-blast-toothpaste
+mamaearth-brave-blueberry-body-lotion
+mamaearth-brave-blueberry-body-wash
+mamaearth-breathe-easy-vapour-rub
+mamaearth-bye-blemishes-face-cream
+mamaearth-bye-open-pores-face-cream
+mamaearth-castor-oil
+mamaearth-chia-calming-sunscreen
+mamaearth-coco-body-wash
+mamaearth-coco-face-mask
+mamaearth-coco-nourishing-cold-cream
+mamaearth-coco-soft-bathing-bar
+mamaearth-coco-soft-body-lotion
+mamaearth-coco-soft-face-cream
+mamaearth-cocoa-moisturizing-body-lotion
+mamaearth-cocoa-rich-moisturizing-cream
+mamaearth-curd-smoothening-conditioner
+mamaearth-curd-smoothening-shampoo
+mamaearth-deeply-nourishing-body-wash
+mamaearth-flaxseed-damage-repair-conditioner
+mamaearth-flaxseed-damage-repair-hair-mask
+mamaearth-flaxseed-damage-repair-shampoo
+mamaearth-fruit-punch-toothpaste
 mamaearth-gentle-cleansing-shampoo-for-b u:mamaearth-gentle-cleansing-shampoo-for-babies
-mamaearth-honey-malai-face-wash u:
-mamaearth-mineral-based-sunscreen u:
-mamaearth-onion-hair-mask u:
-mamaearth-rice-water-shampoo u:
+mamaearth-glow-sunscreen-spf-50-pa
+mamaearth-henna-hair-oil
+mamaearth-honey-malai-body-wash
+mamaearth-honey-malai-face-scrub
+mamaearth-honey-malai-face-wash
+mamaearth-honey-malai-night-cream
+mamaearth-honey-malai-nourishing-bathing-soap
+mamaearth-milky-diaper-rash-cream
+mamaearth-milky-soft-lip-balm
+mamaearth-mineral-based-sunscreen
+mamaearth-mosquito-repellent-spray
+mamaearth-neem-body-scrub
+mamaearth-neem-face-mask
+mamaearth-neem-pimple-clear-face-wash
+mamaearth-nourishing-lip-balm
+mamaearth-onion-hair-mask
+mamaearth-onion-hair-styling-cream
+mamaearth-orange-body-lotion
+mamaearth-orange-body-wash
+mamaearth-rice-dewy-bright-face-wash
+mamaearth-rice-dewy-bright-foam-scrub
+mamaearth-rice-dewy-bright-moisturizer
+mamaearth-rice-dewy-bright-moisturizing-cream
+mamaearth-rice-gel-face-moisturizer
+mamaearth-rice-night-cream
+mamaearth-rice-water-hydrating-body-lotion
+mamaearth-rice-water-moisturizing-body-wash
+mamaearth-rice-water-shampoo
+mamaearth-rich-moisturizing-cream
 mamaearth-rosemary-anti-hair-fall-condit u:mamaearth-rosemary-anti-hair-fall-conditioner
-mamaearth-ubtan-face-wash u:
-mamaearth-vitamin-c-face-serum u:
-mamaearth-vitamin-c-face-wash u:
-mamaearth-vitamin-c-sleeping-mask u:
-mango-bite u:
-mapro-amla-ginger-squash u:
-mapro-black-currant-crush u:
-mapro-blueberry-crush u:
-mapro-guava-crush u:
-mapro-khus-sharbat u:
-mapro-kiwi-crush u:
-mapro-lemon-barley-water u:
-mapro-litchi-crush u:
-mapro-pineapple-crush u:
-mapro-rose-sharbat u:
-mapro-strawberry-crush u:
-mapro-tomato-ketchup u:
+mamaearth-super-strawberry-body-lotion
+mamaearth-super-strawberry-body-wash
+mamaearth-tea-tree-body-wash
+mamaearth-tea-tree-face-mask
+mamaearth-tropical-garden-body-mist
+mamaearth-ubtan-body-scrub
+mamaearth-ubtan-face-wash
+mamaearth-ubtan-foaming-face-wash
+mamaearth-ubtan-glow-face-wash
+mamaearth-ubtan-moisturizing-body-wash
+mamaearth-ubtan-night-face-mask
+mamaearth-ultra-light-indian-sunscreen
+mamaearth-vitamin-c-body-wash
+mamaearth-vitamin-c-face-serum
+mamaearth-vitamin-c-face-wash
+mamaearth-vitamin-c-glow-body-lotion
+mamaearth-vitamin-c-glow-face-cream
+mamaearth-vitamin-c-glow-lumi-cream
+mamaearth-vitamin-c-glow-sunscreen
+mamaearth-vitamin-c-moisturizing-body-wash
+mamaearth-vitamin-c-night-cream
+mamaearth-vitamin-c-sleeping-mask
+mamaearth-vitamin-c-underarm-cream
+mamaearth-vitamin-c-underarm-mask
+mamaearth-vitamin-c-underarm-scrub
+mango-bite
+mapro-amla-ginger-squash
+mapro-bittersweet-dark-chocolate-cocoa
+mapro-blue-curacao-sharbat
+mapro-blueberry-crush
+mapro-butter-cashew-nut-cookies
+mapro-butter-coconut-cookies
+mapro-butterscotch-topping
+mapro-choco-chip-cookie-coin
+mapro-chocolate-almond-dates
+mapro-chocolate-chunk-cookie
+mapro-chocolate-paan
+mapro-chocolate-spread-with-choco-chips
+mapro-coffee-cookie-coin
+mapro-dark-chocolate
+mapro-dark-chocolate-caramelized-almond-crunch
+mapro-dark-chocolate-cardamom
+mapro-dark-chocolate-with-almonds-bar
+mapro-dark-chocolate-with-salted-caramel
+mapro-extra-dark-chocolate-cocoa
+mapro-guava-crush
+mapro-hazelnut-sharbat
+mapro-jamun
+mapro-jeera-khakhra
+mapro-kesar-sharbat
+mapro-khus-sharbat
+mapro-kiwi-crush
+mapro-lemon-barley-water
+mapro-litchi-crush
+mapro-milk-chocolate-bar
+mapro-milk-chocolate-with-almonds-bar
+mapro-oats-jaggery-cookie-coin
+mapro-pineapple-crush
+mapro-rose-sharbat
+mapro-strawberry-crush
+mapro-strawberry-sharbat
+mapro-strawberry-topping
+mapro-subtle-dark-chocolate-cocoa
+mapro-tomato-ketchup
+mapro-traditional-dryfruit-cookie
+mapro-triple-sec-sharbat
+mapro-white-chocolate
+mapro-whole-almonds-coated
+mapro-whole-cashews-coated
+mapro-whole-raisins-coated
 marie-gold u: !oats-250g !original !milk !light !fibre u:britannia-marie-gold-biscuits britannia-marie-gold
-mccain-super-wedges u:
-mdh-amchur-powder u:
-mdh-black-pepper-powder u:
-mdh-butter-chicken-masala u:
+mccain-super-wedges
+mdh-amchur-powder
+mdh-black-pepper-powder
+mdh-butter-chicken-masala
 mdh-chaat u: u:mdh-chaat-masala
 mdh-chana-masala u: mdh-chana-masala-100g
-mdh-chilli-paneer-masala u:
-mdh-chutney-podina-masala u:
-mdh-curry-powder u:
-mdh-dahivada-raita-masala u:
-mdh-dal-makhani-masala u:
-mdh-deggi-mirch u:
-mdh-dhania-powder u:
-mdh-haldi-powder u:
-mdh-jeera-powder u:
+mdh-chilli-paneer-masala
+mdh-chutney-podina-masala
+mdh-curry-powder
+mdh-dahivada-raita-masala
+mdh-dal-makhani-masala
+mdh-deggi-mirch
+mdh-dhania-powder
+mdh-haldi-powder
+mdh-jeera-powder
 mdh-kashmiri-mirch u: u:mdh-kashmiri-chilli-powder mdh-kashmiri-mirch-100g
-mdh-kitchen-king u:
-mdh-meat-masala u:
-mdh-pani-puri-masala u:
+mdh-kitchen-king
+mdh-meat-masala
+mdh-pani-puri-masala
 mdh-pav-bhaji u: !chole-100g !chana-100g !rajma-100g !sabji-100g !kitchen-king-100g !chicken-100g !meat-100g !biryani-50g !sambhar-100g !chunky-chaat-100g !tea-masala-100g !jaljeera-100g !dal-makhani-100g !mdh-chole !mdh-chana !mdh-rajma !mdh-sabji !mdh-kitchen-king !mdh-chicken !mdh-meat !mdh-biryani !mdh-sambhar !mdh-chunky-chaat !mdh-tea-masala !mdh-jaljeera !mdh-dal-makhani
-mdh-podi-masala u:
-mdh-pongal-bhath-masala u:
-mdh-puliogre-masala u:
-mdh-rasam-powder u:
+mdh-podi-masala
+mdh-pongal-bhath-masala
+mdh-puliogre-masala
+mdh-rasam-powder
 mdh-shahi-paneer-masala u: u:mdh-paneer-masala
-mdh-tandoori-chicken-masala u:
-mdh-vangi-bhath-masala u:
-mdh-white-pepper-powder u:
+mdh-tandoori-chicken-masala
+mdh-vangi-bhath-masala
+mdh-white-pepper-powder
 milk-bikis u: u:britannia-milk-bikis-biscuits britannia-milk-bikis
 milkmaid-off u:milkmaid !pouch-200g !tube-100g !mini
-milky-mist-badam-shrikhand u:
-milky-mist-butter u:
-milky-mist-butterscotch-milk-shake u:
-milky-mist-cheese u:
-milky-mist-cheese-block u:
-milky-mist-cheese-cubes u:
-milky-mist-chocolate-milk-shake u:
-milky-mist-condensed-milk u:
-milky-mist-dairy-whitener u:
-milky-mist-greek-yogurt u:
-milky-mist-high-protein-paneer u:
-milky-mist-khoya u:
-milky-mist-lassi u:
+milky-mist-badam-shrikhand
+milky-mist-butter
+milky-mist-butterscotch-milk-shake
+milky-mist-cheese
+milky-mist-cheese-block
+milky-mist-cheese-cubes
+milky-mist-chocolate-milk-shake
+milky-mist-dairy-whitener
+milky-mist-greek-yogurt
+milky-mist-high-protein-paneer
+milky-mist-lassi
 milky-mist-mango-shrikhand u: u:milky-mist-shrikhand
-milky-mist-mozzarella u:
-milky-mist-probiotic-curd u:
-milky-mist-skyr-yogurt u:
-milky-mist-strawberry-milk-shake u:
-milky-mist-vanilla-milk-shake u:
+milky-mist-mozzarella
+milky-mist-probiotic-curd
+milky-mist-skyr-yogurt
+milky-mist-strawberry-milk-shake
+milky-mist-vanilla-milk-shake
+milton-active-stainless-steel-water-bottle
+milton-aero-water-bottle
+milton-alice-thermosteel-bottle
+milton-alin-with-glass-lid
+milton-alive-stainless-steel-bottle
+milton-all-fresh-borosilicate-glass-tiffin
+milton-all-fresh-premier-glass-tiffin
+milton-all-weather-boro-rd-tiffin
+milton-all-weather-premier-tiffin
+milton-all-weather-square-tiffin
+milton-alpha-water-bottle
+milton-always-bhukha-glass-tiffin
+milton-amigo-thermosteel-water-bottle
+milton-ancy-thermosteel-water-bottle
 milton-aqua-bottle u: u:milton-aqua-bottle-1l
-milton-casserole u:
-milton-jug u:
-milton-kids-water-bottle u:
-milton-stainless-steel-bottle u:
-milton-thermosteel-water-bottle-aqua u:
-milton-tiffin-box u:
-milton-tiffin-box-steel u:
-milton-water-bottle-steel u:
+milton-aroma-tiffin
+milton-artesia-thermosteel-bottle
+milton-aspire-insulated-casseroles
+milton-aston-water-bottle
+milton-astoria-goblet-bowl
+milton-atlantis-thermosteel-water-bottle
+milton-auriga-stainless-steel-mug
+milton-bear-frog-water-filled-teether
+milton-beverage-dispenser-thermosteel
+milton-bitsy-stainless-steel-bottle
+milton-bon-lunchbox
+milton-borosilicate-glass-containers
+milton-bravo-2-steel-thermoware-lunchbox
+milton-bravo-kids-bottle
+milton-breeze-stainless-steel-bottle
+milton-brim-stainless-steel-bottle
+milton-bucket
+milton-buffet-stainless-steel-insulated-casserole
+milton-camo-feast-stainless-steel-tiffin
+milton-campa-stainless-steel-bottle
+milton-campy-bottle
+milton-capri-thermosteel-mug
+milton-casserole
+milton-casserole-with-lid-triply
+milton-ceramita-casserole
+milton-champ-stainless-steel-sporty-bottle
+milton-champion-tritan-bottle
+milton-charm-water-bottle
+milton-clarion-borosilicate-glass-bottle
+milton-clarisma-borosilicate-bottle
+milton-classic-insulated-carafe
+milton-clean-up-dustbin
+milton-clip-fresh-rectangular-container
+milton-clip-fresh-square-container
+milton-comet-stainless-steel-bottle
+milton-companion-kids-bottle
+milton-conical-fresh-jug
+milton-cool-touch-coastal-mug
+milton-cool-touch-deccan-mug
+milton-copper-arogya-plus-bottle
+milton-copper-charge-bottle
+milton-copper-charge-color-bottle
+milton-copper-crown-water-bottle
+milton-copper-delight-water-bottle
+milton-copper-neerja-matka
+milton-copper-tumbler
+milton-costa-water-bottle
+milton-cove-ceramic-mug
+milton-crown-thermosteel-bottle
+milton-cube-lunchbox
+milton-curve-casserole
+milton-desire-lemon-jug
+milton-discover-casserole
+milton-dishwash-gel
+milton-disinfectant-floor-cleaner
+milton-disinfectant-toilet-cleaner
+milton-doom-hustle-stainless-steel-bottle
+milton-duke-thermosteel-bottle
+milton-duplex-bucket
+milton-econa-deluxe-tiffin
+milton-eiffel-insulated-flask
+milton-elate-stainless-steel-bottle
+milton-elfin-thermosteel-bottle
+milton-essen-lunchbox
+milton-ethan-2-steel-thermoware-lunchbox
+milton-evoke-casserole
+milton-express-meal-lunchbox
+milton-fable-ceramic-mug
+milton-fame-thermosteel-bottle
+milton-fashion-tritan-bottle
+milton-felice-thermosteel-bottle
+milton-fido-ceramic-mug
+milton-flavour-inner-stainless-steel-tiffin
+milton-flexi-lunchbox
+milton-flint-bottle
+milton-flora-casserole
+milton-flow-oil-dispenser
+milton-foodie-tiffin
+milton-fountain-stainless-steel-bottle
+milton-gaiety-water-bottle
+milton-gemini-steel-mug
+milton-glace-goblet-bowl
+milton-glass-cleaner
+milton-glide-bottle
+milton-glide-oil-dispenser
+milton-glim-water-bottle
+milton-glitz-thermosteel-bottle
+milton-graze-lunchbox
+milton-gripper-stainless-steel-water-bottle
+milton-grit-bottle
+milton-gulp-thermosteel-bottle
+milton-gym-shaker-bottle
+milton-h2o-plastic-water-jug
+milton-handy-stainless-steel-bottle
+milton-harbor-steel-mug
+milton-hard-spout-sippy-bottle
+milton-hector-glass-bottle
+milton-hector-pp-water-bottles
+milton-helix-water-bottle
+milton-home-meal-tiffin
+milton-horizon-steel-mug
+milton-hugo-insulated-tiffin
+milton-immerse-bottle-with-two-lids
+milton-jug
+milton-kiddo-thermosteel-kids-water-bottle
+milton-kids-water-bottle
+milton-kool-active-bottle
+milton-kool-buddy-kids-water-bottle
+milton-kool-cheer-kids-water-bottle
+milton-kool-convex-insulated-bottle
+milton-kool-fun-kids-water-bottle
+milton-kool-glossy-water-bottle
+milton-kool-magic-water-bottle
+milton-kool-pristine-insulated-water-jug
+milton-kool-seal-insulated-water-jug
+milton-kool-steelight-stainless-steel-bottle
+milton-kool-stunner-kids-water-bottle
+milton-kool-trendy-bottle
+milton-kool-windsor-insulated-water-bottle
+milton-legend-deluxe-insulated-tiffin
+milton-legend-insulated-tiffin
+milton-lifestyle-lunch-tiffin
+milton-lumino-fresh-square-tiffin
+milton-lumino-fresh-tiffin
+milton-lunch-steel-tiffin
+milton-malmo-studio-thermosteel-tumbler
+milton-marine-bottle-with-two-lids
+milton-maven-on-the-go-tumbler
+milton-maverick-bottle
+milton-max-meal-lunchbox
+milton-meadow-ceramic-mug
+milton-meal-caddy-lunchbox
+milton-meal-combi-insulated-tiffin
+milton-meal-safe-3-lunchbox
+milton-metro-meal-tiffin
+milton-microwow-one-touch-casserole
+milton-mini-flat-mop
+milton-mini-fun-treat-steel-tiffin
+milton-mini-lunch-insulated-lunchbox
+milton-minimate-thermosteel-water-bottle
+milton-modern-meal-tiffin
+milton-modulo-steel-containers
+milton-more-meal-lunchbox
+milton-mozaic-bucket
+milton-my-tumbler
+milton-my-tumbler-canvas
+milton-name-tag-water-bottle
+milton-narrow-neck-feeding-bottle
+milton-nexo-thermosteel-tumbler
+milton-nitro-2-steel-thermoware-lunchbox
+milton-opal-stainless-steel-jug
+milton-orbit-double-wall-mug
+milton-orchid-stainless-steel-casserole
+milton-ovensafe-deep-round-casserole
+milton-oyster-casserole
+milton-pearl-casserole
+milton-pebble-bucket
+milton-pebble-spout-lid-thermosteel-bottle
+milton-plato-big-flat-insulated-tiffin
+milton-plato-small-flat-insulated-tiffin
+milton-pluma-fresh-jug
+milton-power-scrub
+milton-pride-of-india-thermosteel-bottle
+milton-prime-bottle
+milton-pro-mix-ultra-shaker
+milton-prudent-thermosteel-bottle
+milton-quadra-container
+milton-regal-meal-lunchbox
+milton-regalia-goblet-bowl
+milton-remy-2.0-sipper-bottle
+milton-renova-tuff-insulated-jug
+milton-reva-stainless-steel-bottle
+milton-ronald-mug
+milton-royal-insulated-casserole
+milton-royal-tiffin
+milton-sage-kids-water-bottle
+milton-savor-lunch-stainless-steel-containers
+milton-shine-stainless-steel-bottle
+milton-silicone-bib
+milton-silicone-paladai-feeding-cup
+milton-silicone-suction-bowl
+milton-silo-containers
+milton-sipmate-stainless-steel-sipper-bottle
+milton-sipstar-stainless-steel-bottle
+milton-smarty-thermosteel-bottle
+milton-smilo-kids-water-bottle
+milton-snack-tiffin
+milton-soup-flask-deluxe
+milton-sparkle-thermosteel-bottle
+milton-sphere-casserole
+milton-spiral-thermosteel-bottle
+milton-sponge-wipe
+milton-spout-sipper
+milton-spout-straw-sipper-water-bottle
+milton-stack-3-vertical-insulated-tiffin
+milton-stainless-steel-bottle
+milton-stainless-steel-flat-mop
+milton-stainless-steel-tumbler
+milton-steel-benny-bottle
+milton-steel-combi-lunchbox
+milton-steel-convey-insulated-water-bottle
+milton-steel-edge-thermoware-bottle
+milton-steel-fit-water-bottle
+milton-steel-force-thermoware-bottle
+milton-steel-halo-water-bottle
+milton-steel-helio-thermoware-bottle
+milton-steel-indus-kids-bottle
+milton-steel-insulated-spout-sipper-bottle
+milton-steel-linear-insulated-water-bottle
+milton-steel-magna-thermoware-water-bottle
+milton-steel-marble-water-bottle
+milton-steel-meridian-insulated-water-bottle
+milton-steel-on-lunchbox
+milton-steel-phantom-thermoware-bottle
+milton-steel-refresh-tiffin
+milton-steel-scholar-water-bottle
+milton-steel-smart-tiffin
+milton-steel-soccer-thermoware-bottle
+milton-steel-sprint-water-bottle
+milton-steel-sublime-insulated-water-bottle
+milton-steel-swag-insulated-water-bottle
+milton-steel-taurus-water-bottle
+milton-steel-vigor-insulated-water-bottle
+milton-steely-deluxe-insulated-lunchbox
+milton-steely-deluxe-mini-insulated-lunchbox
+milton-steely-prime-lunchbox
+milton-steely-super-deluxe-lunchbox
+milton-steely-tiffin-mini-lunchbox
+milton-stellar-steel-insulated-water-jug
+milton-straw-sipper
+milton-stream-bottle
+milton-style-mate-tiffin
+milton-suction-bowl
+milton-super-chill-8-ice-pail
+milton-supreme-lunchbox
+milton-thermosteel-water-bottle-aqua
+milton-tiffin-box
+milton-tiffin-box-steel
+milton-tiny-thermosteel-water-bottle
+milton-torino-stainless-steel-water-bottle
+milton-torque-stainless-steel-bottle
+milton-town-case-tiffin
+milton-training-soft-spout-sippy-cup
+milton-twiniq-thermosteel-bottle
+milton-udaan-thermosteel-bottle
+milton-urban-case-tiffin
+milton-utensil-scrubber
+milton-utensil-sponge-scrub
+milton-venus-thermosteel-tumbler
+milton-vertex-thermosteel-bottle-with-tumbler
+milton-victoria-goblet-bowl
+milton-vintage-glass-with-lid
+milton-virtue-stainless-steel-bottle
+milton-viva-tuf-vacuum-insulated-jug
+milton-vogue-stainless-steel-bottle
+milton-water-bottle-steel
+milton-we-desi-glass-tiffin
+milton-woofer-thermosteel-tiffin
+milton-zenith-insulated-casserole
 moms-magic-cashew-off u:biscuit-sunfeast-moms-magic-cashew
 mother-dairy-full-cream-milk u: u:mother-dairy-full-cream-milk-pouch
 mother-dairy-toned-milk u: u:mother-dairy-toned-milk-pouch u:milk-motherdairy !toned-500ml !toned-1l !full-cream-500ml !double-toned-500ml !cow-milk-500ml
-mother-s-recipe-achari-chicken-masala u:
-mother-s-recipe-andhra-gongura-pickle u:
-mother-s-recipe-bhelpuri-chutney u:
-mother-s-recipe-biryani-masala u:
-mother-s-recipe-chaat-masala u:
-mother-s-recipe-chana-masala-papad u:
-mother-s-recipe-chhole-masala u:
-mother-s-recipe-chicken-curry-mix u:
-mother-s-recipe-chicken-masala u:
-mother-s-recipe-crushed-mixed-pickle u:
-mother-s-recipe-garlic-papad u:
+mother-s-recipe-achari-chicken-masala
+mother-s-recipe-andhra-gongura-pickle
+mother-s-recipe-bhelpuri-chutney
+mother-s-recipe-biryani-masala
+mother-s-recipe-chaat-masala
+mother-s-recipe-chana-masala-papad
+mother-s-recipe-chhole-masala
+mother-s-recipe-chicken-curry-mix
+mother-s-recipe-chicken-masala
+mother-s-recipe-crushed-mixed-pickle
+mother-s-recipe-garlic-papad
 mother-s-recipe-ginger-pickle-with-garli u:mother-s-recipe-ginger-pickle-with-garlic
-mother-s-recipe-gongura-pickle u:
-mother-s-recipe-green-chilli-pickle u:
-mother-s-recipe-gujarati-gorkeri-pickle u:
+mother-s-recipe-gongura-pickle
+mother-s-recipe-green-chilli-pickle
+mother-s-recipe-gujarati-gorkeri-pickle
 mother-s-recipe-karnataka-cut-mango-pick u:mother-s-recipe-karnataka-cut-mango-pickle
-mother-s-recipe-lime-pickle u:
-mother-s-recipe-lime-pickle-hot u:
-mother-s-recipe-lime-pickle-mild u:
-mother-s-recipe-lime-pickle-sweet u:
-mother-s-recipe-madras-curry-powder u:
-mother-s-recipe-mango-pickle u:
-mother-s-recipe-meat-masala u:
-mother-s-recipe-mild-mango-pickle u:
-mother-s-recipe-moong-papad u:
-mother-s-recipe-pepper-papad u:
-mother-s-recipe-punjabi-masala-papad u:
-mother-s-recipe-punjabi-mixed-pickle u:
-mother-s-recipe-rice-papad u:
-mother-s-recipe-soya-sauce u:
+mother-s-recipe-lime-pickle
+mother-s-recipe-lime-pickle-hot
+mother-s-recipe-lime-pickle-mild
+mother-s-recipe-lime-pickle-sweet
+mother-s-recipe-madras-curry-powder
+mother-s-recipe-mango-pickle
+mother-s-recipe-meat-masala
+mother-s-recipe-mild-mango-pickle
+mother-s-recipe-moong-papad
+mother-s-recipe-pepper-papad
+mother-s-recipe-punjabi-masala-papad
+mother-s-recipe-punjabi-mixed-pickle
+mother-s-recipe-rice-papad
+mother-s-recipe-soya-sauce
 mother-s-recipe-stuffed-red-chilli-pickl u:mother-s-recipe-stuffed-red-chilli-pickle
-mother-s-recipe-tamarind-date-chutney u:
+mother-s-recipe-tamarind-date-chutney
+mother-sparsh-after-bite-turmeric-balm
+mother-sparsh-blueberry-kids-toothpaste
+mother-sparsh-care-baby-lotion
+mother-sparsh-care-baby-shampoo
+mother-sparsh-care-baby-sunscreen-lotion
+mother-sparsh-care-baby-wash
+mother-sparsh-care-diaper-rash-cream
+mother-sparsh-care-dusting-powder
+mother-sparsh-cold-relief-vapour-roll-on
+mother-sparsh-daily-moisturizing-baby-soap
+mother-sparsh-kids-active-sunscreen-lotion
+mother-sparsh-kids-bubble-bath
+mother-sparsh-kids-mix-fruit-toothpaste
+mother-sparsh-milky-baby-face-cream
+mother-sparsh-milky-baby-lip-balm
+mother-sparsh-moisturizing-milky-baby-lotion
+mother-sparsh-moisturizing-milky-baby-shampoo
+mother-sparsh-nourishing-baby-hair-oil
+mother-sparsh-plant-powered-dusting-powder
+mother-sparsh-plant-powered-laundry-detergent
+mother-sparsh-simply-unscented-baby-lotion
+mother-sparsh-simply-unscented-baby-shampoo
+mother-sparsh-simply-unscented-baby-wash
+mother-sparsh-strawberry-kids-toothpaste
+mother-sparsh-water-baby-wipes
+mother-sparsh-water-unscented-baby-wipes
 mothers-recipe u: !mixed-veg !mango !lime !green-chilli !garlic !punjabi-mango !gujarati-chhundo
+mothers-recipe-achari-chicken-meat-masala
+mothers-recipe-alphasno-mango-pulp
+mothers-recipe-amritsari-rajma
+mothers-recipe-andhra-avakaya-pickle
+mothers-recipe-andhra-ginger-pickle
+mothers-recipe-andhra-tomato-pickle
+mothers-recipe-avakaya-pickle-with-garlic
+mothers-recipe-biryani-paste
+mothers-recipe-butter-chicken-paste
+mothers-recipe-chai-masala
+mothers-recipe-chhundo-pickle
+mothers-recipe-chicken-biryani-mix
+mothers-recipe-chicken-chettinad-mix
+mothers-recipe-chicken-moghalai-mix
+mothers-recipe-coriander-powder
+mothers-recipe-dal-makhani
+mothers-recipe-delhi-chaat-chutney
+mothers-recipe-desi-szechwan-glass-bottle
+mothers-recipe-dhaniya-pudina-chutney
+mothers-recipe-dhoka-instant-mixes
+mothers-recipe-egg-curry-mix
+mothers-recipe-elmac-lemon-juice
+mothers-recipe-fish-curry-mix
+mothers-recipe-fish-masala
+mothers-recipe-fryums-garlic-green-chilli
+mothers-recipe-fryums-garlic-red-chilli
+mothers-recipe-fryums-onion
+mothers-recipe-garlc-paste
+mothers-recipe-garlic-green-chilli-papad
+mothers-recipe-garlic-paste-cup
+mothers-recipe-ginger-garlic-paste-cup
+mothers-recipe-ginger-paste-cup
+mothers-recipe-goan-fish-curry-mix
+mothers-recipe-gongura-onion-pickle
+mothers-recipe-gongura-pickle-with-garlic
+mothers-recipe-gongura-red-chilli-pickle
+mothers-recipe-gorkeri-pickle
+mothers-recipe-gujarati-choondo-pickle
+mothers-recipe-hing-powder
+mothers-recipe-hot-sauce
+mothers-recipe-hot-sweet-sauce
+mothers-recipe-jeera-masala-syrup
+mothers-recipe-jeera-whole
+mothers-recipe-kadahi-paneer-mix
+mothers-recipe-kasundi-aam-pickle
+mothers-recipe-kasuri-methi
+mothers-recipe-kerala-chicken-roast-mix
+mothers-recipe-kerala-vadu-pickle
+mothers-recipe-khus-syrup
+mothers-recipe-kitchen-queen-masala
+mothers-recipe-korma-paste
+mothers-recipe-lamb-kebab-paste
+mothers-recipe-lemon-ginger
+mothers-recipe-lemon-juice
+mothers-recipe-lime-ginger-pickle
+mothers-recipe-madaras-curry-paste
+mothers-recipe-madras-pappadum
+mothers-recipe-madras-thokku-pickle
+mothers-recipe-major-greys-mango-chutney
+mothers-recipe-malabar-chicken-curry-mix
+mothers-recipe-mango-ginger-pickle
+mothers-recipe-mango-jam
+mothers-recipe-mango-panna
+mothers-recipe-methi-mutter-malai
+mothers-recipe-methia-mango-pickle
+mothers-recipe-mixed-fruit-jam
+mothers-recipe-mutter-paneer
+mothers-recipe-navratna-korma
+mothers-recipe-non-fruit-vinegar
+mothers-recipe-onion-fryums-papad
+mothers-recipe-onion-pickle
+mothers-recipe-paani-puri-paste
+mothers-recipe-palak-paneer
+mothers-recipe-paneer-butter-masala-mix
+mothers-recipe-paneer-makhani
+mothers-recipe-paneer-tikka-masala-mix
+mothers-recipe-pani-puri-masala
+mothers-recipe-panipuri-mix-paste
+mothers-recipe-patra
+mothers-recipe-pepperico-sauce
+mothers-recipe-pindi-chhole
+mothers-recipe-pineapple-jam
+mothers-recipe-plain-pappad
+mothers-recipe-poha-instant-mix
+mothers-recipe-puliogare-powder
+mothers-recipe-punjabi-chhole
 mothers-recipe-ready-mix-dhokla u: !instant
-mothers-recipe-ready-paste-ginger-garlic u:
-mothers-recipe-tamarind-paste u:
-mtr-3-minute-poha u:
-mtr-3-minute-upma u:
-mtr-badam-drink-mix u:
-mtr-chana-masala u:
-mtr-chana-masala-ready-to-eat u:
-mtr-chilli-powder u:
-mtr-coriander-powder u:
+mothers-recipe-ready-paste-ginger-garlic
+mothers-recipe-red-chilli-garlic-chutney
+mothers-recipe-red-chilli-paste
+mothers-recipe-red-chilli-powder
+mothers-recipe-red-chilli-thecha-chutney
+mothers-recipe-roganjosh-paste
+mothers-recipe-rose-syrup
+mothers-recipe-seviyan-kheer-instant-mix
+mothers-recipe-shahi-paneer-mix
+mothers-recipe-shredded-sweet-mango-pickle
+mothers-recipe-spicy-amla-pickle
+mothers-recipe-spicy-tomato-chutney
+mothers-recipe-stuffed-green-chilli-pickle
+mothers-recipe-tamarind-paste
+mothers-recipe-tamarind-paste-cup
+mothers-recipe-teekha-meetha-tomato-sauce
+mothers-recipe-thokku-pickle
+mothers-recipe-tomato-ketchup
+mothers-recipe-tomato-pickle-with-garlic
+mothers-recipe-turmeric-powder
+mothers-recipe-udad-papad-black-pepper
+mothers-recipe-udad-papad-plain
+mothers-recipe-vindaloo-paste
+mtr-3-minute-khatta-meetha-poha
+mtr-3-minute-poha
+mtr-3-minute-upma
+mtr-3-minute-veggie-upma
+mtr-badam-drink-can
+mtr-badam-drink-mix
+mtr-bhajji-bonda-mix
+mtr-chana-masala
+mtr-chana-masala-ready-to-eat
+mtr-chilli-powder
+mtr-coriander-powder
 mtr-dal-fry-ready-to-eat u: u:mtr-dal-fry-ready
 mtr-dal-makhani-ready-to-eat u:mtr-ready-to-eat-dal-makhani u:dal-makhani-ready-mtr
-mtr-garam-masala u:
-mtr-hing-powder u:
-mtr-idli-dosa-chutney-powder u:
-mtr-idli-karam-podi u:
+mtr-dosa-mix-with-protein
+mtr-dosa-podi-sprinkler
+mtr-dry-jamun
+mtr-flaxseeds-chutney-powder
+mtr-garam-masala
+mtr-ghee-dry-fruit-burfi
+mtr-gourmet-butter-idli
+mtr-groundnut-chutney-powder
+mtr-gulab-jamun-can
+mtr-hing-powder
+mtr-idli-dosa-chilly-chutney-powder
+mtr-idli-dosa-chutney-powder
+mtr-idli-karam-podi
+mtr-idli-podi-sprinkler
 mtr-instant-vada-mix u: u:mtr-vada-mix
-mtr-jeera-powder u:
-mtr-jeera-rice-ready u:
-mtr-kandi-podi u:
-mtr-karivepaku-podi u:
+mtr-jaggery-ghee-coconut-burfi
+mtr-jaggery-ghee-mysore-pak
+mtr-jeera-powder
+mtr-jeera-rice-ready
+mtr-kala-jamun
+mtr-kali-mirch-black-pepper-powder
+mtr-kandi-podi
+mtr-karivepaku-podi
+mtr-kashmiri-chilli-powder
+mtr-kesar-badam-gulab-jamun
+mtr-kesar-badam-gulab-jamun-festive
 mtr-lemon-rice u: u:mtr-lemon-rice-mix
-mtr-lime-pickle u:
-mtr-mango-pickle u:
-mtr-mango-thokku u:
-mtr-masala-rice-ready u:
-mtr-mix-veg-curry-ready u:
-mtr-mixed-vegetable-pickle u:
-mtr-multigrain-dosa u:
-mtr-mysore-pak u:
+mtr-lime-pickle
+mtr-macaroni-pasta
+mtr-mangalore-buns
+mtr-mango-appemidi-pickle
+mtr-mango-avakai-pickle
+mtr-mango-pickle
+mtr-mango-thokku
+mtr-masala-khara
+mtr-masala-rice-ready
+mtr-mix-veg-curry-ready
+mtr-mixed-vegetable-pickle
+mtr-multigrain-dosa
+mtr-mysore-pak
+mtr-mysore-pak-date-bites
+mtr-nagauri-jeera-powder
+mtr-nigerseeds-chutney-powder
+mtr-oats-idli-mix
 mtr-palak-paneer-ready-to-eat u: u:mtr-palak-paneer-ready
 mtr-paneer-butter-masala-ready u: u:paneer-butter-masala-ready-mtr
-mtr-paneer-makhani-ready u:
-mtr-pav-bhaji-ready-to-eat u:
+mtr-paneer-makhani-ready
+mtr-pav-bhaji-ready-to-eat
 mtr-pongal u: u:mtr-pongal-mix
 mtr-pulao-masala u: u:mtr-pulao-mix
 mtr-puliogare-mix u: u:mtr-puliogare-powder
-mtr-puliogare-paste u:
-mtr-ragi-dosa-mix u:
+mtr-puliogare-paste
+mtr-ragi-dosa-mix
 mtr-rajma-masala u: u:mtr-rajma-masala-ready u:mtr-ready-to-eat-rajma
-mtr-rasam-powder u:
-mtr-rava-dosa-mix u:
-mtr-rice-idli-mix u:
-mtr-sambar-mix u:
-mtr-sambar-powder u:
-mtr-sambar-rice-ready u:
-mtr-spicy-sambar-powder u:
-mtr-tomato-pickle u:
+mtr-rasam-powder
+mtr-rava-dosa-mix
+mtr-rava-idli-mix-with-protein
+mtr-ready-to-eat-mutter-paneer
+mtr-ready-to-eat-pongal
+mtr-rice-dosa-mix
+mtr-rice-idli-mix
+mtr-rice-sevai
+mtr-sambar-mix
+mtr-sambar-powder
+mtr-sambar-rice-ready
+mtr-schezwan-idli
+mtr-special-garam-masala
+mtr-spicy-sambar-powder
+mtr-tomato-pickle
 mtr-tomato-rice u: u:tomato-rice-mix-mtr
-mtr-turmeric-powder u:
-mtr-upma-mix u:
-mtr-uttapam-mix u:
-mtr-vangi-bhath-powder u:
-mtr-veg-pulao-ready u:
-mtr-vermicelli-payasam-mix u:
-mtr-vermicelli-roasted u:
-mtr-vermicelli-seviyan u:
+mtr-turmeric-powder
+mtr-upma-mix
+mtr-upma-mix-with-protein
+mtr-uttapam-mix
+mtr-vangi-bhath-powder
+mtr-veg-pulao-ready
+mtr-vermicelli-payasam-mix
+mtr-vermicelli-roasted
+mtr-vermicelli-seviyan
+myincense-custom-agarbatti-cones
+myincense-custom-bambooless-incense
+myincense-custom-sambrani-powder
 nescafe-sunrise-off u:coffee-nescafe-sunrise u:tea-sunrise-chicory
 nice-time u: u:britannia-nice
 nivea u: !soft-light-moisturiser-100ml !body-lotion-nourishing-120ml !lip-balm !men-face-wash-100g nivea-creme-50ml
-nivea-aloe-protection-body-lotion u:
-nivea-body-lotion-aloe-hydration u:
+nivea-aloe-protection-body-lotion
+nivea-body-lotion-aloe-hydration
 nivea-body-lotion-cocoa-nourish u: u:nivea-body-lotion-cocoa
-nivea-body-milk u:
-nivea-express-hydration-body-lotion u:
-nivea-frangipani-and-oil-shower-gel u:
-nivea-lip-balm-strawberry u:
-nivea-men-all-in-one-face-wash u:
-nivea-men-cool-kick-roll-on u:
-nivea-men-cream u:
+nivea-body-milk
+nivea-express-hydration-body-lotion
+nivea-frangipani-and-oil-shower-gel
+nivea-lip-balm-strawberry
+nivea-men-all-in-one-face-wash
+nivea-men-cool-kick-roll-on
+nivea-men-cream
 nivea-men-dark-spot-reduction-face-wash u: u:nivea-men-dark-spot-face-wash
-nivea-men-deodorant u:
-nivea-men-fresh-deo u:
-nivea-men-oil-control-face-wash u:
-nivea-milk-delights-rose-face-wash u:
-nivea-milk-delights-saffron-face-wash u:
-nivea-pearl-and-beauty-roll-on u:
-nivea-pearl-deo u:
+nivea-men-deodorant
+nivea-men-fresh-deo
+nivea-men-oil-control-face-wash
+nivea-milk-delights-rose-face-wash
+nivea-milk-delights-saffron-face-wash
+nivea-pearl-and-beauty-roll-on
+nivea-pearl-deo
 nivea-sensitive-shaving-foam u: u:nivea-men-shaving-foam
-nivea-waterlily-and-oil-shower-gel u:
-nutraj-arabian-dates u:
-nutraj-black-pepper u:
-nutraj-black-raisins u:
-nutraj-california-walnut-kernels u:
-nutraj-cashew-nuts u:
-nutraj-chia-seeds u:
-nutraj-dried-cranberries u:
-nutraj-dry-dates u:
-nutraj-kishmish u:
-nutraj-long-raisins u:
+nivea-waterlily-and-oil-shower-gel
+nutraj-ajwa-dates-khajur
+nutraj-ajwain
+nutraj-anmol-clove
+nutraj-anmol-green-cardamom
+nutraj-anmol-medjool-dates
+nutraj-anmol-walnut-inshell
+nutraj-anmol-walnut-kernel
+nutraj-anymany-californian-almonds-badam
+nutraj-anymany-walnut-kernels
+nutraj-arabian-dates
+nutraj-australian-almonds-badam
+nutraj-bactopure-hazelnut-plain
+nutraj-bactopure-macadamia-nuts
+nutraj-bactopure-pecan-nuts
+nutraj-bactopure-roasted-brazil-nut
+nutraj-black-pepper
+nutraj-black-raisins
+nutraj-broken-cashew
+nutraj-brown-halves-walnut
+nutraj-california-pista-inshell-salted
+nutraj-california-walnut-inshell
+nutraj-california-walnut-kernels
+nutraj-cardamom
+nutraj-cashew-nuts
+nutraj-chia-seeds
+nutraj-chilean-walnut-inshell
+nutraj-classic-panchmeva-mix
+nutraj-classic-sonora-almond
+nutraj-copra-dried-coconut-whole
+nutraj-coriander-seeds
+nutraj-dried-blueberries
+nutraj-dried-cranberries
+nutraj-dried-figs
+nutraj-dried-pitted-prunes
+nutraj-dried-pitted-turkish-apricots
+nutraj-dry-dates
+nutraj-dry-fruit-mix
+nutraj-fard-dates
+nutraj-fennel-seeds
+nutraj-for-good-almond-nut-bar
+nutraj-for-good-millets
+nutraj-for-good-seeds
+nutraj-gulf-dates
+nutraj-kalmi-dates
+nutraj-kimia-dates
+nutraj-kishmish
+nutraj-laung
+nutraj-long-raisins
+nutraj-macadamia-roasted-salted
+nutraj-panchmeva-dry-fruits-mix
+nutraj-phool-classic-makhana
 nutraj-premium-cashews u: u:nutraj-premium-kaju
-nutraj-pumpkin-seeds u:
-nutraj-round-raisins u:
-nutraj-sunflower-seeds u:
-nutraj-walnut-kernels u:
-nutraj-white-sesame-seeds u:
-oil-ghee-milky-mist u:
+nutraj-pumpkin-seeds
+nutraj-roasted-fennel-seeds
+nutraj-round-raisins
+nutraj-seedless-pitted-dates
+nutraj-small-black-mustard-seeds
+nutraj-snackrite-honey-chilli-pecan-nuts
+nutraj-snackrite-masala-cranberry
+nutraj-snackrite-nutty-corn-mix
+nutraj-snackrite-paprika-pumpkin-seeds
+nutraj-snackrite-salted-pecan-nuts
+nutraj-snackrite-sports-mix
+nutraj-special-cashews
+nutraj-sunflower-seeds
+nutraj-walnut-kernels
+nutraj-white-sesame-seeds
+nutraj-whole-cardamom
+nutraj-whole-garam-masala
+nutraj-whole-red-chilli
 oil-kachi-ghani u:patanjali-kachi-ghani-mustard-oil
-oil-patanjali-soya u:
-oil-patanjali-sunflower u:
-organic-india-moong-dal u:
-parle-choco-fills-hide-and-seek u:
-parle-coconut-cookies u:
+oil-patanjali-soya
+oil-patanjali-sunflower
+om-shanthi-bhimseni-camphor
+om-shanthi-dhuno
+om-shanthi-vibhuti
+organic-india-almonds
+organic-india-amla-powder
+organic-india-apple-cider-vinegar
+organic-india-arhar-dal
+organic-india-ashwagandha-advance
+organic-india-ashwagandha-honey
+organic-india-assam-black-tea
+organic-india-bengal-gram
+organic-india-bilona-cow-ghee
+organic-india-black-pepper
+organic-india-brahmi-honey
+organic-india-brown-basmati-rice
+organic-india-brown-chana
+organic-india-cashews
+organic-india-chana-dal
+organic-india-chia-seed
+organic-india-chyawanprash
+organic-india-cold-pressed-sunflower-oil
+organic-india-coriander-powder
+organic-india-cow-ghee
+organic-india-cumin-whole
+organic-india-dehydrated-mango
+organic-india-desi-khandsari-sugar
+organic-india-fenugreek-seeds
+organic-india-flax-seed
+organic-india-groundnut-oil
+organic-india-jaggery-cubes
+organic-india-jaggery-powder
+organic-india-kabuli-chana
+organic-india-masoor-dal-split
+organic-india-masoor-dal-whole
+organic-india-moong-dal
+organic-india-moong-dal-split
+organic-india-moong-whole
+organic-india-moringa-digestive
+organic-india-moringa-hibiscus
+organic-india-moringa-powder
+organic-india-multi-floral-honey
+organic-india-mustard-seeds
+organic-india-oi-mustard-seeds
+organic-india-pink-rock-salt
+organic-india-psyllium-whole-husk-isabgol
+organic-india-pumpkin-seeds
+organic-india-quinoa
+organic-india-red-chilli-powder
+organic-india-revitalise-gut
+organic-india-revitalise-sleep
+organic-india-revitalise-throat
+organic-india-saffron-honey
+organic-india-sesame-seeds
+organic-india-shilajit-gummies-raw-mango
+organic-india-shilajit-gummies-tamarind
+organic-india-simply-chamomile
+organic-india-simply-chamomile-tea-bags
+organic-india-simply-spearmint
+organic-india-sunflower-seeds
+organic-india-triphala-powder
+organic-india-tulsi-ashwagandha
+organic-india-tulsi-detox-kahwa
+organic-india-tulsi-ginger-turmeric
+organic-india-tulsi-green-tea-ashwagandha
+organic-india-tulsi-green-tea-jasmine
+organic-india-tulsi-green-tea-pomegranate
+organic-india-tulsi-mulethi
+organic-india-tulsi-mulethi-tea-bags
+organic-india-tulsi-peppermint-refresh
+organic-india-tulsi-sweet-lemon
+organic-india-tulsi-sweet-rose
+organic-india-tulsi-tea-bags
+organic-india-turmeric-powder
+organic-india-urad-split
+organic-india-urad-whole
+organic-india-virgin-coconut-oil
+organic-india-walnuts
+organic-india-watermelon-seeds
+organic-india-wheatgrass-powder
+organic-india-white-basmati-rice
+parle-choco-fills-hide-and-seek
+parle-coconut-cookies
 parle-g u: !gold-100g !gold-200g !milk-shakti !original !milk-plus parle-g-chhota parle-g-bada
 parle-g-gold u: u:parle-g-gold-biscuits
-parle-kismi-cinnamon-biscuit u:
-parle-orange-bite u:
+parle-kismi-cinnamon-biscuit
+parle-orange-bite
 parle-premium-rusk u: u:rusk-parle !elaichi-rs-10 !elaichi-200g !milk-rs-10 u:parle-rusk-biscuits
-patanjali-aastha-dhoop u:
-patanjali-aastha-kapoor u:
-patanjali-agarbatti-lavender u:
-patanjali-agarbatti-rose u:
-patanjali-agarbatti-sandal u:
-patanjali-amla-candy u:
+patanjali-aastha-dhoop
+patanjali-aastha-kapoor
+patanjali-agarbatti-lavender
+patanjali-agarbatti-rose
+patanjali-agarbatti-sandal
+patanjali-amla-candy
 patanjali-amla-chatpata-candy u: u:patanjali-amla-chatpata
-patanjali-amla-murabba u:
-patanjali-arhar-dal u:
-patanjali-atta-doodh-rusk u:
-patanjali-atta-noodles u:
-patanjali-atta-noodles-chatpata u:
-patanjali-atta-noodles-masala u:
-patanjali-badam-pak u:
-patanjali-basmati-chawal u:
-patanjali-bel-candy u:
-patanjali-bel-murabba u:
-patanjali-besan u:
-patanjali-brahmi-sharbat u:
-patanjali-cashew-cookies u:
-patanjali-chaat-masala u:
-patanjali-chana-dal u:
-patanjali-cheeni u:
-patanjali-chhole-masala u:
-patanjali-choco-flakes u:
-patanjali-chyawanprash u:
-patanjali-coconut-oil u:
-patanjali-crack-heal-cream u:
-patanjali-crunchy-coconut-cookies u:
-patanjali-daliya u:
+patanjali-amla-murabba
+patanjali-arhar-dal
+patanjali-atta-doodh-rusk
+patanjali-atta-noodles
+patanjali-atta-noodles-chatpata
+patanjali-atta-noodles-masala
+patanjali-badam-pak
+patanjali-basmati-chawal
+patanjali-bel-candy
+patanjali-bel-murabba
+patanjali-besan
+patanjali-brahmi-sharbat
+patanjali-cashew-cookies
+patanjali-chaat-masala
+patanjali-chana-dal
+patanjali-cheeni
+patanjali-chhole-masala
+patanjali-choco-flakes
+patanjali-chyawanprash
+patanjali-coconut-oil
+patanjali-crack-heal-cream
+patanjali-crunchy-coconut-cookies
+patanjali-daliya
 patanjali-dant-kanti-junior u: u:patanjali-dant-kanti-junior-toothpaste
 patanjali-dant-kanti-medicated-toothpast u:patanjali-dant-kanti-medicated-toothpaste
 patanjali-dant-kanti-natural-toothpaste u: u:patanjali-dant-kanti-toothpaste u:patanjali-dant-kanti-natural
-patanjali-dant-manjan u:
-patanjali-dhania-powder u:
-patanjali-digestive-biscuit u:
-patanjali-doodh-atta u:
-patanjali-garam-masala u:
+patanjali-dant-manjan
+patanjali-dhania-powder
+patanjali-digestive-biscuit
+patanjali-doodh-atta
+patanjali-garam-masala
 patanjali-ghee-500ml u: u:patanjali-cow-ghee-jar
-patanjali-giloy-juice u:
-patanjali-gonyle-floor-cleaner u:
-patanjali-gulkand u:
-patanjali-haldi-powder u:
-patanjali-harad-murabba u:
-patanjali-hawan-samagri u:
-patanjali-herbal-handwash u:
-patanjali-herbal-mehndi u:
-patanjali-hing u:
-patanjali-instant-noodles u:
-patanjali-isabgol-bhusi u:
-patanjali-jeera-biscuits u:
-patanjali-kabuli-chana u:
-patanjali-kali-mirch-papad u:
-patanjali-karela-amla-juice u:
-patanjali-kesh-kanti-amla-hair-oil u:
-patanjali-kesh-kanti-tel u:
-patanjali-khus-sharbat u:
-patanjali-lauki-amla-juice u:
-patanjali-lemon-body-cleanser u:
-patanjali-lemon-honey-face-wash u:
-patanjali-lime-pickle u:
-patanjali-maida u:
-patanjali-malai-sev u:
-patanjali-mixed-pickle u:
-patanjali-mogra-body-cleanser u:
-patanjali-multani-mitti-face-pack u:
-patanjali-nariyal-biscuits u:
-patanjali-navratan-mixture u:
-patanjali-oats u:
-patanjali-pachak-anardana-goli u:
-patanjali-pachak-hing-goli u:
-patanjali-pachak-jaljeera u:
-patanjali-papad u:
-patanjali-poha u:
-patanjali-rajma u:
-patanjali-rock-salt u:
-patanjali-rolled-oats u:
-patanjali-rose-body-cleanser u:
-patanjali-rose-face-wash u:
-patanjali-rose-syrup u:
-patanjali-sabzi-masala u:
-patanjali-saundarya u:
-patanjali-saundarya-face-wash u:
-patanjali-shilajit u:
-patanjali-special-chyawanprash u:
-patanjali-thandai-powder u:
-patanjali-youvan-gold u:
+patanjali-giloy-juice
+patanjali-gonyle-floor-cleaner
+patanjali-gulkand
+patanjali-haldi-powder
+patanjali-harad-murabba
+patanjali-hawan-samagri
+patanjali-herbal-handwash
+patanjali-herbal-mehndi
+patanjali-hing
+patanjali-instant-noodles
+patanjali-isabgol-bhusi
+patanjali-jeera-biscuits
+patanjali-kabuli-chana
+patanjali-kali-mirch-papad
+patanjali-karela-amla-juice
+patanjali-kesh-kanti-amla-hair-oil
+patanjali-kesh-kanti-tel
+patanjali-khus-sharbat
+patanjali-lauki-amla-juice
+patanjali-lemon-body-cleanser
+patanjali-lemon-honey-face-wash
+patanjali-lime-pickle
+patanjali-maida
+patanjali-malai-sev
+patanjali-mixed-pickle
+patanjali-mogra-body-cleanser
+patanjali-multani-mitti-face-pack
+patanjali-nariyal-biscuits
+patanjali-navratan-mixture
+patanjali-oats
+patanjali-pachak-anardana-goli
+patanjali-pachak-hing-goli
+patanjali-pachak-jaljeera
+patanjali-papad
+patanjali-poha
+patanjali-rajma
+patanjali-rock-salt
+patanjali-rolled-oats
+patanjali-rose-body-cleanser
+patanjali-rose-face-wash
+patanjali-rose-syrup
+patanjali-sabzi-masala
+patanjali-saundarya
+patanjali-saundarya-face-wash
+patanjali-shilajit
+patanjali-special-chyawanprash
+patanjali-thandai-powder
+patanjali-youvan-gold
 pc-himalaya-lip-balm u: !strawberry !cherry !honey
 pc-himalaya-neem-face-wash u: u:himalaya-facewash !purifying-neem-50ml !purifying-neem-100ml !purifying-neem-150ml !oil-clear-lemon-100ml !gentle-exfoliating-walnut-100ml !clear-complexion-100ml !moisturising-aloe-100ml !fresh-start-oil-clear
+pee-safe-comfort-night-pads-xxxl
+pee-safe-disposable-underarm-sweat-pads
+pee-safe-folded-sweat-pads
+pee-safe-furr-exfoliating-loofah
+pee-safe-furr-urea-foot-roll-on
+pee-safe-reusable-sanitary-pads
+pee-safe-sunscreen-spray-spf-50
+pee-safe-ultra-thin-sanitary-pads
+pee-safe-ultra-thin-xxl-pads
 pickle-patanjali u: !mango-500g !mango-1kg !lime-500g !mixed-500g !green-chilli-500g
 pizza-sauce u:veeba-herby-tomato-pasta-sauce u:veeba-pasta-and-pizza-sauce u:veeba-pizza-pasta-sauce
-priya-aam-chutney u:
-priya-amla-pickle u:
-priya-butter-chicken-masala u:
-priya-chaat-masala u:
-priya-chicken-65-masala u:
-priya-chicken-masala u:
-priya-chilli-chicken-masala u:
-priya-garam-masala u:
-priya-ginger-pickle u:
-priya-gongura-pickle u:
-priya-korma-masala u:
+priya-aam-chutney
+priya-amla-pickle
+priya-biryani-masala-paste
+priya-bittergourd-pickle-without-garlic
+priya-butter-chicken-masala
+priya-catla-fish-masala
+priya-chaat-masala
+priya-chana-masala
+priya-chicken-65-masala
+priya-chicken-masala
+priya-chilli-chicken-masala
+priya-citron-pickle-without-garlic
+priya-coriander-pickle-without-garlic
+priya-coriander-powder
+priya-curry-chilli-powder
+priya-cut-mango-pickle
+priya-dondakaaya-roti-pachadi
+priya-dosakaaya-roti-pachadi
+priya-drumstick-pickle
+priya-egg-masala
+priya-garam-masala
+priya-garlic-paste
+priya-ginger-paste
+priya-ginger-pickle
+priya-ginger-pickle-with-garlic
+priya-gongura-onion-pickle
+priya-gongura-pickle
+priya-gongura-pickle-with-garlic
+priya-gongura-red-chilli-pickle
+priya-green-chilli-pickle-without-garlic
+priya-green-tamarind-pickle-without-garlic
+priya-gutti-vankaya-kura-masala
+priya-instant-badam-milk-mix
+priya-instant-dosa-mix
+priya-instant-gulab-jamun-mix
+priya-instant-idli-mix
+priya-instant-jilebi-mix
+priya-instant-kheer-mix
+priya-instant-pesarattu-mix
+priya-instant-ragi-laddu-mix
+priya-instant-rava-dosa-mix
+priya-instant-rava-idli-mix
+priya-instant-upma-mix
+priya-instant-utappam-mix
+priya-instant-vada-mix
+priya-jaggery-mango-pickle
+priya-korma-masala
+priya-kulambu-masala
+priya-lime-ginger-pickle
+priya-lime-pickle-with-garlic
+priya-low-salt-coriander-leaves-pickle
+priya-low-salt-ginger-pickle
+priya-low-salt-gongura-pickle
+priya-low-salt-lemon-pickle
+priya-low-salt-mango-avakaya-pickle
+priya-low-salt-red-chilli-pickle
+priya-low-salt-tomato-pickle
 priya-mango-avakaya-pickle u: u:priya-avakaya-pickle u:priya-aam-achar
-priya-mango-thokku u:
+priya-mango-avakaya-pickle-with-garlic
+priya-mango-ginger-pickle-without-garlic
+priya-mango-thokku
 priya-mixed-vegetable-pickle u: u:priya-mixed-achar
-priya-mutton-rogan-josh-masala u:
-priya-noodles-pasta-masala u:
+priya-mixed-vegetable-pickle-with-garlic
+priya-mushroom-masala
+priya-mutton-rogan-josh-masala
+priya-naatu-kodi-pulusu-masala
+priya-non-veg-curry-masala-paste
+priya-noodles
+priya-noodles-pasta-masala
+priya-onion-pickle-without-garlic
+priya-paneer-butter-masala
+priya-papad-ajwain-appalam
+priya-papad-garlic-appalam
+priya-papad-jeera-appalam
+priya-papad-masala-appalam
+priya-papad-pepper-appalam
+priya-paya-masala
+priya-pepper-chicken-masala
 priya-pulihora-paste u: u:priya-pulihora-mix
-priya-quick-millet-upma u:
-priya-rasam-powder u:
-priya-sambar-powder u:
-priya-tandoori-chicken-masala u:
-priya-tomato-pickle u:
-pure-magic u:
-ramdev-biryani-masala u:
-ramdev-chaat-masala u:
-ramdev-chicken-masala u:
-ramdev-chole-masala u:
-ramdev-dalwada-instant-mix u:
-ramdev-dhokla-instant-mix u:
-ramdev-garam-masala u:
-ramdev-gulab-jamun-instant-mix u:
-ramdev-handvo-instant-mix u:
-ramdev-idli-instant-mix u:
-ramdev-khaman-instant-mix u:
+priya-puliogare-powder
+priya-quick-millet-poha
+priya-quick-millet-upma
+priya-quick-poha
+priya-quick-pulihora-poha
+priya-quick-upma
+priya-rajma-masala
+priya-rasam-powder
+priya-ready-andhra-veg-pulao
+priya-ready-bhindi-do-piaza
+priya-ready-masala-dal-fry
+priya-ready-mixed-vegetable-dal
+priya-ready-paneer-butter-masala
+priya-ready-to-eat-aloo-methi
+priya-ready-to-eat-avial
+priya-ready-to-eat-dal-makhani
+priya-ready-to-eat-gongura-dal
+priya-ready-to-eat-jeera-rice
+priya-ready-to-eat-mango-dal
+priya-ready-to-eat-mutter-paneer
+priya-ready-to-eat-navaratan-kurma
+priya-ready-to-eat-palak-dal
+priya-ready-to-eat-palak-paneer
+priya-ready-to-eat-pavbhaji-masala
+priya-ready-to-eat-pongal
+priya-ready-to-eat-punjabi-chhole
+priya-ready-to-eat-rajma-masala
+priya-ready-to-eat-sambar-rice
+priya-ready-to-eat-shahi-paneer
+priya-ready-to-eat-tomato-dal
+priya-ready-to-eat-tomato-rice
+priya-ready-to-eat-vulava-charu
+priya-sambar-powder
+priya-sorakaaya-roti-pachadi
+priya-spicy-chaaru-masala
+priya-spicy-sambar-masala
+priya-sweet-ginger-pickle
+priya-sweet-mango-chutney
+priya-tandoori-chicken-masala
+priya-tomato-pickle
+priya-tomato-pickle-with-garlic
+priya-turmeric-powder
+priya-urad-dal-papad
+priya-vankaaya-roti-pachadi
+priya-veg-curry-masala-paste
+pure-magic
+ramdev-biryani-masala
+ramdev-chaat-masala
+ramdev-chicken-masala
+ramdev-chole-masala
+ramdev-dalwada-instant-mix
+ramdev-dhokla-instant-mix
+ramdev-dry-ginger-powder
+ramdev-garam-masala
+ramdev-gulab-jamun-instant-mix
+ramdev-handvo-instant-mix
+ramdev-idli-instant-mix
+ramdev-khaman-instant-mix
 ramdev-kitchen-king-masala u: u:ramdev-kitchen-king
-ramdev-meat-masala u:
-ramdev-panipuri-masala u:
-ramdev-pav-bhaji-masala u:
-ramdev-sambar-masala u:
-ramdev-shahi-paneer-masala u:
+ramdev-meat-masala
+ramdev-panipuri-masala
+ramdev-pav-bhaji-masala
+ramdev-sambar-masala
+ramdev-shahi-paneer-masala
 ramdev-strong-hing u: u:ramdev-hing u:ramdev-hing-premium
-rasgulla-tin-gits u:
+rasgulla-tin-gits
+rasoi-magic-amritsari-paneer-tikka-masala
 real-mixed-off u:real-juice:mixed-fruit-200ml u:real-fruit-power-mixed:200ml
 red-label-off u:tea-redlabel-250g:500g u:tea-redlabel-250g:250g u:tea-redlabel-250g:red-label u:tea-redlabel-250g:100g u:tea-redlabel-250g:1kg red-label-250g
 sauce-veeba-peri-peri u: !chipotle-250g !garlic-250g !mint-mayo-250g
-smith-jones-ginger-garlic-paste u:
+smith-jones-cheese-spread-mix
+smith-jones-chilli-ginger-garlic-paste
+smith-jones-ginger-garlic-paste
+smith-jones-ginger-paste
+smith-jones-masala-noodles
+smith-jones-pink-sauce-pasta-mix
+smith-jones-shahi-paneer-masala-mix
 snack-bikaji-rasgulla u: !gulab-jamun-1kg !soan-papdi-250g
-snack-bikano-bhujia-sev u:
-snack-haldiram-bhel u:
+snack-bikano-bhujia-sev
+snack-haldiram-bhel
+society-amar-elaichi-adrak-tea
+society-amar-leaf-tea
+society-chahat-leaf-tea
+society-chahat-masala
+society-chilli-lime-pickle
+society-classic-black-tea
+society-daily-coffee-premix
+society-daily-masala-premix
+society-dust-tea-mono-carten
+society-ghee
+society-green-tea
+society-hasmukhrai-hotel-mixture-no-02
+society-hasmukhrai-popular-ctc
+society-hasmukhrai-special-hg-dust
+society-hasmukhrai-special-hotel-mixture
+society-hasmukhrai-supreme-ctc-leaf
+society-hot-lemon-tea-premix
+society-iced-tea-lemon-black-premix
+society-iced-tea-raw-mango-premix
+society-omt-ginger-lemongrass-premix
+society-omt-masala-premix-tea
+society-protein-rich-skimmed-milk-powder
+society-sroth-tea
 soulfull-ragi-bites-choco u: u:tata-soulfull-choco-ragi-bites u:tata-soulfull-ragi-bites
 spice-aachi-chicken u: u:aachi-masala !sambar-100g !rasam-100g !chicken-100g !biryani-50g !fish-fry-50g !sambar-200g
-spice-aachi-rasam u:
-spice-aachi-sambar u:
+spice-aachi-rasam
+spice-aachi-sambar
 spice-catch-black-pepper u: u:catch-black-pepper-powder
 spice-catch-chaat u: u:catch-chatpata-chat-masala catch-chaat-masala-100g
-spice-catch-haldi u:
+spice-catch-haldi
 spice-catch-jeera u: u:catch-jeera-powder
 spice-catch-mirch u: u:catch-red-chilli-powder
-spice-eastern-chicken u:
-spice-eastern-fish-masala u:
-spice-eastern-garam u:
-spice-eastern-sambar u:
-spice-eastern-turmeric u:
-spice-mdh-chicken-masala u:
-spice-mdh-hing u:
+spice-eastern-chicken
+spice-eastern-fish-masala
+spice-eastern-garam
+spice-eastern-sambar
+spice-eastern-turmeric
+spice-mdh-chicken-masala
+spice-mdh-hing
 spice-mdh-sambhar u: mdh-sambhar-100g
-spice-mothers-recipe-garam u:
-spice-mothers-recipe-sambar u:
-spice-ramdev-dhaniya u:
+spice-mothers-recipe-garam
+spice-mothers-recipe-sambar
+spice-ramdev-dhaniya
 spice-ramdev-haldi u: u:ramdev-turmeric-powder
-spice-ramdev-mirch u:
-spice-suhana-biryani u:
-spice-suhana-pav-bhaji u:
-spice-tata-sampann-chaat u:
-spice-tata-sampann-dhaniya u:
-spice-tata-sampann-garam u:
-spice-tata-sampann-mirch u:
-spice-tata-sampann-pavbhaji u:
-spread-patanjali-jam u:
+spice-ramdev-mirch
+spice-suhana-biryani
+spice-suhana-pav-bhaji
+spice-tata-sampann-chaat
+spice-tata-sampann-dhaniya
+spice-tata-sampann-garam
+spice-tata-sampann-mirch
+spice-tata-sampann-pavbhaji
+spread-patanjali-jam
 sprite-off u:sprite:2.25l u:sprite:2l u:sprite:1.25l u:sprite:750ml u:sprite:250ml u:sprite:600ml u:sprite-lemon-lime:2l u:sprite-lemon-lime:250ml u:sprite-lemon-lime:750ml u:sprite-lemon:2.25l u:sprite-lemon:250ml u:sprite-lemon:750ml sprite-750ml
-suhana-achar-masala u:
-suhana-chaat-masala u:
-suhana-chai-masala u:
-suhana-chhole-masala u:
-suhana-chicken-biryani-mix u:
-suhana-chicken-gravy-mix u:
-suhana-chicken-masala u:
-suhana-chicken-tikka-masala u:
-suhana-dhaniya-powder u:
-suhana-garam-masala u:
-suhana-haldi-powder u:
-suhana-hing u:
-suhana-instant-khaman-dhokla-mix u:
-suhana-kanda-lasun-masala u:
-suhana-kashmiri-mirch-powder u:
-suhana-kesar-milk-masala u:
+suhana-achar-masala
+suhana-akkha-masoor-spice-mix
+suhana-ambari-a-1-garam-masala
+suhana-ambari-byadgi-chilli-powder
+suhana-ambari-chatpat-masala
+suhana-ambari-chilli-powder
+suhana-ambari-coriander-powder
+suhana-ambari-goda-masala
+suhana-ambari-green-chilli-thecha
+suhana-ambari-kanda-lasun-masala
+suhana-ambari-kolhapuri-thecha
+suhana-ambari-red-chilli-thecha
+suhana-ambari-sunday-special-masala
+suhana-ambari-turmeric-powder
+suhana-chaat-masala
+suhana-chai-masala
+suhana-chakali-masala
+suhana-chhole-chana-gravy-spice-mix
+suhana-chhole-masala
+suhana-chicken-biryani-mix
+suhana-chicken-gravy-mix
+suhana-chicken-masala
+suhana-chicken-tikka-masala
+suhana-chiwada-masala
+suhana-cuppa-ready-dal-khichadi-meal
+suhana-dhaniya-powder
+suhana-fish-fry-spice-mix
+suhana-garam-masala
+suhana-gulab-jamun-instant-mix
+suhana-haldi-powder
+suhana-hing
+suhana-hing-powder-dabbi
+suhana-instant-khaman-dhokla-mix
+suhana-instant-rice-idli
+suhana-jaljeera-masala
+suhana-kadai-chicken-spice-mix
+suhana-kanda-lasun-masala
+suhana-kashmiri-dum-aloo-spice-mix
+suhana-kashmiri-mirch-powder
+suhana-kasoori-methi-fenugreek-dry-leaves
+suhana-kesar-milk-masala
+suhana-kesar-milk-masala-dabbi
 suhana-kitchen-king-masala u: u:suhana-kitchen-king
-suhana-meat-masala u:
-suhana-mirchi-powder u:
-suhana-misal-masala u:
-suhana-mutter-paneer-mix u:
-suhana-palak-paneer-mix u:
-suhana-paneer-butter-masala-mix u:
-suhana-paneer-chilli-mix u:
-suhana-panipuri-masala u:
-suhana-sabji-masala u:
-suhana-sambar-masala u:
+suhana-malvani-chicken-masala
+suhana-manchurian-ready-mix
+suhana-meat-masala
+suhana-mirchi-powder
+suhana-misal-masala
+suhana-misal-rassa-masala
+suhana-mutter-methi-malai
+suhana-mutter-methi-malai-spice-mix
+suhana-mutter-paneer-mix
+suhana-mutton-biryani-masala-spice-mix
+suhana-mutton-kolhapuri-spice-mix
+suhana-mutton-masala
+suhana-palak-paneer-mix
+suhana-paneer-bhurji-mix
+suhana-paneer-butter-masala-mix
+suhana-paneer-chilli-gravy-ready-mix
+suhana-paneer-chilli-mix
+suhana-panipuri-masala
+suhana-pravin-green-chilli-pickle
+suhana-pravin-lime-chilli-pickle
+suhana-pravin-lime-green-chilli-pickle
+suhana-pravin-lime-pickle
+suhana-pravin-mango-murabba
+suhana-pravin-mango-pickle
+suhana-pravin-mix-pickle
+suhana-pravin-special-sweet-lime-pickle
+suhana-ready-dal-tadka
+suhana-ready-misal-mix-cuppa
+suhana-ready-poha-mix-cuppa
+suhana-ready-to-eat-dal-khichadi
+suhana-ready-to-eat-misal-mix
+suhana-ready-to-eat-poha-mix
+suhana-ready-upma-mix-cuppa
+suhana-sabji-masala
+suhana-sambar-masala
+suhana-shahi-garam-masala
+suhana-shahi-malai-kofta-spice-mix
+suhana-sheer-khurma-mix
+suhana-shev-masala
+suhana-turmeric-latte
+suhana-upwas-bhajani
+suhana-veg-biryani-spice-mix
+suhana-veg-kolhapuri-spice-mix
+suhana-vermicelli-kheer-mix
 surf-matic-liq-off u:surf-excel-matic-front-load-liquid
 taj-mahal-tea-off u:brooke-bond-taj-mahal-tea:500g u:brooke-bond-taj-mahal-tea:250g u:taj-mahal-tea-rich-and-flavourful:500g u:taj-mahal-tea-rich-and-flavourful:250g u:brooke-bond-taj-mahal:500g u:brooke-bond-taj-mahal:1kg u:brooke-bond-taj-mahal:250g u:taj-mahal-tea-leaf:500g u:taj-mahal-tea-leaf:250g taj-mahal-250g
-tamarind-paste-priya u:
-tata-coffee-gold-instant-coffee u:
+tamarind-paste-priya
+tata-coffee-cold-coffee-belgium-chocolate
+tata-coffee-cold-coffee-french-vanilla
+tata-coffee-cold-coffee-swiss-caramel
+tata-coffee-gold-instant-coffee
 tata-coffee-grand-chicory u: u:tata-coffee-grand-instant-coffee u:tea-tata-coffee-grand u:tata-coffee-grand-premium
-tata-coffee-quick-filter u:
-tata-sampann-arabian-dates u:
-tata-sampann-black-pepper u:
+tata-coffee-grand-irish-cream
+tata-coffee-grand-vietnamese
+tata-coffee-quick-filter
+tata-high-protein-sprouted-moong-flour
+tata-nutrikorner-sampann-kabuli-chana
+tata-sampann-10-in-1-berries-mix-dashaamrit
+tata-sampann-afghani-black-raisins
+tata-sampann-ajwain
+tata-sampann-arabian-dates
+tata-sampann-black-pepper
 tata-sampann-california-almonds u: u:tata-sampann-almonds
-tata-sampann-cashew-kaju u:
-tata-sampann-chhole-masala u:
-tata-sampann-chicken-masala u:
-tata-sampann-dal-tadka-masala u:
+tata-sampann-cardamom-whole
+tata-sampann-cashew-kaju
+tata-sampann-cassia-whole
+tata-sampann-chhole-masala
+tata-sampann-chia-seeds
+tata-sampann-chicken-masala
+tata-sampann-clove-whole
+tata-sampann-dal-tadka-masala
+tata-sampann-delight-nut-mix
+tata-sampann-delight-seed-mix
+tata-sampann-figs
+tata-sampann-gulbarga-toor-dal
 tata-sampann-haldi-powder u: u:spice-tata-sampann-haldi
-tata-sampann-hing u:
-tata-sampann-jeera-whole u:
-tata-sampann-kala-chana u:
+tata-sampann-high-fibre-poha
+tata-sampann-high-protein-peanuts
+tata-sampann-hing
+tata-sampann-jeera-whole
+tata-sampann-kala-chana
+tata-sampann-kalmi-dates
 tata-sampann-kitchen-king-masala u: u:tata-sampann-kitchen-king
-tata-sampann-masoor-dal u:
-tata-sampann-meat-masala u:
-tata-sampann-moong-chilka u:
-tata-sampann-paneer-masala u:
-tata-sampann-raisins u:
+tata-sampann-kodo-millets
+tata-sampann-little-millets
+tata-sampann-maharajaa-almonds-badam
+tata-sampann-maharajaa-cashews-kaju
+tata-sampann-mamra-almonds-badam
+tata-sampann-masoor-dal
+tata-sampann-matki
+tata-sampann-meat-masala
+tata-sampann-methi
+tata-sampann-moong-chilka
+tata-sampann-mustard-whole
+tata-sampann-organic-brown-chana
+tata-sampann-organic-kabooli-chana
+tata-sampann-panchphoran
+tata-sampann-paneer-masala
+tata-sampann-pistachios
+tata-sampann-proso-millets
+tata-sampann-protein-7-in-1-seed
+tata-sampann-pumpkin-seeds
+tata-sampann-raisins
 tata-sampann-rajma u: u:tata-sampann-rajma-chitra
-tata-sampann-red-chilli-powder u:
-tata-sampann-saffron u:
-tata-sampann-sambar-masala u:
-tata-sampann-toor-dal-unpolished u:
-tata-soulfull-masala-oats-and-millets u:
-tata-soulfull-millet-muesli u:
+tata-sampann-red-chilli-powder
+tata-sampann-red-rajma
+tata-sampann-royal-arabian-dates
+tata-sampann-safed-matar
+tata-sampann-saffron
+tata-sampann-salted-roasted-almond
+tata-sampann-salted-roasted-cashews
+tata-sampann-sambar-masala
+tata-sampann-toor-dal-unpolished
+tata-sampann-unroasted-vermicelli
+tata-sampann-urad-chilka
+tata-sampann-walnuts
+tata-sampann-white-lobia
+tata-sampann-white-sesame
+tata-sampann-whole-spices-coriander
+tata-sampann-whole-spices-cumin
+tata-sampann-whole-spices-fennel
+tata-sampann-whole-spices-poppy
+tata-simply-better-low-gi-rice
+tata-soulfull-masala-oats-and-millets
+tata-soulfull-masala-oats-dal-shakti
+tata-soulfull-masala-oats-desi-veggie
+tata-soulfull-masala-oats-tomato
+tata-soulfull-millet-khakhra-methi-thepla
+tata-soulfull-millet-khakhra-peri-nacho
+tata-soulfull-millet-muesli
+tata-soulfull-millet-muesli-added-sugar
+tata-soulfull-millet-muesli-crunchy
 tata-tea-agni-dust u: u:tata-tea-agni-strong-chai
-tata-tea-chakra-gold-elaichi u:
-tata-tea-chakra-gold-premium-leaf u:
-tata-tea-elaichi-tea u:
+tata-tea-chakra-gold-care
+tata-tea-chakra-gold-elaichi
+tata-tea-chakra-gold-premium-leaf
+tata-tea-elaichi-tea
 tata-tea-gemini-dust u: u:tata-tea-gemini
+tata-tea-gold-kashir-noon-chai
 tata-tea-gold-leaf u: tata-tea-gold-250g
 tata-tea-premium-tea u: u:tata-tea-premium-desh-ki-chai tata-tea-premium-250g
-tata-tea-premium-teaveda u:
-tea-tata-premium-dust u:
-tetley-green-tea-tulsi-bags u:
+tata-tea-premium-teaveda
+tea-tata-premium-dust
+tetley-fruit-tea-mango-passion
+tetley-green-tea-immune
+tetley-green-tea-long-leaf
+tetley-green-tea-orange-lime
+tetley-green-tea-tulsi-bags
+tetley-kombucha-cranberry
+tetley-kombucha-ginger-lemon
+tetley-kombucha-peach
+tetley-kombucha-pineapple
+tetley-masala-chai-with-flavour
+tetley-naturally-sweet-green-tea
 thums-up-off u:thums-up:2.25l u:thums-up:2l u:thums-up:1.25l u:thums-up:250ml u:thums-up:750ml u:thums-up:600ml thums-up-750ml
-too-yumm-aloo-bhujia u:
-too-yumm-bhujia u:
-too-yumm-chips-kashmiri-chilli u:
+too-yumm-aloo-bhujia
+too-yumm-bhujia
+too-yumm-chips-kashmiri-chilli
+too-yumm-k-bomb-chocolate-noodles
+too-yumm-k-bomb-hot-n-spicy
+too-yumm-k-bomb-tom-yum
 too-yumm-multigrain-chips-dahi-papdi-cha u:too-yumm-multigrain-chips-dahi-papdi-chaat
+too-yumm-nuts
+too-yumm-thai-green-curry-chips
+too-yumm-truffle-gourmet-chips
 vaseline-off u:vaseline:original-petroleum-jelly u:vaseline:original-jelly-50g u:vaseline:original-jelly-25g u:vaseline:original-jelly-85g vaseline-50g
+veeba-all-in-one-chowmein-sauce
 veeba-american-mustard-sauce u: u:veeba-mustard-sauce
-veeba-cheese-and-jalapeno-dip u:
+veeba-barbeque-smoked-oak-dressing
+veeba-cheese-and-jalapeno-dip
+veeba-cheesy-melt-cheddar
+veeba-cheesy-melt-chilli-paprika
+veeba-cheesy-melt-garlic
 veeba-chef-s-special-tomato-ketchup u: u:veeba-tomato-ketchup
-veeba-classic-ranch u:
-veeba-creamy-peanut-butter u:
-veeba-eggless-mayonnaise u:
-veeba-green-sauce u:
-veeba-honey-mustard-dressing u:
-veeba-mint-mayonnaise u:
-veeba-pizza-topping-creamy-tomato u:
-veeba-salsa u:
-veeba-sandwich-spread u:
-veeba-southwest-chipotle-dressing u:
-veeba-sweet-onion-sauce u:
-veeba-tandoori-mayonnaise u:
+veeba-chefs-choice-imli-sauce
+veeba-chefs-special-veg-mayonnaise-smart
+veeba-chilli-oregano-hot-sauce
+veeba-chilli-vinegar-sauce
+veeba-choco-bliss
+veeba-choco-crunch-peanut-spread
+veeba-classic-hakka-noodles
+veeba-classic-mayonnaise-with-egg
+veeba-classic-ranch
+veeba-creamy-caesar-dressing
+veeba-eggless-mayonnaise
+veeba-gourmet-arrabbiata-pasta-sauce
+veeba-gourmet-basil-pasta-sauce
+veeba-gourmet-whole-grain-mustard
+veeba-green-sauce
+veeba-harissa-chilli-cumin-dressing
+veeba-honey-mustard-dressing
+veeba-hot-garlic
+veeba-korean-chilli-sauce
+veeba-korean-instant-noodles
+veeba-korean-mayonnaise
+veeba-marinara-pasta-pizza-sauce
+veeba-masala-instant-noodles
+veeba-mint-mayonnaise
+veeba-mint-mayonnaise-dressing
+veeba-momo-chutney
+veeba-olive-oil-mayonnaise-dressing
+veeba-pasta-pizza-sauce-herby-tomato
+veeba-peri-hot-sauce
+veeba-pizza-topping-creamy-tomato
+veeba-roasted-sesame-japanese-style
+veeba-salsa
+veeba-sandwich-spread
+veeba-sandwich-spread-carrot-cucumber
+veeba-sandwich-spread-cheese-chilli
+veeba-sandwich-spread-thousand-island
+veeba-smokey-barbeque-sauce
+veeba-southwest-chipotle-dressing
+veeba-soya-drizzle
+veeba-sriracha-chilli-hot-sauce
+veeba-strawberry-bliss-syrup
+veeba-sweet-chilli-hot-sauce
+veeba-sweet-onion-sauce
+veeba-tandoori-mayonnaise
+veeba-thai-style-sweet-chilli-sauce
+veeba-tokyo-style-teriyaki-sauce
+veeba-veg-mayonnaise-eggless
 veeba-veg-mayonnaise-smart u: u:veeba-mayonnaise !eggless-250g !eggless-900g !tandoori-250g
-wagh-bakri-assam-tea u:
-wagh-bakri-darjeeling-tea u:
-wagh-bakri-gold u:
-wagh-bakri-masala-chai u:
+veeba-veg-mayonnaise-tandoori
+veeba-whole-wheat-hakka-noodles
+veeba-zesty-vinaigrette-dressing
+wagh-bakri-assam-tea
+wagh-bakri-darjeeling-tea
+wagh-bakri-gold
+wagh-bakri-masala-chai
 wagh-bakri-masala-chai-tea-bags u: u:wagh-bakri-masala-tea u:wagh-bakri-masala-tea-bags
-wagh-bakri-mili-tea u:
-wagh-bakri-navchetan u:
+wagh-bakri-mili-tea
+wagh-bakri-navchetan
 wagh-bakri-premium-leaf u: wagh-bakri-250g
-wagh-bakri-strong-dust-tea u:
-weikfield-baking-soda u:
-weikfield-brownie-mix u:
-weikfield-cooker-cake u:
-weikfield-custard-powder-vanilla u:
-weikfield-falooda-mix-kesar-pista u:
-weikfield-instant-pasta u:
-weikfield-jelly-crystals-mix-strawberry u:
+wagh-bakri-strong-dust-tea
+weikfield-baking-soda
+weikfield-brownie-mix
+weikfield-cooker-cake
+weikfield-custard-powder-vanilla
+weikfield-falooda-mix-kesar-pista
+weikfield-instant-pasta
+weikfield-jelly-crystals-mix-strawberry
+woknroll-chinese-honey-chilli-paste
+woknroll-chinese-hot-garlic-paste
+woknroll-korean-bbq-paste
+woknroll-thai-roasted-chilli-paste
 yoga-bar-dark-chocolate-cranberry-muesli u: u:yoga-bar-chocolate-cranberry-muesli u:yogabar-muesli-dark-chocolate-cranberry
 yoga-bar-high-protein-muesli u: u:yoga-bar-23g-protein-muesli
 yoga-bar-high-protein-oats-dark-chocolat u:yoga-bar-high-protein-oats-dark-chocolate u:yoga-bar-protein-oats-dark-chocolate
-yoga-bar-peanut-butter-creamy u:
-yoga-bar-plant-protein-unflavoured u:
-yoga-bar-protein-wafer-dark-chocolate u:
-yogabar-muesli-dark-chocolate u:
+yoga-bar-peanut-butter-creamy
+yoga-bar-plant-protein-unflavoured
+yogabar-california-almonds
+yogabar-choco-dipped-protein-date-minis
+yogabar-chocolate-chunk-nut-energy-bars
+yogabar-classic-protein-date-minis
+yogabar-creamy-unsweetened-peanut-butter
+yogabar-fruits-nuts-seeds-muesli
+yogabar-high-protein-muesli-fruits
+yogabar-high-protein-oats-filter-kappi
+yogabar-muesli-dark-chocolate
 yogabar-muesli-no-sugar u: u:breakfast-yogabar-muesli !fruit-nut-400g !dark-chocolate-400g !almond-crunch-400g
-yogabar-protein-bar u:
-yogabar-protein-wafer-strawberry-pop u:
+yogabar-oats-fruit-nut
+yogabar-oats-kesar-pista-kulfi
+yogabar-protein-bar
+yogabar-protein-muesli-choco-almond
+yogabar-pumpkin-seeds
+yogabar-roasted-salted-pistachios
+yogabar-sunflower-seeds
+zandu-all-season-chandraprash
+zandu-amla-plus-5-herbs-juice
+zandu-ayusleep-spray
+zandu-balm-ayurvedic-pain-balm u:zandu-balm
+zandu-balm-ultra-power-red
+zandu-chandraprash
+zandu-chyavanprash-avaleha
+zandu-clove-honey
+zandu-copper-tongue-cleaner
+zandu-copper-water-jug
+zandu-dantveer-ayurvedic-toothpaste
+zandu-full-body-detox-juice
+zandu-giloy-tulsi-juice
+zandu-ginger-honey
+zandu-hair-growth-mask-ayurvedic
+zandu-hair-vitalizer-juice
+zandu-heart-care-juice
+zandu-himalayan-shilajit-resin
+zandu-karela-jamun-juice
+zandu-kumkumadi-facial-massage-oil
+zandu-kumkumadi-taila
+zandu-livital-syrup
+zandu-multifloral-honey
+zandu-oil-pulling-toothpaste
+zandu-organic-honey
+zandu-quick-relief-headache-roll-on
+zandu-shilajit-gold-plus-resin
+zandu-shilajitprash
+zandu-sundarban-forest-honey
+zoff-ajwain
+zoff-big-cardamom
+zoff-big-fennel-seeds
+zoff-black-sesame-seeds
+zoff-cassia-bark-for-indian-cooking
+zoff-cassia-quills-cinnamon-stick
+zoff-chhole-masala
+zoff-dried-red-chillies
+zoff-dry-coconut-powder
+zoff-dry-ginger
+zoff-egg-curry-masala
+zoff-fenugreek-seeds
+zoff-gond-for-traditional-recipes
+zoff-green-cardamom
+zoff-haldamarit-traditional-haldi-wellness-blend
+zoff-jaiphal
+zoff-kalonji
+zoff-kasuri-methi
+zoff-khaskhas
+zoff-laung-whole-spice
+zoff-meat-masala
+zoff-mustard-seeds
+zoff-panchphoran
+zoff-pav-bhaji-masala
+zoff-pink-salt
+zoff-pizza-chilli-flakes
+zoff-protein-rich-soya-chunks
+zoff-puffed-rice
+zoff-red-mustard
+zoff-sabudana
+zoff-seedless-tamarind-tangy-flavour
+zoff-star-anise-whole
+zoff-stone-flower-whole
+zoff-tej-patta
+zoff-turmeric-powder u:zoff-turmeric
+zoff-vegetable-masala
+zoff-white-sesame-seeds
+zoff-whole-jeera
+zoff-whole-stemless-red-chilli
 `
 export const PACKS = new Map<string, string | null>()
 for (const line of LIST.trim().split('\n')) {
   const [file, ...ids] = line.split(' ')
+  if (!ids.length) ids.push('u:')
   let item = ''
   for (const id of ids) {
     if (id[0] === '!') { PACKS.set(`${item}:${id.slice(1)}`, null); continue }

@@ -32,3 +32,4 @@ Then deploy: supabase functions deploy hear ; supabase functions deploy understa
 0049_shop_tools.sql           first-day setup, profit, expiry dates, barcodes, GST invoice, app errors for Admin
 0050_free_hearing.sql          better hearing: Google's free clips don't count as paid minutes (sarvam_seconds, hear_gate returns free/paid); Pilot Plus 90 minutes a month
 0051_lock_down.sql             security: a phone can't write fake speech-usage rows, visitors hold no table rights, limits against floods of false orders
+0052_shop_account.sql          bridge admin to shop: my_plan() also gives the owner their receipts, next amount and date, and where to pay

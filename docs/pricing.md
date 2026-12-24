@@ -1,10 +1,10 @@
 # Pricing plan
 
-## Plans (22 Dec 2026)
+## Plans (22 Dec 2026; voice minutes 24 Dec)
 | Plan | Shown to shops | Price | Phones | History | Offline | Better voice / month | Receipt photos / month | Poochho / day |
 |---|---|---|---|---|---|---|---|---|
 | Pilot | pilot shops (admin marks them) | ₹0 | 1 | 21 days | no | none (phone's own voice) | 40 | 5 |
-| **Pilot Plus** | yes | **₹149 / month**, monthly only | 2 | all | up to 1 day | 45 min | 60 | no limit |
+| **Pilot Plus** | yes | **₹149 / month**, monthly only | 2 | all | up to 1 day | 90 min | 60 | no limit |
 | Free | launch; also any shop not on a pilot or paid plan | ₹0 | 1 | 14 days | no | none | 15 | 5 |
 | Plus | launch, switched off | ₹249 / month, ₹649 / quarter | 2 | all | yes | 60 min | 60 | no limit |
 | Pro | launch, switched off | ₹399 / month, ₹999 / quarter | 3 | all | yes | 90 min | 100 | no limit |
@@ -14,10 +14,30 @@
 - **Free week (pilot only):** after 14 active days (5 or more bills that day; the number 5 is an assumption) Pilot Plus opens by itself for 7 days, once.
 - **No half-price offer.** The PILOT50 code is off. A pilot shop keeps its pilot price for 12 months after launch (assumption, not confirmed).
 - After paid-till: 7 grace days, then the extras are hidden, never deleted.
-- **Cost of one Pilot Plus shop:** 45 min of Sarvam at about ₹0.45 a minute is about ₹20 a month at most; the phone's own voice takes over after that.
+- **Cost of one Pilot Plus shop's 90 minutes:** ₹0 on Google's free speech service, about ₹25 a month on Google paid (₹0.28 a minute), about ₹44 on Sarvam (₹0.49 a minute). After 90 minutes the phone's own voice takes over. The free service is for testing: Google may use the recordings and people may review them, and 300 clips a day are shared by all shops. Turn on Google billing before the first real shop (owner to decide; it costs money).
 - Don't sell Pro until at least one of its "coming soon" agents works.
 
 Source of truth is the `plans` table (migration 0040). Checks: `supabase/checks/plan-checks.sql` (29) and `supabase/checks/tools-checks.sql` (24); both undo themselves.
+
+## Proposal: make ₹149 worth it (24 Dec 2026, waiting for the owner)
+Weakest point first: a longer feature list will not sell ₹149. A shopkeeper pays when the app shows rupees that came back. So the plan is built around udhaar, helpers and profit, and it shows its own result every month.
+
+| | Pilot, ₹0 | Pilot Plus, ₹149 |
+|---|---|---|
+| Gets a shop going | barcode, first-day price list, printing, bill and day summary on WhatsApp, 1 khata page by photo | the same, khata pages by photo without limit |
+| Udhaar | reminders one by one | **Monday list:** who to ask today, message ready, and how much came back |
+| Helpers | none | 3 helpers, own PIN, own limits, name on every bill |
+| Money | today's sales | **profit** by item, items sold at a loss, GST bills |
+| Stock | low stock | expiry reminders, order list, dead stock, damage claims |
+| Hearing | the phone's own | 90 minutes of better hearing |
+| Proof | none | a monthly page: udhaar back, stock saved from expiry, profit found |
+
+Three ways to sell it:
+- **A. Everything above in one ₹149 plan (recommended).** One price to explain.
+- **B. Udhaar only, ₹99.** Easier yes, but too little income to visit a shop for.
+- **C. Everything free until 10 shops use it daily.** Learns most, earns nothing.
+
+Test before building more: offer A to 5 shops after their free week. If fewer than 2 pay, the problem is the value, not the price.
 
 ## History: draft of 30 Nov 2026
 
