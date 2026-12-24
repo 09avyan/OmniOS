@@ -26,3 +26,4 @@ Then deploy: supabase functions deploy hear ; supabase functions deploy understa
 0043_order_alerts.sql         online orders: phone notification (push_subs, push_keys, order-push function), opening hours, pickup time (order_accept), no answer in 30 min closes the order (pg_cron)
 0044_undo.sql                 undo for 24 hours: udhaar payment, opening udhaar, stock in, count, returns, supplier payment, savings box (recent_actions, undo_action, undo_log); bills 24 hours too
 0045_admin_shops.sql           admin: edit a shop, set up its items by ticking, clear its sales or everything (admin_store_edit, admin_shop_items, admin_shop_items_set, admin_store_wipe)
+0046_admin_register.sql       admin: bills per day for the last 30 days, phone and owner in the shop list (admin_shops_list)

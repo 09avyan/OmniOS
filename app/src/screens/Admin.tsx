@@ -1,9 +1,7 @@
 import { Suspense, useEffect, useState } from 'react'
-import type { Session } from '@supabase/supabase-js'
 import { Icon } from '../components/Icon'
 import { successFx, errorFx } from '../lib/feedback'
-import { adb, call, ago, useLoad } from './admin/core'
-import type { Shop } from './admin/Parts'
+import { adb, call, ago, useAdmin, useLoad, type Shop } from './admin/core'
 import { lazy } from 'react'
 import { GROUPS, MODULES, byId } from './admin/registry'
 import { Planned } from './admin/Planned'
@@ -12,32 +10,20 @@ const KEY = 'omni-admin-theme'
 type Mode = 'light' | 'dark'
 function savedMode(): Mode | null { try { const v = localStorage.getItem(KEY); return v === 'light' || v === 'dark' ? v : null } catch { return null } }
 
-const Desk = lazy(() => import('./desk/Desk').then((m) => ({ default: m.Desk })))
-
-export function Admin({ next }: { next?: boolean }) {
+// The admin at /admin. It goes away when the owner approves the new one (screens/desk, at /v2/admin).
+export function Admin() {
   const [saved, setSaved] = useState<Mode | null>(savedMode)
   const mode = saved ?? 'light'
   const toggle = () => { const n: Mode = mode === 'dark' ? 'light' : 'dark'; setSaved(n); try { localStorage.setItem(KEY, n) } catch { /* private mode */ } }
 
-  const [session, setSession] = useState<Session | null>(null)
-  const [ready, setReady] = useState(false)
-  const [isAdmin, setIsAdmin] = useState(false)
-  useEffect(() => {
-    adb.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true) })
-    const { data: sub } = adb.auth.onAuthStateChange((_e, s) => setSession(s))
-    return () => sub.subscription.unsubscribe()
-  }, [])
-  useEffect(() => {
-    if (!session) { setIsAdmin(false); return }
-    adb.from('admins').select('user_id').maybeSingle().then(({ data }) => setIsAdmin(!!data))
-  }, [session])
+  const who = useAdmin()
 
   return (
-    <div className={`admin adm ${next ? 'dkm' : ''}`} data-theme={mode}>
-      {!ready ? <main className="ad-center"><p className="ad-meta">Loading…</p></main>
-        : !session ? <AdminLogin mode={mode} toggle={toggle} />
-        : !isAdmin ? <main className="ad-center"><h1>Admin only</h1><p className="ad-meta">This account is not an admin.</p><button className="ad-b" onClick={() => adb.auth.signOut()}>Log out</button></main>
-        : next ? <Suspense fallback={<main className="ad-center"><p className="ad-meta">Loading…</p></main>}><Desk mode={mode} toggle={toggle} /></Suspense> : <Dashboard mode={mode} toggle={toggle} />}
+    <div className="admin adm" data-theme={mode}>
+      {who === 'wait' ? <main className="ad-center"><p className="ad-meta">Loading…</p></main>
+        : who === 'out' ? <AdminLogin mode={mode} toggle={toggle} />
+        : who === 'no' ? <main className="ad-center"><h1>Admin only</h1><p className="ad-meta">This account is not an admin.</p><button className="ad-b" onClick={() => adb.auth.signOut()}>Log out</button></main>
+        : <Dashboard mode={mode} toggle={toggle} />}
     </div>
   )
 }

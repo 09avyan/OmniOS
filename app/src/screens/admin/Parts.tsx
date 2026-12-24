@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { call, adb, inr, inrShort, dt, ago, dd, num, useLoad, Load, type Act } from './core'
+import { call, adb, inr, inrShort, dt, ago, dd, num, useLoad, Load, type Act, type Shop } from './core'
 
-export type Shop = { id: string; code: string; name: string; status: string; area: string | null; created_at: string; last_active: string | null; bills_30d: number; sales_30d: number; udhaar_outstanding: number; phones: number }
+export type { Shop }
 
 export function Spark({ days }: { days: { day: string; sales: number; bills: number }[] }) {
   const max = Math.max(1, ...days.map((d) => Number(d.sales)))

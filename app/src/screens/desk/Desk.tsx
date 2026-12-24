@@ -1,66 +1,125 @@
-import { Suspense, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { successFx, errorFx } from '../../lib/feedback'
-import { adb, call, ago, useLoad } from '../admin/core'
-import type { Shop } from '../admin/Parts'
-import { GROUPS, MODULES, byId } from '../admin/registry'
-import { Ic } from './bits'
-import type { Health } from './health'
-import { ShopList } from './ShopList'
-import { ShopPage } from './ShopPage'
+import { adb, call, useAdmin, useLoad, type Act, type Shop } from '../admin/core'
+import { Ic, Load, None, Tabs } from './parts'
 import { Today } from './Today'
+import { NewShop, Shops } from './Shops'
+import { ShopPage } from './Shop'
+import { Adverts } from './Adverts'
+import { Collect, Income, Pilot, Prices } from './Money'
+import { Bags, Customers, Requests } from './Orders'
+import { Activity, Download, Tables, Use } from './Reports'
 import './desk.css'
 
-// The new admin at /v2/admin, waiting for the owner's yes before it replaces /admin. Same login, same data, same server actions.
-const ICON: Record<string, string> = { overview: 'chart', shops: 'store', online: 'globe', demand: 'asked', bags: 'bags', billing: 'coin', revenue: 'receipt', plans: 'doc', pilot: 'spark', sponsored: 'eye', analytics: 'sliders', logs: 'history', data: 'box', export: 'send' }
-const MAIN = ['overview', 'shops', 'billing', 'online']
-const LIVE = MODULES.filter((m) => m.phase === 1)
-type At = { view: string; shop: string | null }
-const fromHash = (): At => { const [v, id] = location.hash.replace(/^#\/?/, '').split('/'); return v === 'shop' && id ? { view: 'shops', shop: id } : { view: byId(v)?.phase === 1 ? v : 'overview', shop: null } }
-
-export function Desk({ mode, toggle }: { mode: 'light' | 'dark'; toggle: () => void }) {
-  const [at, setAt] = useState<At>(fromHash), [more, setMore] = useState(false), [health, setHealth] = useState<Health | ''>(''), [q, setQ] = useState('')
-  const [msg, setMsg] = useState<{ t: string; bad: boolean } | null>(null), [rev, setRev] = useState(0), [stamp, setStamp] = useState(() => new Date().toISOString())
-  const [, tick] = useState(0)
-  const sh = useLoad<Shop[]>(() => call('shops_list'), [rev])
-  const refresh = () => { setRev((x) => x + 1); setStamp(new Date().toISOString()) }
-  useEffect(() => { const f = () => setAt(fromHash()); addEventListener('hashchange', f); const t = setInterval(() => tick((x) => x + 1), 30000); return () => { removeEventListener('hashchange', f); clearInterval(t) } }, [])
-  useEffect(() => { if (msg && !msg.bad) { const t = setTimeout(() => setMsg(null), 5000); return () => clearTimeout(t) } }, [msg])
-  useEffect(() => { scrollTo(0, 0) }, [at.view, at.shop])
-  const go = (v: string) => { setMore(false); location.hash = '#/' + v }
-  const open = (id: string) => { setMore(false); location.hash = '#/shop/' + id }
-  const act = async (fn: () => Promise<unknown>, done: string) => { setMsg(null); try { await fn(); successFx(); setMsg({ t: done, bad: false }); refresh() } catch (e) { errorFx(); setMsg({ t: (e as Error).message, bad: true }) } }
-  const mod = byId(at.view) ?? MODULES[0], name = (id: string, l: string) => (id === 'overview' ? 'Today' : l)
-  const Nav = ({ id, l }: { id: string; l: string }) => <button className={`dk-nav ${at.view === id ? 'on' : ''}`} aria-current={at.view === id ? 'page' : undefined} onClick={() => go(id)}><Ic n={ICON[id] ?? 'box'} />{name(id, l)}</button>
-  const groups = GROUPS.map((g) => [g, LIVE.filter((m) => m.group === g && !m.hidden)] as const).filter(([, m]) => m.length)
-  return <div className="dk">
-    <nav className="dk-side" aria-label="Admin"><div className="dk-brand"><img src="/icon-192.png" alt="" width="32" height="32" />Digi Udyog</div>{groups.map(([g, ms]) => <div key={g}><h3>{g}</h3>{ms.map((m) => <Nav key={m.id} id={m.id} l={m.label} />)}</div>)}</nav>
-    <main className="dk-main">
-      <div className="dk-top"><h1>{at.shop ? 'Shop' : name(mod.id, mod.label)}</h1><Jump list={sh.data} pick={open} go={go} />
-        <button className="dk-ib" onClick={refresh} aria-label="Refresh" title={`Updated ${ago(stamp)}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7" /></svg></button>
-        <button className="dk-ib" onClick={toggle} aria-label={mode === 'dark' ? 'Light mode' : 'Dark mode'}><Ic n={mode === 'dark' ? 'sun' : 'moon'} /></button>
-        <button className="dk-ib" onClick={() => { if (confirm('Sign out of admin?')) adb.auth.signOut() }} aria-label="Sign out" title="Sign out"><Ic n="out" /></button></div>
-      <div className="dk-page">
-        <Suspense fallback={<p className="dk-none">Loading…</p>}>
-          {at.shop ? <ShopPage key={at.shop} id={at.shop} row={sh.data?.find((s) => s.id === at.shop)} act={act} back={() => go('shops')} />
-            : at.view === 'overview' ? <Today key={rev} sh={sh} open={open} go={go} setHealth={setHealth} />
-            : at.view === 'shops' ? <ShopList sh={sh} open={open} health={health} setHealth={setHealth} create={() => go('create')} />
-            : mod.render?.({ shops: sh.data ?? [], rev, act, open, go, q, setQ, sh })}
-        </Suspense>
-      </div>
-    </main>
-    <nav className="dk-foot" aria-label="Main">{MAIN.map((id) => <Nav key={id} id={id} l={byId(id)!.label} />)}<button className={`dk-nav ${more ? 'on' : ''}`} aria-expanded={more} onClick={() => setMore(!more)}><Ic n="menu" />More</button></nav>
-    {more && <div className="dk-more" onClick={() => setMore(false)}><div onClick={(e) => e.stopPropagation()}>{groups.map(([g, ms]) => <div key={g}><h3>{g}</h3>{ms.filter((m) => !MAIN.includes(m.id)).map((m) => <Nav key={m.id} id={m.id} l={m.label} />)}</div>)}</div></div>}
-    {msg && <div className={`dk-toast ${msg.bad ? 'bad' : ''}`} role="status"><Ic n={msg.bad ? 'alert' : 'tick'} /><span>{msg.t}</span>{msg.bad && <button className="dk-ib" onClick={() => setMsg(null)} aria-label="Close"><Ic n="x" /></button>}</div>}
-  </div>
+// The admin at /v2/admin, waiting for the owner's yes before it takes over /admin. Five places; what used to be separate screens are parts of them.
+const NAV = [
+  ['today', 'Today', 'list', []],
+  ['shops', 'Shops', 'store', []],
+  ['money', 'Money', 'coin', [['collect', 'To collect'], ['income', 'Income'], ['prices', 'Plans and prices'], ['pilot', 'Pilot shops'], ['adverts', 'Brand adverts']]],
+  ['orders', 'Orders', 'bag', [['customers', 'From customers'], ['bags', 'Carry bags'], ['requests', 'Requests']]],
+  ['reports', 'Reports', 'doc', [['use', 'How shops use it'], ['activity', 'Voice and activity'], ['tables', 'All data'], ['download', 'Download']]],
+] as const satisfies readonly (readonly [string, string, string, readonly (readonly [string, string])[]])[]
+type At = { place: string; part: string; tab: string }
+function fromHash(): At {
+  const [a = '', b = '', c = ''] = location.hash.replace(/^#\/?/, '').split('/')
+  if (a === 'shop' && b) return { place: 'shop', part: b, tab: c }
+  const n = NAV.find((x) => x[0] === a) ?? NAV[0]
+  return { place: n[0], part: n[3].some((p) => p[0] === b) || (a === 'shops' && b === 'new') ? b : n[3][0]?.[0] ?? '', tab: '' }
 }
 
-// One box for everything: type a shop or a screen name. "/" puts the cursor here.
-function Jump({ list, pick, go }: { list: Shop[] | null; pick: (id: string) => void; go: (v: string) => void }) {
-  const [t, setT] = useState('')
-  useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === '/' && !(e.target as HTMLElement).closest('input,textarea,select')) { e.preventDefault(); document.getElementById('dk-jump')?.focus() } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
-  const k = t.trim().toLowerCase()
-  const hits = !k ? [] : [...(list ?? []).filter((s) => `${s.code} ${s.name} ${s.area ?? ''}`.toLowerCase().includes(k)).slice(0, 6).map((s) => ({ id: s.id, a: s.name, b: s.code, f: () => pick(s.id) })), ...LIVE.filter((m) => m.label.toLowerCase().includes(k)).slice(0, 4).map((m) => ({ id: m.id, a: m.label, b: 'Screen', f: () => go(m.id) }))]
-  const run = (f: () => void) => { setT(''); f() }
-  return <div className="dk-jump"><label className="dk-find"><Ic n="search" /><input id="dk-jump" placeholder="Find a shop or screen" autoComplete="off" value={t} onChange={(e) => setT(e.target.value)} aria-label="Find a shop or screen" onKeyDown={(e) => { if (e.key === 'Enter' && hits[0]) run(hits[0].f); if (e.key === 'Escape') setT('') }} /></label>
-    {k && <div className="dk-hits">{hits.length === 0 ? <p className="dk-none">Nothing matches.</p> : hits.map((h) => <button key={h.id} onClick={() => run(h.f)}><b>{h.a}</b><small>{h.b}</small></button>)}</div>}</div>
+const KEY = 'omni-admin-theme'
+function useTheme() {
+  const [t, setT] = useState(() => { try { return localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light' } catch { return 'light' } })
+  useEffect(() => { document.documentElement.dataset.theme = t; document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#07252D') }, [t])
+  return [t, () => setT((o) => { const n = o === 'dark' ? 'light' : 'dark'; try { localStorage.setItem(KEY, n) } catch { /* private mode */ } return n })] as const
+}
+
+export function Desk() {
+  const who = useAdmin(), [theme, flip] = useTheme()
+  return <div className="desk">{who === 'wait' ? null : who === 'out' ? <SignIn /> : who === 'no' ? <main className="gate"><h1>Not an admin</h1><p>This account cannot open the admin.</p><button className="b" onClick={() => adb.auth.signOut()}>Sign out</button></main> : <Shell theme={theme} flip={flip} />}</div>
+}
+
+function Shell({ theme, flip }: { theme: string; flip: () => void }) {
+  const [at, setAt] = useState<At>(fromHash), [msg, setMsg] = useState<{ t: string; bad: boolean } | null>(null), [rev, setRev] = useState(0), [menu, setMenu] = useState(false)
+  const sh = useLoad<Shop[]>(() => call('shops_list'), [rev])
+  useEffect(() => { const f = () => { setAt(fromHash()); setMenu(false); scrollTo(0, 0) }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
+  useEffect(() => { if (msg && !msg.bad) { const t = setTimeout(() => setMsg(null), 5000); return () => clearTimeout(t) } }, [msg])
+  useEffect(() => { if (!menu) return; const f = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === 'Escape' : !(e.target as HTMLElement).closest('.menu')) setMenu(false) }; addEventListener('pointerdown', f); addEventListener('keydown', f); return () => { removeEventListener('pointerdown', f); removeEventListener('keydown', f) } }, [menu])
+  const go = (to: string) => { location.hash = '#/' + to }, open = (id: string) => go('shop/' + id)
+  const act: Act = async (fn, done) => { setMsg(null); try { await fn(); successFx(); setMsg({ t: done, bad: false }); setRev((x) => x + 1) } catch (e) { errorFx(); setMsg({ t: (e as Error).message, bad: true }) } }
+  const on = at.place === 'shop' ? 'shops' : at.place, here = NAV.find((n) => n[0] === on)!, shops = sh.data ?? []
+  useEffect(() => { document.title = `${here[1]}, Digi Udyog admin` }, [here])
+  const screen = () => { switch (`${at.place}/${at.part}`) {
+    case 'today/': return <Today key={rev} sh={sh} go={go} />
+    case 'shops/': return <Shops sh={sh} go={go} />
+    case 'shops/new': return <NewShop act={act} go={go} />
+    case 'money/collect': return <Collect act={act} go={go} />
+    case 'money/income': return <Income act={act} />
+    case 'money/prices': return <Prices act={act} />
+    case 'money/pilot': return <Pilot open={open} />
+    case 'money/adverts': return <Adverts act={act} />
+    case 'orders/customers': return <Customers open={open} />
+    case 'orders/bags': return <Bags act={act} />
+    case 'orders/requests': return <Requests act={act} shops={shops} open={open} />
+    case 'reports/use': return <Use />
+    case 'reports/activity': return <Activity shops={shops} />
+    case 'reports/tables': return <Tables shops={shops} />
+    case 'reports/download': return <Download act={act} />
+    default: return at.place === 'shop' ? <Load s={sh}>{(l) => <ShopPage key={at.part} id={at.part} tab={at.tab} row={l.find((s) => s.id === at.part)} act={act} go={go} />}</Load> : <None>Nothing here.</None>
+  } }
+  const Places = () => <>{NAV.map(([id, l, i]) => <a key={id} href={`#/${id}`} aria-current={on === id ? 'page' : undefined}><Ic n={i} s={22} /><span>{l}</span></a>)}</>
+  return <>
+    <header className="bar">
+      <a className="mark" href="#/today" aria-label="Digi Udyog admin, Today"><img src="/icon-192.png" alt="" width="32" height="32" /><b>Digi Udyog</b></a>
+      <nav className="places" aria-label="Main"><Places /></nav>
+      <Find list={shops} open={open} go={go} />
+      <div className="menu"><button className="you" aria-expanded={menu} aria-label="Menu" onClick={() => setMenu(!menu)}><Ic n="gear" s={22} /></button>
+        {menu && <div>
+          <button onClick={() => { setRev((x) => x + 1); setMenu(false) }}>Refresh numbers</button>
+          <button onClick={flip}>{theme === 'dark' ? 'Light screen' : 'Dark screen'}</button>
+          <button onClick={() => adb.auth.signOut()}>Sign out</button></div>}</div>
+    </header>
+    <main>
+      {here[3].length > 0 && <Tabs label={here[1]} v={at.part} set={(p) => go(`${on}/${p}`)} opts={here[3] as readonly (readonly [string, string])[] as (readonly [string, string])[]} />}
+      {screen()}
+    </main>
+    <nav className="foot" aria-label="Main"><Places /></nav>
+    {msg && <div className={`toast ${msg.bad ? 'bad' : ''}`} role={msg.bad ? 'alert' : 'status'}><span>{msg.t}</span>{msg.bad && <button onClick={() => setMsg(null)}>Close</button>}</div>}
+  </>
+}
+
+// Type a shop's name, code, area or phone, or a screen. "/" puts the cursor here.
+function Find({ list, open, go }: { list: Shop[]; open: (id: string) => void; go: (to: string) => void }) {
+  const [t, setT] = useState(''), [i, setI] = useState(0)
+  useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === '/' && !(e.target as HTMLElement).closest('input,textarea,select')) { e.preventDefault(); document.getElementById('find')?.focus() } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
+  const k = t.trim().toLowerCase(), screens = NAV.flatMap(([id, l, , parts]) => parts.length ? parts.map(([p, pl]) => ({ to: `${id}/${p}`, a: pl, b: l })) : [{ to: id as string, a: l as string, b: 'Screen' }])
+  const hits = !k ? [] : [...list.filter((s) => `${s.name} ${s.code} ${s.area ?? ''} ${s.phone ?? ''} ${s.owner_name ?? ''}`.toLowerCase().includes(k)).slice(0, 7).map((s) => ({ key: s.id, a: s.name, b: [s.code, s.area].filter(Boolean).join(', '), f: () => open(s.id) })),
+    ...screens.filter((x) => x.a.toLowerCase().includes(k)).slice(0, 4).map((x) => ({ key: x.to, a: x.a, b: x.b, f: () => go(x.to) }))]
+  const run = (f?: () => void) => { if (f) { setT(''); setI(0); (document.activeElement as HTMLElement | null)?.blur(); f() } }
+  return <div className="find"><Ic n="search" /><input id="find" type="search" placeholder="Find a shop" autoComplete="off" value={t} aria-label="Find a shop or a screen" role="combobox" aria-expanded={!!k} aria-controls="found"
+    onChange={(e) => { setT(e.target.value); setI(0) }} onKeyDown={(e) => { if (e.key === 'Enter') run(hits[i]?.f); else if (e.key === 'Escape') setT(''); else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setI((x) => Math.min(hits.length - 1, Math.max(0, x + (e.key === 'ArrowDown' ? 1 : -1)))) } }} />
+    {k && <div id="found" role="listbox">{hits.length === 0 ? <p>No shop or screen called “{t.trim()}”.</p> : hits.map((h, x) => <button key={h.key} role="option" aria-selected={x === i} onPointerEnter={() => setI(x)} onClick={() => run(h.f)}>{h.a}<small>{h.b}</small></button>)}</div>}</div>
+}
+
+function SignIn() {
+  const [first, setFirst] = useState(false), [f, setF] = useState({ email: '', pw: '', code: '' }), [err, setErr] = useState(''), [busy, setBusy] = useState(false)
+  const submit = async () => {
+    setErr(''); setBusy(true)
+    try {
+      if (first) await call('bootstrap', { email: f.email, password: f.pw, setup_code: f.code })
+      const { error } = await adb.auth.signInWithPassword({ email: f.email, password: f.pw })
+      if (error) throw new Error(/fetch|network/i.test(error.message) ? 'No internet. Try again.' : 'Email or password is wrong.')
+    } catch (e) { errorFx(); setErr((e as Error).message) } finally { setBusy(false) }
+  }
+  return <main className="gate"><img src="/icon-192.png" alt="" width="56" height="56" />
+    <h1>Digi Udyog admin</h1>
+    <form onSubmit={(e) => { e.preventDefault(); if (!busy && f.email && f.pw) void submit() }}>
+      <label>Email<input type="email" autoComplete="username" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
+      <label>Password{first && ', 10 letters or more'}<input type="password" autoComplete={first ? 'new-password' : 'current-password'} value={f.pw} onChange={(e) => setF({ ...f, pw: e.target.value })} /></label>
+      {first && <label>Setup code saved in Supabase<input value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} /></label>}
+      {err && <p className="bad" role="alert">{err}</p>}
+      <button className="b go" disabled={busy || !f.email || !f.pw}>{busy ? 'Signing in…' : first ? 'Make the admin account' : 'Sign in'}</button>
+    </form>
+    <button className="link" onClick={() => { setFirst(!first); setErr('') }}>{first ? 'Back to sign in' : 'First time here? Set up the admin account'}</button>
+  </main>
 }

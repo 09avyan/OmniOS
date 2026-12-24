@@ -98,20 +98,14 @@ export function Billing({ act }: { act: Act }) {
 type Pay = { id: string; receipt_no: string; paid_on: string; amount_paise: number; method: string; reference: string | null; note: string | null; voided: boolean; void_reason: string | null; received_by: string }
 type StoreBill = { usage: Record<string, number>; payments: Pay[]; audit: { at: string; who: string; action: string }[] }
 
-/** The same billing panel, on a shop's own page (new admin). */
-export function PlanPanel({ id, act }: { id: string; act: Act }) {
-  const b = useLoad<Billing>(() => call('billing'))
-  return <Load s={b} rows={5}>{(d) => { const s = d.stores.find((x) => x.id === id); return s ? <StoreMoney s={s} d={d} act={act} reload={b.silent} /> : <p className="ad-empty">Shop not found.</p> }}</Load>
-}
-
-function StoreMoney({ s, d, act, close, reload }: { s: StoreRow; d: Billing; act: Act; close?: () => void; reload: () => void }) {
+function StoreMoney({ s, d, act, close, reload }: { s: StoreRow; d: Billing; act: Act; close: () => void; reload: () => void }) {
   const h = useLoad<StoreBill>(() => call('store_billing', { store_id: s.id }), [s.id])
   const done = () => { reload(); h.silent() }
   const st = rowStatus(s, d.today)
   const [days, setDays] = useState('7'), [city, setCity] = useState(s.city ?? ''), [pin, setPin] = useState(s.pincode ?? ''), [cluster, setCluster] = useState(s.cluster ?? '')
   const body = <>
-    {close && <><button className="ad-b ad-x" onClick={close}>Close</button>
-    <h2 className="ad-dh">{s.name}<small> {s.code}</small></h2></>}
+    <button className="ad-b ad-x" onClick={close}>Close</button>
+    <h2 className="ad-dh">{s.name}<small> {s.code}</small></h2>
     <p><Pill s={st} />{STATUS_LABEL[st] === planName(d.plans, s.eff.plan) ? '' : ' ' + planName(d.plans, s.eff.plan)}{s.eff.ends_on ? `, paid till ${dd(s.eff.ends_on)}` : ''}{s.eff.in_grace ? ' (in grace)' : ''}</p>
     {s.request && <p className="ad-ok">Asked for {planName(d.plans, s.request.plan)} ({CYCLE[s.request.cycle]}) on {dd(s.request.at)}.</p>}
 
@@ -149,7 +143,7 @@ function StoreMoney({ s, d, act, close, reload }: { s: StoreRow; d: Billing; act
       {x.audit.length === 0 ? <p className="ad-meta">No changes yet.</p> : x.audit.slice(0, 12).map((a, i) => <div key={i} className="ad-line2"><span className="g">{a.action.replace(/_/g, ' ')}<small>{a.who}</small></span><span className="n">{dd(a.at)}</span></div>)}
     </>}</Load>
   </>
-  return close ? <div className="ad-scrim" onClick={close}><aside className="ad-drawer" role="dialog" aria-label={`Billing for ${s.name}`} onClick={(e) => e.stopPropagation()}>{body}</aside></div> : <section className="dk-card dk-plan">{body}</section>
+  return <div className="ad-scrim" onClick={close}><aside className="ad-drawer" role="dialog" aria-label={`Billing for ${s.name}`} onClick={(e) => e.stopPropagation()}>{body}</aside></div>
 }
 
 function PayForm({ s, d, act, done }: { s: StoreRow; d: Billing; act: Act; done: () => void }) {

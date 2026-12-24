@@ -5,6 +5,22 @@ import { SUPABASE_KEY, SUPABASE_URL } from '../../lib/config'
 // Admin has its own login session, separate from any shop logged in on the same phone.
 export const adb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, storageKey: 'omni-admin' } })
 
+/** The admin's own sign-in: not ready yet, signed out, signed in but not an admin, or in. */
+export function useAdmin(): 'wait' | 'out' | 'no' | 'in' {
+  const [at, setAt] = useState<'wait' | 'out' | 'no' | 'in'>('wait')
+  useEffect(() => {
+    let last = ''
+    const see = (id?: string) => { if (id === last && id) return; last = id ?? ''; if (!id) setAt('out'); else adb.from('admins').select('user_id').maybeSingle().then(({ data }) => { if (last === id) setAt(data ? 'in' : 'no') }) }
+    adb.auth.getSession().then(({ data }) => see(data.session?.user.id))
+    const { data: sub } = adb.auth.onAuthStateChange((_e, s) => { setTimeout(() => see(s?.user.id)) }) // not inside the callback: supabase-js would wait for itself
+    return () => sub.subscription.unsubscribe()
+  }, [])
+  return at
+}
+
+/** One shop as the admin's list has it. `days` = bills on each of the last 30 days, today last (migration 0046). */
+export type Shop = { id: string; code: string; name: string; status: string; area: string | null; phone?: string | null; owner_name?: string | null; days?: number[]; created_at: string; last_active: string | null; bills_30d: number; sales_30d: number; udhaar_outstanding: number; phones: number }
+
 export async function call(action: string, body: object = {}) {
   const { data, error } = await adb.functions.invoke('admin?forceFunctionRegion=ap-southeast-1', { body: { action, ...body } })
   if (error) {

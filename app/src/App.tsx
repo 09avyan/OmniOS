@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { I18nProvider, savedLang, useL, useT } from './lib/i18n'
 import { StoreProvider, useStore } from './lib/store'
-import { linkId, navigate, UI2, usePath } from './lib/router'
+import { DESK, linkId, navigate, UI2, usePath } from './lib/router'
 import { AskHost, BottomBar, Tap, toast, ToastHost } from './components/ui'
 import { Language } from './screens/Language'
 import { Login } from './screens/Login'
@@ -12,6 +12,7 @@ import { useOrderAlert, useOrderCounts } from './lib/orders'
 const Home = lazy(() => import('./screens/Home').then((m) => ({ default: m.Home })))
 const Settings = lazy(() => import('./screens/Settings').then((m) => ({ default: m.Settings })))
 const Admin = lazy(() => import('./screens/Admin').then((m) => ({ default: m.Admin })))
+const Desk = lazy(() => import('./screens/desk/Desk').then((m) => ({ default: m.Desk })))
 const BalancePage = lazy(() => import('./screens/Balance').then((m) => ({ default: m.BalancePage })))
 const StorePage = lazy(() => import('./screens/Store').then((m) => ({ default: m.StorePage })))
 const OrderPage = lazy(() => import('./screens/Store').then((m) => ({ default: m.OrderPage })))
@@ -54,7 +55,7 @@ const Aur = lazy(() => import('./ui2/Aur').then((m) => ({ default: m.Aur })))
 export default function App() {
   const path = usePath()
   const wait = <main className="screen" />
-  if (path.startsWith('/admin')) return <Suspense fallback={wait}><Admin next={!UI2} /><ToastHost /></Suspense>
+  if (path.startsWith('/admin')) return DESK ? <Suspense fallback={null}><Desk /></Suspense> : <Suspense fallback={wait}><Admin /><ToastHost /></Suspense>
   if (path.startsWith('/b/')) return <Suspense fallback={wait}><BillPage token={linkId(path)} /></Suspense>
   if (path.startsWith('/k/')) return <Suspense fallback={wait}><BalancePage token={linkId(path)} /></Suspense>
   if (path.startsWith('/s/')) return <Suspense fallback={wait}><StorePage key={path} slug={linkId(path).toLowerCase()} /></Suspense>

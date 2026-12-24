@@ -17,6 +17,8 @@ export const linkId = (path: string) => /^\/[sobk]\/(?:%20)*([\w-]*)/.exec(path)
 if (typeof location !== 'undefined' && /^\/v3(\/|$)/.test(location.pathname)) history.replaceState(history.state, '', (location.pathname.slice(3) || '/') + location.search)
 const { base: BASE, ui2 } = lookOf(typeof location === 'undefined' ? '/' : location.pathname)
 export const UI2 = ui2
+/** The new admin. It brings its own styles, so neither look of the shop app is loaded for it. */
+export const DESK = typeof location !== 'undefined' && /^\/v2\/admin/.test(location.pathname)
 /** The real address of an in-app path (adds /v2 while that look is open). */
 export const href = (path: string) => (BASE && path === '/' ? BASE : BASE + path)
 const here = () => location.pathname.slice(BASE.length) || '/'
