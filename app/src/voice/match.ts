@@ -67,6 +67,7 @@ export function dice(a: string, b: string): number {
 const counts = new WeakMap<MatchIndex, Uint8Array>()
 const POSTINGS = 5000
 const SKEL = 0.62   // consonant-skeleton guess: below the 0.7 "this is a known word" line, so unknown names still read as unknown
+const orders = (w: string[]): string[] => w.length < 2 ? w : w.flatMap((x, i) => orders([...w.slice(0, i), ...w.slice(i + 1)]).map((r) => x + ' ' + r))
 /** Best candidates for a spoken item name, best first (one per item). */
 export function matchName(phrase: string, idx: MatchIndex, limit = 6): Candidate[] {
   const p = phrase.toLowerCase().trim()
@@ -104,6 +105,8 @@ export function matchName(phrase: string, idx: MatchIndex, limit = 6): Candidate
   const pk = phonKey(p)
   const phonHit = pk.length >= 3 ? idx.phon.get(pk) : undefined
   if (phonHit) for (const n of phonHit) seen.add(n)
+  // the same words in another order ("heritage paneer" = "Paneer Heritage"): the shortlist above can miss them when the words are common
+  if (pWords.length > 1 && pWords.length < 5) for (const w of orders(pWords)) for (const n of idx.exact.get(w) ?? []) seen.add(n)
   for (const n of seen) {
     const e = idx.entries[n]
     let s: number

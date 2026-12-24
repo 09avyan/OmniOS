@@ -41,7 +41,7 @@ baidyanath-amla-juice u:
 baidyanath-arjunarishta u:
 baidyanath-ashokarishta u:
 baidyanath-ashwagandharishta u:
-baidyanath-chyawanprash u: u:baidyanath-chyawanprash-special u:chyawanprash-baidyanath
+baidyanath-chyawanprash u:chyawanprash-baidyanath u:baidyanath-chyawanprash-special
 baidyanath-dashmularishta u:
 baidyanath-giloy-juice u:
 baidyanath-gulkand u:
@@ -306,7 +306,7 @@ dettol-handwash-skincare u:
 dishwash-patanjali u: !gel-500ml !gel-250ml
 doms-bi-colour-pencils u:
 doms-colour-pencil u: u:doms-pencil-colour-box
-doms-crayons-wax u: u:stat-doms-crayons !12-shades !24-shades !oil-pastel-25
+doms-crayons-wax u:stat-doms-crayons !12-shades !24-shades !oil-pastel-25
 doms-eraser u:
 doms-eraser-dust-free u:
 doms-fusion-pencil u:
@@ -369,7 +369,7 @@ funfoods-veg-mayo-off u:sauce-funfoods:veg-875g u:sauce-funfoods:veg-250g u:funf
 garam-masala-mdh u: !deggi-mirch mdh-garam-masala-100g
 girnar-cardamom-instant-chai-premix u: u:girnar-chai-premix-cardamom
 girnar-cardamom-premix u:
-girnar-chai-premix-masala u: u:girnar-instant-masala-chai u:girnar-masala-chai-premix
+girnar-chai-premix-masala u: u:girnar-instant-masala-chai
 girnar-desi-kahwa-green-tea u: u:girnar-desi-kahwa-tea-bags
 girnar-ginger-premix u:
 girnar-green-tea u:
@@ -581,7 +581,7 @@ lakme-mascara-eyeconic u:
 lakme-primer-lipstick u:
 lays-cream-onion-off u:lays-classic:cream-onion-rs-20 u:lays-classic:american-style-cream-onion lays-american-style-cream-onion-10 lays-american-style-cream-onion-5 lays-american-style-cream-onion-20
 lays-magic-masala-off u:lays-classic:magic-masala-rs-50 u:lays-classic:magic-masala-rs-20 u:lays-classic:magic-masala-rs-10 u:lays-magic-masala:52g u:lays-magic-masala:90g lays-magic-masala-26g lays-magic-masala-10 lays-magic-masala-5 lays-magic-masala-20
-lemon-pickle-priya u: u:priya-lemon-pickle
+lemon-pickle-priya u:priya-lemon-pickle
 lip-balm-nivea u:
 little-hearts-off u:little-hearts !rs-10
 mad-angles-achaari-off u:bingo:mad-angles-achaari-masti-rs-10 u:bingo:mad-angles-achaari-masti-rs-20 u:bingo-mad-angles-achaari-masti bingo-mad-angles-50g bingo-mad-angles-achaari-masti-10 bingo-mad-angles-achaari-masti-5 bingo-mad-angles-achaari-masti-20
@@ -717,7 +717,7 @@ mtr-chana-masala-ready-to-eat u:
 mtr-chilli-powder u:
 mtr-coriander-powder u:
 mtr-dal-fry-ready-to-eat u: u:mtr-dal-fry-ready
-mtr-dal-makhani-ready-to-eat u: u:mtr-ready-to-eat-dal-makhani u:dal-makhani-ready-mtr
+mtr-dal-makhani-ready-to-eat u:mtr-ready-to-eat-dal-makhani u:dal-makhani-ready-mtr
 mtr-garam-masala u:
 mtr-hing-powder u:
 mtr-idli-dosa-chutney-powder u:
@@ -746,11 +746,11 @@ mtr-puliogare-mix u: u:mtr-puliogare-powder
 mtr-puliogare-paste u:
 mtr-ragi-dosa-mix u:
 mtr-rajma-masala u: u:mtr-rajma-masala-ready u:mtr-ready-to-eat-rajma
-mtr-rasam-powder u: u:rasam-powder-mtr
+mtr-rasam-powder u:
 mtr-rava-dosa-mix u:
 mtr-rice-idli-mix u:
 mtr-sambar-mix u:
-mtr-sambar-powder u: u:sambar-powder-mtr
+mtr-sambar-powder u:
 mtr-sambar-rice-ready u:
 mtr-spicy-sambar-powder u:
 mtr-tomato-pickle u:

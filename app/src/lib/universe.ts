@@ -11,7 +11,7 @@ export type Packed = { v: number; c: string[]; u: string[]; b: string[]; i: Row[
 type PName = number[] | [string, string]
 /** The file as downloaded (format p2): names are numbers into the word lists e (English) / h (Hindi). */
 export type PackedFile = { v: number; p: 2; c: string[]; u: string[]; b: string[]; e: string; h: string; I: string; X: string; t: unknown[][]; i: unknown[][] }
-export const norm = (s: string) => s.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}]+/gu, '').replace(/(.)\1+/g, '$1')
+export const norm = (s: string) => s.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}]+/gu, '').replace(/(\p{L})\1+/gu, '$1')
 /** variant id = slug of its hinglish name (not shipped in the file) */
 export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^-+|-+$/g, '')
 // Fields the file leaves out because they can be derived (keeps it small): item id = slug(hinglish), en = hinglish, a size-only variant's Hindi name.

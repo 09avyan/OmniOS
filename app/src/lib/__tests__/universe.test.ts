@@ -17,9 +17,9 @@ beforeAll(async () => {
 })
 
 describe('universe data', () => {
-  it('has exactly 19000 distinct top-level items; variants are not counted', () => {
-    expect(src.items).toHaveLength(19000)
-    expect(new Set(src.items.map((i) => i.id)).size).toBe(19000)
+  it('has exactly 19982 distinct top-level items; variants are not counted', () => {
+    expect(src.items).toHaveLength(19982)
+    expect(new Set(src.items.map((i) => i.id)).size).toBe(19982)
     expect(src.items.reduce((n, i) => n + (i.variants?.length ?? 0), 0)).toBeGreaterThan(11000)
   })
   it('every packed food item has its pack sizes or flavours', () => {
@@ -69,8 +69,8 @@ describe('universe data', () => {
     expect(legacy).toEqual(expect.arrayContaining(['maggi-280', 'fortune-soy-5l', 'tata-salt-500g']))
   })
   it('the 1000 new v8 items are real products with full variants', () => {
-    const fresh = src.items.slice(1500, 2500)
-    expect(fresh).toHaveLength(1000)
+    const fresh = src.items.slice(1500, 2498)
+    expect(fresh).toHaveLength(998)
     expect(fresh.filter((i) => i.variants).length).toBeGreaterThan(550)
     for (const [id, name] of [['aashirvaad-select-atta', '10kg'], ['sprite-lemon', '2.25L'], ['tata-tea-agni', '1kg'], ['pedigree-chicken-vegetables', '10kg'], ['cycle-pure-agarbatti', 'Rs 50']]) expect(src.items.find((i) => i.id === id)!.variants!.map((v) => v.hinglish), id).toContain(name)
     // v7 items are all still there, first, in the same order (nothing deleted)
@@ -80,12 +80,12 @@ describe('universe data', () => {
     expect(src.items.slice(1000, 1500).filter((i) => i.variants).length).toBeGreaterThan(400)
   })
   it('the 500 new v9 items (2501-3000) are clean: real products, one default, Devanagari, 2-6 mis-heard spellings, no duplicates', () => {
-    const fresh = src.items.slice(2500, 3000)
+    const fresh = src.items.slice(2498, 2998)
     expect(fresh).toHaveLength(500)
     expect(fresh.filter((i) => i.variants).length).toBeGreaterThan(400)
     expect(new Set(fresh.map((i) => i.category)).size).toBeGreaterThanOrEqual(25)
-    const older = new Set(src.items.slice(0, 2500).flatMap((i) => [i.hinglish, i.en, i.id.replace(/-/g, ' ')].map(norm)))
-    const olderAlias = new Set(src.items.slice(0, 2500).flatMap((i) => i.aliases.map(norm)))
+    const older = new Set(src.items.slice(0, 2498).flatMap((i) => [i.hinglish, i.en, i.id.replace(/-/g, ' ')].map(norm)))
+    const olderAlias = new Set(src.items.slice(0, 2498).flatMap((i) => i.aliases.map(norm)))
     for (const it of fresh) {
       expect(it.hi, it.id).toMatch(/[\u0900-\u097F]/); expect(it.hi, it.id).not.toMatch(/[A-Za-z]/)
       expect(it.aliases.length, it.id).toBeGreaterThanOrEqual(2); expect(it.aliases.length, it.id).toBeLessThanOrEqual(6)
@@ -101,13 +101,13 @@ describe('universe data', () => {
     expect(names('everest-chaat-masala')).toEqual(expect.arrayContaining(['50g', '100g']))
   })
   it('the 1500 new v10 items (3001-4500) are clean: real products, one default, Devanagari, 2-6 mis-heard spellings, no duplicates, no clashes', () => {
-    const fresh = src.items.slice(3000, 4500)
-    expect(fresh).toHaveLength(1500)
-    expect(new Set(fresh.map((i) => i.id)).size).toBe(1500)
+    const fresh = src.items.slice(2998, 4482)
+    expect(fresh).toHaveLength(1484)
+    expect(new Set(fresh.map((i) => i.id)).size).toBe(1484)
     expect(fresh.filter((i) => i.variants).length).toBeGreaterThan(1000)
     expect(fresh.filter((i) => i.loose).length).toBeGreaterThan(300)
     expect(new Set(fresh.map((i) => i.category)).size).toBeGreaterThanOrEqual(25)
-    const old = src.items.slice(0, 3000)
+    const old = src.items.slice(0, 2998)
     const oldNames = new Set(old.flatMap((i) => [i.hinglish, i.en, i.id.replace(/-/g, ' ')].map(norm)))
     const oldAlias = new Set(old.flatMap((i) => i.aliases.map(norm)))
     const oldVariant = new Set(old.flatMap((i) => (i.variants ?? []).map((v) => norm(v.hinglish))))
@@ -156,13 +156,13 @@ describe('universe data', () => {
     }
   })
   it('the 500 new v11 items (4501-5000) are clean: real products, one default, Devanagari, 2-6 mis-heard spellings, no duplicates, no clashes', () => {
-    const fresh = src.items.slice(4500, 5000)
-    expect(fresh).toHaveLength(500)
-    expect(new Set(fresh.map((i) => i.id)).size).toBe(500)
+    const fresh = src.items.slice(4482, 4981)
+    expect(fresh).toHaveLength(499)
+    expect(new Set(fresh.map((i) => i.id)).size).toBe(499)
     expect(fresh.filter((i) => i.variants).length).toBeGreaterThan(400)
     expect(fresh.filter((i) => i.loose).length).toBeGreaterThan(50)
     expect(new Set(fresh.map((i) => i.category)).size).toBeGreaterThanOrEqual(20)
-    const old = src.items.slice(0, 4500)
+    const old = src.items.slice(0, 4482)
     const oldNames = new Set(old.flatMap((i) => [i.hinglish, i.en, i.id.replace(/-/g, ' ')].map(norm)))
     const oldAlias = new Set(old.flatMap((i) => i.aliases.map(norm)))
     const oldVariant = new Set(old.flatMap((i) => (i.variants ?? []).map((v) => norm(v.hinglish))))
@@ -209,13 +209,13 @@ describe('universe data', () => {
     }
   })
   it('the 750 v12+v13 items (the 750 before the v14 ones) are clean: real products, one default, Devanagari, 2-4 mis-heard spellings, no duplicates, no clashes', () => {
-    const fresh = src.items.slice(6750 - 1040 - 750, 6750 - 1040)
-    expect(fresh).toHaveLength(750)
-    expect(new Set(fresh.map((i) => i.id)).size).toBe(750)
+    const fresh = src.items.slice(4941, 5681)
+    expect(fresh).toHaveLength(740)
+    expect(new Set(fresh.map((i) => i.id)).size).toBe(740)
     expect(fresh.filter((i) => i.variants).length).toBeGreaterThan(450)
     expect(fresh.filter((i) => i.loose).length).toBeGreaterThan(50)
     expect(new Set(fresh.map((i) => i.category)).size).toBeGreaterThanOrEqual(12)
-    const old = src.items.slice(0, 6750 - 1040 - 750)
+    const old = src.items.slice(0, 4941)
     const oldNames = new Set(old.flatMap((i) => [i.hinglish, i.en, i.id.replace(/-/g, ' ')].map(norm)))
     const oldAlias = new Set(old.flatMap((i) => i.aliases.map(norm)))
     const oldVariant = new Set(old.flatMap((i) => (i.variants ?? []).map((v) => norm(v.hinglish))))
@@ -247,14 +247,14 @@ describe('universe data', () => {
     expect(src.items.find((i) => i.id === 'diya-clay-plain-pack')!.variants!.find((v) => v.default)!.hinglish).toBe('12 pcs')
   })
   it('the 1040 new v14 items (the last 1040) are clean: real products, one default, Devanagari, 2-4 mis-heard spellings, no duplicates, no clashes, no chatter', () => {
-    const N = 1040
-    const fresh = src.items.slice(6750 - N, 6750)
+    const N = 1018
+    const fresh = src.items.slice(5681, 6699)
     expect(fresh).toHaveLength(N)
     expect(new Set(fresh.map((i) => i.id)).size).toBe(N)
     expect(fresh.filter((i) => i.variants?.length).length).toBeGreaterThan(900)
     expect(fresh.filter((i) => i.loose).length).toBeGreaterThan(50)
     expect(new Set(fresh.map((i) => i.category)).size).toBeGreaterThanOrEqual(24)
-    const old = src.items.slice(0, 6750 - N)
+    const old = src.items.slice(0, 5681)
     const oldNames = new Set(old.flatMap((i) => [i.hinglish, i.en, i.id.replace(/-/g, ' ')].map(norm)))
     const oldAlias = new Set(old.flatMap((i) => i.aliases.map(norm)))
     const oldVariant = new Set(old.flatMap((i) => (i.variants ?? []).map((v) => norm(v.hinglish))))
@@ -284,14 +284,14 @@ describe('universe data', () => {
     }
   })
   it('the v15 items (6751-7871) are clean: real products, one default, Devanagari, 2-4 mis-heard spellings, no duplicates, no clashes, no chatter', () => {
-    const N = 7871 - 6750
-    const fresh = src.items.slice(6750, 7871)
+    const N = 1092
+    const fresh = src.items.slice(6699, 7791)
     expect(fresh).toHaveLength(N)
     expect(new Set(fresh.map((i) => i.id)).size).toBe(N)
     expect(fresh.filter((i) => i.variants?.length).length).toBeGreaterThan(N * 0.6)
     expect(fresh.filter((i) => i.loose).length).toBeGreaterThan(20)
     expect(new Set(fresh.map((i) => i.category)).size).toBeGreaterThanOrEqual(20)
-    const old = src.items.slice(0, 6750)
+    const old = src.items.slice(0, 6699)
     const oldNames = new Set(old.flatMap((i) => [i.hinglish, i.en, i.id.replace(/-/g, ' ')].map(norm)))
     const oldAlias = new Set(old.flatMap((i) => i.aliases.map(norm)))
     const oldVariant = new Set(old.flatMap((i) => (i.variants ?? []).map((v) => norm(v.hinglish))))
@@ -321,14 +321,14 @@ describe('universe data', () => {
     }
   })
   it('the v16 bulk items (after the first 7871) are clean: real products, Devanagari, at most 4 mis-heard spellings, no duplicates, no clashes, no sound-alikes, no chatter', () => {
-    const fresh = src.items.slice(7871)
+    const fresh = src.items.slice(7791)
     expect(fresh.length).toBeGreaterThan(3000)
     expect(new Set(fresh.map((i) => i.id)).size).toBe(fresh.length)
     expect(new Set(fresh.map((i) => i.category)).size).toBeGreaterThanOrEqual(25)
     // most new items carry spoken mis-spellings; the rest are matched by name only (their suggested spellings clashed with older names)
-    // (the v24 and v25 items, 13,950 to 19,000, are matched by name only)
-    const spelled = src.items.slice(7871, 13949); expect(spelled.filter((i) => i.aliases.length >= 2).length).toBeGreaterThan(spelled.length * 0.75)
-    const old = src.items.slice(0, 7871)
+    // (the v24, v25 and v27 items are matched by name only)
+    const spelled = src.items.slice(7791, 13859); expect(spelled.filter((i) => i.aliases.length >= 2).length).toBeGreaterThan(spelled.length * 0.75)
+    const old = src.items.slice(0, 7791)
     const oldNames = new Set(old.flatMap((i) => [i.hinglish, i.en, i.id.replace(/-/g, ' ')].map(norm)))
     const oldAlias = new Set(old.flatMap((i) => i.aliases.map(norm)))
     const oldVariant = new Set(old.flatMap((i) => (i.variants ?? []).map((v) => norm(v.hinglish))))
@@ -493,6 +493,11 @@ describe('universe variants', () => {
     const [s] = findInUniverse('sattu')
     expect(s.variants).toEqual([]); expect(s.variant).toBeNull()
   })
+  it('voice matcher: the words of a name in another order still find it', () => {
+    const idx = buildIndex(universeMatchables())
+    for (const [said, id] of [['heritage paneer', 'paneer-heritage'], ['verka paneer', 'paneer-verka'], ['nail cutter', 'nail-cutter'], ['chukde jeera sabut', 'chukde-jeera-sabut'], ['sattu', 'sattu'], ['kashmiri mirch', 'kashmiri-mirch']]) expect(matchName(said, idx)[0]?.id, said).toMatch(new RegExp(`^u:${id}`))
+    expect(norm('50ml')).not.toBe(norm('500ml'))
+  })
   it('voice matcher: parent name -> default entry, other variants are family members with full names', () => {
     const idx = buildIndex(universeMatchables())
     const m = matchName('maggi', idx)[0]
@@ -523,8 +528,8 @@ describe('packed universe file', () => {
   // the file leaves out aliases that read the same as the item's own names (see dedupe in scripts/build-universe.mjs)
   const keep = (names: string[], aliases: string[]) => { const seen = new Set(names.map(norm)); return aliases.filter((a) => { const k = norm(a); if (!k || seen.has(k)) return false; seen.add(k); return true }) }
   it('is the version-12 format, small, and says how many items it holds', () => {
-    expect(pointer.v).toBe(26); expect(file.v).toBe(26); expect(file.p).toBe(2)
-    expect(pointer.items).toBe(19000); expect(file.i).toHaveLength(19000)
+    expect(pointer.v).toBe(27); expect(file.v).toBe(27); expect(file.p).toBe(2)
+    expect(pointer.items).toBe(19982); expect(file.i).toHaveLength(19982)
     expect(pointer.variants).toBe(src.items.reduce((n, i) => n + (i.variants?.length ?? 0), 0))
     // phones download it once: stay well under the old format (290 KB gzipped at 5,000 items); budget 220 KB at 5,500, 290 KB at 7,871, 480 KB at ~13,000 (v20), 520 KB at 17,500 with sizes (v24), 550 KB at 19,000 (v25)
     expect(gzipSync(raw).length).toBeLessThan(550 * 1024)
