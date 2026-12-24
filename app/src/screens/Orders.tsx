@@ -15,9 +15,9 @@ import { onIphone, pushOff, pushOn, pushState, type PushState } from '../lib/pus
 import { dayWord, whenBy } from '../lib/when'
 
 type OLine = { id: string; item_id: string | null; name: string; unit: string; qty: number; price: number; available: boolean; items?: { catalog_id: string | null; name_hi: string | null } | null }
-export type Order = { id: string; token: string; customer_name: string; phone: string; status: string; reason: string | null; bill_id: string | null; created_at: string; ready_by: string | null; reply_by: string | null; order_lines: OLine[] }
+export type Order = { id: string; token: string; customer_name: string; phone: string; status: string; reason: string | null; bill_id: string | null; created_at: string; ready_by: string | null; reply_by: string | null; if_out?: 'call' | 'similar' | 'skip' | null; order_lines: OLine[] }
 type Req = { id: string; item_id: string; name: string; customer_name: string; phone: string; status: string; created_at: string }
-export const COLS = 'id,token,customer_name,phone,status,reason,bill_id,created_at,ready_by,reply_by,order_lines(id,item_id,name,unit,qty,price,available,items(catalog_id,name_hi))'
+export const COLS = 'id,token,customer_name,phone,status,reason,bill_id,created_at,ready_by,reply_by,if_out,order_lines(id,item_id,name,unit,qty,price,available,items(catalog_id,name_hi))'
 const time = (s: string) => new Date(s).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
 const wa = (phone: string, msg: string) => `https://wa.me/${phone.length === 10 ? '91' + phone : phone}?text=${encodeURIComponent(msg)}`
 
@@ -282,7 +282,8 @@ export function OrderDetail({ id }: { id: string }) {
         : <div className="vc od-shut" role="status"><b>{o.status === 'cancelled' ? L('Grahak ne order radd kiya', 'ग्राहक ने ऑर्डर रद्द किया', 'The customer cancelled') : reasonOf(o.reason)?.id === 'noreply' ? L('Samay par jawab nahi diya, order band ho gaya', 'समय पर जवाब नहीं दिया, ऑर्डर बंद हो गया', 'Not answered in time, so it closed') : L('Aapne order band kiya', 'आपने ऑर्डर बंद किया', 'You closed this order')}</b>{reason && reasonOf(o.reason)?.id !== 'noreply' && <p className="vlab">{reason}</p>}</div>}
 
       <section className="od-who2 vc">
-        <span className="t"><b>{o.customer_name}</b><span>{o.phone}</span><span>{ago(o.created_at)}</span></span>
+        <span className="t"><b>{o.customer_name}</b><span>{o.phone}</span><span>{ago(o.created_at)}</span>
+          {o.if_out && <span>{L('Agar kuch khatam ho', 'अगर कुछ खत्म हो', 'If something is finished')}: {o.if_out === 'call' ? L('pehle call karein', 'पहले कॉल करें', 'call first') : o.if_out === 'similar' ? L('milta-julta de dein', 'मिलता-जुलता दे दें', 'give a similar one') : L('chhod dein', 'छोड़ दें', 'leave it out')}</span>}</span>
         {UI2 && <div className="od-notes"><OrderNotes o={o} gone={gone(o)} /></div>}
         <a className={UI2 ? 'btn outline tap' : 'ib tap'} href={`tel:${o.phone.replace(/\D/g, '')}`} aria-label={t('odCall')}><Icon name="phone" size={24} />{UI2 && 'Call'}</a>
         <a className={UI2 ? 'btn outline tap' : 'ib tap'} href={wa(o.phone, `${store?.name}: ${o.customer_name} ji, order #${orderCode(o.token)}: `)} target="_blank" rel="noreferrer" aria-label="WhatsApp"><Icon name="wa" size={24} />{UI2 && 'WhatsApp'}</a>
@@ -361,12 +362,13 @@ export function MyStore() {
   const [slug, setSlug] = useState<string | null | undefined>(undefined)
   const [failed, setFailed] = useState(false)
   const [on, setOn] = useState(true)
+  const [phoneOn, setPhoneOn] = useState(true)
   const [logo, setLogo] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   const load = () => {
     setFailed(false)
-    supabase.from('stores').select('public_slug,online_on,logo_path,open_at,close_at').maybeSingle().then(({ data, error }) => { if (error) { setFailed(true); return } setSlug(data?.public_slug ?? null); setOn(data?.online_on ?? true); setLogo(data?.logo_path ?? null); if (data) setHrs({ open_at: String(data.open_at).slice(0, 5), close_at: String(data.close_at).slice(0, 5) }) }, () => setFailed(true))
+    supabase.from('stores').select('public_slug,online_on,logo_path,open_at,close_at,show_phone').maybeSingle().then(({ data, error }) => { if (error) { setFailed(true); return } setSlug(data?.public_slug ?? null); setOn(data?.online_on ?? true); setPhoneOn(data?.show_phone ?? true); setLogo(data?.logo_path ?? null); if (data) setHrs({ open_at: String(data.open_at).slice(0, 5), close_at: String(data.close_at).slice(0, 5) }) }, () => setFailed(true))
   }
   // owner picks a photo -> squared and shrunk on the phone -> <store_id>/logo.* in the public logos bucket
   async function upload(f?: File) {
@@ -402,6 +404,10 @@ export function MyStore() {
     const { error } = await supabase.from('stores').update({ online_on: !on }).eq('id', store!.id)
     if (error) { errorFx(); return } successFx(); setOn(!on); reload()
   }
+  async function togglePhone() {
+    const { error } = await supabase.from('stores').update({ show_phone: !phoneOn }).eq('id', store!.id)
+    if (error) { errorFx(); toast({ text: t('saveFailed') }) } else { successFx(); setPhoneOn(!phoneOn); toast({ text: t('saved') }) }
+  }
   return (
     <main className="screen v2 has-bar">
       <TopBar back="/orders" title={t('myStore')} />
@@ -420,6 +426,7 @@ export function MyStore() {
           </div>
           <p className="vlab">{L('30 minute mein jawab na mile to order apne aap band hota hai. Raat ke order ka time dukaan khulne se ginte hain.', '30 मिनट में जवाब न मिले तो ऑर्डर अपने आप बंद होता है। रात के ऑर्डर का समय दुकान खुलने से गिनते हैं।', 'An order closes by itself if not answered in 30 minutes. For orders at night, the time counts from opening.')}</p>
         </div>
+        <Tap className="vrow vc" style={{ minHeight: 72 }} onClick={togglePhone} role="switch" aria-checked={phoneOn}><span className="t"><b>{L('Online dukaan par mera phone number dikhayein', 'ऑनलाइन दुकान पर मेरा फ़ोन नंबर दिखाएँ', 'Show my phone number on my online shop')}</b></span><span className={`pl-sw ${phoneOn ? 'on' : ''}`} aria-hidden="true" /></Tap>
         <div className="vc vblock vlogo">
           <span className="vlogo-img">{logoUrl(logo) ? <img src={logoUrl(logo)} alt="" /> : <Icon name="camera" size={28} />}</span>
           <span className="t"><b>{t('logoTitle')}</b><small>{t('logoHint')}</small></span>

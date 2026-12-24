@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { CATALOG } from '../voice/catalog'
+import { phonKey } from '../voice/normalize'
 import { splitSize } from './aisle'
 import type { L3 as Lang } from '../components/BillCard'
 
@@ -26,16 +27,40 @@ export const price = (n: number) => '₹' + Number(n).toLocaleString('en-IN', { 
 export const itemsWord = (n: number, lang: Lang, many: string) => (lang === 'en' && n === 1 ? 'item' : many)
 
 const cartKey = (slug: string) => 'omni-cart-' + slug
+/** the price and name of each thing as it was when it went into the basket */
+export type Seen = Record<string, [number, string]>
+type Kept = { at: number; c: Cart; p?: Seen }
+const kept = (slug: string) => { const v = getJson<Kept | null>(cartKey(slug), null); return v && Date.now() - v.at < 3 * 864e5 ? v : null }
 /** the basket is kept on this phone for 3 days */
-export const readCart = (slug: string): Cart => { const v = getJson<{ at: number; c: Cart } | null>(cartKey(slug), null); return v && Date.now() - v.at < 3 * 864e5 ? v.c : {} }
-export const saveCart = (slug: string, c: Cart) => put(cartKey(slug), JSON.stringify({ at: Date.now(), c }))
+export const readCart = (slug: string): Cart => kept(slug)?.c ?? {}
+export const readSeen = (slug: string): Seen => kept(slug)?.p ?? {}
+export const saveCart = (slug: string, c: Cart, p: Seen = readSeen(slug)) => put(cartKey(slug), JSON.stringify({ at: Date.now(), c, p }))
+
+/** what is in the basket at another price than when it was added */
+export const changedPrices = (ids: string[], seen: Seen, now: (id: string) => number | undefined) =>
+  ids.flatMap((id) => { const was = seen[id]?.[0], is = now(id); return was !== undefined && is !== undefined && Number(was) !== Number(is) ? [{ id, was: Number(was), now: Number(is) }] : [] })
+
+const SEARCHES = 'omni-searches'
+export const readSearches = () => { const v = getJson<string[]>(SEARCHES, []); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [] }
+/** newest first, each once, six of them */
+export const addSearch = (l: string[], q: string) => { const t = q.trim().slice(0, 40); return t ? [t, ...l.filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 6) : l }
+export const saveSearches = (l: string[]) => put(SEARCHES, JSON.stringify(l))
+
+/** a name cut in three around the letters that were typed, to show them bold; spelling may differ ("chini" marks "Cheeni") */
+export function hit(name: string, q: string): [string, string, string] {
+  const t = q.trim().toLowerCase(), at = t ? name.toLowerCase().indexOf(t) : -1
+  if (at >= 0) return [name.slice(0, at), name.slice(at, at + t.length), name.slice(at + t.length)]
+  const k = phonKey(t.split(/\s+/)[0] ?? '')
+  if (k) for (const m of name.matchAll(/[^\s,()]+/g)) if (phonKey(m[0]).startsWith(k)) return [name.slice(0, m.index), m[0], name.slice(m.index + m[0].length)]
+  return [name, '', '']
+}
 
 /** an order this phone sent: token, shop slug, shop name, when, amount, number of items */
 export type Mine = { t: string; s: string; n: string; at: string; amt: number; c: number }
 const MINE = 'omni-my-orders'
 export const readMine = (): Mine[] => { const v = getJson<Mine[]>(MINE, []); return Array.isArray(v) ? v.filter((m) => m && typeof m.t === 'string') : [] }
 export const addMine = (m: Mine) => put(MINE, JSON.stringify([m, ...readMine().filter((x) => x.t !== m.t)].slice(0, 20)))
-export const wipeMe = () => { try { Object.keys(localStorage).filter((k) => /^omni-(cust-name|cust-phone|my-orders|cart-|last-order-|bought-)/.test(k)).forEach((k) => localStorage.removeItem(k)) } catch { /* private mode */ } }
+export const wipeMe = () => { try { Object.keys(localStorage).filter((k) => /^omni-(cust-name|cust-phone|my-orders|cart-|last-order-|bought-|searches)/.test(k)).forEach((k) => localStorage.removeItem(k)) } catch { /* private mode */ } }
 /** states in which the shop still has to do something */
 export const OPEN = new Set(['new', 'accepted', 'packing', 'ready', 'billing'])
 export const nameOk = (n: string) => n.trim().length >= 2

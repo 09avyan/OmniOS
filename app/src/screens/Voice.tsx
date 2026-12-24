@@ -105,7 +105,7 @@ export function Voice() {
   useEffect(() => { if (stage === 'review' && draft && (draft.intent === 'bill' || draft.intent === 'stock_in') && !draft.orderId) keepDraft(slot, draft, billKey.current) }, [draft, stage, slot])
   const reopen = (s: Shop) => { const k = keptDraft(slot); if (!k) return null; billKey.current = k.key; setBack(true); return openKept(k, s) }
 
-  const fetchShop = () => { setShopErr(false); invalidateShop(); loadShop().then(setShop, () => setShopErr(true)) }
+  const fetchShop = () => { setShopErr(false); invalidateShop(); loadShop().then((s) => { void s.uniReady; setShop(s) }, () => setShopErr(true)) }
   useEffect(fetchShop, [])
 
   function start(append = false) {
@@ -165,7 +165,7 @@ export function Voice() {
     if (!q.get('manual') && !q.get('order') && !say && navigator.onLine === false) { toast({ text: t('micNoNet') }); navigate('/bolo?manual=1', true); return }
     const kept = !q.get('order') && !say && keptDraft(slot)
     if (kept) loadShop().then(async (s) => {
-      await Promise.race([s.uniReady, new Promise((r) => setTimeout(r, 1200))])
+      await Promise.race([s.uniReady, new Promise((r) => setTimeout(r, 4000))])
       setShop(s); const d = reopen(s)!, add = firstLine(s, q.get('add'))[0], had = add && d.lines.find((l) => l.match?.id === add.match!.id)
       setDraft(!add ? d : { ...d, lines: had ? d.lines.map((l) => (l === had ? { ...l, qty: (l.qty ?? 0) + 1 } : l)) : [...d.lines, { ...add, key: 'q' + Date.now() }] })
       setStage('review')
@@ -197,7 +197,7 @@ export function Voice() {
     try { localStorage.setItem('omni-bolo-used', '1') } catch { /* ignore */ } // Home's first-day mic hint is no longer needed
     const s = shop ?? await loadShop()
     setShop(s)
-    await Promise.race([s.uniReady, new Promise((r) => setTimeout(r, 1200))])   // the full product list must be in before we guess what was said
+    await Promise.race([s.uniReady, new Promise((r) => setTimeout(r, 4000))])   // the full product list must be in before we guess what was said
     // the phone gives several guesses of what was said: use the one the rules understand best
     const best = alts && alts.length > 1 ? pickBest(alts, s.index, s.customers.map((c) => c.name), { recent: new Set([...Object.keys(s.flavour), ...Object.values(s.flavour).flat()]) }) : null
     const text = best?.text ?? heard

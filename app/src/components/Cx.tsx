@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Icon } from './Icon'
 import { logoUrl } from '../lib/logo'
 import { qtyText } from '../lib/cust'
-import { T } from '../lib/custText'
+import { W } from '../lib/custText'
 import type { L3 } from './BillCard'
 
 // What every customer page is made of (shop, order, bill, khata). No login, so no useT: each page keeps its own words. Styles: ui2/customer.css.
@@ -40,10 +40,11 @@ export function Stepper({ n, unit, label, less, more, onLess, onMore }: { n: num
   return <div className="c-step" role="group" aria-label={label}><button aria-label={less} onClick={onLess}><Icon name="minus" size={20} stroke={2.6} /></button><b aria-live="polite">{qtyText(n, unit)}</b><button aria-label={more} onClick={onMore}><Icon name="plus" size={20} stroke={2.6} /></button></div>
 }
 
-/** the three places at the bottom of every shop page on a phone */
-export const Tabs = ({ lang, on, onGo }: { lang: L3; on: '' | 'aisles' | 'orders'; onGo: (v: string) => void }) => {
-  const L = T[lang], tab = (v: string, label: string, icon: string) => <button aria-current={on === v ? 'page' : undefined} onClick={() => onGo(v)}><Icon name={icon} size={26} />{label}</button>
-  return <nav className="c-tabs" aria-label={L.shop}>{tab('', L.shop, 'home')}{tab('aisles', L.aislesTab, 'grid')}{tab('orders', L.ordersTab, 'receipt')}</nav>
+export type Tab = '' | 'again' | 'aisles' | 'orders'
+/** the four places at the bottom of every shop page on a phone */
+export const Tabs = ({ lang, on, onGo }: { lang: L3; on: Tab | null; onGo: (v: string) => void }) => {
+  const L = W[lang], tab = (v: Tab, label: string, icon: string) => <button aria-current={on === v ? 'page' : undefined} onClick={() => onGo(v)}><Icon name={icon} size={25} />{label}</button>
+  return <nav className="c-tabs" aria-label={L.home}>{tab('', L.home, on === '' ? 'home!' : 'home')}{tab('again', L.againTab, 'history')}{tab('aisles', L.catsTab, 'grid')}{tab('orders', L.ordersTab, 'receipt')}</nav>
 }
 
 export const CxWait = () => <div className="c-wait" aria-busy="true"><i className="c-sk" /><i className="c-sk" /><i className="c-sk" /><i className="c-sk" /></div>

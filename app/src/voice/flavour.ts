@@ -28,17 +28,17 @@ export type FlavourChoice<T extends Matchable = Matchable> = {
 }
 
 type Shoppish<T extends Matchable> = { byMatchId: Map<string, T> }
-const famCache = new WeakMap<object, Map<string, Matchable[]>>()
+const famCache = new WeakMap<object, { n: number; m: Map<string, Matchable[]> }>()
 /** all variants of a family, the default (parent entry) first */
 export function familyMembers<T extends Matchable>(shop: Shoppish<T>, family: string): T[] {
-  let m = famCache.get(shop.byMatchId)
-  if (!m) {
-    m = new Map()
+  let c = famCache.get(shop.byMatchId)
+  if (!c || c.n !== shop.byMatchId.size) { // items join the list as they are asked for
+    const m = new Map<string, Matchable[]>()
     for (const x of shop.byMatchId.values()) if (x.family) { const l = m.get(x.family); if (l) l.push(x); else m.set(x.family, [x]) }
     for (const [f, l] of m) l.sort((a, b) => (a.id === f ? -1 : b.id === f ? 1 : 0))
-    famCache.set(shop.byMatchId, m)
+    famCache.set(shop.byMatchId, (c = { n: shop.byMatchId.size, m }))
   }
-  return (m.get(family) ?? []) as T[]
+  return (c.m.get(family) ?? []) as T[]
 }
 
 const counts = (ids: string[]) => { const c = new Map<string, number>(); for (const id of ids.slice(-WINDOW)) c.set(id, (c.get(id) ?? 0) + 1); return c }

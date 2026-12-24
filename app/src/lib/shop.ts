@@ -2,7 +2,8 @@ import { supabase } from './supabase'
 import { CATALOG } from '../voice/catalog'
 import { buildIndex, dice, extendIndex, type Matchable, type MatchIndex } from '../voice/match'
 import { fold } from '../voice/normalize'
-import { loadUniverse, universeMatchables } from './universe'
+import { lazyUniverse, loadUniverse, universeFinder } from './universe'
+import { packOf } from '../ui2/packs'
 import { loadHistory, mergeHistory, seedFromCounts, type FlavourHistory } from '../voice/flavour'
 import { readCache, writeCache } from './swr'
 import { isOffline, pendingEffects } from './offlineQueue'
@@ -17,12 +18,15 @@ export const custLabel = (c: { name: string; tag?: string | null }) => c.tag ? `
 // One matchable per thing the shop can sell: catalogue items merged with the shop's own items + learned names.
 export type ShopMatchable = Matchable & { shop?: ShopItem; lastPrice?: number }
 export type Shop = { items: ShopItem[]; customers: Customer[]; index: MatchIndex; byMatchId: Map<string, ShopMatchable>
-  /** what this shop sold per product family (flavour engine); `shopKey` names it on this phone */ flavour: FlavourHistory; shopKey: string; /** matchable id -> bills it was on in the last 90 days (top 40) */ top: Map<string, number>; /** resolves when the whole Universe is in the matching index */ uniReady: Promise<void> }
+  /** what this shop sold per product family (flavour engine); `shopKey` names it on this phone */ flavour: FlavourHistory; shopKey: string; /** matchable id -> bills it was on in the last 90 days (top 40) */ top: Map<string, number>; /** Reading it brings in the big item list (screens that match names do; others never pay for it). Resolves when any of its items can be found. */ readonly uniReady: Promise<void> }
 
 let cache: Shop | null = null
 let loading: Promise<Shop> | null = null
 
 let stale = false
+/** the shop's own rows and last prices, for big-list items that join the index later */
+let own: { byCatalog: Map<string, ShopItem>; last: Map<string, number> } = { byCatalog: new Map(), last: new Map() }
+let wantOwn: (() => void) | undefined
 let refreshing: Promise<void> | null = null
 /** Something changed (a bill, stock, a price): the next loadShop() refreshes the shop's own data. The Universe index is NOT rebuilt. */
 export function invalidateShop() { stale = true }
@@ -66,6 +70,7 @@ async function refresh() {
   const byCatalog = new Map(b.items.filter((i) => i.catalog_id).map((i) => [i.catalog_id!, i]))
   const byShopId = new Map(b.items.map((i) => [i.id, i]))
   const fresh: ShopMatchable[] = []
+  own = { byCatalog, last: b.last }
   for (const m of c.byMatchId.values()) {
     if (m.id.startsWith('shop:')) { const row = byShopId.get(m.id.slice(5)); if (row) { m.shop = row; m.lastPrice = b.last.get(row.id) } } else attach(m, byCatalog, b.last)
   }
@@ -75,6 +80,7 @@ async function refresh() {
   }
   if (fresh.length) { extendIndex(c.index, fresh); for (const m of fresh) c.byMatchId.set(m.id, m) }
   c.items = b.items; c.customers = b.customers; c.top = b.top
+  wantOwn?.()
   c.flavour = mergeHistory(loadHistory(b.shopKey), seedFromCounts(b.flavourRows))
   stale = false
 }
@@ -93,33 +99,34 @@ export async function loadShop(): Promise<Shop> {
       list.push({ id: 'shop:' + s.id, hinglish: s.name, hi: s.name_hi ?? s.name, en: s.name, brand: null, unit: s.unit, loose: s.loose, aliases: aliases.get(s.id) ?? [s.name.toLowerCase()], shop: s, lastPrice: last.get(s.id) })
     }
     const flavour = mergeHistory(loadHistory(shopKey), seedFromCounts(flavourRows))
-    const index = buildIndex(list), byMatchId = new Map(list.map((m) => [m.id, m]))
-    // The shop opens at once on the catalogue + own items. The Universe (6,000+ items) joins the index in small slices in the
-    // background (never freezes an old phone, never abandoned because it was slow); `uniReady` resolves when it is all in.
+    const index = buildIndex(list), byMatchId = new ShopMap(list.map((m) => [m.id, m]))
+    own = { byCatalog, last }
+    // The shop opens on the catalogue + own items. The big list (25,000 items) is only brought in when a screen reads `uniReady`,
+    // and even then only the common items (those with a pack photo) are indexed; the rest join when a name asks for them.
     const known = new Set(list.flatMap((m) => [m.hinglish, m.en, m.hi, ...m.aliases].map((a) => fold(a.toLowerCase().trim()))))
-    const uniReady = (async () => {
-      let uni: ShopMatchable[]
-      try { await loadUniverse(); uni = universeMatchables() as ShopMatchable[] } catch { return }
-      const fresh: ShopMatchable[] = []
-      for (const u of uni) {
-        if ([u.hinglish, u.en, u.hi].some((a) => known.has(fold(a.toLowerCase().trim())))) continue
+    const bringIn = async () => {
+      const d = await loadUniverse()
+      const uni = lazyUniverse(d, await universeFinder(d), index, byMatchId,
+        (u) => ![u.hinglish, u.en, u.hi].some((a) => known.has(fold(a.toLowerCase().trim()))),
         // a variant that replaced an old stand-alone item (Maggi 280g, Tata Salt 500g) keeps that item's stock row and price
-        const shop = byCatalog.get(u.id) ?? u.aka?.map((a) => byCatalog.get(a)).find(Boolean)
-        fresh.push({ ...u, shop, lastPrice: shop ? last.get(shop.id) : undefined })
-      }
-      for (let i = 0; i < fresh.length; i += 250) {
-        const part = fresh.slice(i, i + 250)
-        extendIndex(index, part)
-        for (const m of part) byMatchId.set(m.id, m)
-        await new Promise<void>((r) => setTimeout(r, 0))   // let the screen breathe between slices
-      }
-    })()
-    cache = { items, customers, index, byMatchId, flavour, shopKey, top, uniReady }
+        (u) => { const m: ShopMatchable = { ...u }; attach(m, own.byCatalog, own.last); return m })
+      byMatchId.miss = (id) => { uni.addRows(uni.rowsOf([id])) }
+      wantOwn = () => { uni.addRows(uni.rowsOf([...own.byCatalog.keys(), ...cache!.top.keys(), ...Object.values(cache!.flavour).flat()])) }
+      wantOwn()
+      void uni.fill(d.i.flatMap((r, n) => (packOf('u:' + r[0]) ? [n] : []))) // in the background; a name is found before this ends
+    }
+    let ready: Promise<void> | null = null
+    cache = { items, customers, index, byMatchId, flavour, shopKey, top, get uniReady() { return (ready ??= bringIn().catch(() => { ready = null })) } }
     stale = false
     loading = null
     return cache
   })().catch((e) => { loading = null; throw e })
   return loading
+}
+/** An id the index does not have yet (a kept bill, a picked item) is brought in from the big list when asked for. */
+class ShopMap extends Map<string, ShopMatchable> {
+  miss?: (id: string) => void
+  get(id: string) { if (!super.has(id)) this.miss?.(id); return super.get(id) }
 }
 const num = (v: unknown) => (v === null || v === undefined ? null : Number(v))
 

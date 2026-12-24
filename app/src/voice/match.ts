@@ -5,14 +5,16 @@ export type Matchable = { id: string; hinglish: string; hi: string; en: string; 
   /** variant family: every flavour/size of one product shares the id of its parent entry (the default variant) */ family?: string
   /** short label of the variant ("Masala 70g") and its Hindi form */ variant?: string; variantHi?: string
   /** old item ids this entry replaces, as "u:<id>" */ aka?: string[]
-  /** only on a family's default entry: what the parent alone is called ("maggi", "मैगी") */ generic?: string[] }
+  /** only on a family's default entry: what the parent alone is called ("maggi", "मैगी") */ generic?: string[]
+  /** place in the full list: equal scores keep this order however late an item joined the index */ rank?: number }
 export type Candidate = { id: string; score: number; item: Matchable }
 
 type Entry = { key: string; sound: string; phon: string; words: string[]; item: Matchable; exact: string }
 // Speed: exact names resolve through a Map (O(1)); fuzzy scoring only runs on entries that share
 // at least one letter-pair or sound-pair with what was said (inverted index), not on every entry.
 // phon / skel: Hinglish phonetic keys (see phonKey in normalize.ts): unseen spellings that sound like a known name land here.
-export type MatchIndex = { entries: Entry[]; byId: Map<string, Matchable>; exact: Map<string, number[]>; grams: Map<string, number[]>; phon: Map<string, number[]>; skel: Map<string, number[]> }
+export type MatchIndex = { entries: Entry[]; byId: Map<string, Matchable>; exact: Map<string, number[]>; grams: Map<string, number[]>; phon: Map<string, number[]>; skel: Map<string, number[]>
+  /** brings in items not indexed yet that could answer this phrase; true when something was added */ more?: (phrase: string, bestScore: number) => boolean }
 
 const push = (m: Map<string, number[]>, k: string, v: number) => { const a = m.get(k); if (a) { if (a[a.length - 1] !== v) a.push(v) } else m.set(k, [v]) }
 function gramsOf(key: string, sound: string): string[] { const g: string[] = []; for (let i = 0; i < key.length - 1; i++) g.push(key.slice(i, i + 2)); for (let i = 0; i < sound.length - 1; i++) g.push('~' + sound.slice(i, i + 2)); return g }
@@ -72,6 +74,11 @@ const orders = (w: string[]): string[] => w.length < 2 ? w : w.flatMap((x, i) =>
 export function matchName(phrase: string, idx: MatchIndex, limit = 6): Candidate[] {
   const p = phrase.toLowerCase().trim()
   if (!p) return []
+  let found = lookUp(p, idx)
+  if (idx.more?.(p, found[0]?.score ?? 0)) found = lookUp(p, idx)
+  return found.slice(0, limit)
+}
+function lookUp(p: string, idx: MatchIndex): Candidate[] {
   const pf = fold(p)
   const ps = soundKey(p)
   const pWords = p.split(/\s+/)
@@ -131,7 +138,7 @@ export function matchName(phrase: string, idx: MatchIndex, limit = 6): Candidate
     const sk = skelKey(pk)
     if (sk.length >= 3) for (const n of idx.skel.get(sk) ?? []) { const e = idx.entries[n]; const prev = best.get(e.item.id); if (!prev || prev.score < SKEL) best.set(e.item.id, { id: e.item.id, score: SKEL, item: e.item }) }
   }
-  return [...best.values()].filter((c) => c.score >= 0.55).sort((a, b) => b.score - a.score).slice(0, limit)
+  return [...best.values()].filter((c) => c.score >= 0.55).sort((a, b) => b.score - a.score || (a.item.rank ?? -1) - (b.item.rank ?? -1))
 }
 
 /**

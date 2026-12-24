@@ -144,6 +144,7 @@ export function Poochho() {
       // the spoken word ("chini") -> this shop's real item names, through the same matcher the billing screen uses
       try {
         const shop = await loadShop()
+        await shop.uniReady
         const names = matchName(p.name ?? '', shop.index, 3).filter((c) => c.score >= 0.6).flatMap((c) => [(c.item as { shop?: { name?: string } }).shop?.name, c.item.hinglish, c.item.en].filter(Boolean) as string[])
         if (names.length) (args as { p_names: string[] }).p_names = [...new Set(names)]
       } catch { /* keep the spoken word */ }

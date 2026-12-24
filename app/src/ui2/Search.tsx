@@ -21,7 +21,7 @@ export function Search() {
   const [shop, setShop] = useState<Shop | null>(null)
   const [bills, setBills] = useState<Bill[]>([])
   const jobs = useJobs()
-  useEffect(() => { loadShop().then(setShop, () => {}) }, [])
+  useEffect(() => { loadShop().then((s) => { setShop(s); void s.uniReady.then(() => setShop({ ...s })) }, () => {}) }, [])
   const s = q.trim(), digits = s.replace(/\D/g, '')
   useEffect(() => { // what was typed stays when the owner opens a result and comes back
     history.replaceState(history.state, '', location.pathname + (s ? '?q=' + encodeURIComponent(s) : ''))

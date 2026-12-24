@@ -54,7 +54,7 @@ export function Receipt() {
   const [busy, setBusy] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   useEffect(() => {
-    loadShop().then(setShop)
+    loadShop().then(async (s) => { await s.uniReady; setShop(s) }) // the photo is matched against the whole list
     supabase.from('supplier_balances').select('id,name,due').order('last_at', { ascending: false, nullsFirst: false }).limit(8).then(({ data }) => setSups(((data ?? []) as Sup[]).map((s) => ({ ...s, due: +s.due }))))
   }, [])
   const nm = (m: ShopMatchable) => (lang === 'hi' ? m.hi : lang === 'en' ? m.en : m.hinglish)

@@ -136,12 +136,12 @@ export function ItemCatcher({ withQty = false, first, eg, saveLabel, onSave }: {
     const s = shop ?? await loadShop().catch(() => null)
     if (!s) { setMiss(true); return }
     setShop(s)
-    await Promise.race([s.uniReady, new Promise((r) => setTimeout(r, 1200))])
+    await Promise.race([s.uniReady, new Promise((r) => setTimeout(r, 4000))])
     const got = itemsIn(said, s, withQty)
     setMiss(!got.length)
     if (got.length) setRows((x) => [...x, ...got.filter((g) => !x.some((y) => y.name === g.name))])
   }
-  useEffect(() => { loadShop().then(setShop, () => {}); if (first) void add(first) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { loadShop().then((s) => { void s.uniReady; setShop(s) }, () => {}); if (first) void add(first) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const mic = () => {
     if (live) { stop.current?.stop(); return }
     setLive(true); setMiss(false); setHeard('')

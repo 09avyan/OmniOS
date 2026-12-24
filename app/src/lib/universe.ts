@@ -1,5 +1,5 @@
-import { dice, type Matchable } from '../voice/match'
-import { fold, soundKey } from '../voice/normalize'
+import { dice, extendIndex, type Matchable, type MatchIndex } from '../voice/match'
+import { fold, phonKey, skelKey, soundKey } from '../voice/normalize'
 // Universe lookup: one fetch (cached forever by hash), then every spoken word resolves with a single map lookup.
 /** A flavour and/or pack size of an item (Maggi -> "Masala 70g"). `en` is always the same as `hinglish`. */
 export type UVariant = { id: string; hinglish: string; hi: string; en: string; aliases: string[]; default: boolean; /** old stand-alone item ids this variant replaced (stock/bills made before v6 still land here) */ legacy: string[] }
@@ -180,22 +180,21 @@ export type UMatchable = Matchable
  *  An item with variants is a FAMILY: the default variant keeps the parent id (u:<item>) and also answers to the bare parent name
  *  ("Maggi" = Maggi Masala 70g); every other variant is its own entry u:<item>:<variant-id> named "<item> <variant>". */
 const mm = new WeakMap<Packed, UMatchable[]>()
-function build(d: Packed): UMatchable[] {
-  const out: UMatchable[] = []
-  for (const r of d.i) {
+function buildRow(d: Packed, n: number): UMatchable[] {
+    const r = d.i[n], out: UMatchable[] = []
     const base = { unit: d.u[r[5]], loose: r[6] === 1, brand: r[7] < 0 ? null : d.b[r[7]] }
     const vs = r[10]
-    if (!vs) { out.push({ id: 'u:' + r[0], hinglish: r[1], hi: r[2], en: r[3], ...base, aliases: spokenAliases(r) }); continue }
+    if (!vs) { out.push({ id: 'u:' + r[0], hinglish: r[1], hi: r[2], en: r[3], ...base, aliases: spokenAliases(r), rank: n * 1000 }); return out }
     const parents = parentNames(r), forms = formsOf(r), pid = 'u:' + r[0], dflt = r[9] ?? 0
     vs.forEach((v, k) => {
-      const names = { hinglish: r[1] + ' ' + v[0], hi: r[2] + ' ' + vhi(v), en: r[3] + ' ' + v[0] }
+      const names = { hinglish: r[1] + ' ' + v[0], hi: r[2] + ' ' + vhi(v), en: r[3] + ' ' + v[0], rank: n * 1000 + k }
       const aka = (v[3] ?? []).map((x) => 'u:' + x)
       if (k === dflt) out.push({ id: pid, ...names, ...base, aliases: [r[1], r[2], r[3], ...spokenAliases(r), ...variantPhrases(parents, forms[k])], family: pid, variant: v[0], variantHi: vhi(v), generic: [r[1], r[2], r[3], ...r[8]], ...(aka.length ? { aka } : {}) })
       else out.push({ id: pid + ':' + slug(v[0]), ...names, ...base, aliases: variantPhrases(parents.slice(0, 2), forms[k], true), family: pid, variant: v[0], variantHi: vhi(v), ...(aka.length ? { aka } : {}) })
     })
-  }
   return out
 }
+const build = (d: Packed): UMatchable[] => d.i.flatMap((_, n) => buildRow(d, n))
 export function universeMatchables(): UMatchable[] {
   if (!data) return []
   let m = mm.get(data); if (!m) mm.set(data, (m = build(data)))
@@ -222,3 +221,114 @@ export function warmUniverse(onReady: () => void, onFail?: (e: unknown) => void)
     onReady()
   }).catch(async (e) => { if (!(await cached)) onFail?.(e) }) // offline with a saved copy is fine; offline without one is a failure
 }
+
+// ---- The big list without indexing all of it (indexing 40,000 entries took about 40 s and 180 MB on a cheap phone) ----
+// A small word index over every item finds the few rows that could answer a phrase; only those join the voice matcher's index.
+
+/** Run `step` for 0..n-1 in slices of about 12 ms, so the screen never freezes. */
+async function sliced(n: number, step: (i: number) => void, pause = yieldNow) {
+  for (let i = 0; i < n;) {
+    const t0 = performance.now()
+    do { step(i++) } while (i < n && performance.now() - t0 < 12)
+    if (i < n) await pause()
+  }
+}
+const wordsIn = (s: string) => s.toLowerCase().split(/[\s()&,+/-]+/).filter(Boolean)
+const pairs = (s: string) => { const g = new Set<string>(); for (let i = 0; i < s.length - 1; i++) g.add(s.slice(i, i + 2)); return g }
+const add = <K,>(m: Map<K, number[]>, k: K, v: number) => { const l = m.get(k); if (!l) m.set(k, [v]); else if (l[l.length - 1] !== v) l.push(v) }
+const namesOfRow = (r: Row) => [r[1], r[2], r[3], ...r[8]]
+
+export type Finder = {
+  /** rows with a name or spelling equal to the phrase */ exact: (p: string) => number[]
+  /** rows with a name starting with the phrase's words (several products share a brand word: the owner is then asked) */ starting: (p: string, max: number) => number[]
+  /** rows whose words come closest to what was said or typed, best first */ near: (p: string, max: number) => number[]
+}
+export async function universeFinder(d: Packed): Promise<Finder> {
+  const ids = new Map<string, number>(), words: string[] = [], rows: number[][] = [], exact = new Map<string, number[]>()
+  const len = new Uint8Array(d.i.length)
+  await sliced(d.i.length, (n) => {
+    const r = d.i[n], own = namesOfRow(r)
+    len[n] = Math.min(255, wordsIn(r[1]).length)
+    for (const x of own) add(exact, fold(x), n)
+    for (const x of [...own, ...(r[10] ?? []).flatMap((v) => [v[0], v[1] ?? '', ...(v[2] ?? [])])]) for (const w of wordsIn(x)) {
+      let i = ids.get(w); if (i === undefined) { ids.set(w, (i = words.length)); words.push(w); rows.push([]) }
+      const l = rows[i]; if (l[l.length - 1] !== n) l.push(n)
+    }
+  })
+  const byPhon = new Map<string, number[]>(), bySkel = new Map<string, number[]>(), byPair = new Map<string, number[]>()
+  const size = new Uint8Array(words.length)
+  await sliced(words.length, (i) => {
+    const k = phonKey(words[i]); if (!k) return
+    add(byPhon, k, i); const sk = skelKey(k); if (sk.length >= 3) add(bySkel, sk, i)
+    const g = pairs(k); size[i] = Math.min(255, g.size)
+    for (const x of g) add(byPair, x, i)
+  })
+  /** words of the list that could be this spoken word -> how alike (0..1) */
+  const alike = (q: string) => {
+    const out = new Map<number, number>(), put = (i: number, s: number) => { if (s > (out.get(i) ?? 0)) out.set(i, s) }
+    const own = ids.get(q); if (own !== undefined) put(own, 1)
+    const k = phonKey(q)
+    for (const i of byPhon.get(k) ?? []) put(i, 0.95)
+    const g = pairs(k), hits = new Map<number, number>()
+    for (const x of g) for (const i of byPair.get(x) ?? []) hits.set(i, (hits.get(i) ?? 0) + 1)
+    for (const [i, h] of hits) { const s = (2 * h) / (g.size + size[i]); if (s >= 0.6) put(i, s * 0.9) }
+    const sk = skelKey(k); if (sk.length >= 3) for (const i of bySkel.get(sk) ?? []) put(i, 0.7)
+    if (q.length >= 3) for (let i = 0; i < words.length; i++) if (words[i].startsWith(q)) put(i, 0.8) // half-typed word
+    return out
+  }
+  const score = new Float32Array(d.i.length), one = new Float32Array(d.i.length)
+  return {
+    exact: (p) => exact.get(fold(p)) ?? [],
+    starting: (p, max) => {
+      const w = wordsIn(p)[0], i = w === undefined ? undefined : ids.get(w), out: number[] = []
+      for (const n of i === undefined ? [] : rows[i]) { if (namesOfRow(d.i[n]).some((x) => x.toLowerCase().startsWith(p + ' '))) out.push(n); if (out.length >= max) break }
+      return out
+    },
+    near: (p, max) => {
+      const said = wordsIn(p), touched: number[] = []
+      // "parle g" may be written "parleg" in the list, and the other way round
+      const asked = said.length > 1 && said.length < 4 ? [...said, said.join('')] : said
+      for (const q of asked) {
+        const here: number[] = []
+        for (const [i, s] of alike(q)) {
+          const v = s * Math.log(1 + d.i.length / rows[i].length) // a rare word tells more than "masala"
+          for (const n of rows[i]) { if (one[n] === 0) here.push(n); if (v > one[n]) one[n] = v }
+        }
+        for (const n of here) { if (score[n] === 0) touched.push(n); score[n] += one[n]; one[n] = 0 }
+      }
+      const out = touched.sort((a, b) => score[b] - score[a] || len[a] - len[b] || a - b).slice(0, max)
+      for (const n of touched) score[n] = 0
+      return out
+    },
+  }
+}
+
+/** Joins big-list items to the voice index only when needed. `keep` drops what the shop's list already has, `dress` adds the shop's row and price. */
+export function lazyUniverse(d: Packed, find: Finder, index: MatchIndex, byMatchId: Map<string, Matchable>, keep: (m: UMatchable) => boolean, dress: (m: UMatchable) => UMatchable) {
+  const done = new Uint8Array(d.i.length), asked = new Set<string>()
+  let byId: Map<string, number> | null = null
+  const addRows = (ns: number[]) => {
+    const fresh: UMatchable[] = []
+    for (const n of ns) if (!done[n]) { done[n] = 1; for (const m of buildRow(d, n)) if (keep(m)) fresh.push(dress(m)) }
+    if (!fresh.length) return false
+    extendIndex(index, fresh); for (const m of fresh) byMatchId.set(m.id, m)
+    return true
+  }
+  /** rows holding these matcher ids ("u:maggi-70:oats", old ids too) */
+  const rowsOf = (matchIds: Iterable<string>) => {
+    if (!byId) { byId = new Map(); for (let n = 0; n < d.i.length; n++) { byId.set(d.i[n][0], n); for (const v of d.i[n][10] ?? []) for (const old of v[3] ?? []) byId.set(old, n) } }
+    const out: number[] = []
+    for (const id of matchIds) { const n = id.startsWith('u:') ? byId.get(id.split(':')[1]) : undefined; if (n !== undefined) out.push(n) }
+    return out
+  }
+  index.more = (p, best) => {
+    if (asked.has(p)) return false
+    asked.add(p)
+    const ns = [...find.exact(p), ...find.starting(p, 12), ...(best < 0.99 ? find.near(p, NEAR) : [])]
+    return addRows(ns)
+  }
+  return { addRows, rowsOf,
+    // a timer between background slices: scheduler.yield() runs ahead of the screen's own timers, and the screen waited until the whole list was in
+    fill: (ns: number[]) => sliced(ns.length, (i) => { addRows([ns[i]]) }, () => new Promise<void>((r) => setTimeout(r, 0))) }
+}
+const NEAR = 30

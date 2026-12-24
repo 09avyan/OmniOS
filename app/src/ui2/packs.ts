@@ -441,7 +441,9 @@ dettol-disinfectant-spray-original
 dettol-disinfectant-spray-spring-blossom
 dettol-foaming-handwash
 dettol-hand-sanitiser
+dettol-handwash-200ml dettol-handwash-200ml u:dettol-handwash !skincare-200ml !cool-200ml !sensitive-200ml !refill-175ml !refill-750ml u:dettol-original-handwash
 dettol-handwash-skincare
+dettol-soap-75g dettol-soap-75g u:dettol-soap !original-3-pack !cool-75g !skincare-75g !sensitive-75g !re-energize-75g !3-pack u:pc-dettol-original-soap !pack-of-4 !cool-125g
 dishwash-patanjali u: !gel-500ml !gel-250ml
 doms-3hx-pencil-sharpener
 doms-acrylic-colours
@@ -486,7 +488,6 @@ doms-inxtra-ballpoint-pens
 doms-jumbo-magic-pens
 doms-jumbo-wax-crayon
 doms-karbon-pencil
-doms-kika-r8-ballpoint-pens
 doms-long-coloured-erasers
 doms-m-tech-eraser
 doms-magic-palette-aqua-colour
@@ -505,7 +506,6 @@ doms-proxima-pens
 doms-refillable-aqua-colour-cakes-12
 doms-refilo-whiteboard-marker-pens
 doms-sharpener
-doms-sketch-max-pens
 doms-sketch-pens
 doms-smart-kit
 doms-super-neon-highlighters
@@ -573,6 +573,7 @@ fortune-rozana-basmati-rice u: u:fortune-basmati !everyday-1kg !everyday-5kg !bi
 fortune-sharbati-atta
 fortune-soya-chunks
 fortune-soya-chunks-mini
+fortune-soyabean-1l fortune-soyabean-1l u:oil-fortune-soy-1l !2l !5l !15l-tin !soyabean-2l !soyabean-5l u:fortune-soya-health-tel !5l u:fortune-refined-soyabean-oil-pouch u:fortune-soya-health-refined-soyabean-oil u:fortune-soya-health-refined-oil
 fortune-sugar
 frooti-off u:frooti:mango-1.2l u:frooti:mango-600ml u:frooti-mango:1.2l u:frooti-mango:600ml
 frooti-tetra-off u:frooti:mango-rs-10 u:frooti:mango-200ml u:frooti-mango:200ml u:frooti-mango:160ml u:frooti-mango-tetra:200ml u:frooti-mango-drink:160ml u:parle-agro-frooti-mango:200ml frooti-200ml
@@ -1061,7 +1062,6 @@ lakme-mascara-eyeconic
 lakme-primer-lipstick
 lays-cream-onion-off u:lays-classic:cream-onion-rs-20 u:lays-classic:american-style-cream-onion lays-american-style-cream-onion-10 lays-american-style-cream-onion-5 lays-american-style-cream-onion-20
 lays-magic-masala-off u:lays-classic:magic-masala-rs-50 u:lays-classic:magic-masala-rs-20 u:lays-classic:magic-masala-rs-10 u:lays-magic-masala:52g u:lays-magic-masala:90g lays-magic-masala-26g lays-magic-masala-10 lays-magic-masala-5 lays-magic-masala-20
-lemon-pickle-priya u:priya-lemon-pickle
 lia-himalayan-mist-dhoop-sticks
 lip-balm-nivea
 little-hearts-off u:little-hearts !rs-10
@@ -1220,7 +1220,6 @@ mapro-chocolate-chunk-cookie
 mapro-chocolate-paan
 mapro-chocolate-spread-with-choco-chips
 mapro-coffee-cookie-coin
-mapro-dark-chocolate
 mapro-dark-chocolate-caramelized-almond-crunch
 mapro-dark-chocolate-cardamom
 mapro-dark-chocolate-with-almonds-bar
@@ -1247,7 +1246,6 @@ mapro-subtle-dark-chocolate-cocoa
 mapro-tomato-ketchup
 mapro-traditional-dryfruit-cookie
 mapro-triple-sec-sharbat
-mapro-white-chocolate
 mapro-whole-almonds-coated
 mapro-whole-cashews-coated
 mapro-whole-raisins-coated
@@ -1586,7 +1584,6 @@ mother-s-recipe-chhole-masala
 mother-s-recipe-chicken-curry-mix
 mother-s-recipe-chicken-masala
 mother-s-recipe-crushed-mixed-pickle
-mother-s-recipe-garlic-papad
 mother-s-recipe-ginger-pickle-with-garli u:mother-s-recipe-ginger-pickle-with-garlic
 mother-s-recipe-gongura-pickle
 mother-s-recipe-green-chilli-pickle
@@ -1790,7 +1787,6 @@ mtr-macaroni-pasta
 mtr-mangalore-buns
 mtr-mango-appemidi-pickle
 mtr-mango-avakai-pickle
-mtr-mango-pickle
 mtr-mango-thokku
 mtr-masala-khara
 mtr-masala-rice-ready
@@ -2032,6 +2028,7 @@ patanjali-amla-candy
 patanjali-amla-chatpata-candy u: u:patanjali-amla-chatpata
 patanjali-amla-murabba
 patanjali-arhar-dal
+patanjali-atta-5kg patanjali-atta-5kg patanjali-atta-1kg patanjali-atta-10kg u:atta-patanjali !multigrain-5kg !sharbati-5kg !chakki-fresh-5kg u:patanjali-atta-chakki
 patanjali-atta-doodh-rusk
 patanjali-atta-noodles
 patanjali-atta-noodles-chatpata
@@ -2190,7 +2187,6 @@ priya-mushroom-masala
 priya-mutton-rogan-josh-masala
 priya-naatu-kodi-pulusu-masala
 priya-non-veg-curry-masala-paste
-priya-noodles
 priya-noodles-pasta-masala
 priya-onion-pickle-without-garlic
 priya-paneer-butter-masala
@@ -2363,7 +2359,6 @@ suhana-chiwada-masala
 suhana-cuppa-ready-dal-khichadi-meal
 suhana-dhaniya-powder
 suhana-fish-fry-spice-mix
-suhana-garam-masala
 suhana-gulab-jamun-instant-mix
 suhana-haldi-powder
 suhana-hing
@@ -2436,6 +2431,7 @@ tata-coffee-grand-vietnamese
 tata-coffee-quick-filter
 tata-high-protein-sprouted-moong-flour
 tata-nutrikorner-sampann-kabuli-chana
+tata-salt-1kg tata-salt-1kg tata-salt-500g u:salt-tata-1kg !lite !rock-salt !black-salt !shudh u:tata-salt-vacuum-evaporated-iodized
 tata-sampann-10-in-1-berries-mix-dashaamrit
 tata-sampann-afghani-black-raisins
 tata-sampann-ajwain
@@ -2517,8 +2513,8 @@ tata-tea-chakra-gold-elaichi
 tata-tea-chakra-gold-premium-leaf
 tata-tea-elaichi-tea
 tata-tea-gemini-dust u: u:tata-tea-gemini
+tata-tea-gold-250g tata-tea-gold-250g u:tea-tata-gold
 tata-tea-gold-kashir-noon-chai
-tata-tea-gold-leaf u: tata-tea-gold-250g
 tata-tea-premium-tea u: u:tata-tea-premium-desh-ki-chai tata-tea-premium-250g
 tata-tea-premium-teaveda
 tea-tata-premium-dust
@@ -2585,7 +2581,6 @@ veeba-peri-hot-sauce
 veeba-pizza-topping-creamy-tomato
 veeba-roasted-sesame-japanese-style
 veeba-salsa
-veeba-sandwich-spread
 veeba-sandwich-spread-carrot-cucumber
 veeba-sandwich-spread-cheese-chilli
 veeba-sandwich-spread-thousand-island

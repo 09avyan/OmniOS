@@ -42,6 +42,7 @@ export function Wapas() {
       let h = { customer: null as string | null, names: [] as string[][], qtys: [] as (number | null)[] }
       if (said && !billId) {
         const shop = await loadShop()
+        await shop.uniReady
         const p = parse(said.replace(WAPAS, ' '), shop.index, shop.customers.map((c) => c.name))
         h = { customer: p.customer, names: p.items.map((i) => i.candidates.slice(0, 2).flatMap((c) => [c.item.hinglish, c.item.en, (c.item as { shop?: { name?: string } }).shop?.name].filter(Boolean) as string[])), qtys: p.items.map((i) => i.qty) }
       }
