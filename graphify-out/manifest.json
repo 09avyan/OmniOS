@@ -24,21 +24,21 @@
     "semantic_hash": ""
   },
   "app/src/App.tsx": {
-    "mtime": 1798089724.846983,
-    "seen": 1798090691.9404974,
-    "ast_hash": "0d422dcd5bd6cde6d14a3e8c61ca5915",
+    "mtime": 1798093030.46129,
+    "seen": 1798096921.2199798,
+    "ast_hash": "8fe0765f837722d33829eff14dfd60ac",
     "semantic_hash": ""
   },
   "app/src/components/BillCard.tsx": {
-    "mtime": 1797938590.805263,
-    "seen": 1797941059.161561,
-    "ast_hash": "9a3d13ce86202eab4cf9b01b40193293",
+    "mtime": 1798093030.4628336,
+    "seen": 1798096921.2199836,
+    "ast_hash": "2ee905e55da3e6e6ff88ffcf50db595c",
     "semantic_hash": ""
   },
   "app/src/components/Cx.tsx": {
-    "mtime": 1797938260.7288563,
-    "seen": 1797941059.1615634,
-    "ast_hash": "71a1e4f1c34e8911078c124eefa401b4",
+    "mtime": 1798094475.5795736,
+    "seen": 1798096921.2199864,
+    "ast_hash": "d6c912d0d13be57f3f28e91b756c154c",
     "semantic_hash": ""
   },
   "app/src/components/Icon.tsx": {
@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/__tests__/universe.test.ts": {
-    "mtime": 1798029078.4370532,
-    "seen": 1798029187.8331518,
-    "ast_hash": "fdf69acc381e9b07f2e96e39e4d076ec",
+    "mtime": 1798096713.6175992,
+    "seen": 1798096921.2200425,
+    "ast_hash": "091f734c3426f9ea257b50cd77141f70",
     "semantic_hash": ""
   },
   "app/src/lib/assistant.ts": {
@@ -204,15 +204,15 @@
     "semantic_hash": ""
   },
   "app/src/screens/Balance.tsx": {
-    "mtime": 1797938260.7245104,
-    "seen": 1797941059.1616194,
-    "ast_hash": "4c9630f5241beca6aa5049385d182c7b",
+    "mtime": 1798093548.0730422,
+    "seen": 1798096921.2201335,
+    "ast_hash": "712b71e720cacc97db2debeaa1c164eb",
     "semantic_hash": ""
   },
   "app/src/screens/BillPage.tsx": {
-    "mtime": 1797938260.724261,
-    "seen": 1797941059.1616206,
-    "ast_hash": "43cd07f144b13d5eb4e171e60e56473a",
+    "mtime": 1798093030.4624586,
+    "seen": 1798096921.2201364,
+    "ast_hash": "23aaf08e7b217c26f54d0933d21c9bbf",
     "semantic_hash": ""
   },
   "app/src/screens/Bills.tsx": {
@@ -306,9 +306,9 @@
     "semantic_hash": ""
   },
   "app/src/screens/Store.tsx": {
-    "mtime": 1798039765.1596065,
-    "seen": 1798039875.8770556,
-    "ast_hash": "c2eaf0b6a4da1add9ffb786571c8382f",
+    "mtime": 1798094647.0084634,
+    "seen": 1798096921.220175,
+    "ast_hash": "1b7e1b1c3a64853e1aed005b78345b42",
     "semantic_hash": ""
   },
   "app/src/screens/Udhaar.tsx": {
@@ -1116,9 +1116,9 @@
     "semantic_hash": ""
   },
   "app/src/ui2/customer.css": {
-    "mtime": 1798039478.9594107,
-    "seen": 1798039875.8771472,
-    "ast_hash": "1e60dc49bbfc0d73e7e949f60984cd59",
+    "mtime": 1798094730.3607605,
+    "seen": 1798096921.2203376,
+    "ast_hash": "c6527f69306f454d900c8c57e854a159",
     "semantic_hash": ""
   },
   "app/src/ui2/index.ts": {
@@ -1350,15 +1350,15 @@
     "semantic_hash": ""
   },
   "app/src/lib/__tests__/aisle.test.ts": {
-    "mtime": 1798023536.6781378,
-    "seen": 1798023932.781103,
-    "ast_hash": "146e5addf4149d1f3cdd6a63bbb03c8e",
+    "mtime": 1798093602.5413973,
+    "seen": 1798096921.2200155,
+    "ast_hash": "a566fcce6f7317075d3069eeb6bda823",
     "semantic_hash": ""
   },
   "app/src/lib/aisle.ts": {
-    "mtime": 1798023536.6737816,
-    "seen": 1798023932.7811174,
-    "ast_hash": "48e62e12601209b499378dc33bc5a4f9",
+    "mtime": 1798093566.8550854,
+    "seen": 1798096921.2200453,
+    "ast_hash": "0f4e5b56806790ac510e53f96d8cce8a",
     "semantic_hash": ""
   },
   "app/src/lib/wide.ts": {
@@ -1368,9 +1368,9 @@
     "semantic_hash": ""
   },
   "app/src/ui2/packs.ts": {
-    "mtime": 1798036264.3161633,
-    "seen": 1798036420.5247319,
-    "ast_hash": "82863424d3fd60cdde43639bf3e81c22",
+    "mtime": 1798096832.1607563,
+    "seen": 1798096921.2203515,
+    "ast_hash": "1667d47a459010ee49c96fc5c7d41215",
     "semantic_hash": ""
   },
   "app/src/screens/desk/Desk.tsx": {
@@ -8094,15 +8094,15 @@
     "semantic_hash": ""
   },
   "app/src/screens/desk/Money.tsx": {
-    "mtime": 1798090240.3756,
-    "seen": 1798090691.94071,
-    "ast_hash": "414bd5872c1df06885c086463fb3bf8e",
+    "mtime": 1798093602.5557995,
+    "seen": 1798096921.220236,
+    "ast_hash": "17ef269d360fd8b201c9fd68420f6ba9",
     "semantic_hash": ""
   },
   "app/src/screens/desk/Orders.tsx": {
-    "mtime": 1798090036.780277,
-    "seen": 1798090691.9407127,
-    "ast_hash": "7eaf085852f3058d15776235d5e17edd",
+    "mtime": 1798093602.5561664,
+    "seen": 1798096921.220239,
+    "ast_hash": "c9f7df620c9f7e286ea7a1a5a115d911",
     "semantic_hash": ""
   },
   "app/src/screens/desk/Reports.tsx": {
@@ -8193,6 +8193,48 @@
     "mtime": 1798092072.992422,
     "seen": 1798092622.111528,
     "ast_hash": "5b2b46386a703894241029af1fddf479",
+    "semantic_hash": ""
+  },
+  "app/src/lib/__tests__/shopFind.test.ts": {
+    "mtime": 1798093250.3019032,
+    "seen": 1798096921.2200387,
+    "ast_hash": "f5742a704502f994dc4778d475f6cd46",
+    "semantic_hash": ""
+  },
+  "app/src/lib/cust.ts": {
+    "mtime": 1798092838.4524677,
+    "seen": 1798096921.2200608,
+    "ast_hash": "3430e2db750fd1398e0afc4e2b74b2ff",
+    "semantic_hash": ""
+  },
+  "app/src/lib/custText.ts": {
+    "mtime": 1798096733.256914,
+    "seen": 1798096921.220063,
+    "ast_hash": "92caebb2bd66859cd5602f5ddd6da4f0",
+    "semantic_hash": ""
+  },
+  "app/src/lib/shopFind.ts": {
+    "mtime": 1798093250.300995,
+    "seen": 1798096921.2201037,
+    "ast_hash": "d1a3cebe6266266c1f642ec862f0dc30",
+    "semantic_hash": ""
+  },
+  "app/src/lib/shopList.ts": {
+    "mtime": 1798092837.0644674,
+    "seen": 1798096921.2201066,
+    "ast_hash": "70c9fd44a9d2d6446280d4c8d5d78938",
+    "semantic_hash": ""
+  },
+  "app/src/screens/OrderStatus.tsx": {
+    "mtime": 1798093500.028068,
+    "seen": 1798096921.2201612,
+    "ast_hash": "1973b67c3a9cf772d552a00ae639f09f",
+    "semantic_hash": ""
+  },
+  "app/src/screens/StoreList.tsx": {
+    "mtime": 1798094100.151902,
+    "seen": 1798096921.220177,
+    "ast_hash": "e9a8f203de6fc9bb7029c448d5e612bd",
     "semantic_hash": ""
   },
   "app/package-lock.json": {

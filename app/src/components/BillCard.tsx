@@ -1,5 +1,4 @@
 import { rupees } from '../lib/i18n'
-import { Icon } from './Icon'
 import { CATALOG } from '../voice/catalog'
 import { norm } from '../lib/universe'
 import { clock } from '../lib/when'
@@ -32,32 +31,19 @@ export const BILL_T: Record<L3, { bill: string; to: string; walkIn: string; item
   en: { bill: 'Bill', to: 'Customer', walkIn: 'Customer', items: 'items', sub: 'Subtotal', disc: 'Discount', total: 'Total', saved: 'You saved', paid: 'Paid', via: { cash: 'by cash', upi: 'by UPI', udhaar: 'on udhaar' }, udhaar: 'Added to udhaar', removed: 'This bill was removed', thanks: 'Thank you! Visit again', made: (b) => `Bill made with ${b}` },
 }
 
-export function BillCard({ b, lang, brand = true, letterhead = true }: { b: BillData; lang: L3; brand?: boolean; letterhead?: boolean }) {
-  const L = BILL_T[lang]
-  const removed = b.status !== 'saved'
-  const ud = b.pay === 'udhaar'
-  const d = new Date(b.at)
-  const loc = lang === 'hi' ? 'hi-IN' : 'en-IN'
-  const date = d.toLocaleDateString(loc, { day: 'numeric', month: 'short' })
-  const rows = b.lines
-  const chip = removed ? { c: '', t: L.removed } : ud ? { c: 'ud', t: L.udhaar } : { c: 'ok', t: `${L.paid}, ${b.pay === 'upi' ? 'UPI' : 'Cash'}` }
+/** the bill as it is written on paper: what was bought, a line, the sum */
+export function BillCard({ b, lang }: { b: BillData; lang: L3 }) {
+  const L = BILL_T[lang], removed = b.status !== 'saved', ud = b.pay === 'udhaar'
+  const date = new Date(b.at).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
   return (
-    <article className={`cx-card cx-bill ${removed ? 'cx-off' : ''}`}>
-      {letterhead && <div className="cx-lh" style={{ padding: '0 0 12px', textAlign: 'left' }}><div className="t"><h1>{b.store}</h1>{b.area && <span>{b.area}</span>}</div></div>}
-      <span className={`cx-chip ${chip.c}`}>{!removed && !ud && <Icon name="tick" size={20} stroke={3} />}{chip.t}</span>
-      <div className="cx-total"><span className="rs">₹</span>{Math.round(Number(b.total)).toLocaleString('en-IN')}</div>
-      <div className="cx-sub">{L.bill}{b.no ? ` #${b.no}` : ''}, {date}, {clock(b.at)}</div>
-      <hr className="cx-dash" />
-      <div className="cx-lines">
-        {rows.map((l, i) => (
-          <div className="cx-line" key={i}><div><b>{itemName(l, lang)}</b><small>{+Number(l.qty).toFixed(3)}{units[l.unit] ? ' ' + units[l.unit] : ''} × ₹{+Number(l.price).toFixed(2)}</small></div><span className="a">{rupees(l.amount)}</span></div>
-        ))}
-      </div>
-      <hr className="cx-dash" />
-      {b.customer && <div className="cx-kv"><span>{L.to}</span><b>{b.customer}</b></div>}{/* walk-in: no "Customer: Customer" row */}
-      {Number(b.discount) > 0 && <><div className="cx-kv"><span>{L.sub}</span><b>{rupees(b.subtotal)}</b></div><div className="cx-kv"><span>{L.disc}</span><b>− {rupees(b.discount)}</b></div></>}
-      <div className="cx-kv tot"><span>{L.total}</span><b>{rupees(b.total)}</b></div>
-      {brand && <div className="cx-brand"><Icon name="store" size={20} />{L.made('Digi Udyog')}</div>}
+    <article className={`c-bill${removed ? ' gone' : ''}`}>
+      <section className="c-state">
+        <h2>{removed ? L.removed : <>{rupees(b.total)} <span>{ud ? L.udhaar : `${L.paid}, ${b.pay === 'upi' ? 'UPI' : 'Cash'}`}</span></>}</h2>
+        <p>{L.bill}{b.no ? ` #${b.no}` : ''}, {date}, {clock(b.at)}{b.customer && <><br />{L.to}: {b.customer}</>}</p>
+      </section>
+      <ul className="c-lines plain bare">{b.lines.map((l, i) => <li key={i}><div><b>{itemName(l, lang)}</b><span>{+Number(l.qty).toFixed(3)}{units[l.unit] ? ' ' + units[l.unit] : ''} × ₹{+Number(l.price).toFixed(2)}</span></div><strong>{rupees(l.amount)}</strong></li>)}</ul>
+      {Number(b.discount) > 0 && <><p className="c-part"><span>{L.sub}</span>{rupees(b.subtotal)}</p><p className="c-part"><span>{L.disc}</span>− {rupees(b.discount)}</p></>}
+      <p className="c-total"><span>{L.total}</span><b>{rupees(b.total)}</b></p>
     </article>
   )
 }

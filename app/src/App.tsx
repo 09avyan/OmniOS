@@ -15,7 +15,7 @@ const Admin = lazy(() => import('./screens/Admin').then((m) => ({ default: m.Adm
 const Desk = lazy(() => import('./screens/desk/Desk').then((m) => ({ default: m.Desk })))
 const BalancePage = lazy(() => import('./screens/Balance').then((m) => ({ default: m.BalancePage })))
 const StorePage = lazy(() => import('./screens/Store').then((m) => ({ default: m.StorePage })))
-const OrderPage = lazy(() => import('./screens/Store').then((m) => ({ default: m.OrderPage })))
+const OrderPage = lazy(() => import('./screens/OrderStatus').then((m) => ({ default: m.OrderPage })))
 const BillPage = lazy(() => import('./screens/BillPage').then((m) => ({ default: m.BillPage })))
 import { supabase } from './lib/supabase'
 

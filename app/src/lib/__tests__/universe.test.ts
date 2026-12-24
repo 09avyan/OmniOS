@@ -523,7 +523,7 @@ describe('packed universe file', () => {
   // the file leaves out aliases that read the same as the item's own names (see dedupe in scripts/build-universe.mjs)
   const keep = (names: string[], aliases: string[]) => { const seen = new Set(names.map(norm)); return aliases.filter((a) => { const k = norm(a); if (!k || seen.has(k)) return false; seen.add(k); return true }) }
   it('is the version-12 format, small, and says how many items it holds', () => {
-    expect(pointer.v).toBe(25); expect(file.v).toBe(25); expect(file.p).toBe(2)
+    expect(pointer.v).toBe(26); expect(file.v).toBe(26); expect(file.p).toBe(2)
     expect(pointer.items).toBe(19000); expect(file.i).toHaveLength(19000)
     expect(pointer.variants).toBe(src.items.reduce((n, i) => n + (i.variants?.length ?? 0), 0))
     // phones download it once: stay well under the old format (290 KB gzipped at 5,000 items); budget 220 KB at 5,500, 290 KB at 7,871, 480 KB at ~13,000 (v20), 520 KB at 17,500 with sizes (v24), 550 KB at 19,000 (v25)

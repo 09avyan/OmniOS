@@ -585,7 +585,7 @@ lemon-pickle-priya u: u:priya-lemon-pickle
 lip-balm-nivea u:
 little-hearts-off u:little-hearts !rs-10
 mad-angles-achaari-off u:bingo:mad-angles-achaari-masti-rs-10 u:bingo:mad-angles-achaari-masti-rs-20 u:bingo-mad-angles-achaari-masti bingo-mad-angles-50g bingo-mad-angles-achaari-masti-10 bingo-mad-angles-achaari-masti-5 bingo-mad-angles-achaari-masti-20
-maggi-masala-off u:maggi-70:masala-rs-12 u:maggi-70:masala-70g u:maggi-70:masala-rs-5 u:maggi-2-minute-masala:70g maggi-masala-70g
+maggi-masala-off u:maggi-70:masala-70g u:maggi-70:masala-rs-5 u:maggi-2-minute-masala:70g maggi-masala-70g
 maggi-special-off u:maggi-70:special-masala-70g u:maggi-special-masala
 mamaearth-aloe-vera-gel u:
 mamaearth-gentle-cleansing-shampoo-for-b u:mamaearth-gentle-cleansing-shampoo-for-babies

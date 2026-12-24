@@ -3,7 +3,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { pub } from '../lib/supabase'
 import { Icon } from '../components/Icon'
 import { BillCard, billMessage, itemName, type BillData, type BillLine, type L3 } from '../components/BillCard'
-import { CxBrand, CxError, CxLangs, CxSkeleton, Letterhead, readLang, saveLang } from '../components/Cx'
+import { Bar, CxBrand, CxError, CxNote, CxWait, readLang, saveLang } from '../components/Cx'
+import { useCustPage } from '../lib/cust'
 
 // Public bill page the customer opens from WhatsApp. No login; shows only this one bill.
 type Raw = Omit<BillData, 'no' | 'lines'> & { lang: string; slug: string | null; phone: string | null; khata: string | null; no: number; lines: BillLine[] }
@@ -18,6 +19,7 @@ export function BillPage({ token }: { token: string }) {
   const [failed, setFailed] = useState(false)
   const [lang, setLang] = useState<L3>(readLang())
   const L = T[lang]
+  useCustPage(bill?.store)
   const load = useCallback(() => {
     setFailed(false); setBill(undefined)
     pub.rpc('public_bill', { p_token: token }).then(({ data, error }) => {
@@ -35,22 +37,21 @@ export function BillPage({ token }: { token: string }) {
     if (navigator.share) navigator.share({ text }).catch(() => {})
     else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener')
   }
+  const top = { lang, onLang: pick }
+  if (!bill) return <main className="c"><Bar {...top} title={bill === null ? L.none : failed ? 'Digi Udyog' : undefined} />{failed ? <CxError lang={lang} onRetry={load} /> : bill === undefined ? <CxWait /> : <CxNote title={L.none} text={L.noneP} />}</main>
   return (
-    <main className="cx-page">
-      <CxLangs lang={lang} onPick={pick} />
-      {failed ? <CxError lang={lang} onRetry={load} />
-        : bill === undefined ? <CxSkeleton />
-        : !bill ? <><h1 className="cx-state" style={{ marginTop: 40, marginBottom: 8 }}>{L.none}</h1><p className="cx-gone">{L.noneP}</p></>
-        : <>
-          <Letterhead name={bill.store} area={bill.area} phone={bill.phone} callLabel={L.call} />
-          <BillCard lang={lang} b={{ ...bill, no: String(bill.no) }} letterhead={false} brand={false} />
-          <div className="cx-acts">
-            {bill.pay === 'udhaar' && bill.khata && <a className="btn primary" href={href('/k/' + bill.khata)}><Icon name="book" size={22} />{L.khata}</a>}
-            <button className="btn wa" onClick={share}><Icon name="wa" size={22} />{lang === 'en' ? 'Share on WhatsApp' : lang === 'hi' ? 'WhatsApp पर भेजें' : 'WhatsApp par bhejein'}</button>
-            {bill.slug && <a className="btn outline" href={href('/s/' + bill.slug)}><Icon name="cart" size={22} />{L.order}</a>}
-          </div>
-          <CxBrand />
-        </>}
+    <main className="c">
+      <Bar {...top} title={bill.store} sub={bill.area} />
+      <div className="c-body">
+        <BillCard lang={lang} b={{ ...bill, no: String(bill.no) }} />
+        <div className="c-stack">
+          {bill.pay === 'udhaar' && bill.khata && <a className="c-btn main" href={href('/k/' + bill.khata)}>{L.khata}</a>}
+          {bill.slug && <a className={`c-btn${bill.pay === 'udhaar' && bill.khata ? '' : ' main'}`} href={href('/s/' + bill.slug)}>{L.order}</a>}
+          <button className="c-btn" onClick={share}><Icon name="wa" size={22} />{lang === 'en' ? 'Share on WhatsApp' : lang === 'hi' ? 'WhatsApp पर भेजें' : 'WhatsApp par bhejein'}</button>
+          {bill.phone && <a className="c-btn" href={'tel:' + bill.phone}><Icon name="phone" size={22} />{L.call}</a>}
+        </div>
+        <CxBrand />
+      </div>
     </main>
   )
 }

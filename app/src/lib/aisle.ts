@@ -1,16 +1,16 @@
 import { phonKey } from '../voice/normalize'
 
-const SIZE = /(\d+(?:[.,]\d+)?)\s?(kg|kilo|gms?|gm|g|ml|ltr|litre|liter|l|pcs?|n|pack)\b\.?/i
+const SIZE = /(\d+(?:[.,]\d+)?)\s?(kg|kilo|gms?|gm|g|ml|ltr|litre|liter|l|pcs?|n|pack|किलो|ग्राम|लीटर|मिली)(?![a-z\d\u0900-\u097f])\.?/i
 /** "Aashirvaad Atta 5 kg" → ["Aashirvaad Atta", "5 kg"] */
 export function splitSize(name: string): [string, string] {
   const m = SIZE.exec(name)
   if (!m) return [name.trim(), '']
-  return [(name.slice(0, m.index) + name.slice(m.index + m[0].length)).replace(/[\s(),-]+$/g, '').replace(/\s{2,}/g, ' ').trim(), m[0].trim()]
+  return [(name.slice(0, m.index) + name.slice(m.index + m[0].length)).replace(/\(([^)]*)\)?/, (_, x: string) => (x.trim() ? `(${x.trim()})` : '')).replace(/[\s(,-]+$/g, '').replace(/\s{2,}/g, ' ').trim(), m[0].trim()]
 }
 /** the size as one number (grams or ml), so packs sort small to large */
 export function sizeNum(size: string): number {
   const m = SIZE.exec(size)
-  return m ? Number(m[1].replace(',', '.')) * (/^(kg|kilo|l|ltr|lit)/i.test(m[2]) ? 1000 : 1) : 0
+  return m ? Number(m[1].replace(',', '.')) * (/^(kg|kilo|l|ltr|lit|किलो|लीटर)/i.test(m[2]) ? 1000 : 1) : 0
 }
 /** A to Z, and packs of the same thing small to large: 500 g, 1 kg, 5 kg, 10 kg */
 export function byName(a: string, b: string, lang = 'en'): number {

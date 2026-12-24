@@ -1,7 +1,10 @@
+import { useState, type ReactNode } from 'react'
 import { Icon } from './Icon'
+import { logoUrl } from '../lib/logo'
+import { qtyText } from '../lib/cust'
 import type { L3 } from './BillCard'
 
-// Shared bits of the customer-facing pages (bill, khata, store, order). No login, so no useT: each page keeps its own string table.
+// What every customer page is made of (shop, order, bill, khata). No login, so no useT: each page keeps its own words. Styles: ui2/customer.css.
 export const LANGS: { id: L3; label: string }[] = [{ id: 'hi', label: 'हिंदी' }, { id: 'hinglish', label: 'Hinglish' }, { id: 'en', label: 'English' }]
 export const readLang = (fallback: string | null | undefined = 'hi'): L3 => {
   let s: string | null = null
@@ -11,34 +14,37 @@ export const readLang = (fallback: string | null | undefined = 'hi'): L3 => {
 }
 export const saveLang = (l: L3) => { try { localStorage.setItem('omni-bill-lang', l) } catch { /* private mode */ } }
 
-export function CxLangs({ lang, onPick }: { lang: L3; onPick: (l: L3) => void }) {
-  return <div className="cx-langs2" role="group" aria-label="language">{LANGS.map((x) => <button key={x.id} className={lang === x.id ? 'on' : ''} aria-pressed={lang === x.id} onClick={() => onPick(x.id)}>{x.label}</button>)}</div>
-}
-
 export const initials = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '•'
 
-/** shop letterhead: mark, name, area, call button */
-export function Letterhead({ name, area, phone, callLabel }: { name: string; area?: string | null; phone?: string | null; callLabel: string }) {
+export const LangPick = ({ lang, onPick }: { lang: L3; onPick: (l: L3) => void }) => (
+  <label className="c-lang"><select aria-label="Language / भाषा" value={lang} onChange={(e) => onPick(e.target.value as L3)}>{LANGS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select><Icon name="chev" size={18} /></label>
+)
+
+const BACK: Record<L3, string> = { hi: 'वापस', hinglish: 'Wapas', en: 'Back' }
+/** the solid bar on top: the shop's sign (its logo when it has one, name, area), or "back" and the name of the page */
+export function Bar({ lang, onLang, title, sub, logo, onBack, children }: { lang: L3; onLang: (l: L3) => void; title?: string; sub?: string | null; logo?: string | null; onBack?: () => void; children?: ReactNode }) {
+  const src = logoUrl(logo), [bad, setBad] = useState(false)
   return (
-    <header className="cx-lh">
-      <span className="cx-mk" aria-hidden>{initials(name)}</span>
-      <div className="t"><h1>{name}</h1>{area && <span>{area}</span>}</div>
-      {phone && <a className="cx-call" href={'tel:' + phone} aria-label={callLabel}><Icon name="phone" size={24} /></a>}
+    <header className={onBack ? 'c-bar in' : 'c-bar'}>
+      {onBack && <button className="c-back" aria-label={BACK[lang]} onClick={onBack}><Icon name="back" size={26} /></button>}
+      {src && !bad && <img className="c-logo" src={src} alt="" onError={() => setBad(true)} />}
+      <div className="c-sign">{title ? <h1>{title}</h1> : <i className="c-sk" />}{sub && <p>{sub}</p>}</div>
+      {children}
+      <LangPick lang={lang} onPick={onLang} />
     </header>
   )
 }
 
-export function CxSkeleton() {
-  return <div className="cx-skg" aria-busy="true" style={{ marginTop: 16 }}><span className="cx-sk" style={{ ['--h' as string]: '56px' }} /><span className="cx-sk" style={{ ['--h' as string]: '320px', borderRadius: 18 }} /><span className="cx-sk" style={{ ['--h' as string]: '56px' }} /></div>
+export function Stepper({ n, unit, label, less, more, onLess, onMore }: { n: number; unit: string; label: string; less: string; more: string; onLess: () => void; onMore: () => void }) {
+  return <div className="c-step" role="group" aria-label={label}><button aria-label={less} onClick={onLess}><Icon name="minus" size={22} stroke={2.6} /></button><b aria-live="polite">{qtyText(n, unit)}</b><button aria-label={more} onClick={onMore}><Icon name="plus" size={22} stroke={2.6} /></button></div>
 }
 
-const ERR: Record<L3, [string, string]> = { hi: ['नेट नहीं चल रहा', 'दोबारा'], hinglish: ['Net nahi chal raha', 'Dobara'], en: ['No connection', 'Retry'] }
-/** failed load: plain words + retry (same look as the merchant LoadError, but without the merchant language provider) */
-export function CxError({ lang, onRetry }: { lang: L3; onRetry: () => void }) {
-  const [msg, retry] = ERR[lang]
-  return <div className="cx-err" role="alert"><Icon name="cloudOff" size={40} /><h2>{msg}</h2><button className="btn primary" onClick={onRetry}><Icon name="undo" size={22} />{retry}</button></div>
-}
+export const CxWait = () => <div className="c-wait" aria-busy="true"><i className="c-sk" /><i className="c-sk" /><i className="c-sk" /><i className="c-sk" /></div>
 
-export function CxBrand() {
-  return <div className="cx-brand"><Icon name="store" size={20} />Digi Udyog</div>
-}
+/** nothing to show: what happened, and what to do now */
+export const CxNote = ({ title, text, children }: { title: string; text?: string; children?: ReactNode }) => <div className="c-note" role="status"><h2>{title}</h2>{text && <p>{text}</p>}{children}</div>
+
+const ERR: Record<L3, [string, string, string]> = { hi: ['नेट नहीं चल रहा', 'मोबाइल डेटा या WiFi देखें, फिर दोबारा खोलें।', 'दोबारा खोलें'], hinglish: ['Net nahi chal raha', 'Mobile data ya WiFi dekhein, phir dobara kholein.', 'Dobara kholein'], en: ['No connection', 'Check your mobile data or WiFi, then try again.', 'Try again'] }
+export const CxError = ({ lang, onRetry }: { lang: L3; onRetry: () => void }) => <CxNote title={ERR[lang][0]} text={ERR[lang][1]}><button className="c-btn main" onClick={onRetry}>{ERR[lang][2]}</button></CxNote>
+
+export const CxBrand = ({ photos }: { photos?: boolean }) => <footer className="c-by">Powered by Digi Udyog{photos && <small>Product photos belong to their brands. Some: Open Food Facts contributors, CC BY-SA</small>}</footer>
