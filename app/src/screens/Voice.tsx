@@ -5,7 +5,8 @@ import { supabase } from '../lib/supabase'
 import { pickBest } from '../voice/pickBest'
 import { listen, speechSupported, type ListenError } from '../lib/speech'
 import { hear, hearOn, markClash, record } from '../lib/sarvam'
-import { acceptSarvam, bestReading, rulesSure } from '../voice/route'
+import { acceptSarvam, bestReading, rulesSure, worthPaying } from '../voice/route'
+import { hasSubstance } from '../voice/vad'
 import { canUndo } from '../lib/prefs'
 import { offlineOk } from '../lib/plan'
 import { custLabel, invalidateShop, loadShop, type Customer, type Shop, type ShopMatchable } from '../lib/shop'
@@ -117,15 +118,16 @@ export function Voice() {
     // Sarvam (server has a key and credit left): record next to the phone's recogniser. Recording is free; the clip is
     // only sent when the rules are not sure of the phone's words (voice/route.ts), so the credit goes where it helps.
     const clip = hearOn() ? record() : null
+    let said = ''
     const viaSarvam = async (alts: string[]) => {
       const sh = shopRef.current, nothing = alts.length === 0
       if (!clip) return alts
       if (!nothing && sh && rulesSure(bestReading(alts, sh), sh)) { clip.cancel(); return alts }
       const c = await clip.stop()
-      if (!c || !live()) return alts
+      if (!c || !live() || !worthPaying(alts, c.voicedMs)) return alts
       setBusy(true)
       const terms = sh ? [...topItems(sh, 35).map((m) => m.hinglish), ...sh.customers.slice(0, 15).map((x) => x.name)] : []
-      const s2 = await hear(c.blob, sl, terms, c.secs)
+      const s2 = await hear(c.blob, sl, terms, c.secs, c.voicedMs)
       if (live()) setBusy(false)
       return s2 && acceptSarvam(s2, nothing, c.secs) ? [s2, ...alts.filter((x) => x !== s2)] : alts
     }
@@ -133,9 +135,11 @@ export function Voice() {
       lang: sl,
       onClash: () => { markClash(); clip?.cancel() },
       onQuiet: (ms) => { if (live()) setQuiet(ms) },
+      voicedMs: clip?.voicedMs,
+      useful: (txt) => { const sh = shopRef.current; if (!sh) return hasSubstance(txt) ? 1 : 0; const p = parse(txt, sh.index, sh.customers.map((c) => c.name)); return p.items.filter((i) => i.candidates.length).length + (p.customer ? 1 : 0) + (p.amount != null ? 1 : 0) + (p.intent !== 'unknown' && p.intent !== 'bill' ? 1 : 0) + (parseQuestion(txt) || command(txt) ? 1 : 0) },
       isComplete: (txt) => { const sh = shopRef.current; return !!sh && rulesSure(txt, sh) },
       silenceMs: append ? 2000 : 3500, // a new bill: room to think between items (Ho gaya ends it at once); a correction is one short line
-      onWords: (w) => { if (live()) setWords(w) },
+      onWords: (w) => { said = w; if (live()) setWords(w) },
       onDone: (text, alts) => {
         if (!live()) return
         setListening(false); setQuiet(null)
@@ -144,8 +148,8 @@ export function Voice() {
       onError: (e) => {
         if (!live()) return
         setListening(false); setQuiet(null)
-        // the phone heard nothing but the clip may still hold words (Sarvam hears better in a noisy shop)
-        if (clip && e !== 'denied') { viaSarvam([]).then((a) => { if (!live()) return; if (a[0]) understand(a[0], append, a); else { setErr(e); errorFx() } }); return }
+        // the phone heard nothing but the clip may still hold words (Sarvam hears better in a noisy shop). Heard only small talk: nothing to pay for.
+        if (clip && e !== 'denied' && !said) { viaSarvam([]).then((a) => { if (!live()) return; if (a[0]) understand(a[0], append, a); else { setErr(e); errorFx() } }); return }
         clip?.cancel()
         if (e === 'network' && !append) { toast({ text: t('micNoNet') }); navigate('/bolo?manual=1', true); return }
         setErr(e); if (e === 'no-speech' || e === 'other' || e === 'network') errorFx()

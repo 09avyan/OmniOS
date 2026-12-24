@@ -5,6 +5,7 @@
 //   4. Sarvam 105B text: only when every Gemini model is busy or out of free calls (server side, ~2 paise).
 import { parse } from './parse'
 import { pickBest } from './pickBest'
+import { hasSubstance } from './vad'
 import type { Shop } from '../lib/shop'
 
 const names = (s: Shop) => s.customers.map((c) => c.name)
@@ -23,6 +24,16 @@ export function rulesSure(text: string, s: Shop): boolean {
   if (p.intent === 'bill' || p.intent === 'stock_in')
     return p.items.length > 0 && p.items.every((x) => x.qty != null && x.candidates.length > 0 && x.sure) && p.customerSure !== false
   return p.intent !== 'unknown' && !!p.sure
+}
+
+/**
+ * Is this clip worth paying Sarvam for? Not when nobody really spoke (a cough, a horn), and not when the phone already heard plain small talk.
+ * voicedMs null = this phone can't measure it: then the phone's words decide.
+ */
+export function worthPaying(alts: string[], voicedMs: number | null): boolean {
+  if (voicedMs != null && voicedMs < 500) return false
+  if (alts.length) return alts.some(hasSubstance)
+  return voicedMs == null || voicedMs >= 900
 }
 
 /**

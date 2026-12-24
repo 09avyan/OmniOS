@@ -85,6 +85,9 @@ export function makeStabiliser() {
   }
 }
 
+/** Nothing of use heard: the mic closes. A silent room sooner than a noisy one, where the owner may be waiting for a gap. */
+export const QUIET_STOP = 10_000, NOTHING_STOP = 14_000
+
 export function listen(opts: {
   lang: 'hi-IN' | 'en-IN'
   onWords: (text: string) => void                                  // live words (final + interim)
@@ -93,6 +96,10 @@ export function listen(opts: {
   silenceMs?: number
   /** the words so far already make a whole order (items with quantities, all understood): stop after a short pause instead of the long one */
   isComplete?: (text: string) => boolean
+  /** ms of voice the mic has picked up (null = can't tell). No voice at all: we close sooner. */
+  voicedMs?: () => number | null
+  /** how much of the words so far is of use (items, a name, a question). It stands still while people only chat: then we close too. */
+  useful?: (text: string) => number
   /** the mic is busy (a recorder is running next to us): the caller frees it and we carry on */
   onClash?: () => void
   /** the owner went quiet: ms left before we close (null = talking / not close yet), so the screen can warn and nothing is cut off by surprise */
@@ -105,6 +112,7 @@ export function listen(opts: {
   const started = Date.now()
   let committed: Segment[] = []        // phrases from finished sessions
   let session: Segment[] = []         // phrases of the running session, by result index (best + n-best)
+  let useCount = 0, usedAt = started
   let clashed = false, lastQuiet: number | null = null
   const WARN = 1800
   let lastWords = 0, finished = false, userStop = false, fails = 0, lastChecked = '', lastComplete = false
@@ -159,14 +167,15 @@ export function listen(opts: {
   timer = setInterval(() => {
     const now = Date.now(), t = text()
     // evaluate "is the order complete?" only when the words changed (parsing on every tick made slow phones hang)
-    if (t !== lastChecked) { lastChecked = t; lastComplete = !!t && !!opts.isComplete?.(t) }
+    if (t !== lastChecked) { lastChecked = t; lastComplete = !!t && !!opts.isComplete?.(t); const u = t && opts.useful ? opts.useful(t) : 0; if (u > useCount) { useCount = u; usedAt = now } }
     // a whole order already said: close sooner, but never in the middle of a thinking pause (owners stop to look at the shelf)
     const need = lastComplete ? Math.min(silenceFor(t, silence), 3000) : silenceFor(t, silence)
     const left = t ? need - (now - lastWords) : null
     const q = left != null && left < WARN ? Math.max(0, Math.ceil(left / 250) * 250) : null
     if (q !== lastQuiet) { lastQuiet = q; opts.onQuiet?.(q) }
     if (t && now - lastWords > need) { userStop = true; finish() }   // spoke, then paused (longer if the sentence sounds unfinished)
-    else if (!t && now - started > 20000) finish('no-speech')                         // nothing heard: 20 s to think before the first word
+    else if (!t && now - started > (opts.voicedMs?.() === 0 ? QUIET_STOP : NOTHING_STOP)) finish('no-speech')
+    else if (t && opts.useful && now - usedAt > NOTHING_STOP && !lastComplete) { if (!useCount) { committed = []; session = [] } finish('no-speech') } // only talk around the counter: nothing to read, nothing to pay
     else if (now - started > 45000) finish()                                           // safety cap
   }, 250)
   startOne()

@@ -69,7 +69,7 @@ const SCHEMA = {
 function prompt(text: string, customers: string[]) {
   return `You help an Indian kirana (grocery) shop owner. They spoke one instruction in Hindi, Hinglish or English (speech-to-text, may have errors).
 Instruction: """${text}"""
-Known customers of this shop: ${customers.slice(0, 200).join(", ") || "(none yet)"}
+Known customers of this shop: ${customers.join(", ") || "(none yet)"}
 Return JSON:
 - intent: bill (selling to a customer), stock_in ("maal aaya", goods received from supplier), payment (a customer paid back udhaar, e.g. "X ne 500 diye"), query (asking how much stock is left), galla (cash in drawer amount), return ("wapas"), unknown.
 - customer: the PERSON's name if one is said (match the known list spelling if it is one of them), else null. Never put an item or brand here.
@@ -97,8 +97,23 @@ const RECEIPT_SCHEMA = {
 const RECEIPT_PROMPT = `This is a photo of a supplier bill/receipt (parchi) given to an Indian kirana shop. It may be printed or handwritten, in Hindi, English or mixed.
 Return JSON: supplier (shop/firm name or null), date (as written or null), total (bill total in rupees or null), lines: one per item row with
 name (as written, transliterated to simple Hinglish/English if in Devanagari, keep brand and pack size e.g. "Aashirvaad atta 10kg"),
-qty (number; bags/boxes/cartons -> count with unit pack), unit, rate (per unit, rupees), amount (row total, rupees),
-unclear: true if you could not read the name or numbers with confidence. Skip header/footer rows, taxes and totals. Never invent rows.`;
+qty (number; bags/boxes/cartons -> count with unit pack), unit, rate (what the shop pays per unit, rupees; not the MRP), amount (row total, rupees),
+unclear: true if you could not read the name or numbers with confidence, or if qty x rate is far from amount. Read each row left to right and do not mix rows.
+Ditto marks (" or do.) repeat the word above. Skip header/footer rows, taxes and totals. Never invent rows.`;
+
+// A page of the shop's paper khata -> who owes how much, for the owner to check one by one.
+const KHATA_SCHEMA = {
+  type: "OBJECT",
+  properties: { people: { type: "ARRAY", items: { type: "OBJECT", properties: {
+    name: { type: "STRING" }, phone: { type: "STRING", nullable: true }, amount: { type: "NUMBER", nullable: true }, unclear: { type: "BOOLEAN" },
+  }, required: ["name", "unclear"] } } },
+  required: ["people"],
+};
+const KHATA_PROMPT = `This is a photo of a page from an Indian kirana shop's handwritten credit book (udhaar khata), in Hindi, English or mixed. It lists customers who owe the shop money.
+Return JSON: people: one entry per customer on the page with
+name (the customer's name in simple English letters, keep words like ji, bhai, gali 4 that tell people apart), phone (10 digits if written, else null),
+amount (what the customer still owes now, in rupees: the last balance or total. If there is only a list of purchases and payments, add the purchases and take away the payments),
+unclear: true if the name or the amount is not clearly readable. Skip headings, dates and page numbers. Never invent a person or an amount.`;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -106,7 +121,7 @@ Deno.serve(async (req) => {
   const t0 = Date.now(); // the phone's 3.5 s wait started before this; count the checks too
   const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   if (!token) return json({ error: "login" }, 401);
-  let body: { text?: string; customers?: string[]; image?: string; mime?: string };
+  let body: { text?: string; customers?: string[]; image?: string; mime?: string; page?: string };
   try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
   // plan limits (migration 0033): receipt photos per month, spoken-AI calls per day. Over the limit -> a plain code the app explains
   // (sent with 200 so the app can read it; spoken text then just uses the phone's own rules).
@@ -120,12 +135,16 @@ Deno.serve(async (req) => {
   if (body.image) {
     if (body.image.length > 6_000_000) return json({ error: "too_big" }, 413);
     const mime = ["image/jpeg", "image/png", "image/webp"].includes(String(body.mime)) ? body.mime : "image/jpeg";
+    // a khata page is counted and timed like a supplier bill photo
+    if (body.page === "khata") return await ask(store, t0, "receipt", [{ inline_data: { mime_type: mime, data: body.image } }, { text: KHATA_PROMPT }], KHATA_SCHEMA);
     return await ask(store, t0, "receipt", [{ inline_data: { mime_type: mime, data: body.image } }, { text: RECEIPT_PROMPT }], RECEIPT_SCHEMA);
   }
-  const text = String(body.text ?? "").slice(0, 600);
-  if (!text.trim()) return json({ error: "empty" }, 400);
+  const text = String(body.text ?? "").replace(/\s+/g, " ").trim().slice(0, 300);
+  if (!text) return json({ error: "empty" }, 400);
+  // no real word in it (a number, "ok", a cough written as letters): nothing to understand, so no AI call
+  if (!/[\p{L}\p{M}]{3}/u.test(text)) return json({ intent: "unknown", customer: null, amount: null, items: [] });
 
-  return await ask(store, t0, "voice", [{ text: prompt(text, body.customers ?? []) }], SCHEMA);
+  return await ask(store, t0, "voice", [{ text: prompt(text, (Array.isArray(body.customers) ? body.customers : []).filter((c) => typeof c === "string").slice(0, 60)) }], SCHEMA);
 });
 
 // Try each model in turn; a busy/limited/missing/slow model falls through to the next.

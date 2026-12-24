@@ -45,6 +45,9 @@ Deno.serve(async (req) => {
   if (!form) return json({ error: "bad_audio" }, 400);
   const file = form.get("file");
   if (!(file instanceof File) || file.size < 800 || file.size > 2_000_000) return json({ error: "bad_audio" }, 400);
+  // The phone measured how long somebody really spoke. Under half a second there are no words in it: answer "nothing" and pay nothing.
+  const voiced = Number(form.get("voiced") ?? NaN);
+  if (Number.isFinite(voiced) && voiced < 500) return json({ text: "" });
   const lang = form.get("lang") === "en-IN" ? "en-IN" : "hi-IN";
   // Sarvam bills per second of audio. Trust the phone's clip length, but never below what the file size allows at a high bitrate
   // (128 kbps); no length sent -> estimate at the app's 24 kbps. shortcut: a lying client can undercount ~5x; per-day cap bounds it.
@@ -67,7 +70,7 @@ Deno.serve(async (req) => {
       return json({ error: r.status === 402 ? "credits" : "sarvam", status: r.status }, 502);
     }
     const text = String((j as { transcript?: string }).transcript ?? "").replace(/\s+/g, " ").trim();
-    log({ store_id: store, kind: "hear", meta: { ok: true, bytes: file.size, secs } });
+    log({ store_id: store, kind: "hear", meta: { ok: true, bytes: file.size, secs, ...(Number.isFinite(voiced) ? { voiced: Math.round(voiced / 100) / 10 } : {}) } });
     return json({ text });
   } catch {
     return json({ error: "timeout" }, 504);

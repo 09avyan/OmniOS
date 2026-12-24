@@ -150,9 +150,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/sarvam.ts": {
-    "mtime": 1797687045.4432786,
-    "seen": 1797844282.6784875,
-    "ast_hash": "ecf604f47e9cb41d3ff39cd1e50688cc",
+    "mtime": 1798119860.565056,
+    "seen": 1798121225.5781116,
+    "ast_hash": "88e11fa11a081644adbd6c18b187dcd9",
     "semantic_hash": ""
   },
   "app/src/lib/shop.ts": {
@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/speech.ts": {
-    "mtime": 1797935940.7034106,
-    "seen": 1797941059.1616044,
-    "ast_hash": "9a09c29ffcfbeeaa64132f73b8b4eb92",
+    "mtime": 1798119649.992175,
+    "seen": 1798121225.5781236,
+    "ast_hash": "75d7575f1eb0444a8658a1e385311c9a",
     "semantic_hash": ""
   },
   "app/src/lib/store.tsx": {
@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "app/src/screens/Voice.tsx": {
-    "mtime": 1798092359.6241996,
-    "seen": 1798092622.1112132,
-    "ast_hash": "65c2fcb9cb73d77f85f9443af577b42b",
+    "mtime": 1798119860.5655103,
+    "seen": 1798121225.5782013,
+    "ast_hash": "6300e3f2600e639123c02dce5f9e443b",
     "semantic_hash": ""
   },
   "app/src/screens/Wapas.tsx": {
@@ -546,9 +546,9 @@
     "semantic_hash": ""
   },
   "app/src/voice/ai.ts": {
-    "mtime": 1797687214.1757817,
-    "seen": 1797844282.6785607,
-    "ast_hash": "b2c8aaa832c591a441ee5be74acb769e",
+    "mtime": 1798119649.9949605,
+    "seen": 1798121225.5784214,
+    "ast_hash": "d56d87f9d0909a7fd2b35c04273c8a01",
     "semantic_hash": ""
   },
   "app/src/voice/catalog.ts": {
@@ -606,9 +606,9 @@
     "semantic_hash": ""
   },
   "app/src/voice/route.ts": {
-    "mtime": 1797687057.2051668,
-    "seen": 1797844282.6785705,
-    "ast_hash": "25a519e495df595f912bb0c87bae27bb",
+    "mtime": 1798119649.99404,
+    "seen": 1798121225.5784485,
+    "ast_hash": "da2608903ccd2294049d04799e2a1b36",
     "semantic_hash": ""
   },
   "app/tsconfig.app.json": {
@@ -654,9 +654,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/hear/index.ts": {
-    "mtime": 1797792722.354718,
-    "seen": 1797844282.6785789,
-    "ast_hash": "9f236f50a7ba05c5f55dc202abfadc19",
+    "mtime": 1798119860.5645912,
+    "seen": 1798121225.5784798,
+    "ast_hash": "24ac683fbe7dd8e1a241fbc8b35b3ba2",
     "semantic_hash": ""
   },
   "supabase/functions/login/index.ts": {
@@ -666,9 +666,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/understand/index.ts": {
-    "mtime": 1797792722.3551505,
-    "seen": 1797844282.6785808,
-    "ast_hash": "5141e3453e71e26bf0ec5ae6f1057b84",
+    "mtime": 1798121041.5795505,
+    "seen": 1798121225.578488,
+    "ast_hash": "e26f59962ce9a6db5081f538492a1460",
     "semantic_hash": ""
   },
   "supabase/migrations/0001_stores_auth.sql": {
@@ -8223,6 +8223,18 @@
     "mtime": 1798094100.151902,
     "seen": 1798096921.220177,
     "ast_hash": "e9a8f203de6fc9bb7029c448d5e612bd",
+    "semantic_hash": ""
+  },
+  "app/src/voice/__tests__/vad.test.ts": {
+    "mtime": 1798119669.0387976,
+    "seen": 1798121225.5784178,
+    "ast_hash": "6ff26b70a3252628cbd9b09e98729912",
+    "semantic_hash": ""
+  },
+  "app/src/voice/vad.ts": {
+    "mtime": 1798119649.9227965,
+    "seen": 1798121225.578451,
+    "ast_hash": "77911f9169c66a5155ac007c1812f807",
     "semantic_hash": ""
   },
   "app/package-lock.json": {
