@@ -3,8 +3,9 @@
 ## Now
 1. **3 to 5 real shops, one week.** All three sides have been redesigned several times without one real user; another round will not teach more. Watch: can they save a spoken udhaar bill unaided, do they come back on day 3, can their customers send an order unaided, which items are searched and not found.
 2. Fix the top problems those shops hit, before new features. Read "heard vs saved" in Admin, Reports.
-3. Revenue: being planned with the owner ([revenue.md](revenue.md)).
-4. Distributor side: planned, built at about 30 active shops in one area ([distributor.md](distributor.md)). Until then, ask 3 merchants for an introduction to their wholesaler.
+3. Core features, order proposed to the owner (24 Dec): voice bill in a noisy shop, then repeat bills and udhaar, then stock. Waiting for the answer.
+4. Revenue: being planned with the owner ([revenue.md](revenue.md)).
+5. Distributor side: planned, built at about 30 active shops in one area ([distributor.md](distributor.md)). Until then, ask 3 merchants for an introduction to their wholesaler.
 
 ## Waiting for the owner
 - May the new admin (`/v2/admin`) replace `/admin`?
