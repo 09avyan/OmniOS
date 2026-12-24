@@ -136,10 +136,12 @@ export function ToastHost() {
 }
 
 // App-styled text question (replaces the browser's plain prompt box). Usage: const v = await askText({ title })
-type Ask = { title: string; initial?: string; placeholder?: string; mode?: 'text' | 'tel' | 'email'; resolve: (v: string | null) => void }
+type Ask = { title: string; text?: string; pick?: [string, string]; initial?: string; placeholder?: string; mode?: 'text' | 'tel' | 'email'; resolve: (v: string | null) => void }
 let pushAsk: (a: Ask) => void = () => {}
 const focusOnMount = (el: HTMLInputElement | null) => el?.focus() // works the same in React and Preact (autoFocus does not in Preact)
-export const askText = (o: Omit<Ask, 'resolve'>) => new Promise<string | null>((resolve) => pushAsk({ ...o, resolve }))
+export const askText = (o: Omit<Ask, 'resolve' | 'pick'>) => new Promise<string | null>((resolve) => pushAsk({ ...o, resolve }))
+/** A question with two answers: 0 = the first, 1 = the second, null = closed without an answer. */
+export const askPick = (o: { title: string; text?: string; pick: [string, string] }) => new Promise<0 | 1 | null>((resolve) => pushAsk({ ...o, resolve: (v) => resolve(v === null ? null : v === '0' ? 0 : 1) }))
 export function AskHost() {
   const { t } = useT()
   const [a, setA] = useState<Ask | null>(null)
@@ -149,11 +151,11 @@ export function AskHost() {
   return (
     <Sheet open={!!a} onClose={() => done(null)}>
       {a && <>
-        <h2 className="h2">{a.title}</h2><div className="gap16" />
-        <input className="input" ref={focusOnMount} inputMode={a.mode === 'tel' ? 'tel' : undefined} type={a.mode === 'email' ? 'email' : 'text'} placeholder={a.placeholder} value={v}
+        <h2 className="h2">{a.title}</h2>{a.text && <p className="vlab" style={{ marginTop: 6 }}>{a.text}</p>}<div className="gap16" />
+        {a.pick ? <><Tap className="btn primary" onClick={() => done('0')}>{a.pick[0]}</Tap><div className="gap8" /><Tap className="btn outline" onClick={() => done('1')}>{a.pick[1]}</Tap></> : <><input className="input" ref={focusOnMount} inputMode={a.mode === 'tel' ? 'tel' : undefined} type={a.mode === 'email' ? 'email' : 'text'} placeholder={a.placeholder} value={v}
           onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && v.trim() && done(v.trim())} />
         <div className="gap16" />
-        <Tap className="btn primary" disabled={!v.trim()} onClick={() => done(v.trim())}><Icon name="tick" size={22} stroke={3} />{t('ok')}</Tap>
+        <Tap className="btn primary" disabled={!v.trim()} onClick={() => done(v.trim())}><Icon name="tick" size={22} stroke={3} />{t('ok')}</Tap></>}
         <div className="gap8" />
         <Tap className="btn quiet" onClick={() => done(null)}>{t('back')}</Tap>
       </>}

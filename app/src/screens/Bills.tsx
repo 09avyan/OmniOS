@@ -8,7 +8,7 @@ import { askText, LoadError, NotFound, Sheet, Tap, toast, TopBar } from '../comp
 import { canUndo } from '../lib/prefs'
 import { Icon } from '../components/Icon'
 import { PeriodBar, periodOf, rangeInstants, type Period } from '../components/Period'
-import { swr } from '../lib/swr'
+import { swr, useSynced } from '../lib/swr'
 import { billMessage, itemName } from '../components/BillCard'
 import { clock, dayWord } from '../lib/when'
 
@@ -45,6 +45,7 @@ export function Bills() {
     swr('billsum:' + period.from + ':' + period.to, async () => { const { data, error } = await supabase.rpc('day_summary', { p_from: period.from, p_to: period.to }); if (error || !data) throw error; return { sales: +data.sales, bills: +data.bills } }, setSum).catch(() => {})
   }
   useEffect(() => { setBills(null); setSum(null); load() }, [period.from, period.to]) // eslint-disable-line react-hooks/exhaustive-deps
+  useSynced(() => { if (!bills || bills.length <= PAGE) load() }) // a longer list the owner is reading stays as it is
   async function showMore() {
     if (!bills || loadingMore) return
     setLoadingMore(true)
@@ -104,6 +105,7 @@ export function BillDetail({ id }: { id: string }) {
     .then((r) => r.error ? supabase.from('bills').select(sel(false)).eq('id', id).maybeSingle() : r)
     .then(({ data, error }) => { if (error && error.code !== '22P02') setFailed(true); else setB((data ?? null) as unknown as BillRow | null) }, () => setFailed(true)) }
   useEffect(() => { load() }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
+  useSynced(load)
   if (failed) return <main className="screen v2 has-bar"><TopBar back="/bill" /><LoadError onRetry={() => { setB(undefined); load() }} /></main>
   if (b === undefined) return <main className="screen v2 has-bar"><TopBar back="/bill" /><i className="vsk" style={{ height: 200, borderRadius: 18 }} /></main>
   if (!b) return <NotFound back="/bill" title={t('billWord')} text={lang === 'hi' ? 'यह बिल नहीं मिला' : lang === 'en' ? 'This bill was not found' : 'Yeh bill nahi mila'} all={lang === 'hi' ? 'सभी बिल देखें' : lang === 'en' ? 'See all bills' : 'Sabhi bill dekhein'} />

@@ -124,3 +124,8 @@
 - **A shop sees from Admin only what it needs:** paid or not, until when, its receipts, what is due next. Never notes, references or names of the team.
 - **Pilot:** nothing that costs money without asking first. New tools stay open to every plan until the ₹149 plan is settled (our assumption; [pricing](docs/pricing.md)).
 - Helpers get their own PIN and limits.
+- **Up to 5 phones for one shop, without double bills** (owner). The app asks "is this the same bill?" instead of saving it twice, and every phone's screens follow the others by themselves. Known risk: two shops could share one ₹149 account.
+- **The ₹149 plan must do work for the merchant, not show reports** they can work out themselves (owner). The proposal of the same morning is rejected; a new one is being written.
+- **Admin: mostly white and black, other colours only where needed, and far more features** (owner). Pictures first.
+- **`/v3`: the direction is good, layout and looks need one more round** (owner).
+- **Another coding language is allowed if it is better** (owner), but only after a yes to the options.

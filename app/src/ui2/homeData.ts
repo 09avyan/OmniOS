@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { swr } from '../lib/swr'
+import { swr, useSynced } from '../lib/swr'
 import { isLow, loadShop, type Shop } from '../lib/shop'
 import { istDay } from '../screens/v2/homeLogic'
 
@@ -29,6 +29,7 @@ export function useHome() {
     }, setH).catch(() => setH((v) => v ?? null))
   }, [])
   useEffect(load, [load])
+  useSynced(load)
   // the billing screen's own data, ready before the first tap; it also knows what is running low
   useEffect(() => { const id = setTimeout(() => { loadShop().then((s) => setLow(s.items.filter(isLow).sort((a, b) => a.stock - b.stock))).catch(() => {}) }, 300); return () => clearTimeout(id) }, [])
   return { h, low, load }

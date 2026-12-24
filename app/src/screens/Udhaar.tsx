@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useL, useT, rupees } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
-import { readCache, swr } from '../lib/swr'
+import { readCache, swr, useSynced } from '../lib/swr'
 import { billTotal, enqueuePay, isOffline, isTmp, newClientKey, pendingEffects, useQueued, type Queued } from '../lib/offlineQueue'
 import { offlineOk } from '../lib/plan'
 import { useStore } from '../lib/store'
@@ -14,6 +14,7 @@ import { Icon } from '../components/Icon'
 import { clock, dayWord } from '../lib/when'
 import { remindUrl, reminded } from '../lib/remind'
 import { nameHit } from '../lib/find'
+import { askTwin } from '../lib/twice'
 import { markedAt } from '../lib/marks'
 import { Chips, SortBy } from '../components/Filters'
 
@@ -49,6 +50,7 @@ export function UdhaarList() {
     swr('udhaar:list', async () => { const { data, error } = await supabase.from('customer_balances').select('id,name,tag,phone,share_token,balance,last_at').order('balance', { ascending: false }); if (error) throw error; return ((data ?? []) as Cust[]).map((c) => ({ ...c, balance: Number(c.balance) })) }, setList).catch(() => setFailed(true))
   }
   useEffect(load, [])
+  useSynced(load)
   const q = useQueued()
   const list = raw && withPending(raw, q)
   const owing = (list ?? []).filter((c) => c.balance > 0)
@@ -110,6 +112,7 @@ export function UdhaarCustomer({ id }: { id: string }) {
     }, (v) => { setC(v.c); setEntries(v.e) }).catch(() => { const r = fromList(); if (r) setC((v) => v ?? r); else setC((v) => { if (v === undefined) setFailed(true); return v }) })
   }
   useEffect(load, [id])
+  useSynced(load)
   const q = useQueued()
   const added = pendingEffects(q).added.find((x) => x.id === id)
   const base = c ?? (added ? { ...added, share_token: '', last_at: null } : c)
@@ -129,7 +132,10 @@ export function UdhaarCustomer({ id }: { id: string }) {
     // no internet (or a person added offline, not on the server yet): the payment waits on this phone and goes later
     const later = () => { if (!offlineOk() && !isTmp(id)) { errorFx(); toast({ text: t('noNetKeep') }); return } payKey.current = null; enqueuePay(p); successFx(); invalidateShop(); toast({ text: `${t('paySaved')}, ${rupees(amount)}, ${t('syncLater')}` }) }
     if (isTmp(id) || navigator.onLine === false) return later()
-    const { data, error } = await supabase.rpc('pay_udhaar', { p })
+    let { data, error } = await supabase.rpc('pay_udhaar', { p: { ...p, ask: true } })
+    const twin = await askTwin(error, lang, cu.name) // another phone wrote the same amount minutes ago
+    if (twin?.say === 'fresh') ({ data, error } = await supabase.rpc('pay_udhaar', { p: { ...p, same_ok: true } }))
+    else if (twin) { payKey.current = null; load(); return }
     if (error) { if (isOffline(error)) return later(); errorFx(); toast({ text: t('saveFailed') }); return }
     payKey.current = null; successFx(); invalidateShop(); toast({ text: `${t('paySaved')}, ${rupees(amount)}`, action: { label: L('Wapas lein', 'वापस लें', 'Undo'), run: async () => { const r = await supabase.rpc('undo_action', { p_kind: 'pay', p_ref: String((data as { entry_id: number }).entry_id) }); if (r.error) { errorFx(); toast({ text: t('saveFailed') }) } else { invalidateShop(); toast({ text: L('Wapas le liya', 'वापस ले लिया', 'Undone') }) } load() } } }); load()
   }

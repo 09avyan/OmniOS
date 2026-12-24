@@ -13,7 +13,7 @@ type Listener = (event: AuthEvent, session: Session | null) => void
 
 // Read-only server functions. Any other write (save bill, payment, stock, insert/update/delete) marks screen
 // caches stale so the next open fetches fresh numbers; reads never do, so screens can skip repeat fetches.
-const READS = /\/rpc\/(home_data|shop_bootstrap|today_summary|day_summary|briefing|day_series|ask_low_stock|device_ping|push_[a-z]+|recent_login_alerts|order_status|store_public|public_bill|customer_khata|ask_[a-z_]+|page_error)(\?|$)/
+const READS = /\/rpc\/(home_data|shop_bootstrap|shop_pulse|today_summary|day_summary|briefing|day_series|ask_low_stock|device_ping|push_[a-z]+|recent_login_alerts|order_status|store_public|public_bill|customer_khata|ask_[a-z_]+|page_error)(\?|$)/
 const urlOf = (input: RequestInfo | URL) => (typeof input === 'string' ? input : input instanceof URL ? input.href : input.url)
 
 const KEY = 'omni-session'

@@ -54,6 +54,7 @@ two phones may both work offline: keep everything and show a "Check these" list;
 - Shop copy size: TEST (156 items) is 49 KB; the copy may grow to 1.5 MB (about 4,500 items).
 - Same name added offline on two phones: the bill goes to the existing person and Home asks "same person?" (names are unique per shop).
 - All test rows were removed afterwards.
+- 24 Dec (0053): a bill made offline that another phone also made goes on the same list ("billed twice": remove one / both are right).
 
 ## Not in this plan
 Offline stock-in/returns/galla, offline voice, more than 1 day, offline login on a new phone, a native app.

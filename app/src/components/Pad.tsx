@@ -28,9 +28,12 @@ export function NumberSheet({ open, title, initial, unit, decimals = true, zero 
     Object.assign(mine, listen({ lang: lang === 'en' ? 'en-IN' : 'hi-IN', silenceMs: 1500, onWords: (w) => { const n = numberIn(w); if (n != null && stop.current === mine) setV(String(decimals ? n : Math.round(n)).slice(0, 8)) }, onDone: (w) => end(numberIn(w)), onError: () => end(null) }))
   }
   const [seeded, setSeeded] = useState(false)
-  if (open && !seeded) { setV(initial != null ? String(initial) : ''); setSeeded(true) }
+  const [old, setOld] = useState(false) // still the number it opened with: the first digit replaces it (62 then 5 0 0 is 500, not 62,500)
+  if (open && !seeded) { setV(initial != null ? String(initial) : ''); setOld(true); setSeeded(true) }
   if (!open && seeded) setSeeded(false)
   const press = (k: string) => {
+    setOld(false)
+    if (old && k !== '⌫' && k !== '.') return setV(k)
     if (k === '⌫') return setV(v.slice(0, -1))
     if (k === '.' && (v.includes('.') || !decimals)) return
     if (v.length >= 8) return

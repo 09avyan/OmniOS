@@ -3,6 +3,7 @@ import type { Lang } from './i18n'
 import { visibleInterval } from './poll'
 import { supabase } from './supabase'
 import { notifyFx } from './feedback'
+import { markDirty } from './swr'
 
 // The life of an online order: new -> accepted / packing -> ready -> done (billed). Rejected and cancelled end it early.
 export type Stage = 'new' | 'pack' | 'ready' | 'old'
@@ -48,11 +49,12 @@ export function savePacked(order: string, ids: Set<string>) {
   try { localStorage.setItem(PACKED, JSON.stringify(Object.fromEntries(keep))) } catch { /* private mode */ }
 }
 
-// ---------- open orders, shared by every screen: one question every 30 s while the app is on screen ----------
+// ---------- open orders and other phones' changes, shared by every screen: one question every 30 s while the app is on screen ----------
 export type Counts = Record<'new' | 'pack' | 'ready', number>
 let counts: Counts = { new: 0, pack: 0, ready: 0 }
 let seen: Set<string> | null = null
 let lastCheck = 0
+let rev: number | null = null // the shop's change number (migration 0053)
 let stopPoll: (() => void) | undefined
 const subs = new Set<(c: Counts) => void>()
 const arrivals = new Set<(n: number) => void>()
@@ -63,9 +65,13 @@ export function unseen(before: Set<string> | null, now: string[]) { return befor
 const check = (force = false) => {
   if (!force && Date.now() - lastCheck < 25000) return
   lastCheck = Date.now()
-  void supabase.from('orders').select('id,status').in('status', ['new', 'accepted', 'packing', 'ready', 'billing']).limit(500).then(({ data, error }) => {
-    if (error) return
-    const rows = data as { id: string; status: string }[], next: Counts = { new: 0, pack: 0, ready: 0 }
+  void supabase.rpc('shop_pulse').then(({ data, error }) => {
+    if (error || !data) return
+    const p = data as { rev: number; orders: { id: string; status: string }[] }
+    // something was saved since the last look, by this phone or another one: open screens fetch again, nobody works on old numbers
+    if (rev !== null && p.rev !== rev) { markDirty(); void import('./shop').then((m) => m.invalidateShop()); window.dispatchEvent(new Event('omni-synced')) }
+    rev = p.rev
+    const rows = p.orders, next: Counts = { new: 0, pack: 0, ready: 0 }
     rows.forEach((r) => { next[stageOf(r.status) as 'new']++ })
     const fresh = unseen(seen, rows.filter((r) => r.status === 'new').map((r) => r.id))
     seen = new Set(rows.map((r) => r.id))

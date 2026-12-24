@@ -23,6 +23,7 @@ import { Pic } from '../ui2/ItemArt'
 import { errorFx, successFx } from '../lib/feedback'
 import { askText, HomeBtn, LoadError, Sheet, Tap, toast, TopBar, type MicProps } from '../components/ui'
 import { enqueueBill, enqueuePay, flushQueue, isOffline, isTmp, newClientKey } from '../lib/offlineQueue'
+import { askTwin } from '../lib/twice'
 import { NumberSheet } from '../components/Pad'
 import { Icon } from '../components/Icon'
 import { billMessage } from '../components/BillCard'
@@ -336,6 +337,7 @@ export function Voice() {
       draft={draft} setDraft={setDraft} shop={shop} isBill={isBill} ready={ready} total={total} udhaarBlocked={udhaarBlocked}
       fix={fix} mic={mic} listening={listening} words={appendMode ? words : ''}
       onSaved={(s) => { keepDraft(slot, null, ''); setSaved(s); setStage('done') }} billKey={billKey.current}
+      onSame={(id) => { keepDraft(slot, null, ''); navigate(isBill ? '/bill/' + id : '/maal', true) }}
       onFresh={back ? () => { stopRef.current?.stop(); runRef.current++; setListening(false); keepDraft(slot, null, ''); billKey.current = newClientKey(); setBack(false); setDraft({ ...draft, heard: '', customerName: null, customer: null, customerSure: true, customerOthers: [], newCustomer: undefined, tag: undefined, phone: undefined, disc: 0, lines: [], amount: null, pay: null }) } : undefined}
     />
   )
@@ -381,9 +383,9 @@ function TypeBox({ value, onChange, onGo, focus }: { value: string; onChange: (v
 }
 
 // ---------- bill / stock review card ----------
-function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlocked, fix, mic, listening, words, onSaved, billKey, onFresh }: {
+function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlocked, fix, mic, listening, words, onSaved, onSame, billKey, onFresh }: {
   draft: Draft; setDraft: (d: Draft) => void; shop: Shop; isBill: boolean; ready: boolean; total: number; udhaarBlocked: boolean
-  fix: (l: Line) => (p: Partial<Line>) => void; mic: MicProps; listening: boolean; words: string; onSaved: (s: Saved) => void; billKey: string; /** the bill was reopened: throw it away and start a new one */ onFresh?: () => void
+  fix: (l: Line) => (p: Partial<Line>) => void; mic: MicProps; listening: boolean; words: string; onSaved: (s: Saved) => void; /** it was already entered, on this phone or another: drop this copy */ onSame: (billId?: string | null) => void; billKey: string; /** the bill was reopened: throw it away and start a new one */ onFresh?: () => void
 }) {
   const { t, lang } = useT()
   const [pick, setPick] = useState<Line | null>(null)
@@ -407,8 +409,13 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
     const payload = { customer: draft.customerName, customer_id: draft.customer?.id ?? null, order_id: draft.orderId ?? null, new_customer: !!draft.newCustomer, tag: draft.tag ?? null, phone: draft.phone ?? draft.customer?.phone ?? null, pay, discount: disc, voice_text: draft.heard, lines, client_key: billKey }
     // a person added offline is not on the server yet: this bill waits behind the one that adds them
     const later = isBill && (isTmp(payload.customer_id) || navigator.onLine === false)
-    const res = later ? { error: { message: 'offline' }, data: null } : isBill ? await supabase.rpc('save_bill', { p: payload }) : await supabase.rpc('add_stock', { p: { reason: 'stock_in', lines } })
+    const send = (more: object) => isBill ? supabase.rpc('save_bill', { p: { ...payload, ...more } }) : supabase.rpc('add_stock', { p: { reason: 'stock_in', lines, ...more } })
+    let res = later ? { error: { message: 'offline' }, data: null } : await send({ ask: true })
+    const twin = await askTwin(res.error, lang, who ?? '') // the same bill or stock was entered minutes ago: ask, never save it twice
+    if (twin?.say === 'fresh') res = await send({ same_ok: true })
     setBusy(false)
+    if (twin?.say === 'same') { invalidateShop(); onSame(twin.twin.bill_id); return }
+    if (twin?.say === 'back') return
     if (res.error) {
       // no internet: keep the bill on this phone, it goes through when the net is back
       if (isBill && (later || isOffline(res.error))) {
@@ -469,7 +476,16 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
     dueKey.current ||= newClientKey()
     const p = { customer_id: c0.id, amount: n, client_key: dueKey.current }
     const later = isTmp(c0.id) || (navigator.onLine === false && offlineOk())
-    const { error } = later ? { error: null } : await supabase.rpc('pay_udhaar', { p })
+    let { error } = later ? { error: null } : await supabase.rpc('pay_udhaar', { p: { ...p, ask: true } })
+    const twin = await askTwin(error, lang, custLabel(c0))
+    if (twin?.say === 'fresh') ({ error } = await supabase.rpc('pay_udhaar', { p: { ...p, same_ok: true } }))
+    // already written by the other phone: show what is really owed now
+    else if (twin?.say === 'same') {
+      dueKey.current = ''; invalidateShop()
+      const { data } = await supabase.from('customer_balances').select('balance').eq('id', c0.id).maybeSingle()
+      if (data) setDraft({ ...draft, customer: { ...c0, balance: Number(data.balance) } })
+      return
+    } else if (twin) return
     if (error) { errorFx(); toast({ text: isOffline(error) ? t('netDown') : t('saveFailed') }); return }
     if (later) enqueuePay(p)
     dueKey.current = ''; successFx(); invalidateShop(); toast({ text: `${t('paySaved')}, ${rupees(n)}` })
@@ -826,7 +842,7 @@ function CustomerPicker({ open, shop, current, onClose, onPick }: { open: boolea
 
 // ---------- udhaar payment ----------
 function PaymentView({ draft, shop, mic, onSaved }: { draft: Draft; shop: Shop; mic: MicProps; onSaved: (s: Saved) => void }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const [cust, setCust] = useState<Customer | null>(draft.customer)
   const [amount, setAmount] = useState<number | null>(draft.amount)
   const [padOpen, setPadOpen] = useState(false)
@@ -838,8 +854,12 @@ function PaymentView({ draft, shop, mic, onSaved }: { draft: Draft; shop: Shop; 
     setBusy(true)
     const p = { customer_id: cust.id, amount, client_key: payKey.current }
     const later = isTmp(cust.id) || navigator.onLine === false
-    const { data, error } = later ? { data: null, error: { message: 'offline' } } : await supabase.rpc('pay_udhaar', { p })
+    let { data, error } = later ? { data: null, error: { message: 'offline' } } : await supabase.rpc('pay_udhaar', { p: { ...p, ask: true } })
+    const twin = await askTwin(error, lang, custLabel(cust))
+    if (twin?.say === 'fresh') ({ data, error } = await supabase.rpc('pay_udhaar', { p: { ...p, same_ok: true } }))
     setBusy(false)
+    if (twin?.say === 'same') { invalidateShop(); navigate('/udhaar/' + cust.id, true); return }
+    if (twin?.say === 'back') return
     if (error && (later || isOffline(error)) && !offlineOk() && !isTmp(cust.id)) { errorFx(); toast({ text: t('noNetKeep') }); return }
     if (error && (later || isOffline(error))) { enqueuePay(p); successFx(); invalidateShop(); if (!later) void flushQueue(); onSaved({ kind: 'payment', customer: custLabel(cust), amount, balance: cust.balance - amount, queued: true }); return }
     if (error) { errorFx(); toast({ text: t('saveFailed') }); return }

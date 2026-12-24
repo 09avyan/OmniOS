@@ -4,10 +4,10 @@
 | Plan | Shown to shops | Price | Phones | History | Offline | Better voice / month | Receipt photos / month | Poochho / day |
 |---|---|---|---|---|---|---|---|---|
 | Pilot | pilot shops (admin marks them) | ₹0 | 1 | 21 days | no | none (phone's own voice) | 40 | 5 |
-| **Pilot Plus** | yes | **₹149 / month**, monthly only | 2 | all | up to 1 day | 90 min | 60 | no limit |
+| **Pilot Plus** | yes | **₹149 / month**, monthly only | 5 | all | up to 1 day | 90 min | 60 | no limit |
 | Free | launch; also any shop not on a pilot or paid plan | ₹0 | 1 | 14 days | no | none | 15 | 5 |
 | Plus | launch, switched off | ₹249 / month, ₹649 / quarter | 2 | all | yes | 60 min | 60 | no limit |
-| Pro | launch, switched off | ₹399 / month, ₹999 / quarter | 3 | all | yes | 90 min | 100 | no limit |
+| Pro | launch, switched off | ₹399 / month, ₹999 / quarter | 5 | all | yes | 90 min | 100 | no limit |
 
 - **Always free:** bills, udhaar, stock, online shop and QR, supplier book, the counter reminder for people with no number. Unpaid udhaar stays visible even past the history limit.
 - **Pilot Plus tools:** 1-tap day close, order list by voice, month khata, expiry and damage claims, dead stock, bachat gullak, rate alert, "mangi par nahi thi" list, full history, offline.

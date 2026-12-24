@@ -2,7 +2,7 @@ import { byName } from '../lib/aisle'
 import { useEffect, useState } from 'react'
 import { useL, useT, rupees } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
-import { swr } from '../lib/swr'
+import { markDirty, swr, useSynced } from '../lib/swr'
 import { navigate, UI2 } from '../lib/router'
 import { invalidateShop, type ShopItem, isLow } from '../lib/shop'
 import { CATALOG } from '../voice/catalog'
@@ -44,6 +44,7 @@ export function Maal() {
   const [countOpen, setCountOpen] = useState(false)
   const load = () => swr('maal:items', async () => { const { data, error } = await supabase.from('items').select('id,catalog_id,name,name_hi,unit,loose,price,learned_price,stock,stock_known,hidden_online').order('name'); if (error) throw error; return ((data ?? []) as ShopItem[]).map((i) => ({ ...i, stock: Number(i.stock), price: i.price == null ? null : Number(i.price), learned_price: i.learned_price == null ? null : Number(i.learned_price) })) }, (v) => { setFailed(false); setItems(v) }).catch(() => setFailed(true))
   useEffect(() => { load() }, [])
+  useSynced(load)
   const nameOf = (i: ShopItem) => { const c = i.catalog_id ? CAT.get(i.catalog_id) : undefined; return lang === 'hi' ? c?.hi ?? i.name_hi ?? i.name : lang === 'en' ? c?.en ?? i.name : i.name }
   const price = (i: ShopItem) => i.price ?? i.learned_price
   const inFlt: Record<Flt, (i: ShopItem) => boolean> = { all: () => true, low: isLow, out: (i) => i.stock_known && i.stock <= 0, price: (i) => price(i) == null, dead: (i) => !!dead?.has(i.id) }
@@ -57,8 +58,11 @@ export function Maal() {
 
   async function update(patch: Partial<ShopItem>) {
     if (!open) return
-    const { error } = await supabase.from('items').update(patch).eq('id', open.id)
+    // a price is changed only if it is still the one on screen: another phone may have set a new one meanwhile
+    const ask = supabase.from('items').update(patch).eq('id', open.id)
+    const { data, error } = await (!('price' in patch) ? ask : open.price == null ? ask.is('price', null) : ask.eq('price', open.price)).select('id')
     if (error) { errorFx(); toast({ text: t('saveFailed') }); return }
+    if (!data?.length) { errorFx(); markDirty(); setOpen(null); load(); toast({ text: L('Doosre phone ne abhi badla hai, naya dekh lein', 'दूसरे फ़ोन ने अभी बदला है, नया देख लें', 'Another phone just changed it, check the new one') }); return }
     successFx(); invalidateShop(); setOpen({ ...open, ...patch }); load()
   }
   return (

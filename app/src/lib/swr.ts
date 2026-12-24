@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react'
+
 // Stale-while-revalidate for screen data: show the last copy at once (kept on this phone), fetch quietly, swap in the fresh one.
 // Keyed per shop so another shop's numbers never show. A failed fetch keeps the old copy on screen.
 let scope = 'x'
@@ -33,3 +35,9 @@ const fetchedAt = new Map<string, number>()
 let dirtyAt = 0
 /** Something was saved (bill, payment, stock…): the next screen open fetches fresh data. */
 export function markDirty() { dirtyAt = Date.now() }
+/** Runs `load` again when another phone of the shop changed something, or when this phone's waiting entries went through. */
+export function useSynced(load: () => unknown) {
+  const now = useRef(load)
+  now.current = load
+  useEffect(() => { const f = () => { now.current() }; window.addEventListener('omni-synced', f); return () => window.removeEventListener('omni-synced', f) }, [])
+}

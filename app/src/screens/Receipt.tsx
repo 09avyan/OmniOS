@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useT, rupees } from '../lib/i18n'
+import { askTwin } from '../lib/twice'
 import { supabase } from '../lib/supabase'
 import { loadShop, invalidateShop, type Shop, type ShopMatchable } from '../lib/shop'
 import { isSure, matchName } from '../voice/match'
@@ -91,8 +92,12 @@ export function Receipt() {
       supplier: supplier.trim(), total, paid, photo: !!photo,
       lines: lines.map((l) => ({ item_id: l.match!.shop?.id ?? null, catalog_id: l.match!.id.startsWith('shop:') ? null : l.match!.id, name: l.match!.shop?.name ?? l.match!.hinglish, name_hi: l.match!.shop?.name_hi ?? l.match!.hi, unit: l.match!.shop?.unit ?? l.match!.unit, loose: l.match!.loose, said: l.said, qty: l.qty, rate: l.rate })),
     }
-    const { error } = await supabase.rpc('save_receipt', { p })
+    let { error } = await supabase.rpc('save_receipt', { p: { ...p, ask: true } })
+    const twin = await askTwin(error, lang, p.supplier)
+    if (twin?.say === 'fresh') ({ error } = await supabase.rpc('save_receipt', { p }))
     setBusy(false)
+    if (twin?.say === 'same') { invalidateShop(); navigate('/receipts', true); return }
+    if (twin?.say === 'back') return
     if (error) { errorFx(); toast({ text: t('saveFailed') }); return }
     successFx(); invalidateShop(); setPhase('done')
   }
