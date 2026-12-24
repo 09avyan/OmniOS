@@ -4,7 +4,7 @@ import { packOf } from './packs'
 
 // Version 2: a drawn picture for each kind of item (sack, bottle, packet...). We have no product photos,
 // so this shows the kind of thing, never a brand's own pack. Colours: the app's blue and amber, plus leaf, grain and brick.
-const D = '#17305C', T = '#1F5FD0', L = '#9DBCF0', A = '#F5B02E', B = '#C98A1B', C = '#FFF3D6', R = '#D66B4B', W = '#fff'
+const D = '#17305C', T = '#1F5FD0', L = '#9DBCF0', A = '#F5B02E', B = '#C98A1B', C = '#FFF3D6', R = '#D66B4B', W = '#D3E0F3' // W is pale, not white: pictures stand on white
 type Ink = [body: string, dark: string, mark: string]
 const INKS: Ink[] = [[T, D, A], [A, B, D], [R, '#A94A30', C], [L, T, W], [D, '#0C1B36', A], ['#2E8B57', '#1D6540', C]]
 const shine = '<path d="M20 20v24" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/>'
