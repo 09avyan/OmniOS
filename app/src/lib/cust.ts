@@ -43,8 +43,10 @@ export const phoneOk = (p: string) => p.replace(/\D/g, '').length >= 10
 export function useCustPage(title?: string) {
   useEffect(() => {
     const h = document.documentElement, metas = [...document.querySelectorAll('meta[name="theme-color"]')], prev = metas.map((m) => m.getAttribute('content'))
-    h.classList.add('c-doc'); metas.forEach((m) => m.setAttribute('content', '#0B5752'))
+    h.classList.add('c-doc'); metas.forEach((m) => m.setAttribute('content', '#D5F0E8'))
     return () => { h.classList.remove('c-doc'); metas.forEach((m, i) => m.setAttribute('content', prev[i] ?? '')) }
   }, [])
   useEffect(() => { if (title) document.title = title }, [title])
 }
+/** opens the customer's own UPI app with the amount filled in */
+export const upiUrl = (upi: string, store: string, amount: number, who: string) => `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(store)}&am=${amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(('Udhaar ' + who).trim())}`

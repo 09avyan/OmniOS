@@ -32,3 +32,17 @@ export function alike<T extends I>(i: T, all: T[], aisle: (x: T) => string, kind
     .map((x) => ({ x, n: (kind(x) === k ? 3 : 0) + splitSize(x.name)[0].toLowerCase().split(/\s+/).filter((y) => w.has(y)).length }))
     .sort((a, b) => b.n - a.n).slice(0, max).map(({ x }) => x)
 }
+/** price for a whole kilo or litre, so packs can be compared: [53, 'kg']; null when the size is not a weight */
+export function perWhole(price: number, size: string): [number, 'kg' | 'l'] | null {
+  const n = sizeNum(size), u = SIZE.exec(size)?.[2].toLowerCase() ?? ''
+  if (!n || /^(p|n$)/.test(u)) return null
+  return [Math.round((price * 100000) / n) / 100, /l|ली/.test(u) && !/^(kilo|किलो)$/.test(u) ? 'l' : 'kg']
+}
+const TWO_WORDS = /^(milky mist|mother dairy|mother'?s recipe|red label|taj mahal|good knight|good day|dairy milk|dairy day|thums up|little hearts|surf excel|tata (tea|sampann|salt|coffee)|head (&|and) shoulders|24 mantra|organic (india|tattva))\b/i
+/** brands worth a button above a list: names that at least two different packed things begin with, most first */
+export function brandsIn(items: { name: string; unit: string }[], max = 8): string[] {
+  const by = new Map<string, Set<string>>()
+  for (const i of items) if (i.unit !== 'kg' && i.unit !== 'l') { const b = splitSize(i.name)[0], w = TWO_WORDS.exec(b)?.[0] ?? b.split(/\s+/)[0]; if (w.length > 1) by.set(w, (by.get(w) ?? new Set()).add(b)) }
+  const out = [...by].filter(([, s]) => s.size > 1).sort((a, b) => b[1].size - a[1].size).slice(0, max).map(([w]) => w)
+  return out.length > 1 ? out : []
+}

@@ -3,10 +3,11 @@ import { CATALOG } from '../voice/catalog'
 import { packOf } from './packs'
 
 // Version 2: a drawn picture for each kind of item (sack, bottle, packet...). We have no product photos,
-// so this shows the kind of thing, never a brand's own pack. Colours: the app's blue and amber, plus leaf, grain and brick.
-const D = '#17305C', T = '#1F5FD0', L = '#9DBCF0', A = '#F5B02E', B = '#C98A1B', C = '#FFF3D6', R = '#D66B4B', W = '#D3E0F3' // W is pale, not white: pictures stand on white
+// so this shows the kind of thing, never a brand's own pack. Colours: the app's teal and amber, plus leaf, grain, brick and steel.
+const D = '#23403B', T = '#00786C', L = '#A9D3CA', A = '#F5B02E', B = '#C98A1B', C = '#FFF3D6', R = '#D66B4B', W = '#D5DEDB' // W is pale, not white: pictures stand on white
+const STEEL = ['#B7C4C0', '#8B9A95'] as const // bowls and trays
 type Ink = [body: string, dark: string, mark: string]
-const INKS: Ink[] = [[T, D, A], [A, B, D], [R, '#A94A30', C], [L, T, W], [D, '#0C1B36', A], ['#2E8B57', '#1D6540', C]]
+const INKS: Ink[] = [[T, D, A], [A, B, D], [R, '#A94A30', C], [L, T, W], [D, '#152A26', A], ['#2E8B57', '#1D6540', C]]
 const shine = '<path d="M20 20v24" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/>'
 
 const DRAW: Record<string, (i: Ink) => string> = {
@@ -79,7 +80,7 @@ export function artOf(name: string, cat?: string | null, seed = name): [string, 
   if (kind === 'bowl' && /salt|namak|poha|suji|maida|besan|sugar|oats|flour/.test(n) && /\d ?k?g/.test(n)) kind = 'pouch'
   let h = 0; for (const c of seed.toLowerCase()) h = (h * 31 + c.charCodeAt(0)) >>> 0
   const ink = INKS[h % INKS.length]
-  return [kind, kind === 'bowl' ? [T, D, GRAIN.find(([r]) => r.test(n))?.[1] ?? W] : ink]
+  return [kind, kind === 'bowl' ? [...STEEL, GRAIN.find(([r]) => r.test(n))?.[1] ?? W] : ink]
 }
 const Art = ({ kind, ink, size }: { kind: string; ink: Ink; size: number }) => <svg className="art" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" dangerouslySetInnerHTML={{ __html: DRAW[kind](ink) }} />
 const ItemArt = ({ name, cat, seed, size = 40 }: { name: string; cat?: string | null; seed?: string; size?: number }) => { const [kind, ink] = artOf(name, cat, seed); return <Art kind={kind} ink={ink} size={size} /> }
@@ -102,4 +103,4 @@ export const Pic = ({ i, size, cat }: { i: { name: string; catalog_id: string | 
   if (photo && !bad) return <span className="pic photo" aria-hidden="true"><img src={`/packs/${photo}.webp`} alt="" width={size} height={size} loading="lazy" decoding="async" onError={() => setBad(true)} /></span>
   return <span className="pic" aria-hidden="true"><ItemArt name={`${c?.hinglish ?? ''} ${c?.en ?? ''} ${i.name}`} cat={cat ?? c?.category ?? guessCat(i.name)} seed={c?.hinglish} size={size} /></span>
 }
-export const AisleArt = ({ cat, size = 52 }: { cat: string; size?: number }) => { const [k, i] = AISLE[cat] ?? AISLE['frozen-misc']; return <Art kind={k} ink={k === 'bowl' ? [T, D, W] : INKS[i]} size={size} /> }
+export const AisleArt = ({ cat, size = 52 }: { cat: string; size?: number }) => { const [k, i] = AISLE[cat] ?? AISLE['frozen-misc']; return <Art kind={k} ink={k === 'bowl' ? [...STEEL, W] : INKS[i]} size={size} /> }

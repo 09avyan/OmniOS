@@ -5,14 +5,14 @@ import { pub } from '../lib/supabase'
 import { Icon } from '../components/Icon'
 import type { L3 } from '../components/BillCard'
 import { Bar, CxBrand, CxError, CxNote, CxWait, readLang, saveLang } from '../components/Cx'
-import { useCustPage } from '../lib/cust'
+import { upiUrl, useCustPage } from '../lib/cust'
 
 // Public page the customer opens from the reminder: their balance and recent entries. No login.
 type Pub = { store: string; area: string | null; phone: string | null; upi: string | null; updated: string | null; customer: string; balance: number; entries: { amount: number; kind: string; at: string; bill: string | null }[] }
-const BT: Record<L3, { hi: string; due: string; clear: string; hisaab: string; took: string; paid: string; none: string; noneP: string; upi: string; call: string; after: string; upd: string; see: string }> = {
-  hi: { hi: 'नमस्ते', due: 'आपका बाकी', clear: 'सब चुकता', hisaab: 'हिसाब', took: 'सामान लिया', paid: 'पैसे जमा किए', none: 'हिसाब नहीं मिला', noneP: 'यह लिंक गलत या पुराना है। दुकान से नया लिंक माँगें।', upi: 'UPI से चुकाएँ', call: 'दुकान को कॉल करें', after: 'बाकी', upd: 'अपडेट', see: 'बिल देखें' },
-  hinglish: { hi: 'Namaste', due: 'Aapka baaki', clear: 'Sab chukta', hisaab: 'Hisaab', took: 'Saaman liya', paid: 'Paise jama kiye', none: 'Hisaab nahi mila', noneP: 'Yeh link galat ya purana hai. Dukaan se naya link maangein.', upi: 'UPI se chukayein', call: 'Dukaan ko call karein', after: 'Baaki', upd: 'Update', see: 'Bill dekhein' },
-  en: { hi: 'Hello', due: 'Balance due', clear: 'All paid', hisaab: 'Account', took: 'Bought items', paid: 'Paid', none: 'Account not found', noneP: 'This link is wrong or old. Ask the shop for a new one.', upi: 'Pay by UPI', call: 'Call the shop', after: 'Balance', upd: 'Updated', see: 'See bill' },
+const BT: Record<L3, { due: string; clear: string; hisaab: string; took: string; paid: string; none: string; noneP: string; upi: string; call: string; after: string; upd: string; see: string }> = {
+  hi: { due: 'आपका बाकी', clear: 'सब चुकता', hisaab: 'हिसाब', took: 'सामान लिया', paid: 'पैसे जमा किए', none: 'हिसाब नहीं मिला', noneP: 'यह लिंक गलत या पुराना है। दुकान से नया लिंक माँगें।', upi: 'UPI से चुकाएँ', call: 'दुकान को कॉल करें', after: 'बाकी', upd: 'अपडेट', see: 'बिल देखें' },
+  hinglish: { due: 'Aapka baaki', clear: 'Sab chukta', hisaab: 'Hisaab', took: 'Saaman liya', paid: 'Paise jama kiye', none: 'Hisaab nahi mila', noneP: 'Yeh link galat ya purana hai. Dukaan se naya link maangein.', upi: 'UPI se chukayein', call: 'Dukaan ko call karein', after: 'Baaki', upd: 'Update', see: 'Bill dekhein' },
+  en: { due: 'Balance due', clear: 'All paid', hisaab: 'Account', took: 'Bought items', paid: 'Paid', none: 'Account not found', noneP: 'This link is wrong or old. Ask the shop for a new one.', upi: 'Pay by UPI', call: 'Call the shop', after: 'Balance', upd: 'Updated', see: 'See bill' },
 }
 
 export function BalancePage({ token }: { token: string }) {
@@ -39,16 +39,16 @@ export function BalancePage({ token }: { token: string }) {
   let run = bal
   const rows = d.entries.map((e) => { const r = { ...e, after: run }; run -= Number(e.amount); return r })
   return (
-    <main className="c">
+    <main className="c c-paper">
       <Bar {...top} title={d.store} sub={d.area} />
       <div className="c-body">
-        <section className="c-box c-state">
-          <p>{B.hi} {d.customer}</p>
-          <h2>{bal > 0 ? <>{rupees(Math.round(bal))} <span>{B.due}</span></> : B.clear}</h2>
+        <section className="c-state">
+          <h2 className="sum">{bal > 0 ? rupees(Math.round(bal)) : B.clear}</h2>
+          <p>{[bal > 0 && B.due, d.customer].filter(Boolean).join(', ')}</p>
           {d.updated && <p>{B.upd}: {fmtD(d.updated)}</p>}
         </section>
         <div className="c-stack">
-          {bal > 0 && d.upi && <a className="c-btn main" href={`upi://pay?pa=${encodeURIComponent(d.upi)}&pn=${encodeURIComponent(d.store)}&am=${bal.toFixed(2)}&cu=INR&tn=${encodeURIComponent('Udhaar ' + d.customer)}`}>{B.upi}, {rupees(Math.round(bal))}</a>}
+          {bal > 0 && d.upi && <a className="c-btn main" href={upiUrl(d.upi, d.store, bal, d.customer)}><Icon name="qr" size={22} />{B.upi}</a>}
           {d.phone && <a className="c-btn" href={'tel:' + d.phone}><Icon name="phone" size={22} />{B.call}</a>}
         </div>
         <section className="c-box"><header><h2>{B.hisaab}</h2></header>

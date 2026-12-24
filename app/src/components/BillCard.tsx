@@ -38,11 +38,12 @@ export function BillCard({ b, lang }: { b: BillData; lang: L3 }) {
   return (
     <article className={`c-bill${removed ? ' gone' : ''}`}>
       <section className="c-state">
-        <h2>{removed ? L.removed : <>{rupees(b.total)} <span>{ud ? L.udhaar : `${L.paid}, ${b.pay === 'upi' ? 'UPI' : 'Cash'}`}</span></>}</h2>
-        <p>{L.bill}{b.no ? ` #${b.no}` : ''}, {date}, {clock(b.at)}{b.customer && <><br />{L.to}: {b.customer}</>}</p>
+        <h2 className="sum">{removed ? L.removed : rupees(b.total)}</h2>
+        <p>{[b.customer, date, clock(b.at)].filter(Boolean).join(', ')}</p>
+        {!removed && <p>{ud ? L.udhaar : `${L.paid}, ${b.pay === 'upi' ? 'UPI' : 'Cash'}`}{b.no ? `, ${L.bill} #${b.no}` : ''}</p>}
       </section>
       <ul className="c-lines plain bare">{b.lines.map((l, i) => <li key={i}><div><b>{itemName(l, lang)}</b><span>{+Number(l.qty).toFixed(3)}{units[l.unit] ? ' ' + units[l.unit] : ''} × ₹{+Number(l.price).toFixed(2)}</span></div><strong>{rupees(l.amount)}</strong></li>)}</ul>
-      {Number(b.discount) > 0 && <><p className="c-part"><span>{L.sub}</span>{rupees(b.subtotal)}</p><p className="c-part"><span>{L.disc}</span>− {rupees(b.discount)}</p></>}
+      {Number(b.discount) > 0 && <><p className="c-part"><span>{L.sub}</span><span>{rupees(b.subtotal)}</span></p><p className="c-part"><span>{L.disc}</span><span>− {rupees(b.discount)}</span></p></>}
       <p className="c-total"><span>{L.total}</span><b>{rupees(b.total)}</b></p>
     </article>
   )

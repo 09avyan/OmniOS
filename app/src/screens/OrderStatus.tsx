@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { visibleInterval } from '../lib/poll'
 import { orderCode, reasonOf } from '../lib/orders'
-import { Bar, CxBrand, CxError, CxNote, CxWait, readLang, saveLang } from '../components/Cx'
+import { Bar, CxBrand, CxError, CxNote, CxWait, readLang, saveLang, Tabs } from '../components/Cx'
 import { Icon } from '../components/Icon'
 import { pub } from '../lib/supabase'
 import { rupees } from '../lib/i18n'
@@ -41,24 +41,22 @@ export function OrderPage({ token }: { token: string }) {
   const shop = '/s/' + o.slug
   /** the same things again: into the basket, next to what is already there */
   const again = () => { const c = readCart(o.slug); for (const l of o.lines) c[l.item_id] = Math.max(c[l.item_id] ?? 0, Number(l.qty)); saveCart(o.slug, c); navigate(shop + '?v=basket') }
+  const by = (idx === 1 || idx === 2) && o.ready_by && +new Date(o.ready_by) > Date.now() ? TIMES[lang].ready(clockIn(o.ready_by, lang)) : ''
   const say = closed ? (reason && o.status === 'rejected' && known?.id !== 'noreply' ? `${L.why}: ${reason}. ` : '') + `${L.nothing}.${known?.id === 'oos' && !cut ? ' ' + L.which : ''}`
     : idx === 0 ? (o.reply_by ? TIMES[lang].reply(clockIn(o.reply_by, lang)) : L.wait)
-    : (idx === 1 || idx === 2) && o.ready_by ? (+new Date(o.ready_by) > Date.now() ? TIMES[lang].ready(clockIn(o.ready_by, lang)) : TIMES[lang].late) : ''
+    : by ? state : (idx === 1 || idx === 2) && o.ready_by ? TIMES[lang].late : ''
   return (
     <main className="c c-order">
       <Bar {...langs} title={o.store} sub={o.area} onBack={() => navigate(shop)} />
       <div className="c-body">
-        <div className="c-box"><section className={`c-state${ready ? ' ready' : ''}`} aria-live="polite">
-          <h2>{state}</h2>
-          {ready ? <><p className="c-num">{code}</p><p>{L.pick}</p></> : say && <p>{say}</p>}
-          {!closed && cut > 0 && <p>{L.cut(cut)}</p>}
-        </section>
-        {!closed && idx < 3 && <ol className="c-steps">{L.steps.map((st, i) => <li key={st} className={i < idx ? 'past' : i === idx ? 'now' : undefined} aria-current={i === idx ? 'step' : undefined}>{i <= idx && <Icon name="tick" size={20} stroke={3} />}{st}</li>)}</ol>}</div>
-        <section className="c-box">
-          <header><h2>{L.order} #{code}</h2><span>{when}</span></header>
-          <ul className={`c-lines plain${closed ? ' gone' : ''}`}>{o.lines.map((l) => <li key={l.item_id} className={l.available ? undefined : 'gone'}><Pic i={l} cat={catOf(l)} size={48} /><div><b>{nameOf(l, lang)}</b><span>{qtyText(+l.qty, l.unit)} × {price(l.price)}{!l.available && ', ' + L.na}</span></div><strong>{rupees(l.qty * l.price)}</strong></li>)}</ul>
+        <section className="c-state" aria-live="polite"><h2>{by || state}</h2>{say && <p>{say}</p>}{!closed && cut > 0 && <p>{L.cut(cut)}</p>}</section>
+        {!closed && idx < 4 && <><div className={`c-tag${ready ? ' ready' : ''}`}><div><span>{L.tell}</span><b className="c-num">{code}</b></div><div><span>{L.payThere}</span><b>{rupees(total)}</b></div></div>
+        <ol className="c-steps">{L.steps.map((st, i) => <li key={st} className={i < idx ? 'past' : i === idx ? 'now' : undefined} aria-current={i === idx ? 'step' : undefined}><i>{i < idx && <Icon name="tick" size={20} stroke={3} />}</i>{st}{i === 0 && <small>{when}</small>}</li>)}</ol></>}
+        <details className="c-open" open={closed || idx === 4 || cut > 0}><summary>{L.inside(o.lines.length)}<Icon name="chev" size={20} /></summary>
+          {(closed || idx === 4) && <p className="c-say">{L.order} #{code}, {when}</p>}
+          <ul className={`c-lines plain${closed ? ' gone' : ''}`}>{o.lines.map((l) => <li key={l.item_id} className={l.available ? undefined : 'gone'}><Pic i={l} cat={catOf(l)} size={54} /><div><b>{nameOf(l, lang)}</b><span>{qtyText(+l.qty, l.unit)} × {price(l.price)}{!l.available && ', ' + L.na}</span></div><strong>{rupees(l.qty * l.price)}</strong></li>)}</ul>
           {!closed && <p className="c-total"><span>{L.total}</span><b>{rupees(total)}</b></p>}
-        </section>
+        </details>
         {actErr && <p className="c-tell" role="alert">{actErr}</p>}
         <div className="c-stack">
           {o.bill && <button className="c-btn main" onClick={() => navigate('/b/' + o.bill)}>{L.bill}</button>}
@@ -70,6 +68,7 @@ export function OrderPage({ token }: { token: string }) {
         </div>
         <CxBrand photos />
       </div>
+      <Tabs lang={lang} on="orders" onGo={(v) => navigate(shop + (v ? '?v=' + v : ''))} />
     </main>
   )
 }

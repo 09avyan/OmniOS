@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Icon } from './Icon'
 import { logoUrl } from '../lib/logo'
 import { qtyText } from '../lib/cust'
+import { T } from '../lib/custText'
 import type { L3 } from './BillCard'
 
 // What every customer page is made of (shop, order, bill, khata). No login, so no useT: each page keeps its own words. Styles: ui2/customer.css.
@@ -16,8 +17,8 @@ export const saveLang = (l: L3) => { try { localStorage.setItem('omni-bill-lang'
 
 export const initials = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '•'
 
-export const LangPick = ({ lang, onPick }: { lang: L3; onPick: (l: L3) => void }) => (
-  <label className="c-lang"><select aria-label="Language / भाषा" value={lang} onChange={(e) => onPick(e.target.value as L3)}>{LANGS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select><Icon name="chev" size={18} /></label>
+export const LangPick = ({ lang, onPick, wide }: { lang: L3; onPick: (l: L3) => void; wide?: boolean }) => (
+  <label className="c-lang"><span aria-hidden="true">{wide ? LANGS.find((x) => x.id === lang)!.label : 'अA'}</span>{wide && <Icon name="chev" size={18} />}<select aria-label="Language / भाषा" value={lang} onChange={(e) => onPick(e.target.value as L3)}>{LANGS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select></label>
 )
 
 const BACK: Record<L3, string> = { hi: 'वापस', hinglish: 'Wapas', en: 'Back' }
@@ -36,7 +37,13 @@ export function Bar({ lang, onLang, title, sub, logo, onBack, children }: { lang
 }
 
 export function Stepper({ n, unit, label, less, more, onLess, onMore }: { n: number; unit: string; label: string; less: string; more: string; onLess: () => void; onMore: () => void }) {
-  return <div className="c-step" role="group" aria-label={label}><button aria-label={less} onClick={onLess}><Icon name="minus" size={22} stroke={2.6} /></button><b aria-live="polite">{qtyText(n, unit)}</b><button aria-label={more} onClick={onMore}><Icon name="plus" size={22} stroke={2.6} /></button></div>
+  return <div className="c-step" role="group" aria-label={label}><button aria-label={less} onClick={onLess}><Icon name="minus" size={20} stroke={2.6} /></button><b aria-live="polite">{qtyText(n, unit)}</b><button aria-label={more} onClick={onMore}><Icon name="plus" size={20} stroke={2.6} /></button></div>
+}
+
+/** the three places at the bottom of every shop page on a phone */
+export const Tabs = ({ lang, on, onGo }: { lang: L3; on: '' | 'aisles' | 'orders'; onGo: (v: string) => void }) => {
+  const L = T[lang], tab = (v: string, label: string, icon: string) => <button aria-current={on === v ? 'page' : undefined} onClick={() => onGo(v)}><Icon name={icon} size={26} />{label}</button>
+  return <nav className="c-tabs" aria-label={L.shop}>{tab('', L.shop, 'home')}{tab('aisles', L.aislesTab, 'grid')}{tab('orders', L.ordersTab, 'receipt')}</nav>
 }
 
 export const CxWait = () => <div className="c-wait" aria-busy="true"><i className="c-sk" /><i className="c-sk" /><i className="c-sk" /><i className="c-sk" /></div>

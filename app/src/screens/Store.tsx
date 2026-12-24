@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { orderCode } from '../lib/orders'
-import { Bar, CxBrand, CxError, CxNote, CxWait, LangPick, readLang, saveLang, Stepper } from '../components/Cx'
+import { Bar, CxBrand, CxError, CxNote, CxWait, LangPick, readLang, saveLang, Stepper, Tabs } from '../components/Cx'
 import { Icon } from '../components/Icon'
 import { pub } from '../lib/supabase'
 import { rupees } from '../lib/i18n'
 import { AisleArt, kindOf, Pic } from '../ui2/ItemArt'
 import { packOf } from '../ui2/packs'
-import { alike, byName, packsOf, splitSize } from '../lib/aisle'
+import { alike, brandsIn, byName, packsOf, perWhole, splitSize } from '../lib/aisle'
 import { buildFind, find } from '../lib/shopFind'
 import { useWide } from '../lib/wide'
 import { navigate } from '../lib/router'
@@ -18,12 +18,13 @@ import { SpeakKey, WholeList } from './StoreList'
 
 // The shop as its customers see it. One address, five pages in it, so the phone's own Back always works:
 // front, all aisles (?v=aisles), one aisle (?c=), one item (?i=), a whole list (?v=list), the basket (?v=basket), orders and details (?v=orders).
-// Laid out like the quick-commerce apps: on a phone a strip of categories, tiles, shelves and a basket pill; on a laptop full-width shelves,
-// a category page with its list on the left, and the basket as a drawer from the right.
+// Laid out like the quick-commerce apps: on a phone a strip of categories, tiles, shelves and a basket pill, one item as a sheet over the page;
+// on a laptop the categories on the left and the basket always open on the right (a drawer on a narrow one).
 type Spon = { item_id: string; campaign_id: string; catalog_id: string; offer: string | null }
 type StoreData = { name: string; area: string | null; phone?: string | null; logo?: string | null; online_on: boolean; opens?: string | null; items: Item[]; sponsored?: Spon[] }
 /** anonymous id for sponsored-item counts (the server keeps only a hash); no name or phone */
 const devId = () => { let v = get('omni-cust-dev'); if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); put('omni-cust-dev', v) } return v }
+const TINTS = ['#E6F0FB', '#FBF0DC', '#FDE9DF', '#E5F2E3', '#FBE8EC', '#FFF0CF'] // under the photos of a category
 const FIRST = 40 // rows drawn at once: a long aisle stays quick on an old phone
 
 export function StorePage({ slug }: { slug: string }) {
@@ -31,7 +32,7 @@ export function StorePage({ slug }: { slug: string }) {
   const [failed, setFailed] = useState(false)
   const [lang, setLang] = useState<Lang>(() => readLang('en'))
   const [q, setQ] = useState('')
-  const [only, setOnly] = useState(false), [sort, setSort] = useState<'best' | 'low' | 'high'>('best'), [most, setMost] = useState(FIRST)
+  const [only, setOnly] = useState(false), [sort, setSort] = useState<'best' | 'low' | 'high'>('best'), [most, setMost] = useState(FIRST), [brand, setBrand] = useState('')
   const query = new URLSearchParams(location.search), editTok = query.get('edit')
   const [cart, setCart] = useState<Cart>(() => (editTok ? {} : readCart(slug)))
   const [asked, setAsked] = useState<Record<string, boolean>>({})
@@ -39,18 +40,19 @@ export function StorePage({ slug }: { slug: string }) {
   const [fill, setFill] = useState(() => !nameOk(get('omni-cust-name')) || !phoneOk(get('omni-cust-phone'))) // name and number still to be typed
   const [tried, setTried] = useState(false), [busy, setBusy] = useState(false), [err, setErr] = useState('')
   const [now, setNow] = useState<{ t: string; s: string } | null>(null) // an order of this phone that this shop is working on
-  const wide = useWide(), [open, setOpen] = useState(() => !!editTok || query.get('v') === 'basket') // the drawer, laptop only
+  const wide = useWide(), [open, setOpen] = useState(() => !!editTok || query.get('v') === 'basket') // the drawer, narrow laptop only
   const L = T[lang]
   useCustPage(d?.name)
   const pickLang = (l: Lang) => { setLang(l); saveLang(l) }
 
   // where we are
-  const view = query.get('v') ?? '', aisle = query.get('c'), itemId = query.get('i')
-  const typed = itemId ? '' : q.trim() // an item opened from a search: the results wait behind it for Back
+  const itemId = query.get('i'), under = useRef<{ view: string; aisle: string | null }>({ view: '', aisle: null })
+  if (!itemId) under.current = { view: query.get('v') ?? '', aisle: query.get('c') } // an item lies over the page it was opened from
+  const { view, aisle } = under.current, typed = q.trim()
   const go = (to: { v?: string; c?: string; i?: string }, replace = false) => {
     const p = new URLSearchParams(to as Record<string, string>)
     if (editTok) p.set('edit', editTok)
-    pushed.current = true; setOpen(false); setErr(''); setTried(false); setMost(FIRST); if (!to.i) setQ('')
+    setOpen(false); setErr(''); setTried(false); if (to.i) keepY.current = scrollY; else { pushed.current = true; setMost(FIRST); setQ(''); setBrand('') }
     navigate('/s/' + slug + (String(p) ? '?' + p : ''), replace)
   }
   const back = () => ((history.state as { d?: number } | null)?.d ? history.back() : go({}, true))
@@ -61,7 +63,13 @@ export function StorePage({ slug }: { slug: string }) {
     history.scrollRestoration = 'manual'; addEventListener('scroll', f, { passive: true })
     return () => { history.scrollRestoration = was; removeEventListener('scroll', f) }
   }, [])
-  useLayoutEffect(() => { scrollTo(0, pushed.current ? 0 : spots.current.get(at) ?? 0); pushed.current = false }, [at])
+  const was = useRef(''), keepY = useRef(0)
+  useLayoutEffect(() => {
+    const sheet = /[?&]i=/, stay = sheet.test(at) || (sheet.test(was.current) && !pushed.current) // the page under an item does not move
+    was.current = at
+    if (!stay || sheet.test(at)) scrollTo(0, stay ? keepY.current : pushed.current ? 0 : spots.current.get(at) ?? 0)
+    pushed.current = false
+  }, [at])
 
   const load = useCallback(() => {
     setFailed(false); setD(undefined)
@@ -93,6 +101,8 @@ export function StorePage({ slug }: { slug: string }) {
 
   /** a photo of something this shop sells there; a drawing when it has none */
   const catPic = (c: string, size: number) => { const i = groups.find(([x]) => x === c)?.[1].find((x) => x.catalog_id && packOf(x.catalog_id)); return i ? <Pic i={i} cat={c} size={size} /> : <span className="pic"><AisleArt cat={c} size={size} /></span> }
+  /** and a second one, of another kind, for the big tile */
+  const catPics = (c: string) => { const l = groups.find(([x]) => x === c)![1].filter((x) => x.catalog_id && packOf(x.catalog_id)), two = l.find((x) => kindOf(x) !== kindOf(l[0])) ?? l[1]; return <>{catPic(c, 92)}{two && <Pic i={two} cat={c} size={74} />}</> }
   // only examples this shop really has
   const eg = useMemo(() => L.eg.filter((w) => { const r = find(docs, w); return r.items.length > 0 && !r.close }).map(L.egAs), [L, docs])
 
@@ -117,7 +127,8 @@ export function StorePage({ slug }: { slug: string }) {
     setCart((c) => ({ ...c, [id]: Math.max(0, +((c[id] ?? 0) + by).toFixed(3)) }))
   }
   /** several at once (last order, a list): never takes away what is already in the basket */
-  const addMany = (l: { item_id: string; qty: number }[]) => { successFx(); setCart((c) => ({ ...c, ...Object.fromEntries(l.map((x) => [x.item_id, Math.max(c[x.item_id] ?? 0, Number(x.qty))])) })); if (wide) { go({}); setOpen(true) } else go({ v: 'basket' }) }
+  const addMany = (l: { item_id: string; qty: number }[]) => { successFx(); setCart((c) => ({ ...c, ...Object.fromEntries(l.map((x) => [x.item_id, Math.max(c[x.item_id] ?? 0, Number(x.qty))])) })); toBasket() }
+  const toBasket = () => { if (!wide) go({ v: 'basket' }); else { go({}); if (innerWidth < 1200) setOpen(true) } }
 
   const keepWho = () => { put('omni-cust-name', who.name.trim()); put('omni-cust-phone', who.phone) }
   const whoOk = nameOk(who.name) && phoneOk(who.phone)
@@ -157,72 +168,76 @@ export function StorePage({ slug }: { slug: string }) {
   if (failed || d === undefined || !d) return <main className="c"><Bar {...langs} title={failed ? L.shop : d === null ? L.none : undefined} />{failed ? <CxError lang={lang} onRetry={load} /> : d === undefined ? <CxWait /> : <CxNote title={L.none} text={L.noneSub} />}</main>
 
   const call = d.phone && <a className="c-btn" href={'tel:' + d.phone}><Icon name="phone" size={22} />{L.call}</a>
-  const pickAt = [L.pick, d.area].filter(Boolean).join(', ')
-  const state = <p className={`c-fact${d.online_on ? '' : ' off'}`}>{!d.online_on ? L.closed : d.opens ? OPENS[lang](clockIn(d.opens, lang)) : L.openNow + '. ' + L.payAt + '.'}</p>
+  const state = (!d.online_on || d.opens) && <p className="c-fact off">{!d.online_on ? L.closed : OPENS[lang](clockIn(d.opens!, lang))}</p>
 
   // one item: the same card on every page. Add sits on the picture, as in the delivery apps people already use.
   const step = (i: Item) => <Stepper n={cart[i.id]} unit={i.unit} label={nm(i)} less={L.minus} more={L.plus} onLess={() => add(i.id, -stepOf(i))} onMore={() => add(i.id, stepOf(i))} />
   const per = (i: Item) => <span className="c-pr">{price(i.price)}{units[i.unit] && <i> / {units[i.unit]}</i>}</span>
-  const cell = (i: Item, offer?: string | null): ReactNode => {
-    const [name, size] = splitSize(nm(i)), open = () => go({ i: i.id })
+  const sizeOf = (i: Item, size = splitSize(nm(i))[1]) => size.replace(/(\d)(?=[a-z])/i, '$1 ') || (units[i.unit] && `1 ${units[i.unit]}`)
+  /** "₹53 a kg", only where it says something new */
+  const whole = (i: Item) => { const w = perWhole(i.price, splitSize(i.name)[1]); return w && w[0] !== i.price ? L.per(price(w[0] > 20 ? Math.round(w[0]) : w[0]), w[1]) : '' }
+  const cell = (i: Item, offer?: string | null, over = false): ReactNode => {
+    const [name, size] = splitSize(nm(i)), open = () => go({ i: i.id }, over)
     return (
       <li key={i.id} className={i.in_stock ? undefined : 'out'}>
         <div className="c-pic"><button tabIndex={-1} aria-hidden="true" onClick={open}><Pic i={i} cat={catOf(i)} size={112} /></button>
           {!i.in_stock ? !asked[i.id] && <button className="c-add" aria-label={`${L.ask}: ${nm(i)}`} onClick={open}>{L.ask}</button>
             : !d.online_on ? null
             : cart[i.id] ? step(i) : <button className="c-add" aria-label={`${L.add}: ${nm(i)}`} onClick={() => add(i.id, 1)}>{L.add}</button>}</div>
-        <button className="c-nm" onClick={open}><small>{size?.replace(/(\d)(?=[a-z])/i, '$1 ') || (units[i.unit] && `1 ${units[i.unit]}`)}</small><b>{name}</b>{offer && <em>{offer}</em>}{i.in_stock ? <span className="c-pr">{price(i.price)}</span> : <span className="c-no">{asked[i.id] ? L.asked : L.out}</span>}</button>
+        <button className="c-nm" onClick={open}>{i.in_stock ? <span className="c-pr">{price(i.price)}</span> : <span className="c-no">{asked[i.id] ? L.asked : L.out}</span>}<b>{name}</b><small>{sizeOf(i, size)}</small>{offer && <em>{offer}</em>}</button>
       </li>
     )
   }
   const rows = (l: readonly Item[]) => <><ul className="c-grid">{l.slice(0, most).map((i) => cell(i))}</ul>{l.length > most && <button className="c-btn" onClick={() => setMost(most + FIRST)}>{L.showMore} ({l.length - most})</button>}</>
-  const shelf = (id: string, title: string, l: ReactNode[], more?: () => void, ref?: typeof sponRef) => <section key={id} ref={ref} className="c-sec" aria-labelledby={'h-' + id}><header><h2 id={'h-' + id}>{title}</h2>{more && <button className="c-link" aria-label={`${L.seeAll}: ${title}`} onClick={more}>{L.seeAll}<Icon name="chev" size={18} /></button>}</header><Shelf wide={wide}>{l}</Shelf></section>
+  const shelf = (id: string, title: string, l: ReactNode[], more?: () => void, ref?: typeof sponRef, act = L.seeAll) => <section key={id} ref={ref} className="c-sec" aria-labelledby={'h-' + id}><header><h2 id={'h-' + id}>{title}</h2>{more && <button className="c-link" aria-label={`${act}: ${title}`} onClick={more}>{act}</button>}</header><Shelf wide={wide}>{l}</Shelf></section>
   const howMany = (n: number) => `${n} ${itemsWord(n, lang, L.items)}`
 
-  const tiles = (cs: string[], cols?: number) => <nav className="c-aisles" style={cols ? { gridTemplateColumns: `repeat(${cols},1fr)` } : undefined} aria-label={L.aisles}>{cs.map((c) => <button key={c} onClick={() => go({ c })}><i>{catPic(c, 72)}</i><span>{catLabel(c)}</span></button>)}</nav>
+  const tiles = (cs: string[]) => <nav className="c-aisles" aria-label={L.aisles}>{cs.map((c) => <button key={c} style={{ '--t': TINTS[groups.findIndex(([x]) => x === c) % TINTS.length] } as CSSProperties} onClick={() => go({ c })}><span>{catLabel(c)}</span>{catPics(c)}</button>)}</nav>
   const parts = CAT_GROUPS.map((g, n) => [L.parts[n], g.filter((c) => groups.some(([x]) => x === c))] as const).filter(([, cs]) => cs.length)
   const allAisles = <>{parts.map(([t, cs]) => <section key={t} className="c-sec"><header><h2>{t}</h2></header>{tiles(cs)}</section>)}</>
-  const strip = <nav className="c-strip" aria-label={L.aisles}><button aria-current="page"><Icon name="bags" size={32} />{L.allTab}</button>{groups.map(([c]) => <button key={c} onClick={() => go({ c })}>{catPic(c, 40)}{catLabel(c)}</button>)}</nav>
+  const strip = <nav className="c-strip" aria-label={L.aisles}><button aria-current="page"><Icon name="store" size={34} />{L.allTab}</button>{groups.map(([c]) => <button key={c} onClick={() => go({ c })}>{catPic(c, 40)}{catLabel(c)}</button>)}</nav>
 
   const editing = editTok && <p className="c-tell">{L.editing}</p>
   const front = () => {
-    const names = last.slice(0, 3).map((l) => nm(byId.get(l.item_id)!)).join(', '), sum = last.reduce((s, l) => s + l.qty * Number(byId.get(l.item_id)!.price), 0)
+    const sum = last.reduce((s, l) => s + l.qty * Number(byId.get(l.item_id)!.price), 0)
     const again = !editTok && d.online_on && last.length > 0 && last.some((l) => !cart[l.item_id])
     const big = groups.filter(([, l]) => l.length > 2), few = groups.filter(([, l]) => l.length < 3).flatMap(([, l]) => l)
+    const again2 = usual.length ? usual : last.map((l) => byId.get(l.item_id)!), cats = groups.map(([c]) => c), show = wide ? 8 : 9
     return <>
-      {wide && groups.length > 2 && tiles(groups.map(([c]) => c), groups.length > 10 ? Math.ceil(groups.length / 2) : 10)}
       {editing}
       {!editTok && now && <button className="c-now" onClick={() => navigate('/o/' + now.t)}><span><b>{L.now} #{orderCode(now.t)}</b>{M[lang].st[now.s]}</span><Icon name="chev" size={24} /></button>}
       {state}
-      {again && <section className="c-again"><div><h2>{L.again}</h2><p>{names}{last.length > 3 && ` ${L.andMore} ${howMany(last.length - 3)}`}</p></div><button className="c-btn main" onClick={() => addMany(last)}>{L.addAll}, {rupees(sum)}</button></section>}
-      {usual.length > 0 && shelf('usual', L.usual, usual.slice(0, 12).map((i) => cell(i)))}
-      {d.online_on && d.items.length > 0 && <button className="c-list" onClick={() => go({ v: 'list' })}><Icon name="list" size={26} /><span>{L.listRow}</span><Icon name="chev" size={22} /></button>}
-      {!wide && groups.length > 2 && allAisles}
+      {again2.length > 0 && shelf('usual', L.orderAgain, again2.slice(0, 12).map((i) => cell(i)), again ? () => addMany(last) : undefined, undefined, `${L.addAll}, ${rupees(sum)}`)}
+      {d.online_on && d.items.length > 0 && <button className="c-list" onClick={() => go({ v: 'list' })}><Icon name="mic" size={26} /><span>{L.listRow}</span><Icon name="chev" size={22} /></button>}
+      {groups.length > 2 && <section className="c-sec"><header><h2>{L.aisles}</h2>{cats.length > show && <button className="c-link" aria-label={`${L.seeAll}: ${L.aisles}`} onClick={() => go({ v: 'aisles' })}>{L.seeAll}</button>}</header>{tiles(cats.slice(0, show))}</section>}
       {spon.length > 0 && shelf('spon', 'Sponsored / प्रायोजित', spon.map((s) => cell(byId.get(s.item_id)!, s.offer)), undefined, sponRef)}
       {big.map(([c, l]) => shelf(c, catLabel(c), l.slice(0, 14).map((i) => cell(i)), () => go({ c })))}
       {few.length > 0 && shelf('few', L.more, few.map((i) => cell(i)))}
       {d.items.length === 0 && <CxNote title={L.empty}>{call}</CxNote>}
-      {!wide && <CxBrand photos />}
+      <CxBrand photos />
     </>
   }
   const oneAisle = (c: string, l: readonly Item[]) => {
-    const has = only ? l.filter((i) => i.in_stock) : l
+    const brands = brandsIn(l.map((i) => ({ name: i.name, unit: i.unit }))), has = l.filter((i) => (!only || i.in_stock) && (!brand || i.name.startsWith(brand)))
     const s = sort === 'best' ? has : [...has].sort((x, y) => +y.in_stock - +x.in_stock || (x.price - y.price) * (sort === 'low' ? 1 : -1))
+    const pick = (b: string) => <button key={b} className="c-pill" aria-pressed={brand === b} onClick={() => { setBrand(b); setMost(FIRST) }}>{b || L.allTab}</button>
     return <>
-      {!wide && <nav className="c-rail" aria-label={L.aisles}>{groups.map(([x]) => <button key={x} ref={x === c ? intoView : undefined} aria-current={x === c ? 'page' : undefined} onClick={() => go({ c: x }, true)}>{catPic(x, 52)}<span>{catLabel(x)}</span></button>)}</nav>}
+      {!wide && <nav className="c-rail" aria-label={L.aisles}>{groups.map(([x]) => <button key={x} ref={x === c ? intoView : undefined} aria-current={x === c ? 'page' : undefined} onClick={() => go({ c: x }, true)}>{catPic(x, 48)}<span>{catLabel(x)}</span></button>)}</nav>}
       <div className="c-of">
-      <div className="c-top">{wide && <h1>{catLabel(c)} <small>{howMany(s.length)}</small></h1>}{l.length > 3 && <>
-        <label className="c-sort"><select aria-label={L.sBest} value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}><option value="best">{L.sBest}</option><option value="low">{L.sLow}</option><option value="high">{L.sHigh}</option></select><Icon name="chev" size={18} /></label>
-        {l.some((i) => !i.in_stock) && <label className="c-tick"><input type="checkbox" checked={only} onChange={(e) => setOnly(e.target.checked)} />{L.inStock}</label>}</>}</div>
+      {(wide || l.length > 3) && <div className="c-top">{wide && <h1>{catLabel(c)} <small>{howMany(s.length)}</small></h1>}{l.length > 3 && <>
+        <label className="c-pill c-sort"><Icon name="sort" size={18} />{sort === 'best' ? L.sort : sort === 'low' ? L.sLow : L.sHigh}<select aria-label={L.sort} value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}><option value="best">{L.sBest}</option><option value="low">{L.sLow}</option><option value="high">{L.sHigh}</option></select></label>
+        {brands.length > 0 && ['', ...brands].map(pick)}
+        {l.some((i) => !i.in_stock) && <button className="c-pill" aria-pressed={only} onClick={() => setOnly(!only)}>{L.inStock}</button>}</>}</div>}
       {rows(s)}</div></>
   }
   const results = () => {
     const r = search(q), a = find(aisleDocs, q)
     return <>
       <p className="c-got" role="status">{!r.items.length ? <b>{L.notSold}: “{q.trim()}”</b> : r.close ? L.closest : `${howMany(r.items.length)} ${L.results}`}</p>
-      {!a.close && a.items.length > 0 && <div className="c-went">{a.items.slice(0, 3).map((c) => <button key={c} className="c-btn" onClick={() => go({ c })}><AisleArt cat={c} size={30} />{catLabel(c)}</button>)}</div>}
-      {r.items.length > 0 ? rows(r.close ? r.items.slice(0, 8) : r.items) : null}
-      {(!r.items.length || r.close) && <div className="c-stack">{d.phone && <a className="c-btn" href={`https://wa.me/91${d.phone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`${L.askMsg}: ${q.trim()}?`)}`} target="_blank" rel="noopener"><Icon name="wa" size={22} />{L.askShop}</a>}<button className="c-btn" onClick={() => { setQ(''); if (!wide) go({ v: 'aisles' }) }}>{L.aisles}</button></div>}
+      {r.items.length > 0 ? rows(r.close ? r.items.slice(0, 9) : r.items) : null}
+      {!a.close && a.items.length > 0 && <section className="c-sec"><header><h2>{L.also}</h2></header><div className="c-went">{a.items.slice(0, 3).map((c) => <button key={c} onClick={() => go({ c })}>{catPic(c, 44)}<span>{catLabel(c)}</span><Icon name="chev" size={20} /></button>)}</div></section>}
+      {d.phone ? <div className="c-ask"><p><b>{L.cant}</b>{L.cantSub}</p><a className="c-btn" href={`https://wa.me/91${d.phone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`${L.askMsg}: ${q.trim()}?`)}`} target="_blank" rel="noopener">{L.askBtn}</a></div>
+        : (!r.items.length || r.close) && !wide && <button className="c-btn" onClick={() => go({ v: 'aisles' })}>{L.aisles}</button>}
     </>
   }
 
@@ -233,15 +248,15 @@ export function StorePage({ slug }: { slug: string }) {
   const oops = err && <p className="c-tell" role="alert">{err}</p>
 
   const oneItem = (i: Item) => {
-    const packs = packsOf(i, d.items), like = alike(i, d.items, catOf, kindOf)
+    const packs = packsOf(i, d.items), like = alike(i, d.items, catOf, kindOf), w = whole(i)
     return <article className="c-item">
-      <div className="c-big"><Pic i={i} cat={catOf(i)} size={240} /></div>
+      <div className="c-big"><Pic i={i} cat={catOf(i)} size={248} /></div>
       <h2>{nm(i)}</h2>
-      <p className="c-cost">{i.in_stock ? per(i) : <span className="c-no">{L.out}</span>}</p>
-      {packs.length > 0 && <><h3>{L.pack}</h3><div className="c-packs">{packs.map((x) => <button key={x.id} aria-pressed={x.id === i.id} onClick={() => go({ i: x.id }, true)}><b>{splitSize(x.name)[1]}</b>{x.in_stock ? price(x.price) : L.out}</button>)}</div></>}
+      <p className="c-cost">{i.in_stock ? <>{per(i)}{w && <> ({w})</>}</> : <span className="c-no">{L.out}</span>}</p>
+      {packs.length > 0 && <div className="c-packs" role="group" aria-label={L.pack}>{packs.map((x) => <button key={x.id} aria-pressed={x.id === i.id} onClick={() => go({ i: x.id }, true)}><b>{sizeOf(x)}</b>{x.in_stock ? price(x.price) : L.out}{x.in_stock && whole(x) && <small>{whole(x)}</small>}</button>)}</div>}
       {!i.in_stock && (asked[i.id] ? <p className="c-tell ok" role="status">{L.asked}. {L.askWhy}</p> : <><p className="c-say">{L.askWhy}</p>{(!whoOk || tried) && fields}{oops}<button className="c-btn main" onClick={() => request(i)}>{L.ask}</button></>)}
-      {i.in_stock && d.online_on && <div className="c-buy">{cart[i.id] ? step(i) : <button className="c-btn main" onClick={() => add(i.id, 1)}>{L.add}, {price(i.price)}</button>}</div>}
-      {like.length > 0 && shelf('like', i.in_stock ? L.like : L.instead, like.map((x) => cell(x)))}
+      {like.length > 0 && shelf('like', i.in_stock ? L.like : L.instead, like.map((x) => cell(x, null, true)))}
+      {i.in_stock && d.online_on && (cart[i.id] ? <div className="c-buy">{step(i)}<button className="c-btn main" onClick={toBasket}>{L.view}</button></div> : <Buy key={i.id} i={i} label={nm(i)} L={L} onAdd={(n) => { add(i.id, n); back() }} />)}
     </article>
   }
 
@@ -250,53 +265,60 @@ export function StorePage({ slug }: { slug: string }) {
     const rest = usual.filter((i) => !cart[i.id]).slice(0, 8)
     return <>
       {editing}
-      <section className="c-box"><ul className="c-lines">{lines.map(([id, n]) => { const i = byId.get(id)!; return <li key={id}><Pic i={i} cat={catOf(i)} size={56} /><div><b>{nm(i)}</b>{per(i)}</div><strong>{rupees(n * Number(i.price))}</strong>{step(i)}</li> })}</ul>
-        {!wide && <button className="c-link" onClick={() => go({})}><Icon name="plus" size={20} stroke={2.6} />{L.addMore}</button>}</section>
-      {rest.length > 0 && shelf('rest', L.forgot, rest.map((i) => cell(i)))}
-      {d.online_on && <section className="c-box"><header><h2>{L.nobody}</h2>{!fill && <button className="c-link" onClick={() => setFill(true)}>{L.change}</button>}</header>{fill ? fields : <p className="c-who"><b>{who.name}</b>{who.phone}</p>}</section>}
-      <section className="c-box"><p className="c-total"><span>{L.total}, {howMany(count)}</span><b>{rupees(total)}</b></p><p className="c-say">{d.online_on ? `${L.payAt}. ${d.opens ? OPENS[lang](clockIn(d.opens, lang)) : L.next}` : L.closed}</p></section>
+      <ul className="c-lines">{lines.map(([id, n]) => { const i = byId.get(id)!, [name, size] = splitSize(nm(i)); return <li key={id}><Pic i={i} cat={catOf(i)} size={54} /><div><b>{name}</b><span>{size ? sizeOf(i, size) : price(i.price) + (units[i.unit] && ` / ${units[i.unit]}`)}</span></div><strong>{rupees(n * Number(i.price))}</strong>{step(i)}</li> })}</ul>
+      {!wide && <div className="c-more"><button className="c-pill" onClick={() => go({})}><Icon name="plus" size={16} stroke={2.6} />{L.addMore}</button>{!editTok && <button className="c-pill" onClick={() => go({ v: 'list' })}><Icon name="mic" size={18} />{L.sayList}</button>}</div>}
+      {!wide && rest.length > 0 && shelf('rest', L.forgot, rest.map((i) => cell(i)))}
+      {d.online_on && <section className="c-box"><header><h2>{L.details}</h2>{!fill && <button className="c-link" onClick={() => setFill(true)}>{L.change}</button>}</header>{fill ? fields : <p className="c-who"><b>{who.name}</b>{who.phone}</p>}</section>}
+      <section className="c-box"><header><h2>{L.toPay}</h2></header><p className="c-part"><span>{howMany(count)}</span><span>{rupees(total)}</span></p><p className="c-part"><span>{L.extra}</span><span>{L.noExtra}</span></p><p className="c-say">{d.online_on ? (d.opens ? OPENS[lang](clockIn(d.opens, lang)) : L.next) : L.closed}</p></section>
       {oops}
-      {d.online_on && <div className="c-send"><p>{L.total}<b>{rupees(total)}</b></p><button className="c-btn main" disabled={busy} onClick={place}>{busy ? L.sending : editTok ? L.saveEdit : L.order}</button></div>}
+      {d.online_on && <div className="c-send"><p><Icon name="cash" size={22} />{L.payShop}</p><button className="c-btn main two" disabled={busy} onClick={place}><span>{busy ? L.sending : editTok ? L.saveEdit : L.order}</span><span>{rupees(total)}</span></button></div>}
     </>
   }
 
-  const type = (s: string) => { if (itemId) go({}); setMost(FIRST); setQ(s) }
+  const type = (s: string) => { setMost(FIRST); setQ(s) }
   const page = typed ? results()
     : view === 'aisles' ? allAisles
     : view === 'list' ? <WholeList lang={lang} items={d.items} near={(s) => search(s).items.map((i) => i.id)} onAdd={addMany} />
-    : view === 'orders' ? <Orders lang={lang} wide={wide} call={call} onWiped={() => { setCart({}); setWho({ name: '', phone: '' }); setFill(true); setNow(null) }} />
+    : view === 'orders' ? <Orders lang={lang} call={call} onWiped={() => { setCart({}); setWho({ name: '', phone: '' }); setFill(true); setNow(null) }} />
     : view === 'basket' && !wide ? basket()
-    : itemId && byId.get(itemId) ? oneItem(byId.get(itemId)!)
     : aisle && groups.some(([c]) => c === aisle) ? oneAisle(aisle, groups.find(([c]) => c === aisle)![1])
     : front()
-  const known = !!aisle && groups.some(([c]) => c === aisle), inner = !!(view || known || itemId), title = view === 'aisles' ? L.aisles : view === 'list' ? L.listTitle : view === 'orders' ? M[lang].orders : view === 'basket' ? L.cart : known ? catLabel(aisle!) : d.name
+  const known = !!aisle && groups.some(([c]) => c === aisle), inner = !!(view || known), seen = itemId ? byId.get(itemId) : undefined, title = view === 'aisles' ? L.aisles : view === 'list' ? L.listTitle : view === 'orders' ? M[lang].orders : view === 'basket' ? L.cart : known ? catLabel(aisle!) : d.name
   const paying = view === 'basket' && !wide && !typed
-  const searchBox = <Finder lang={lang} eg={eg} value={itemId ? '' : q} onText={type} />
-  const tab = (v: string, label: string, icon: string, on: boolean) => <button aria-current={on ? 'page' : undefined} onClick={() => go(v ? { v } : {})}><Icon name={icon} size={26} />{label}</button>
+  const searchBox = <Finder lang={lang} eg={eg} value={q} onText={type} />
+  const sheet = seen && <Over name="c-one" title={nm(seen)} close={L.close} at={seen.id} onClose={back}>{oneItem(seen)}</Over>
 
-  const inAisle = known && !typed && !view && !itemId
+  const inAisle = known && !typed && !view
   if (wide) return (
     <main className="c c-wide">
-      <header className="c-head"><button className="c-shop" onClick={() => go({})}>{d.name}</button><p className="c-at"><b>{L.pick}</b>{d.area}</p>{searchBox}<button className="c-top-b" onClick={() => go({ v: 'orders' })}>{M[lang].orders}</button><LangPick lang={lang} onPick={pickLang} />
-        <button className="c-mine-b" aria-haspopup="dialog" onClick={() => setOpen(true)}><Icon name="cart" size={26} /><span>{count > 0 ? <><b>{howMany(count)}</b><b>{rupees(total)}</b></> : <b>{L.cart}</b>}</span></button></header>
-      <div className={inAisle ? 'c-cols' : undefined}>
-        {inAisle && <nav className="c-side" aria-label={L.aisles}>{groups.map(([c]) => <button key={c} aria-current={c === aisle ? 'page' : undefined} onClick={() => go({ c })}>{catPic(c, 44)}<span>{catLabel(c)}</span></button>)}</nav>}
+      <header className="c-head"><button className="c-shop" onClick={() => go({})}>{d.name}<small>{L.orderHere}</small></button>{searchBox}
+        {d.online_on && <button className="c-top-b li" onClick={() => go({ v: 'list' })}><Icon name="list" size={24} />{L.listTitle}</button>}<button className="c-top-b" onClick={() => go({ v: 'orders' })}><Icon name="receipt" size={24} />{M[lang].orders}</button><LangPick wide lang={lang} onPick={pickLang} />
+        <button className="c-mine-b" aria-haspopup="dialog" onClick={() => setOpen(true)}><Icon name="cart" size={24} />{count > 0 ? rupees(total) : L.cart}</button></header>
+      <div className="c-cols">
+        <nav className="c-side" aria-label={L.aisles}><button aria-current={!inner ? 'page' : undefined} onClick={() => go({})}><Icon name="store" size={30} /><span>{L.allTab}</span></button>{groups.map(([c]) => <button key={c} aria-current={c === aisle && !view ? 'page' : undefined} onClick={() => go({ c })}>{catPic(c, 40)}<span>{catLabel(c)}</span></button>)}</nav>
         <div className="c-body">{!inner && !typed ? <h1 className="c-hide">{d.name}</h1> : view && view !== 'basket' && !typed ? <h1>{title}</h1> : null}{page}</div>
+        <aside className="c-now-b" aria-label={L.cart}><h2>{L.cart}</h2>{basket()}</aside>
       </div>
-      <footer className="c-foot"><h2>{L.aisles}</h2><nav aria-label={L.aisles}>{groups.map(([c]) => <button key={c} onClick={() => go({ c })}>{catLabel(c)}</button>)}</nav><CxBrand photos /></footer>
-      {open && <Drawer title={L.cart} close={L.close} onClose={() => setOpen(false)}>{basket()}</Drawer>}
+      {open && <Over name="c-draw" title={L.cart} close={L.close} onClose={() => setOpen(false)}><div className="c-now-b"><h2>{L.cart}</h2>{basket()}</div></Over>}
+      {sheet}
     </main>
   )
   return (
     <main className={`c${paying ? ' pay' : ''}${count > 0 && d.online_on ? ' has' : ''}`}>
-      <Bar {...langs} title={title} sub={inner ? null : pickAt} logo={inner ? null : d.logo} onBack={inner ? back : undefined} />
+      <Bar {...langs} title={title} sub={!inner ? L.orderHere : paying ? [L.pick, d.area].filter(Boolean).join(', ') : inAisle ? howMany(groups.find(([c]) => c === aisle)![1].length) : null} logo={inner ? null : d.logo} onBack={inner ? back : undefined} />
       {!paying && view !== 'orders' && view !== 'list' && d.items.length > 0 && searchBox}
       {!inner && !typed && groups.length > 2 && strip}
       <div className={`c-body${inAisle ? ' c-split' : ''}`}>{page}</div>
-      {!paying && count > 0 && d.online_on && view !== 'list' && <button className="c-bask" onClick={() => go({ v: 'basket' })}><i>{lines.slice(-3).map(([id]) => { const i = byId.get(id)!; return <Pic key={id} i={i} cat={catOf(i)} size={40} /> })}</i><span><b>{L.view}</b>{howMany(count)}, {rupees(total)}</span><Icon name="chev" size={24} /></button>}
-      {!(paying && count > 0) && <nav className="c-tabs" aria-label={d.name}>{tab('', L.shop, 'store', !inner)}{tab('aisles', L.aislesTab, 'grid', view === 'aisles' || known)}{tab('orders', L.ordersTab, 'receipt', view === 'orders')}</nav>}
+      {!paying && count > 0 && d.online_on && view !== 'list' && <button className="c-bask" onClick={toBasket}><i>{lines.slice(-3).map(([id]) => { const i = byId.get(id)!; return <Pic key={id} i={i} cat={catOf(i)} size={38} /> })}</i><span>{rupees(total)}<small>{howMany(count)}</small></span>{L.view}<Icon name="chev" size={20} /></button>}
+      {!(paying && count > 0) && <Tabs lang={lang} on={view === 'aisles' || known ? 'aisles' : view === 'orders' ? 'orders' : ''} onGo={(v) => go(v ? { v } : {})} />}
+      {sheet}
     </main>
   )
+}
+/** how many, and Add with the price of that many */
+function Buy({ i, label, L, onAdd }: { i: Item; label: string; L: (typeof T)[Lang]; onAdd: (n: number) => void }) {
+  const [n, setN] = useState(1), s = stepOf(i)
+  return <div className="c-buy"><Stepper n={n} unit={i.unit} label={label} less={L.minus} more={L.plus} onLess={() => setN(Math.max(s, n - s))} onMore={() => setN(n + s)} /><button className="c-btn main" onClick={() => onAdd(n)}>{L.add}, {price(n * i.price)}</button></div>
 }
 /** the search box with the mic in it; the example in it changes, without drawing the page again */
 function Finder({ lang, eg, value, onText }: { lang: Lang; eg: string[]; value: string; onText: (s: string) => void }) {
@@ -309,7 +331,7 @@ function Finder({ lang, eg, value, onText }: { lang: Lang; eg: string[]; value: 
     const t = setInterval(show, 3000)
     return () => clearInterval(t)
   }, [eg, L])
-  return <div className="c-find" role="search"><label><Icon name="search" size={24} /><input ref={box} type="search" enterKeyHint="search" autoComplete="off" aria-label={L.search} value={value} onChange={(e) => onText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} />{value.trim() && <button aria-label={L.clear} onClick={() => onText('')}><Icon name="x" size={22} /></button>}</label><SpeakKey lang={lang} label={L.say} onText={onText} /></div>
+  return <div className="c-find" role="search"><div><label><Icon name="search" size={24} /><input ref={box} type="search" enterKeyHint="search" autoComplete="off" aria-label={L.search} value={value} onChange={(e) => onText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} />{value.trim() && <button aria-label={L.clear} onClick={() => onText('')}><Icon name="x" size={22} /></button>}</label><SpeakKey lang={lang} label={L.say} onText={onText} /></div></div>
 }
 /** a row of items that slides; on a laptop with an arrow at each end that has more */
 function Shelf({ wide, children }: { wide: boolean; children: ReactNode[] }) {
@@ -320,16 +342,17 @@ function Shelf({ wide, children }: { wide: boolean; children: ReactNode[] }) {
   const arrow = (dir: -1 | 1) => <button className={dir < 0 ? 'c-arr l' : 'c-arr'} tabIndex={-1} aria-hidden="true" onClick={() => ul.current?.scrollBy({ left: dir * ul.current.clientWidth * 0.85, behavior: 'smooth' })}><Icon name="chev" size={24} /></button>
   return <div className="c-slide"><ul ref={ul} className="c-shelf" onScroll={look}>{children}</ul>{wide && more[0] && arrow(-1)}{wide && more[1] && arrow(1)}</div>
 }
-/** the basket on a laptop: a drawer over the page. The browser's own dialog keeps the keyboard inside and closes on Esc. */
-function Drawer({ title, close, onClose, children }: { title: string; close: string; onClose: () => void; children: ReactNode }) {
+/** something over the page: one item, or the basket on a narrow laptop. The browser's own dialog keeps the keyboard inside and closes on Esc. */
+function Over({ name, title, close, at, onClose, children }: { name: string; title: string; close: string; at?: string; onClose: () => void; children: ReactNode }) {
   const box = useRef<HTMLDialogElement>(null)
   useEffect(() => { box.current?.showModal() }, [])
-  return <dialog ref={box} className="c c-draw" aria-label={title} onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) onClose() }}><div><header><h2>{title}</h2><button aria-label={close} onClick={onClose}><Icon name="x" size={24} /></button></header>{children}</div></dialog>
+  useEffect(() => { if (box.current) box.current.scrollTop = 0 }, [at])
+  return <dialog ref={box} className={'c ' + name} aria-label={title} onCancel={(e) => { e.preventDefault(); onClose() }} onClick={(e) => { if (e.target === e.currentTarget) onClose() }}><button className="c-x" aria-label={close} onClick={onClose}><Icon name="x" size={22} /></button>{children}</dialog>
 }
 const intoView = (b: HTMLButtonElement | null) => { const r = b?.parentElement; if (b && r) r.scrollTop = b.offsetTop - r.clientHeight / 3 }
 
 /** The customer's orders and details. Everything here lives on this phone; the shop only sees name and number with an order. */
-function Orders({ lang, wide, call, onWiped }: { lang: Lang; wide: boolean; call: ReactNode; onWiped: () => void }) {
+function Orders({ lang, call, onWiped }: { lang: Lang; call: ReactNode; onWiped: () => void }) {
   const L = M[lang], F = T[lang]
   const [mine, setMine] = useState(readMine), [st, setSt] = useState<Record<string, string>>({}), [sure, setSure] = useState(false), [gone, setGone] = useState(false)
   // the latest state, for the newest few only
@@ -344,6 +367,6 @@ function Orders({ lang, wide, call, onWiped }: { lang: Lang; wide: boolean; call
         : (name || mine.length > 0) && <button className="c-link" onClick={() => setSure(true)}>{L.wipe}</button>}
     </section>
     {call && <div className="c-stack">{call}</div>}
-    {!wide && <CxBrand photos />}
+    <CxBrand photos />
   </>
 }
