@@ -170,6 +170,10 @@
 - **25 Dec, Pilot Plus costs ₹99 a month** instead of ₹149 (owner).
 - **25 Dec, a deleted shop is gone everywhere** (owner): the server refuses it at once, open phones clear all its data, waiting bills too. Payments recorded in Admin stay in the income (ours).
 - **25 Dec, one word for each thing** (owner: the shop terms were too alike): "Shop ID" / "Dukaan ID" (was code), "PIN" only for the login secret, "Postal code" (was PIN code), "Link for customers" (was online shop address). Admin fills in the Shop ID and PIN by itself; the owner gets them on WhatsApp.
+
+## 25 Dec 2026, night (owner)
+- **Item list as large as real sources allow** (target 50,000): 37,291 after the first pass. Names only from dated sources; none invented. Photos: studio pictures only, target 15,000; keep them full and uncut.
+- **A general word is never guessed** ("chips", "sabun"): 1) the shop's own item of that name, 2) its clear usual (70% of at least 5 bills), 3) else ask "Kaunsa?", best sellers, then stocked, then common brands (`app/src/voice/kinds.ts`).
 - **25 Dec, home delivery is hidden completely** (shop, customer, plan page, Admin) until everything about it is built, staff accounts included; done later (owner). This replaces "coming soon" and "Admin turns it on". To-do list: docs/next-steps.md.
 - **26 Dec, one look only** (owner): `/v2`, `/v3` and `/v4` are removed for shops and customers; their links open the same page in the main look. The new admin keeps its address `/v2/admin`.
 - **26 Dec, shop details** (owner): Settings has one page for name, mobile number (shown or hidden), address, opening hours, weekly day off, "closed today", a notice for customers, UPI ID and logo. Customers see them on the shop, order, bill and khata pages. While closed, orders still come in; the 30 minutes to answer start at opening (ours).
