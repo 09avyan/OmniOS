@@ -51,12 +51,12 @@ export const AddKey = ({ s, i }: { s: Shop; i: Item }) => (!s.d.online_on ? null
 
 /** one item: the same card on every page. Picture with Add on it, then price, name, size */
 export function Card({ s, i, offer, over }: { s: Shop; i: Item; offer?: string | null; over?: boolean }) {
-  const L = T[s.lang], [name, size] = splitSize(s.nm(i)), open = () => s.go({ i: i.id }, over)
+  const L = T[s.lang], [full, size] = splitSize(s.nm(i)), say = size ? null : /^(.*\S)\s*\(([^()]+)\)$/.exec(full), name = say?.[1] ?? full, open = () => s.go({ i: i.id }, over)
   return (
     <li className={i.in_stock ? undefined : 'out'}>
       <div className="c-pic"><button tabIndex={-1} aria-hidden="true" onClick={open}><Pic i={i} cat={catOf(i)} size={98} /></button>
         {i.in_stock ? <AddKey s={s} i={i} /> : <button className="c-add" aria-label={`${L.ask}: ${s.nm(i)}`} onClick={open}>{L.ask}</button>}</div>
-      <button className="c-nm" onClick={open}>{i.in_stock ? <span className="c-pr">{price(i.price)}</span> : <span className="c-no">{L.out}</span>}<b>{name}</b><small>{sizeOf(s, i, size)}</small>{offer && <em>{offer}</em>}</button>
+      <button className="c-nm" onClick={open}>{i.in_stock ? <span className="c-pr">{price(i.price)}</span> : <span className="c-no">{L.out}</span>}<b>{name}</b><small>{say?.[2] ?? sizeOf(s, i, size)}</small>{offer && <em>{offer}</em>}</button>
     </li>
   )
 }

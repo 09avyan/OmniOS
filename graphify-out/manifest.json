@@ -306,9 +306,9 @@
     "semantic_hash": ""
   },
   "app/src/screens/Store.tsx": {
-    "mtime": 1798133221.8023815,
-    "seen": 1798136795.0298648,
-    "ast_hash": "24946c57f340f2a63813e1423509633f",
+    "mtime": 1798181221.6533139,
+    "seen": 1798181362.546284,
+    "ast_hash": "ed9d0843a4b13d4a514216fb83ffc958",
     "semantic_hash": ""
   },
   "app/src/screens/Udhaar.tsx": {
@@ -1116,9 +1116,9 @@
     "semantic_hash": ""
   },
   "app/src/ui2/customer.css": {
-    "mtime": 1798179771.7099073,
-    "seen": 1798179979.9511526,
-    "ast_hash": "a775d923c6f9bdd924077ba74ccbf8d1",
+    "mtime": 1798181221.6538823,
+    "seen": 1798181362.5464137,
+    "ast_hash": "5a54ccdaaaedb51a5e3f2615e33503e8",
     "semantic_hash": ""
   },
   "app/src/ui2/index.ts": {
@@ -17952,9 +17952,9 @@
     "semantic_hash": ""
   },
   "app/src/screens/store/Home.tsx": {
-    "mtime": 1798179765.0354095,
-    "seen": 1798179979.9511156,
-    "ast_hash": "cfc0c6cd969ebb24bd06069a592e2d86",
+    "mtime": 1798181162.7734957,
+    "seen": 1798181362.5463712,
+    "ast_hash": "0ff9e44f15ea50647c6b3ae6c6ffe870",
     "semantic_hash": ""
   },
   "app/src/screens/store/Pages.tsx": {
@@ -17970,9 +17970,9 @@
     "semantic_hash": ""
   },
   "app/src/screens/store/parts.tsx": {
-    "mtime": 1798180737.766451,
-    "seen": 1798180854.162052,
-    "ast_hash": "e3e1982a7d387a54acde6dd0e3c93d51",
+    "mtime": 1798181162.7744844,
+    "seen": 1798181362.5463777,
+    "ast_hash": "4a262a8d4993b943f6f9d785795b6f0e",
     "semantic_hash": ""
   },
   "supabase/migrations/0054_shop_page.sql": {

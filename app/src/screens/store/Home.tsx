@@ -126,7 +126,7 @@ export function HomeBody({ s, spon, sponBox, editing }: { s: Shop; spon: Spon[];
     {!editing && on && <OrderOn s={s} on={on} />}
     {!editing && !on && d.online_on && last.lines.length > 0 && <Usual s={s} lines={last.lines} at={last.at} />}
     {last.first && mostSec}
-    {parts.map((p, n) => <div key={p.title}>
+    {parts.map((p, n) => <div key={p.title} className={'c-g' + T[lang].parts.indexOf(p.title)}>
       <Section id={'p' + n} title={p.title} lang={lang} onMore={() => s.go({ v: 'aisles' })}><Tiles s={s} cats={p.cats} /></Section>
       {n === 0 && !last.first && mostSec}
     </div>)}

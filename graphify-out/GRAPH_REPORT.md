@@ -1,7 +1,7 @@
 # Graph Report - OmniOS  (2026-12-25)
 
 ## Corpus Check
-- 312 files · ~315,123 words
+- 312 files · ~315,170 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 19 file(s) not represented in the graph (top: .woff2 11, (none) 5, .ico 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a54e6091`
+- Built from commit: `af8c0142`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -155,12 +155,12 @@
   docs/offline-plan.md → app/src/lib/shop.ts
 - `ask()` --indirect_call--> `KEY()`  [INFERRED]
   supabase/functions/understand/index.ts → app/src/voice/flavour.ts
+- `pickLang()` --calls--> `saveLang()`  [EXTRACTED]
+  app/src/screens/Store.tsx → app/src/components/Cx.tsx
+- `oneItem()` --indirect_call--> `kindOf()`  [INFERRED]
+  app/src/screens/Store.tsx → app/src/ui2/ItemArt.tsx
 - `pics()` --calls--> `hasPhoto()`  [EXTRACTED]
   app/src/screens/store/Home.tsx → app/src/screens/store/parts.tsx
-- `arrow()` --calls--> `Icon()`  [EXTRACTED]
-  app/src/screens/store/parts.tsx → app/src/components/Icon.tsx
-- `tab()` --calls--> `Icon()`  [EXTRACTED]
-  app/src/components/Cx.tsx → app/src/components/Icon.tsx
 
 ## Import Cycles
 - None detected.
@@ -594,11 +594,11 @@ Nodes (5): pub, SItem, src, PackedFile, PACKS
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `loadShop()` connect `Hisaab.tsx` to `v2/Home.tsx`, `shop.ts`, `Maal.tsx`, `Voice.tsx`, `successFx`, `ref_react`, `draft.ts`, `Adverts.tsx`, `Offline plan (built 21 Dec 2026)`, `useT`, `match.ts`, `Store.tsx`, `universeFinder`, `ref_react`, `navigate`, `lazyUniverse`?**
-  _High betweenness centrality (0.090) - this node is a cross-community bridge._
+  _High betweenness centrality (0.084) - this node is a cross-community bridge._
 - **Should `public.bills` be split into smaller, more focused modules?**
   _Cohesion score 0.056806227645697455 - nodes in this community are weakly interconnected._
 - **Why does `The gaps` connect `Offline plan (built 21 Dec 2026)` to `Hisaab.tsx`?**
-  _High betweenness centrality (0.086) - this node is a cross-community bridge._
+  _High betweenness centrality (0.081) - this node is a cross-community bridge._
 - **Should `v2/Home.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.07692307692307693 - nodes in this community are weakly interconnected._
 - **Should `shop.ts` be split into smaller, more focused modules?**

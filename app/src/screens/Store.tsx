@@ -209,7 +209,7 @@ export function StorePage({ slug }: { slug: string }) {
   const searchingNow = v === 'find' || (wide && !!q.trim())
   const page = () => {
     if (searchingNow) return searching()
-    if (v === 'aisles') return partsOf(s).map((p, n) => <Section key={p.title} id={'a' + n} title={p.title} lang={lang}><Tiles s={s} cats={p.cats} /></Section>)
+    if (v === 'aisles') return partsOf(s).map((p, n) => <div key={p.title} className={'c-g' + T[lang].parts.indexOf(p.title)}><Section id={'a' + n} title={p.title} lang={lang}><Tiles s={s} cats={p.cats} /></Section></div>)
     if (v === 'again') return <Again s={s} />
     if (v === 'most') return <Grid s={s} items={mostOf(s)} />
     if (v === 'small') return <Grid s={s} items={smallOf(s)} />
