@@ -1,3 +1,4 @@
+import { DELIVERY } from '../lib/delivery'
 import { useState } from 'react'
 import { useL } from '../lib/i18n'
 import { offerFor, trialLeft, usePlan, usePlanDown, type PlanInfo } from '../lib/plan'
@@ -39,8 +40,10 @@ export function Plans2() {
     [L('Bill, udhaar, stock, online dukaan', 'बिल, उधार, स्टॉक, ऑनलाइन दुकान', 'Bills, udhaar, stock, online shop'), () => mark(true)],
     [L('Purana hisaab', 'पुराना हिसाब', 'Past records'), days],
     [L('Phone', 'फ़ोन', 'Phones'), (y) => y.limits.phones ?? '–'],
+    ...(DELIVERY ? [
     [L('Ghar delivery', 'घर डिलीवरी', 'Home delivery'), (y) => mark(yes(y, 'delivery'))],
     [L('Staff ke account', 'स्टाफ़ के अकाउंट', 'Staff accounts'), (y) => y.features.includes('staff_soon') ? L('Jaldi aayega', 'जल्द आएगा', 'Coming soon') : month(y.limits.staff)],
+    ] as [string, (y: Plan) => React.ReactNode][] : []),
     [L('Bina net ke bill', 'बिना नेट के बिल', 'Bills without internet'), (y) => mark(yes(y, 'offline'))],
     [L('Roz ke sawaal', 'रोज़ के सवाल', 'Questions a day'), (y) => y.limits.asks_day || L('Koi limit nahi', 'कोई लिमिट नहीं', 'No limit')],
     [L('Raseed photo, mahina', 'रसीद फ़ोटो, महीना', 'Receipt photos a month'), (y) => month(y.limits.receipts_month)],

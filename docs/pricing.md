@@ -1,13 +1,13 @@
 # Pricing plan
 
-## Plans (22 Dec 2026; voice minutes 24 Dec)
+## Plans (as of 25 Dec 2026)
 | Plan | Shown to shops | Price | Phones | History | Offline | Better voice / month | Receipt photos / month | Poochho / day |
 |---|---|---|---|---|---|---|---|---|
 | Pilot | pilot shops (admin marks them) | ₹0 | 1 | 21 days | no | none (phone's own voice) | 40 | 5 |
-| **Pilot Plus** | yes | **₹149 / month**, monthly only | 5 | all | up to 1 day | 90 min | 60 | no limit |
+| **Pilot Plus** | yes | **₹99 / month**, monthly only | 2 | all | up to 1 day | 90 min | 60 | no limit |
 | Free | launch; also any shop not on a pilot or paid plan | ₹0 | 1 | 14 days | no | none | 15 | 5 |
 | Plus | launch, switched off | ₹249 / month, ₹649 / quarter | 2 | all | yes | 60 min | 60 | no limit |
-| Pro | launch, switched off | ₹399 / month, ₹999 / quarter | 5 | all | yes | 90 min | 100 | no limit |
+| Pro | launch, switched off | ₹399 / month, ₹999 / quarter | 2 | all | yes | 90 min | 100 | no limit |
 
 - **Always free:** bills, udhaar, stock, online shop and QR, supplier book, the counter reminder for people with no number. Unpaid udhaar stays visible even past the history limit.
 - **Pilot Plus tools:** 1-tap day close, order list by voice, month khata, expiry and damage claims, dead stock, bachat gullak, rate alert, "mangi par nahi thi" list, full history, offline.
@@ -17,12 +17,12 @@
 - **Cost of one Pilot Plus shop's 90 minutes:** ₹0 on Google's free speech service, about ₹25 a month on Google paid (₹0.28 a minute), about ₹44 on Sarvam (₹0.49 a minute). After 90 minutes the phone's own voice takes over. The free service is for testing: Google may use the recordings and people may review them, and 300 clips a day are shared by all shops. Turn on Google billing before the first real shop (owner to decide; it costs money).
 - Don't sell Pro until at least one of its "coming soon" agents works.
 
-Source of truth is the `plans` table (migration 0040). Checks: `supabase/checks/plan-checks.sql` (29) and `supabase/checks/tools-checks.sql` (24); both undo themselves.
+Source of truth is the `plans` table (migrations 0040, 0060 to 0063). Checks: `supabase/checks/plan-checks.sql` (29) and `supabase/checks/tools-checks.sql` (24); both undo themselves.
 
-## Pilot Plus now (25 Dec 2026, owner)
-**₹99 a month** (was ₹149), 2 phones (was 5), **home delivery** turned on by Admin shop by shop. **3 staff accounts are coming soon** and named so on the plan page. The launch plans Plus ₹249 and Pro ₹399 stay switched off and unchanged.
+## Changed on 25 Dec 2026 (owner)
+Pilot Plus: ₹99 a month (was ₹149), 2 phones (was 5). Home delivery and 3 staff accounts join it when they are finished; until then no plan names them. The texts below with ₹149 are older proposals, kept as history.
 
-## Proposal 6 (25 Dec 2026; owner took 1, now live)
+## Proposal 6 (25 Dec 2026; owner took 1; partly built, hidden for now)
 Proposal 5 (udhaar vasooli, helpers, supplier rates, WhatsApp order to bill, profit) was refused: "none of them are good".
 Every idea below keeps to the pilot's limits: ₹0 to run, no automatic WhatsApp (the owner presses send), works in the browser of an old phone, no licence or partner needed.
 

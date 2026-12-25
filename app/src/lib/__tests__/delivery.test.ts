@@ -1,3 +1,5 @@
+import { DELIVERY } from '../delivery'
+import { TASKS } from '../../screens/desk/tasks'
 import { expect, it } from 'vitest'
 import { homeOk } from '../../screens/store/Basket'
 import { perks } from '../../ui2/PlanStrip'
@@ -26,4 +28,8 @@ it('every delivery word exists in all three languages', () => {
   const keys = Object.keys(HOME.en).sort()
   expect(Object.keys(HOME.hi).sort()).toEqual(keys)
   expect(Object.keys(HOME.hinglish).sort()).toEqual(keys)
+})
+it('delivery stays hidden until it is finished: the admin has no task for it either', () => {
+  expect(DELIVERY).toBe(false)
+  expect(TASKS.some((x) => x.id === 'delivery')).toBe(false)
 })

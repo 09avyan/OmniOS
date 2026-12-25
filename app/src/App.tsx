@@ -8,6 +8,7 @@ import { Login } from './screens/Login'
 import { NeedsNet, NetNote } from './components/NetNote'
 import { useOnline } from './lib/offlineQueue'
 import { pushRefresh } from './lib/push'
+import { DELIVERY } from './lib/delivery'
 import { refreshOrders, useOrderCounts } from './lib/orders'
 import { Banner } from './components/Banner'
 const Home = lazy(() => import('./screens/Home').then((m) => ({ default: m.Home })))
@@ -132,7 +133,7 @@ function Screens({ path, online }: { path: string; online: boolean }) {
     case '/galla': screen = <Galla />; break
     case '/orders': screen = <Orders />; break
     case '/dukaan': screen = <MyStore />; break
-    case '/delivery': screen = <Delivery />; break
+    case '/delivery': screen = DELIVERY ? <Delivery /> : <HomeV2 />; break
     case '/bags': screen = <Bags />; break
     case '/plans': screen = <Plans />; break
     case '/soon': screen = <Soon />; break

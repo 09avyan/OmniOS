@@ -170,3 +170,4 @@
 - **25 Dec, Pilot Plus costs ₹99 a month** instead of ₹149 (owner).
 - **25 Dec, a deleted shop is gone everywhere** (owner): the server refuses it at once, open phones clear all its data, waiting bills too. Payments recorded in Admin stay in the income (ours).
 - **25 Dec, one word for each thing** (owner: the shop terms were too alike): "Shop ID" / "Dukaan ID" (was code), "PIN" only for the login secret, "Postal code" (was PIN code), "Link for customers" (was online shop address). Admin fills in the Shop ID and PIN by itself; the owner gets them on WhatsApp.
+- **25 Dec, home delivery is hidden completely** (shop, customer, plan page, Admin) until everything about it is built, staff accounts included; done later (owner). This replaces "coming soon" and "Admin turns it on". To-do list: docs/next-steps.md.

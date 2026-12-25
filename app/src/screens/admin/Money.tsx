@@ -236,7 +236,7 @@ export function Revenue({ act }: { act: Act }) {
 }
 
 // ---------------- Plans, discounts, settings ----------------
-const LIMITS: [string, string][] = [['phones', 'Phones'], ['staff', 'Staff accounts'], ['history_days', 'Days of history'], ['asks_day', 'Voice questions / day'], ['receipts_month', 'Receipts / month'], ['sarvam_min_month', 'Better hearing min / month'], ['ai_day', 'AI / day']]
+const LIMITS: [string, string][] = [['phones', 'Phones'], ['history_days', 'Days of history'], ['asks_day', 'Voice questions / day'], ['receipts_month', 'Receipts / month'], ['sarvam_min_month', 'Better hearing min / month'], ['ai_day', 'AI / day']]
 // blank = no limit, for these two
 const OPEN_LIMIT = ['history_days', 'asks_day']
 

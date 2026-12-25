@@ -3,6 +3,8 @@ import { supabase } from './supabase'
 import type { Say } from './i18n'
 
 // Home delivery by the shop's own staff (migration 0060). The server decides everything: who may switch it on, who may deliver what.
+/** Hidden everywhere until delivery and the staff accounts are finished (owner, 25 Dec 2026). To open: true here, and the features and limits named in migration 0063. */
+export const DELIVERY: boolean = false
 export type DState = { ok: boolean; on: boolean; min: number; areas: string[]; later: boolean; active: boolean; plan: boolean; online: boolean; link: boolean; phone: boolean; staff: number; staff_max: number; ready: boolean; live: boolean }
 export type Staff = { id: string; name: string; can: string[]; active: boolean; seen: string | null; out: number; cash: number; today: number }
 

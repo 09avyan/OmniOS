@@ -1,7 +1,7 @@
 # Monetisation plan: plans, payments, revenue, sponsored items
 
 Status: **BUILT and live** (20–21 Dec 2026, migrations 0032–0037; fast checks 0038). Written 20 Dec as the plan; kept as the record of why.
-What changed after this plan (22 Dec, migration 0040): shops see **Pilot** (free) and **Pilot Plus** (₹149/month, monthly only). Launch plans Free / Plus ₹249 / Pro ₹399 are stored but off. Everything below about ₹99 prices, yearly plans and PILOT50 is history. Live prices and limits: docs/pricing.md. Checks: supabase/checks/plan-checks.sql.
+What changed after this plan (22 Dec, migration 0040): shops see **Pilot** (free) and **Pilot Plus** (₹99/month since 25 Dec, monthly only). Launch plans Free / Plus ₹249 / Pro ₹399 are stored but off. Everything below about ₹99 prices, yearly plans and PILOT50 is history. Live prices and limits: docs/pricing.md. Checks: supabase/checks/plan-checks.sql.
 
 ## 0. Owner answers (20 Dec) that change the brief
 | Brief said | Owner decided |

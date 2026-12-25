@@ -1,6 +1,6 @@
 # Digi Udyog: the product in one file
 
-For someone new, a person or an AI. Updated 24 Dec 2026. The original brief is [PROJECT.md](../PROJECT.md); what works today, with links, is in [README.md](../README.md); owner decisions are in [DECISIONS.md](../DECISIONS.md).
+For someone new, a person or an AI. Updated 25 Dec 2026. The original brief is [PROJECT.md](../PROJECT.md); what works today, with links, is in [README.md](../README.md); owner decisions are in [DECISIONS.md](../DECISIONS.md).
 
 ## The problem
 1. Kirana shops run on memory, a notebook and a calculator.
@@ -41,6 +41,7 @@ From public information in November 2026; check before using it outside.
 Ours: speaking the whole bill, knowing the shelf on day one, one sentence that updates bill, stock and khata.
 
 ## Later
+- **Home delivery and staff accounts:** partly built, hidden until finished ([next-steps.md](next-steps.md)).
 - **Assistant (phase 2):** agents for collecting udhaar and customer orders, always asking the owner first; paper khata by photo; profit.
 - **Network (phase 3):** delivery and more than one shop in an order.
 - **Distributor side:** [distributor.md](distributor.md).
