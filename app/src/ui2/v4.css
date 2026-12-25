@@ -1,6 +1,6 @@
 /* /v4: the same screens in other clothes. Idea: the shop's bahi khata, the red cloth ledger every kirana already trusts.
    One red (what you can press, and Bolo), white paper, no cards inside cards; the day's sale is the biggest thing on the page.
-   Bars float over the page as frosted glass. Everything here sits on top of shop.css. */
+   Bars are frosted glass. Everything here sits on top of shop.css. */
 :root[data-look="4"]{--gr:#F1F1F4;--hd:#9E1B32;--sh:none;--s2:#F1F1F4;--tint:#F7E6E9;--ink:#1A1719;--ink2:#605A5E;--ink3:#605A5E;--line:#E2DFE2;--line2:#8F868B;--ac:#9E1B32;--fill:#9E1B32;--am:#9E1B32;--on-am:#fff;--amsoft:#F7E6E9;--sk:#E3E1E5;--bar:#DDB4BC;--sk2:#F6F5F7;--r1:10px;--r2:14px;--r3:22px;
   --glass:rgba(250,250,252,.9);--rim:rgba(255,255,255,.9);--spring:cubic-bezier(.32,.72,0,1)}
 :root[data-look="4"][data-theme=dark]{--gr:#000;--hd:#9E1B32;--sh:none;--bg:#1C1A1C;--s:#1C1A1C;--s2:#2B282B;--tint:#43202A;--ink:#F7F4F5;--ink2:#BDB4B8;--ink3:#BDB4B8;--line:#363135;--line2:#8D8389;--ac:#FF9AAA;--fill:#BE2A45;--am:#BE2A45;--amsoft:#43202A;--sk:#262326;--bar:#7A3A47;--sk2:#383338;--glass:rgba(34,31,34,.9);--rim:rgba(255,255,255,.12)}
@@ -13,14 +13,10 @@
 [data-look="4"] .vtop h1{font:700 26px/32px var(--font);letter-spacing:-.015em}
 [data-look="4"][data-scrolled] .vtop:not(:has(+.pl-hero)){box-shadow:none;background:var(--glass)}
 
-/* the dock: four places in one glass strip, Bolo beside it */
-[data-look="4"] .bar2{inset:auto 0 0;padding:0 12px calc(12px + var(--safe));background:none;box-shadow:none;pointer-events:none;gap:0}
-[data-look="4"] .bar2::before{content:"";position:absolute;left:12px;right:92px;top:0;bottom:calc(12px + var(--safe));z-index:-1;border-radius:34px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--rim),0 8px 28px -8px rgba(26,10,16,.32)}
-[data-look="4"] .bar2 button{pointer-events:auto;min-height:68px;border-radius:34px}[data-look="4"] .bar2 .on{color:var(--ac)}
-[data-look="4"] .bar2 .go{order:9;flex:0 0 72px;height:68px;margin:0 0 0 8px;border-radius:34px;font-size:16px;box-shadow:0 8px 24px -8px rgba(110,14,34,.65)}
-@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){[data-look="4"] .bar2::before,[data-look="4"][data-scrolled] .vtop{-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}}
-@media (max-width:359px){[data-look="4"] .bar2{padding-inline:8px}[data-look="4"] .bar2::before{left:8px;right:82px}[data-look="4"] .bar2 .go{flex-basis:68px;margin-left:6px}}
-
+/* the bar: one strip of frosted glass on the bottom edge of the screen, edge to edge (owner, 25 Dec: not floating) */
+[data-look="4"] .bar2{background:var(--glass);box-shadow:0 -1px 0 var(--line);padding:6px 8px calc(6px + var(--safe));border-radius:0}
+[data-look="4"] .bar2 .on{color:var(--ac)}[data-look="4"] .bar2 .go{flex:0 0 84px;min-height:58px;border-radius:29px}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){[data-look="4"] .bar2,[data-look="4"][data-scrolled] .vtop:not(:has(+.pl-hero)){-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}}
 [data-look="4"] .hs-col{fill:var(--bar)}[data-look="4"] .hs-col.on{fill:var(--ac)}[data-look="4"] .au-shop>div :is(button,a){color:#9E1B32;border-radius:26px}
 
 /* Home: the sale stands on the page itself, like the first line of the ledger */

@@ -73,7 +73,7 @@ function Owner({ path }: { path: string }) {
   const [langChosen, setLangChosen] = useState(!!savedLang())
   const online = useOnline()
   // warm the billing screen while the owner looks at Home, so the Bolo tap opens instantly
-  useEffect(() => { if (session) { const f = () => { import('./screens/Voice') }; const g = () => { if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return; void import('./screens/Bills'); void import('./screens/Hisaab'); void import('./screens/Maal'); void import('./screens/Orders'); void import('./screens/Poochho') }
+  useEffect(() => { if (session) { const f = () => { void import('./screens/Voice'); void import('./lib/shop').then((m) => m.loadShop()).catch(() => {}) }; const g = () => { if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return; void import('./screens/Bills'); void import('./screens/Hisaab'); void import('./screens/Maal'); void import('./screens/Orders'); void import('./screens/Poochho') }
     const id = setTimeout(() => { f(); void import('./screens/Udhaar') }, 1500), id2 = setTimeout(g, 5000); return () => { clearTimeout(id); clearTimeout(id2) } } }, [!!session])
 
   if (!langChosen) return <Language onDone={() => setLangChosen(true)} />

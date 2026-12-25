@@ -15,10 +15,10 @@ import { itemName } from '../components/BillCard'
 import { onIphone, pushOff, pushOn, pushState, type PushState } from '../lib/push'
 import { dayWord, whenBy } from '../lib/when'
 
-type OLine = { id: string; item_id: string | null; name: string; unit: string; qty: number; price: number; available: boolean; items?: { catalog_id: string | null; name_hi: string | null } | null }
-export type Order = { id: string; token: string; customer_name: string; phone: string; status: string; reason: string | null; bill_id: string | null; created_at: string; ready_by: string | null; reply_by: string | null; if_out?: 'call' | 'similar' | 'skip' | null; order_lines: OLine[] }
+type OLine = { id: string; item_id: string | null; name: string; unit: string; qty: number; price: number; available: boolean; asked_qty?: number | null; asked_name?: string | null; items?: { catalog_id: string | null; name_hi: string | null } | null }
+export type Order = { id: string; token: string; customer_name: string; phone: string; status: string; reason: string | null; bill_id: string | null; created_at: string; updated_at: string; ready_by: string | null; reply_by: string | null; if_out?: 'call' | 'similar' | 'skip' | null; order_lines: OLine[] }
 type Req = { id: string; item_id: string; name: string; customer_name: string; phone: string; status: string; created_at: string }
-export const COLS = 'id,token,customer_name,phone,status,reason,bill_id,created_at,ready_by,reply_by,if_out,order_lines(id,item_id,name,unit,qty,price,available,items(catalog_id,name_hi))'
+export const COLS = 'id,token,customer_name,phone,status,reason,bill_id,created_at,updated_at,ready_by,reply_by,if_out,order_lines(id,item_id,name,unit,qty,price,available,asked_qty,asked_name,items(catalog_id,name_hi))'
 const time = (s: string) => new Date(s).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
 const wa = (phone: string, msg: string) => `https://wa.me/${phone.length === 10 ? '91' + phone : phone}?text=${encodeURIComponent(msg)}`
 
@@ -36,7 +36,8 @@ export function useOrderMoves(reload: () => void) {
   const { L } = useL()
   const { store } = useStore()
   const [busy, setBusy] = useState('')
-  const accept = (o: Order, min: number) => run(o, supabase.rpc('order_accept', { p_order: o.id, p_min: min }))
+  const accept = (o: Order, min: number) => run(o, supabase.rpc('order_accept', { p_order: o.id, p_min: min, p_seen: o.updated_at }))
+  const later = (o: Order) => run(o, supabase.rpc('order_later', { p_order: o.id, p_min: 10 }))
   const move = (o: Order, status: string, reason?: string) => run(o, supabase.rpc('order_action', { p_order: o.id, p_status: status, p_reason: reason ?? null }))
   async function run(o: Order, call: PromiseLike<{ error: { message: string } | null }>) {
     setBusy(o.id)
@@ -45,7 +46,7 @@ export function useOrderMoves(reload: () => void) {
     refreshOrders(); reload()
     if (error) {
       errorFx()
-      toast({ text: /bad_step/.test(error.message) ? L('Yeh order beech mein badal gaya. Dobara dekhein.', 'यह ऑर्डर बीच में बदल गया। दोबारा देखें।', 'This order changed meanwhile. Please look again.') : t('saveFailed') })
+      toast({ text: /changed/.test(error.message) ? L('Grahak ne abhi order badla hai. Naya order dekh kar haan karein.', 'ग्राहक ने अभी ऑर्डर बदला है। नया ऑर्डर देखकर हाँ करें।', 'The customer just changed this order. Look again, then accept.') : /bad_step/.test(error.message) ? L('Yeh order beech mein badal gaya. Dobara dekhein.', 'यह ऑर्डर बीच में बदल गया। दोबारा देखें।', 'This order changed meanwhile. Please look again.') : t('saveFailed') })
       return false
     }
     successFx()
@@ -55,7 +56,7 @@ export function useOrderMoves(reload: () => void) {
     `${store?.name}: ${o.customer_name} ji, aapka order #${orderCode(o.token)} taiyaar hai. Kul ${money(sumW(o))}. Dukaan se le jaayein. ${location.origin}/o/${o.token}`,
     `${store?.name}: ${o.customer_name} जी, आपका ऑर्डर #${orderCode(o.token)} तैयार है। कुल ${money(sumW(o))}। दुकान से ले जाएँ। ${location.origin}/o/${o.token}`,
     `${store?.name}: ${o.customer_name}, your order #${orderCode(o.token)} is ready. Total ${money(sumW(o))}. Please pick it up at the shop. ${location.origin}/o/${o.token}`))
-  return { busy, move, accept, readyMsg }
+  return { busy, move, accept, later, readyMsg }
 }
 
 export function useAgo(full = false) {
@@ -109,11 +110,59 @@ const readyWord = (by: string, L: Say, lang: Lang) => { const at = whenBy(by, la
 /** The lines under an order: when to answer or finish, and whether this customer did not come before. */
 function OrderNotes({ o, gone }: { o: Order; gone: number }) {
   const { L } = useL(), { lang } = useT()
+  const waited = Math.floor((Date.now() - +new Date(o.updated_at)) / 864e5)
   const st = stageOf(o.status), when = st === 'new' && o.reply_by ? replyWord(o.reply_by, L, lang) : st === 'pack' && o.ready_by ? readyWord(o.ready_by, L, lang) : ''
   return <>
-    {when && <span className="od-when"><Icon name="clock" size={20} />{when}</span>}
+    {when && <span className="od-when"><Icon name="clock" size={20} />{st === 'pack' && o.ready_by && +new Date(o.ready_by) < Date.now() ? L('Der ho gayi: ', 'देर हो गई: ', 'Late: ') : ''}{when}</span>}
+    {st === 'ready' && waited > 0 && <span className="od-when"><Icon name="clock" size={20} />{L(`${waited} din se rakha hai, koi lene nahi aaya`, `${waited} दिन से रखा है, कोई लेने नहीं आया`, `Waiting for ${waited} ${waited === 1 ? 'day' : 'days'}, not collected`)}</span>}
     {gone > 0 && st !== 'old' && <span className="od-when"><Icon name="alert" size={20} />{L(`Pehle ${gone} order lene nahi aaye`, `पहले ${gone} ऑर्डर लेने नहीं आए`, `${gone} earlier ${gone === 1 ? 'order' : 'orders'} not collected`)}</span>}
   </>
+}
+
+/** What the customer asked for, when the bag holds something else. */
+function Was({ l }: { l: OLine }) {
+  const { L } = useL()
+  const less = l.asked_qty != null && +l.asked_qty !== +l.qty
+  return l.asked_name ? <span>{L(`${l.asked_name} ki jagah`, `${l.asked_name} की जगह`, `Instead of ${l.asked_name}`)}</span> : less ? <span>{L(`${+l.asked_qty!} maange the`, `${+l.asked_qty!} माँगे थे`, `${+l.asked_qty!} asked`)}</span> : null
+}
+
+type Alt = { id: string; name: string; name_hi: string | null; catalog_id: string | null; unit: string; price: number | null; learned_price: number | null }
+/** One item of an order is short: give fewer, give a similar one, or leave it out. */
+function LineSheet({ l, o, onClose, onDone }: { l: OLine | null; o: Order; onClose: () => void; onDone: () => void }) {
+  const { t, lang } = useT()
+  const { L } = useL()
+  const [n, setN] = useState(1)
+  const [q, setQ] = useState('')
+  const [alts, setAlts] = useState<Alt[]>([])
+  const [busy, setBusy] = useState(false)
+  const id = l?.id, max = l ? +(l.asked_name ? l.qty : l.asked_qty ?? l.qty) : 1
+  useEffect(() => { if (id) { setN(Math.max(1, Math.ceil(max) - 1)); setQ(''); setAlts([]) } }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const w = q.replace(/[^\p{L}\p{M}\p{N} ]/gu, ' ').trim()
+    if (w.length < 2) { setAlts([]); return }
+    let on = true
+    const wait = setTimeout(() => { void supabase.from('items').select('id,name,name_hi,catalog_id,unit,price,learned_price').or(`name.ilike.*${w}*,name_hi.ilike.*${w}*`).order('name').limit(8)
+      .then(({ data }) => { if (on) setAlts(((data ?? []) as Alt[]).filter((x) => x.id !== l?.item_id && (x.price ?? x.learned_price) != null)) }) }, 250)
+    return () => { on = false; clearTimeout(wait) }
+  }, [q]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (!l) return null
+  const ask = /^(pc|pcs|nag)$/i.test(l.unit ?? '') ? max : `${max} ${l.unit}`
+  const save = async (call: PromiseLike<{ error: unknown }>) => { setBusy(true); const { error } = await call; setBusy(false); if (error) { errorFx(); toast({ text: t('saveFailed') }); return } successFx(); onDone() }
+  const set = (p_qty: number, p_item?: string) => save(supabase.rpc('order_line_set', { p_line: l.id, p_qty, p_item: p_item ?? null }))
+  return (
+    <Sheet open onClose={onClose}>
+      <h2 className="h2">{lname(l, lang)}</h2>
+      <p className="vlab">{L(`Grahak ne ${ask} maanga hai.`, `ग्राहक ने ${ask} माँगा है।`, `The customer asked for ${ask}.`)} {o.if_out === 'call' ? L('Badalne se pehle call karein.', 'बदलने से पहले कॉल करें।', 'Call before you change it.') : o.if_out === 'similar' ? L('Milta-julta chalega.', 'मिलता-जुलता चलेगा।', 'A similar one is fine.') : ''}</p>
+      {o.if_out === 'call' && <a className="btn outline tap" style={{ textDecoration: 'none', marginTop: 12 }} href={`tel:${o.phone.replace(/\D/g, '')}`}><Icon name="phone" size={22} />{o.customer_name}</a>}
+      {max > 1 && <div className="od-few"><Tap aria-label={L('Ek kam', 'एक कम', 'One less')} disabled={n <= 1} onClick={() => setN(n - 1)}><Icon name="minus" size={24} /></Tap><b aria-live="polite">{n}</b><Tap aria-label={L('Ek zyada', 'एक ज़्यादा', 'One more')} disabled={n >= max} onClick={() => setN(n + 1)}><Icon name="plus" size={24} /></Tap>
+        <Tap className="btn primary" disabled={busy} onClick={() => set(n)}>{L(`${n} de rahe hain`, `${n} दे रहे हैं`, `Give ${n}`)}</Tap></div>}
+      <input className="input" type="search" style={{ marginTop: 16 }} value={q} onChange={(e) => setQ(e.target.value)} placeholder={L('Milta-julta saaman dhoondhein', 'मिलता-जुलता सामान ढूँढें', 'Find a similar item')} aria-label={L('Milta-julta saaman', 'मिलता-जुलता सामान', 'Similar item')} />
+      {alts.map((x) => <Tap key={x.id} className="vrow" disabled={busy} onClick={() => set(+l.qty, x.id)}><Pic i={{ name: x.name, catalog_id: x.catalog_id }} size={40} /><span className="t"><b>{lname({ ...l, name: x.name, items: x }, lang)}</b></span><span className="a">{money((x.price ?? x.learned_price)!)}</span></Tap>)}
+      <div className="gap16" />
+      <Tap className="btn outline" disabled={busy} onClick={() => save(supabase.rpc('order_line_available', { p_line: l.id, p_available: false }))}>{L('Bilkul nahi hai', 'बिल्कुल नहीं है', 'Not available at all')}</Tap>
+      <Tap className="btn quiet" onClick={onClose}>{t('back')}</Tap>
+    </Sheet>
+  )
 }
 
 /** Closing an order: tap one reason, then confirm. Nothing is pre-selected. */
@@ -255,8 +304,9 @@ export function OrderDetail({ id }: { id: string }) {
     .then(({ data, error }) => { if (error && error.code !== '22P02') setFailed(true); else { setFailed(false); setO((data ?? null) as unknown as Order | null) } }, () => setFailed(true)) }
   // the customer can still change or cancel a new order, so the page keeps itself fresh
   useEffect(() => visibleInterval(load, 15000), [id]) // eslint-disable-line react-hooks/exhaustive-deps
-  const { busy, move, accept, readyMsg } = useOrderMoves(load)
+  const { busy, move, accept, later, readyMsg } = useOrderMoves(load)
   const [acc, setAcc] = useState(false)
+  const [edit, setEdit] = useState<OLine | null>(null)
   const gone = useNoShows()
   if (failed && !o) return <main className="screen v2 has-bar"><TopBar back="/orders" /><LoadError onRetry={() => { setO(undefined); setFailed(false); load() }} /></main>
   if (o === undefined) return <main className="screen v2 has-bar"><TopBar back="/orders" /><div className="vstack"><i className="vsk" style={{ height: 120, borderRadius: 18 }} /><Sk /></div></main>
@@ -302,10 +352,10 @@ export function OrderDetail({ id }: { id: string }) {
                 <Tap className="od-chk" disabled={!canPack || !l.available} aria-pressed={canPack ? ok : undefined} onClick={() => tick(l)}>
                   <i className={ok ? 'on' : ''}>{ok && <Icon name="tick" size={22} stroke={3} />}</i>
                   <span className="t"><b>{lname(l, lang)}</b>
-                    <span>{/^(pc|pcs|nag)$/i.test(l.unit ?? '') ? +l.qty : `${+l.qty} ${l.unit}`} × {money(l.price)}</span></span>
+                    <span>{/^(pc|pcs|nag)$/i.test(l.unit ?? '') ? +l.qty : `${+l.qty} ${l.unit}`} × {money(l.price)}</span>{l.available && <Was l={l} />}</span>
                 </Tap>
                 <span className="od-r"><em>{l.available ? money(lineTot(l)) : t('notAvail')}</em>
-                  {canEdit && <Tap className="od-no" aria-pressed={!l.available} aria-label={`${lname(l, lang)}: ${l.available ? t('notAvail') : t('odBack')}`} onClick={() => toggle(l)}>{l.available ? t('notAvail') : t('odBack')}</Tap>}</span>
+                  {canEdit && <Tap className="od-no" aria-pressed={!l.available} aria-label={`${lname(l, lang)}: ${l.available ? UI2 ? L('Kam hai ya nahi hai', 'कम है या नहीं है', 'Less or not available') : t('notAvail') : t('odBack')}`} onClick={() => UI2 && l.available ? setEdit(l) : toggle(l)}>{l.available ? UI2 ? L('Kam / nahi hai', 'कम / नहीं है', 'Less / none') : t('notAvail') : t('odBack')}</Tap>}</span>
               </div>)
           })}
         </div>
@@ -323,6 +373,7 @@ export function OrderDetail({ id }: { id: string }) {
           <Tap className="btn outline" disabled={!!busy} onClick={() => setRej(true)}>{t('reject')}</Tap>
           <Tap className="btn primary" disabled={!!busy} onClick={() => setAcc(true)}><Icon name="tick" size={22} stroke={3} />{t('accept')}</Tap>
         </div>
+        : canPack && UI2 && nPacked === avail.length ? <a className="btn primary tap" style={{ textDecoration: 'none' }} href={readyMsg(o)} target="_blank" rel="noreferrer" onClick={() => void move(o, 'ready')}><Icon name="wa" size={24} />{L('Taiyaar, grahak ko batayein', 'तैयार, ग्राहक को बताएँ', 'Ready, tell the customer')}</a>
         : canPack ? <Tap className={`btn ${nPacked === avail.length ? 'primary' : 'outline'}`} disabled={!!busy} onClick={() => nPacked === avail.length ? move(o, 'ready') : setLeft(true)}><Icon name="tick" size={22} stroke={3} />{t('odPacked')}</Tap>
         : st === 'ready' ? <div className="vgrid2 w">
           <a className="btn outline tap" style={{ textDecoration: 'none' }} href={readyMsg(o)} target="_blank" rel="noreferrer"><Icon name="wa" size={24} />{L('Batayein', 'बताएँ', 'Tell them')}</a>
@@ -331,6 +382,8 @@ export function OrderDetail({ id }: { id: string }) {
         : o.bill_id ? <Tap className="btn outline" onClick={() => navigate('/bill/' + o.bill_id)}><Icon name="bill" size={24} />{L('Bill dekhein', 'बिल देखें', 'See the bill')}</Tap> : null}
       </div>
       {canPack && avail.length > 0 && <div className="vc od-more">
+        {UI2 && o.ready_by && <Tap className="vrow" disabled={!!busy} onClick={() => later(o)}><Icon name="clock" size={24} /><span className="t"><b>{L('10 minute aur chahiye', '10 मिनट और चाहिए', '10 more minutes')}</b><span>{L('Grahak ko naya time dikhega', 'ग्राहक को नया समय दिखेगा', 'The customer sees the new time')}</span></span></Tap>}
+        {UI2 && nPacked === avail.length && <Tap className="vrow" disabled={!!busy} onClick={() => move(o, 'ready')}><Icon name="tick" size={24} /><span className="t"><b>{L('Taiyaar, message nahi bhejna', 'तैयार, मैसेज नहीं भेजना', 'Ready, without a message')}</b></span></Tap>}
         <Tap className="vrow" onClick={bill}><Icon name="bill" size={24} /><span className="t"><b>{t('odBillNow')}</b></span><Icon name="chev" size={20} /></Tap>
         <Tap className="vrow" onClick={() => setRej(true)}><Icon name="x" size={24} /><span className="t"><b>{L('Order band karein', 'ऑर्डर बंद करें', 'Close the order')}</b></span><Icon name="chev" size={20} /></Tap>
       </div>}
@@ -338,6 +391,7 @@ export function OrderDetail({ id }: { id: string }) {
         <Tap className="vrow" onClick={() => move(o, 'packing')}><Icon name="undo" size={24} /><span className="t"><b>{L('Wapas packing mein', 'वापस पैकिंग में', 'Back to packing')}</b></span></Tap>
         <Tap className="vrow" onClick={() => setRej(true)}><Icon name="x" size={24} /><span className="t"><b>{L('Lene nahi aaye, band karein', 'लेने नहीं आए, बंद करें', 'Not collected, close it')}</b></span><Icon name="chev" size={20} /></Tap>
       </div>}
+      <LineSheet l={edit} o={o} onClose={() => setEdit(null)} onDone={() => { setEdit(null); load() }} />
       <Sheet open={left} onClose={() => setLeft(false)}>
         <h2 className="h2">{L(`${avail.length - nPacked} saaman par tick nahi hai`, `${avail.length - nPacked} सामान पर टिक नहीं है`, `${avail.length - nPacked} ${avail.length - nPacked === 1 ? 'item is' : 'items are'} not ticked`)}</h2>
         <p className="vlab">{avail.filter((l) => !packed.has(l.id)).slice(0, 4).map((l) => lname(l, lang)).join(', ')}</p>

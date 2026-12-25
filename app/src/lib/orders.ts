@@ -56,6 +56,7 @@ export type Alert = { orders: number; messages: number; at: number }
 let counts: Counts = { new: 0, pack: 0, ready: 0, inbox: 0 }
 let seen: Set<string> | null = null
 let lastCheck = 0
+let rung = 0
 let rev: number | null = null // the shop's change number (migration 0053)
 let stopPoll: (() => void) | undefined
 const subs = new Set<(c: Counts) => void>()
@@ -79,6 +80,9 @@ const check = (force = false) => {
     const messages = seen ? Math.max(0, next.inbox - counts.inbox) : next.inbox
     seen = new Set(rows.map((r) => r.id))
     counts = next; subs.forEach((f) => f(next))
+    if (fresh) rung = Date.now()
+    // still nobody answered: ring again every 5 minutes, like the notification does
+    else if (next.new && Date.now() - rung > 3e5) { rung = Date.now(); notifyFx('order') }
     if (fresh || messages) { notifyFx(fresh ? 'order' : 'message'); arrivals.forEach((f) => f({ orders: fresh, messages, at: Date.now() })) }
   })
 }

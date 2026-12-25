@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client'
 import './ui2'
 import { applyTheme } from './lib/prefs'
 import App from './App'
+import { Safe } from './components/Safe'
 import { DESK, UI2, V4 } from './lib/router'
 import { startQueueSync } from './lib/offlineQueue'
 import { watchErrors } from './lib/crash'
@@ -27,7 +28,7 @@ if ('serviceWorker' in navigator) {
   if (iosOld) navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {})
   else if (import.meta.env.PROD) window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).then((r) => setTimeout(() => r.active?.postMessage({ urls: performance.getEntriesByType('resource').map((x) => x.name) }), 1500)).catch(() => {}) })
 }
-const start = () => createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
+const start = () => createRoot(document.getElementById('root')!).render(<StrictMode><Safe><App /></Safe></StrictMode>)
 // The look everyone gets is already in the page. The first look (shop app under /v2, admin) is downloaded only there and in place
 // before the first screen is drawn; the other styles are then switched off.
 const off = (l: CSSStyleSheet[]) => l.forEach((s) => { s.disabled = true })

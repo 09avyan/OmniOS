@@ -20,7 +20,17 @@ Pick up only, pay at the counter only. What it looks like: [design-rules.md](des
 - Items customers asked for: one list with the item, how many people and who.
 - Settings: online on or off, hours, link, QR.
 
-## Plan: the full order, step by step (25 Dec 2026, waiting for the owner)
+## Built on 25 Dec 2026 (migration 0058)
+- The shop's phone rings again 5, 12 and 20 minutes into the half hour; an open app rings every 5 minutes. Stops when the order is answered.
+- One basket is one order, also when Send is pressed again on a bad network. A basket changed after a failed send counts as a new one.
+- If the customer changed the order meanwhile, accepting is refused and the new order is shown.
+- "Less / none" on an item: give fewer, give a similar item, or none. The customer sees what they asked for and what they get.
+- "10 more minutes" moves the time on the customer's page. When everything is ticked, one press marks the order ready and opens the WhatsApp message.
+- A ready bag nobody collected says for how many days it has waited.
+- Not built: reminder to the shop before the time, reminder to a customer who did not come, telling the customer without WhatsApp.
+Checks: `supabase/checks/order-link-checks.sql` (11, undo themselves).
+
+## Plan: the full order, step by step (25 Dec 2026; mostly built, see above)
 Read in the code and database on 25 Dec, not tried with a real customer. The way from basket to counter is complete. What is weak is every place where one side waits and nobody tells them.
 
 ### Where an order can go wrong today

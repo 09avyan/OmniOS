@@ -159,3 +159,6 @@
 - **Item list 27,500**, photos goal 5,000. Not reached: see next-steps. Damaged photos are repaired or removed, never left in.
 - **`/v4`**: a further look, asked for by name, with the Apple and frontend design skills. Same screens and data in other clothes (one file, `app/src/ui2/v4.css`): red of the bahi khata, floating glass bar. The main link stays navy until the owner chooses.
 - **Online order flow and the ₹149 plan**: planned first (online-store.md, pricing.md), built after a yes.
+- **Stores were asked (25 Dec): the present plan is not worth ₹149 a month to them** (owner). New features may be built for it.
+- **`/v4`: the bar sits on the bottom edge**, not floating (owner).
+- **Online orders and the shop are connected more closely** (owner's go): see online-store.md, "Built on 25 Dec".

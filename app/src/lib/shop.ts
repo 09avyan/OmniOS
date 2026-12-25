@@ -85,6 +85,8 @@ async function refresh() {
   stale = false
 }
 
+/** The last list, at once and without the internet; null before the first load. */
+export const shopNow = () => cache
 export async function loadShop(): Promise<Shop> {
   if (cache && !stale) return cache
   if (cache) { refreshing ??= refresh().catch(() => { /* keep the last good copy; try again next time */ }).finally(() => { refreshing = null }); await refreshing; return cache }

@@ -7,7 +7,7 @@ export const worth = (m: string) => !!m && !/failed to fetch|networkerror|load f
 export const safePath = (p: string) => p.replace(/^((?:\/v\d)?\/[obk]\/).+/, '$1…')
 
 const sent = new Set<string>()
-function report(msg: string, at = '') {
+export function report(msg: string, at = '') {
   if (sent.size >= 5 || sent.has(msg) || !worth(msg)) return
   sent.add(msg)
   const p = location.pathname, ua = navigator.userAgent

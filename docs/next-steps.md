@@ -9,7 +9,7 @@ Drawn screens are web pages in `docs/design-source/` (`m.html?s=1..6` shopkeeper
 5. **Photos**: 2,998 files, about 3,140 of 27,500 items. The goal of 5,000 is not reachable from brand sites: Amul, Nestlé, Maggi, Haldiram's, ITC and Everest refuse automatic visits or cannot be reached; Dabur has only advertising banners; Patanjali loads its pictures by script. Best next step: photograph the 100 most sold packs in a shop.
 6. **Research document**: chapters 1 to 5 are written; "The short version" and "Sources and trust" are empty.
 7. **₹149 plan**: proposal of 25 Dec in [pricing.md](pricing.md) (udhaar vasooli and a Fayda page first). Needs the owner's yes and a one-week test by hand.
-7a. **Online orders**: step-by-step plan in [online-store.md](online-store.md). Step 1 (ring again, no double order) first, after a yes.
+7a. **Online orders**: built on 25 Dec, see [online-store.md](online-store.md). Try it with one shop and 10 real customers before adding more.
 7b. **`/v4`**: the owner compares it with the main link; then one of them goes.
 8. **Coding language** (owner must say yes to any change). Advice: keep the present web app; the 39-second wait is a design fault, not a language fault. Second choice: the same app inside a thin Android shell (Play Store, better microphone). Third: a full Android rewrite in Kotlin, months of work, only if real shops hit limits of the browser.
 9. Later, at about 50 shops: row rules that use the index (`_visible_stores()`).

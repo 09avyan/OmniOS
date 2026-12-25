@@ -13,7 +13,7 @@ import { catOf, clockIn, hourText, IF_OUT, S, TIMES, W } from '../lib/custText'
 import type { L3 as Lang } from '../components/BillCard'
 
 // One order (/o/<token>), for the customer: what is happening now, what to do, what was ordered. It refreshes by itself.
-type OS = { store: string; slug: string; phone: string | null; logo?: string | null; status: string; reason: string | null; name: string; at: string; bill: string | null; area?: string | null; ready_by?: string | null; reply_by?: string | null; if_out?: 'call' | 'similar' | 'skip' | null; close_at?: string | null; lines: { item_id: string; name: string; catalog_id: string | null; name_hi: string | null; unit: string; qty: number; price: number; available: boolean }[] }
+type OS = { store: string; slug: string; phone: string | null; logo?: string | null; status: string; reason: string | null; name: string; at: string; bill: string | null; area?: string | null; ready_by?: string | null; reply_by?: string | null; if_out?: 'call' | 'similar' | 'skip' | null; close_at?: string | null; lines: { item_id: string; name: string; catalog_id: string | null; name_hi: string | null; unit: string; qty: number; price: number; available: boolean; asked_qty?: number | null; asked_name?: string | null }[] }
 
 export function OrderPage({ token }: { token: string }) {
   const [o, setO] = useState<OS | null | undefined>(undefined)
@@ -36,7 +36,7 @@ export function OrderPage({ token }: { token: string }) {
 
   const idx = { new: 0, accepted: 1, packing: 2, ready: 3, billing: 3, done: 4 }[o.status as 'new'] ?? -1
   const closed = o.status === 'rejected' || o.status === 'cancelled', ready = idx === 3
-  const total = o.lines.filter((l) => l.available).reduce((s, l) => s + l.qty * l.price, 0), cut = o.lines.filter((l) => !l.available).length
+  const total = o.lines.filter((l) => l.available).reduce((s, l) => s + l.qty * l.price, 0), cut = o.lines.filter((l) => !l.available).length, moved = o.lines.filter((l) => l.available && (l.asked_name || (l.asked_qty != null && +l.asked_qty !== +l.qty))).length
   const known = reasonOf(o.reason), reason = known?.text[lang] ?? o.reason, code = orderCode(token), loc = lang === 'hi' ? 'hi-IN' : 'en-IN', timeZone = 'Asia/Kolkata'
   const at = new Date(o.at), today = at.toLocaleDateString('en-CA', { timeZone }) === new Date().toLocaleDateString('en-CA', { timeZone })
   const when = `${today ? L.today : at.toLocaleDateString(loc, { day: 'numeric', month: 'short', timeZone })}, ${at.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit', timeZone })}`
@@ -51,7 +51,7 @@ export function OrderPage({ token }: { token: string }) {
   const slow = o.reply_by && +new Date(o.reply_by) - +at > 31 * 60e3
   const under = [when, idx === 0 ? (slow ? TIMES[lang].reply(clockIn(o.reply_by!, lang)) : L.auto) : '', idx === 2 ? L.packingNow : idx < 2 ? L.weTell : '', o.close_at ? L.openTill(hourText(o.close_at)) : '']
   const doneTo = [0, 1, 1, 2, 3][idx] ?? 0
-  const list = open ?? (closed || idx === 4 || cut > 0), items = L.inside(o.lines.length)
+  const list = open ?? (closed || idx === 4 || cut + moved > 0), items = L.inside(o.lines.length)
   return (
     <main className="c c-order">
       <header className={`c-ohead${ready ? ' ready' : closed ? ' closed' : ''}`} aria-live="polite">
@@ -63,6 +63,7 @@ export function OrderPage({ token }: { token: string }) {
       <div className="c-body">
         {!closed && idx < 4 && <ol className="c-steps">{L.steps.map((st, i) => <li key={st} className={i <= doneTo ? 'past' : i === doneTo + 1 ? 'now' : undefined} aria-current={i === doneTo + 1 ? 'step' : undefined}><i>{i <= doneTo && <Icon name="tick" size={18} stroke={3} />}</i><b>{st}</b>{under[i] && <small>{under[i]}</small>}</li>)}</ol>}
         {!closed && cut > 0 && <p className="c-tell">{L.cut(cut)}</p>}
+        {!closed && moved > 0 && <p className="c-tell">{L.moved(moved)}</p>}
         {!closed && idx < 4 && o.if_out && <p className="c-chose">{W[lang].chose}: <b>{W[lang].ifOut[IF_OUT.indexOf(o.if_out)]}</b></p>}
         {o.phone && <a className="c-btn wide" href={'tel:' + o.phone}><Icon name="phone" size={22} />{L.call}</a>}
         <section className="c-items">
@@ -70,7 +71,7 @@ export function OrderPage({ token }: { token: string }) {
           {o.status === 'new' && ask && (sure ? <div className="c-sure" role="group" aria-label={L.sure}><p>{L.sure}</p><button className="c-btn" onClick={() => setSure(false)}>{L.no}</button><button className="c-btn" onClick={cancel}>{L.yes}</button></div> : <div className="c-two"><button className="c-btn" onClick={() => navigate(shop + '?v=basket&edit=' + token)}>{L.edit}</button><button className="c-btn" onClick={() => setSure(true)}>{L.cancel}</button></div>)}
           {actErr && <p className="c-tell" role="alert">{actErr}</p>}
           {!list ? <button className="c-thumbs" tabIndex={-1} aria-hidden="true" onClick={() => setOpen(true)}>{o.lines.map((l) => <Pic key={l.item_id} i={l} cat={catOf(l)} size={52} />)}</button>
-            : <><ul className={`c-lines plain${closed ? ' gone' : ''}`}>{o.lines.map((l) => <li key={l.item_id} className={l.available ? undefined : 'gone'}><Pic i={l} cat={catOf(l)} size={52} /><div><b>{nameOf(l, lang)}</b><span>{qtyText(+l.qty, l.unit)} × {price(l.price)}{!l.available && ', ' + L.na}</span></div><strong>{rupees(l.qty * l.price)}</strong></li>)}</ul>
+            : <><ul className={`c-lines plain${closed ? ' gone' : ''}`}>{o.lines.map((l, n) => <li key={n} className={l.available ? undefined : 'gone'}><Pic i={l} cat={catOf(l)} size={52} /><div><b>{nameOf(l, lang)}</b><span>{qtyText(+l.qty, l.unit)} × {price(l.price)}{!l.available && ', ' + L.na}</span>{l.available && l.asked_name ? <span>{L.instead(l.asked_name)}</span> : l.available && l.asked_qty != null && +l.asked_qty !== +l.qty ? <span>{L.asked(+l.asked_qty)}</span> : null}</div><strong>{rupees(l.qty * l.price)}</strong></li>)}</ul>
               {!closed && <p className="c-total"><span>{L.total}</span><b>{rupees(total)}</b></p>}</>}
         </section>
         <div className="c-stack">

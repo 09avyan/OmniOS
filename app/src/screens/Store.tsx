@@ -25,6 +25,8 @@ import { Again, Me, MyOrders } from './store/Pages'
 // On a laptop the categories stand on the left and the basket is always open on the right (a drawer on a narrow one).
 
 /** anonymous id for sponsored-item counts (the server keeps only a hash); no name or phone */
+/** The number of this basket: pressing Send again after a bad connection finds the first order. A changed basket gets a new one. */
+const sendKey = (slug: string, lines: unknown) => { const sig = JSON.stringify(lines), had = getJson<{ k?: string; sig?: string }>('omni-send-' + slug, {}); if (had.k && had.sig === sig) return had.k; const k = crypto.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); put('omni-send-' + slug, JSON.stringify({ k, sig })); return k }
 const devId = () => { let v = get('omni-cust-dev'); if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); put('omni-cust-dev', v) } return v }
 type Page = { view: string; aisle: string | null; q: string }
 
@@ -143,8 +145,9 @@ export function StorePage({ slug }: { slug: string }) {
         if (error) throw error
         sent(editTok); return
       }
-      const { data, error } = await pub.rpc('place_order', { p_slug: slug, p_name: who.name.trim(), p_phone: who.phone, p_lines, p_if_out: ifOut })
+      const { data, error } = await pub.rpc('place_order', { p_slug: slug, p_name: who.name.trim(), p_phone: who.phone, p_lines, p_if_out: ifOut, p_key: sendKey(slug, p_lines) })
       if (error) throw error
+      put('omni-send-' + slug, '')
       saveCart(slug, {}, {}); setCart({}); setSeen({}); sent(String(data))
     } catch (e) {
       const m = String((e as { message?: string })?.message ?? '')

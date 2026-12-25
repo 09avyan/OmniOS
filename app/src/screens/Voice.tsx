@@ -10,7 +10,7 @@ import { hasSubstance } from '../voice/vad'
 import { canUndo } from '../lib/prefs'
 import { setJust, undoBill } from '../lib/undo'
 import { offlineOk } from '../lib/plan'
-import { custLabel, invalidateShop, loadShop, type Customer, type Shop, type ShopMatchable } from '../lib/shop'
+import { custLabel, invalidateShop, loadShop, shopNow, type Customer, type Shop, type ShopMatchable } from '../lib/shop'
 import { parse, parseItems } from '../voice/parse'
 import { tokenize } from '../voice/normalize'
 import { askAi, needsAi } from '../voice/ai'
@@ -104,6 +104,11 @@ export function Voice() {
   draftRef.current = draft
   const slot = /[?&](stock=1|manual=stock)/.test(location.search) || draft?.intent === 'stock_in' ? 'stock' as const : 'bill' as const
   const billKey = useRef(newClientKey()) // one key per bill, kept with it: a double tap, a retry or a reopened bill never saves twice
+  // a bill that opens ready made (by tapping, from an order, an unfinished one): its page shows while the items load, never the speaking page
+  const [opening, setOpening] = useState(() => { const q = new URLSearchParams(location.search); return q.has('manual') || q.has('order') || (!q.get('say') && !!keptDraft(slot)) })
+  useEffect(() => { if (draft) setOpening(false) }, [draft])
+  const [late, setLate] = useState(false) // the mic did not open at once (asking for permission, or no mic): only then offer the text box
+  useEffect(() => { const id = setTimeout(() => setLate(true), 900); return () => clearTimeout(id) }, [])
   const [back, setBack] = useState(false) // this bill was left unfinished and has been opened again
   useEffect(() => { if (stage === 'review' && draft && (draft.intent === 'bill' || draft.intent === 'stock_in') && !draft.orderId) keepDraft(slot, draft, billKey.current) }, [draft, stage, slot])
   const reopen = (s: Shop) => { const k = keptDraft(slot); if (!k) return null; billKey.current = k.key; setBack(true); return openKept(k, s) }
@@ -174,7 +179,7 @@ export function Voice() {
       setStage('review')
       if (!q.get('manual')) startRef.current(true) // the mic was pressed: keep adding by voice
     }, () => setShopErr(true))
-    else if (q.get('manual')) { loadShop().then((s) => { setShop(s); setDraft({ intent: q.get('manual') === 'stock' ? 'stock_in' : 'bill', heard: '', customerName: null, customer: null, customerSure: true, customerOthers: [], lines: firstLine(s, q.get('add')), amount: null, pay: null }); setStage('review') }) }
+    else if (q.get('manual')) { const now = shopNow(); (now ? Promise.resolve(now) : loadShop()).then((s) => { setShop(s); setDraft({ intent: q.get('manual') === 'stock' ? 'stock_in' : 'bill', heard: '', customerName: null, customer: null, customerSure: true, customerOthers: [], lines: firstLine(s, q.get('add')), amount: null, pay: null }); setStage('review') }, () => setShopErr(true)) }
     else if (q.get('order')) {
       // online order -> bill: available lines become bill lines; customer + phone prefilled
       Promise.all([loadShop(), supabase.from('orders').select('id,status,customer_name,phone,order_lines(item_id,name,unit,qty,price,available)').eq('id', q.get('order')!).maybeSingle()]).then(([s, { data }]) => {
@@ -189,7 +194,7 @@ export function Voice() {
         const c = s.customers.find((x) => x.phone === o.phone) ?? null
         setDraft({ intent: 'bill', heard: '', customerName: c?.name ?? o.customer_name, customer: c, customerSure: true, customerOthers: [], lines, amount: null, pay: null, phone: o.phone, orderId: o.id })
         setStage('review')
-      })
+      }, () => setShopErr(true))
     }
     else if (say) { setWords(say); loadShop().then(() => understand(say, false)) } else start(false)
     return () => stopRef.current?.stop()
@@ -264,8 +269,17 @@ export function Voice() {
 
   if (shopErr && !shop) return <div className="app"><main className="screen v2"><TopBar back="/" /><LoadError onRetry={fetchShop} /></main></div>
 
+  if (stage === 'listen' && opening && !draft) return (
+    <div className="app"><main className="screen v2 fl-pg" aria-busy="true">
+      <TopBar title={slot === 'stock' ? t('plMaalAaya') : lang === 'en' ? 'New bill' : lang === 'hi' ? 'नया बिल' : 'Naya bill'} back="/" />
+      <i className="vsk" style={{ height: 56, marginTop: 8 }} /><i className="vsk" style={{ height: 56, marginTop: 24 }} />
+      <div className="fl-qg" style={{ marginTop: 68 }}>{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} className="vsk" style={{ height: 156, borderRadius: 16 }} />)}</div>
+    </main></div>
+  )
+
   // ---------- LISTEN ----------
   if (stage === 'listen') {
+    const soon = !late && !listening && !err && !busy && !words
     const msg = err === 'denied' ? t('micDenied') : err === 'unsupported' ? t('noMicSupport') : err === 'network' ? t('offline') : err ? t('noSpeech') : null
     const micOff = err === 'denied' || err === 'unsupported' // not the owner's fault: say so calmly and put typing first
     const head0 = micOff ? t('micOff') : err === 'network' ? t('netOff') : t('notHeard')
@@ -276,12 +290,12 @@ export function Voice() {
       <div className={`app ${listening ? 'at-say' : ''}`}>
         <main className={`screen v2 fl-pg fl-ls${live ? " lv" : ""}`}>
           <div className="fl-lt"><Tap className="btn outline s fl-x" onClick={() => goBack('/')}><Icon name="x" size={22} />{t('flBand')}</Tap></div>
-          <div className={`fl-sun ${listening ? 'on' : ''}`}>{listening && <i aria-hidden="true" />}{listening ? `${t('sunRaha')}…` : busy ? t('understanding') : msg ? head0 : t('listenTitle')}</div>
+          <div className={`fl-sun ${listening ? 'on' : ''}`}>{listening && <i aria-hidden="true" />}{listening || soon ? `${t('sunRaha')}…` : busy ? t('understanding') : msg ? head0 : t('listenTitle')}</div>
           <p className="fl-words" aria-live="polite">{head}{head && tail ? ' ' : ''}{tail && <span className="tail">{tail}</span>}{listening && <span className="tail">…</span>}</p>
           {live && shop && <LivePreview p={live} shop={shop} />}
           {msg && <p className="fl-calm" role="status">{msg}</p>}
-          {!listening && !busy && <TypeBox focus={micOff} value={typed} onChange={setTyped} onGo={() => typed.trim() && understand(typed.trim(), false)} />}
-          {UI2 && !listening && !busy && <Tap className="btn vo" onClick={() => navigate('/bolo?manual=1', true)}><Icon name="bill" size={24} />{lang === 'en' ? 'Make the bill by tapping' : lang === 'hi' ? 'दबाकर या लिखकर बिल बनाएँ' : 'Dabakar ya likhkar bill banayein'}</Tap>}
+          {!listening && !busy && !soon && <TypeBox focus={micOff} value={typed} onChange={setTyped} onGo={() => typed.trim() && understand(typed.trim(), false)} />}
+          {UI2 && !listening && !busy && !soon && <Tap className="btn vo" onClick={() => navigate('/bolo?manual=1', true)}><Icon name="bill" size={24} />{lang === 'en' ? 'Make the bill by tapping' : lang === 'hi' ? 'दबाकर या लिखकर बिल बनाएँ' : 'Dabakar ya likhkar bill banayein'}</Tap>}
           {listening && (
             <div className="fl-stage">
               <div className="fl-wave" aria-hidden="true">{[14, 26, 44, 22, 52, 34, 18, 48, 28, 40, 16, 30, 20].map((h, i) => <i key={i} style={{ height: h }} />)}</div>
