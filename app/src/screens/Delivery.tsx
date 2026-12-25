@@ -77,7 +77,7 @@ export function Delivery() {
       <TopBar back="/" title={title} />
       <section className="vc" style={{ padding: 16 }}>
         <h2 className="h2">{L('Order grahak ke ghar tak', 'ऑर्डर ग्राहक के घर तक', 'Orders to the customer’s door')}</h2>
-        <p className="vlab" style={{ marginTop: 8 }}>{L('Aapka staff apne phone se delivery karta hai. Pata, paise aur bill sab app mein.', 'आपका स्टाफ़ अपने फ़ोन से डिलीवरी करता है। पता, पैसे और बिल सब ऐप में।', 'Your staff deliver using their own phone. Address, money and bill are all in the app.')}</p>
+        <p className="vlab" style={{ marginTop: 8 }}>{L('Grahak ghar ka pata likhta hai, dukaan saaman pahunchati hai. Pata aur bill dono app mein.', 'ग्राहक घर का पता लिखता है, दुकान सामान पहुँचाती है। पता और बिल दोनों ऐप में।', 'The customer writes the address, the shop delivers. Address and bill are both in the app.')}</p>
       </section>
       <h2 className="pl-sec">{L('Shuru karne ke liye', 'शुरू करने के लिए', 'What it needs')}</h2>
       <div className="vc">{need.map(([ok, w, to]) => <Tap key={w} className="vrow" disabled={ok} onClick={() => navigate(to)}><Icon name={ok ? 'tick' : 'x'} size={24} /><span className="t"><b>{w}</b><span>{ok ? L('Ho gaya', 'हो गया', 'Done') : L('Baaki hai', 'बाकी है', 'Still needed')}</span></span>{!ok && <Icon name="chev" size={20} />}</Tap>)}</div>
@@ -86,26 +86,26 @@ export function Delivery() {
     </main>
   }
 
-  const status = d.live ? L('Grahak ghar mangwa sakte hain', 'ग्राहक घर मँगवा सकते हैं', 'Customers can order to their home') : !d.plan ? L('Plan khatam, isliye band hai', 'प्लान ख़त्म, इसलिए बंद है', 'Off, because the plan has ended') : !d.on ? L('Aapne roka hai', 'आपने रोका है', 'Paused by you') : !d.staff ? L('Pehle ek staff jodein', 'पहले एक स्टाफ़ जोड़ें', 'Add one staff member first') : L('Online order band hain', 'ऑनलाइन ऑर्डर बंद हैं', 'Online orders are off')
+  const status = d.live ? L('Grahak ghar mangwa sakte hain', 'ग्राहक घर मँगवा सकते हैं', 'Customers can order to their home') : !d.plan ? L('Plan khatam, isliye band hai', 'प्लान ख़त्म, इसलिए बंद है', 'Off, because the plan has ended') : !d.on ? L('Aapne roka hai', 'आपने रोका है', 'Paused by you') : L('Online order band hain', 'ऑनलाइन ऑर्डर बंद हैं', 'Online orders are off')
   const pinText = form && `${store?.name}\n${L('App kholein', 'ऐप खोलें', 'Open the app')}: ${location.origin}\n${L('Dukaan ka code', 'दुकान का कोड', 'Shop code')}: ${store?.code}`
   return (
     <main className="screen v2 has-bar dl">
       <TopBar back="/" title={title} />
       <div className="vc"><Tap className="vrow" role="switch" aria-checked={d.on} onClick={() => set({ on: !d.on })}><Icon name="truck" size={24} /><span className="t"><b>{L('Ghar delivery', 'घर डिलीवरी', 'Home delivery')}</b><span className="wrap">{status}</span></span><span className={`pl-sw ${d.on ? 'on' : ''}`}>{d.on ? L('Chalu', 'चालू', 'On') : L('Band', 'बंद', 'Off')}</span></Tap></div>
 
-      <h2 className="pl-sec">{L(`Delivery staff, ${staff.length}/${d.staff_max}`, `डिलीवरी स्टाफ़, ${staff.length}/${d.staff_max}`, `Delivery staff, ${staff.length}/${d.staff_max}`)}</h2>
+      {d.staff_max > 0 && <><h2 className="pl-sec">{L(`Delivery staff, ${staff.length}/${d.staff_max}`, `डिलीवरी स्टाफ़, ${staff.length}/${d.staff_max}`, `Delivery staff, ${staff.length}/${d.staff_max}`)}</h2>
       <div className="vc">
         {staff.map((s) => <Tap key={s.id} className="vrow" onClick={() => setOne(s)}><i className="vav" aria-hidden>{(Array.from(s.name)[0] ?? '?').toUpperCase()}</i>
           <span className="t"><b>{s.name}</b><span className="wrap">{s.out ? L(`${s.out} order raste mein`, `${s.out} ऑर्डर रास्ते में`, `${s.out} on the way`) : s.today ? L(`Aaj ${s.today} pahunchaye`, `आज ${s.today} पहुँचाए`, `${s.today} delivered today`) : s.seen ? L('Dukaan par', 'दुकान पर', 'At the shop') : L('Abhi login nahi kiya', 'अभी लॉगिन नहीं किया', 'Not signed in yet')}</span></span>
           {s.cash > 0 && <span className="a">{rupees(s.cash)}</span>}<Icon name="chev" size={20} /></Tap>)}
         {staff.length < d.staff_max && <Tap className="vrow" onClick={() => { setErr(''); setForm({ name: '', pin: '' }) }}><Icon name="plus" size={24} /><span className="t"><b>{L('Staff jodein', 'स्टाफ़ जोड़ें', 'Add staff')}</b><span className="wrap">{L('Naam aur unka apna PIN', 'नाम और उनका अपना PIN', 'A name and their own PIN')}</span></span></Tap>}
       </div>
-      {staff.some((s) => s.cash > 0) && <p className="vlab" style={{ margin: '10px 0 0' }}>{L('Rakam = woh cash jo unke paas hai. Naam dabakar cash lein.', 'रकम = वह कैश जो उनके पास है। नाम दबाकर कैश लें।', 'The amount is cash they still carry. Tap the name to take it.')}</p>}
+      {staff.some((s) => s.cash > 0) && <p className="vlab" style={{ margin: '10px 0 0' }}>{L('Rakam = woh cash jo unke paas hai. Naam dabakar cash lein.', 'रकम = वह कैश जो उनके पास है। नाम दबाकर कैश लें।', 'The amount is cash they still carry. Tap the name to take it.')}</p>}</>}
 
       <h2 className="pl-sec">{L('Aapke niyam', 'आपके नियम', 'Your rules')}</h2>
       <div className="vc">
         <Tap className="vrow" onClick={askMin}><Icon name="cash" size={24} /><span className="t"><b>{L('Kam se kam order', 'कम से कम ऑर्डर', 'Smallest order')}</b></span><span className="a">{Number(d.min) ? rupees(Number(d.min)) : L('Koi nahi', 'कोई नहीं', 'None')}</span><Icon name="chev" size={20} /></Tap>
-        <Tap className="vrow" role="switch" aria-checked={d.later} onClick={() => set({ later: !d.later })}><Icon name="book" size={24} /><span className="t"><b>{L('Paise baad mein', 'पैसे बाद में', 'Pay later')}</b><span className="wrap">{L('Staff saaman dekar aa sakta hai, udhaar aap likhenge', 'स्टाफ़ सामान देकर आ सकता है, उधार आप लिखेंगे', 'Staff may hand over unpaid, you write the udhaar')}</span></span><span className={`pl-sw ${d.later ? 'on' : ''}`}>{d.later ? L('Chalu', 'चालू', 'On') : L('Band', 'बंद', 'Off')}</span></Tap>
+        {d.staff_max > 0 && <Tap className="vrow" role="switch" aria-checked={d.later} onClick={() => set({ later: !d.later })}><Icon name="book" size={24} /><span className="t"><b>{L('Paise baad mein', 'पैसे बाद में', 'Pay later')}</b><span className="wrap">{L('Staff saaman dekar aa sakta hai, udhaar aap likhenge', 'स्टाफ़ सामान देकर आ सकता है, उधार आप लिखेंगे', 'Staff may hand over unpaid, you write the udhaar')}</span></span><span className={`pl-sw ${d.later ? 'on' : ''}`}>{d.later ? L('Chalu', 'चालू', 'On') : L('Band', 'बंद', 'Off')}</span></Tap>}
       </div>
 
       <h2 className="pl-sec">{L('Kahan bhejte hain', 'कहाँ भेजते हैं', 'Where you deliver')}</h2>
@@ -114,6 +114,8 @@ export function Delivery() {
         {d.areas.map((a) => <div key={a} className="vrow"><Icon name="home" size={24} /><span className="t"><b className="wrap">{a}</b></span><Tap className="ib" aria-label={L(`${a} hatayein`, `${a} हटाएँ`, `Remove ${a}`)} onClick={() => set({ areas: d.areas.filter((x) => x !== a) })}><Icon name="x" size={22} /></Tap></div>)}
         {d.areas.length < 20 && <Tap className="vrow" onClick={askArea}><Icon name="plus" size={24} /><span className="t"><b>{L('Ilaka jodein', 'इलाका जोड़ें', 'Add an area')}</b></span></Tap>}
       </div>
+      {!d.staff_max && <><h2 className="pl-sec">{L('Jaldi aayega', 'जल्द आएगा', 'Coming soon')}</h2>
+        <div className="vc"><div className="vrow"><Icon name="lock" size={24} /><span className="t"><b>{L('Staff ke account', 'स्टाफ़ के अकाउंट', 'Staff accounts')}</b><span className="wrap">{L('3 staff, har ek ka apna PIN. Kaun kya dekhe, aap tay karenge.', '3 स्टाफ़, हर एक का अपना PIN। कौन क्या देखे, आप तय करेंगे।', '3 staff, each with their own PIN. You decide who sees what.')}</span></span></div></div></>}
 
       <Sheet open={!!one} onClose={() => setOne(null)}>{one && <>
         <h2 className="h2">{one.name}</h2>

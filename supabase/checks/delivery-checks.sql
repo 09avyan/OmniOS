@@ -1,4 +1,4 @@
--- delivery-checks.sql: checks for migration 0060 (home delivery and delivery staff).
+-- delivery-checks.sql: checks for migrations 0060 and 0061 (home delivery, and delivery staff, which are closed for now and opened here inside the test).
 -- Safe on the live database: runs as the TEST shop inside a block that always ends with an error, so ALL of it is rolled back.
 do $$
 declare rep text := ''; sid uuid := '3c5ff93b-d15b-4579-9c34-ce78dbc23ed0'; own uuid; ad uuid; r1 uuid := gen_random_uuid(); r2 uuid := gen_random_uuid(); a uuid; t1 text; t2 text; o uuid; o2 uuid; e text; j jsonb; n int; home jsonb := '{"address":"12, Zz gali","area":"Zz nagar"}'; l jsonb; r record; st0 numeric;
@@ -21,7 +21,16 @@ begin
   rep := rep || case when e = 'not_ready' then 'PASS' else 'FAIL ' || e end || ' 4 Admin cannot turn it on for a shop that is not ready' || chr(10);
   update public.stores set online_on = true, phone = coalesce(phone, '9000000009') where id = sid;
   j := public.delivery_allow(sid, true);
-  rep := rep || case when (j->>'ok')::boolean and not (j->>'live')::boolean then 'PASS' else 'FAIL' end || ' 5 on, but customers do not see it before there is staff' || chr(10);
+  rep := rep || case when (j->>'ok')::boolean and (j->>'live')::boolean and (j->>'staff_max')::int = 0 then 'PASS' else 'FAIL' end || ' 5 on and live without staff; staff accounts are closed' || chr(10);
+  -- the shop takes one out itself
+  perform set_config('request.jwt.claims', json_build_object('sub', own, 'role', 'authenticated')::text, true);
+  t1 := public.place_order('test-dukaan', 'Zz', '9000000002', l, null, null, home); select id into o from public.orders where token = t1;
+  perform public.order_accept(o, 30);
+  begin perform public.order_go(o); e := 'taken'; exception when others then e := sqlerrm; end;
+  perform public.order_action(o, 'packing', null); perform public.order_action(o, 'ready', null); perform public.order_go(o);
+  rep := rep || case when e = 'bad_step' and public.order_status(t1)->>'out_at' is not null and public.order_status(t1)->>'rider' is null then 'PASS' else 'FAIL ' || e end || ' 5b the shop takes an order out itself, only once it is packed' || chr(10);
+  perform public.order_action(o, 'rejected', 'Zz');
+  update public.plans set limits = limits || '{"staff":3}' where id = 'pro';
   insert into public.store_staff (user_id, store_id, name, can, email, pin_tag) values (r1, sid, 'Zz Ramesh', '{deliver}', 'zz1@staff.invalid', 'zz1'), (r2, sid, 'Zz Suresh', '{deliver}', 'zz2@staff.invalid', 'zz2');
   perform set_config('request.jwt.claims', json_build_object('sub', own, 'role', 'authenticated')::text, true);
   j := public.delivery_set('{"min":150,"areas":["Zz nagar"," ","Zz nagar"],"later":true}');

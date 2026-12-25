@@ -304,6 +304,7 @@ const S = {
   lastSeen: { hinglish: 'Aakhri baar', hi: 'आख़िरी बार', en: 'Last used' },
   removePhone: { hinglish: 'Hatayein', hi: 'हटाएँ', en: 'Remove' },
   phoneRemoved: { hinglish: 'Phone hata diya', hi: 'फ़ोन हटा दिया', en: 'Phone removed' },
+  shopGone: { hinglish: 'Yeh dukaan hata di gayi hai. Iska sab data is phone se mit gaya.', hi: 'यह दुकान हटा दी गई है। इसका सब डेटा इस फ़ोन से मिट गया।', en: 'This shop was deleted. All its data is gone from this phone.' },
   removedHere: { hinglish: 'Is phone ko dukaan se hata diya gaya. Code aur PIN se dobara kholein.', hi: 'इस फ़ोन को दुकान से हटा दिया गया। कोड और PIN से दोबारा खोलें।', en: 'This phone was removed from the shop. Log in again with code and PIN.' },
   wrongLogin: { hinglish: 'Code ya PIN galat hai. Dobara daalein.', hi: 'कोड या PIN गलत है। दोबारा डालें।', en: 'Code or PIN is wrong. Please try again.' },
   pausedStore: { hinglish: 'Yeh dukaan abhi band hai. Digi Udyog team se baat karein.', hi: 'यह दुकान अभी बंद है। Digi Udyog टीम से बात करें।', en: 'This shop is paused. Please talk to the Digi Udyog team.' },

@@ -14,8 +14,9 @@ export function Login() {
   const [step, setStep] = useState<'code' | 'pin'>(code ? 'pin' : 'code')
   const [pin, setPin] = useState('')
   const [busy, setBusy] = useState(false)
-  const [err, setErr] = useState(() => { try { if (sessionStorage.getItem('omni-removed')) { sessionStorage.removeItem('omni-removed'); return 'removed' } } catch { /* ignore */ } return '' })
+  const [err, setErr] = useState(() => { try { const r = sessionStorage.getItem('omni-removed'); if (r) return r === 'gone' ? 'gone' : 'removed' } catch { /* ignore */ } return '' })
   const [shake, setShake] = useState(false)
+  useEffect(() => { try { sessionStorage.removeItem('omni-removed') } catch { /* ignore */ } }, []) // said once
 
   // load Home's code while the owner types the PIN, so it opens the moment the PIN is right
   useEffect(() => { const id = setTimeout(() => { void (UI2 ? import('../ui2/Home') : import('./v2/Home')) }, 300); return () => clearTimeout(id) }, [])
@@ -50,6 +51,7 @@ export function Login() {
 
   if (step === 'code') return (
     <Onboard title={t('loginTitle')}>
+      {err === 'gone' && <div className="err" role="alert" style={{ marginBottom: 16 }}>{t('shopGone')}</div>}
       <div className="field">
         <label htmlFor="code" className="vlab">{t('codeLabel')}</label>
         <input id="code" className="input lg-code" value={code} autoCapitalize="characters" autoComplete="off" spellCheck={false}
@@ -72,7 +74,7 @@ export function Login() {
         <Tap className="btn primary" style={{ marginTop: 12 }} disabled={busy} onClick={replaceOldest}>{t('phonesReplace')}</Tap>
         <Tap className="btn outline" style={{ marginTop: 8 }} onClick={() => setFull(null)}>{t('back')}</Tap>
       </div>}
-      <div style={{ minHeight: 72, marginTop: 16 }} role="alert">{err ? <div className="err">{err === 'removed' ? t('removedHere') : err}</div> : busy ? <p className="vlab">{t('loading')}</p> : null}</div>
+      <div style={{ minHeight: 72, marginTop: 16 }} role="alert">{err ? <div className="err">{err === 'removed' ? t('removedHere') : err === 'gone' ? t('shopGone') : err}</div> : busy ? <p className="vlab">{t('loading')}</p> : null}</div>
       <div className="grow" />
       <div className="vk">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => <Tap key={d} onClick={() => press(d)}>{d}</Tap>)}

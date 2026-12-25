@@ -7,7 +7,7 @@ export const TASKS: Task[] = [
   { id: 'pin', group: 'Shops', a: 'Change a shop’s PIN', how: 'For an owner who forgot it. All phones of that shop are signed out.', tab: 'details', words: 'forgot password login locked' },
   { id: 'edit', group: 'Shops', a: 'Correct a shop’s details', how: 'Name, phone, area, UPI ID, opening hours, language.', tab: 'details', words: 'edit change address number hours language' },
   { id: 'pause', group: 'Shops', a: 'Pause or remove a shop', how: 'Pausing deletes nothing and can be undone. Removing cannot.', tab: 'close', words: 'stop delete block clear' },
-  { id: 'delivery', group: 'Shops', a: 'Turn on home delivery for a shop', how: 'The page shows what the shop still needs. Then the shop adds its delivery staff.', tab: 'delivery', words: 'staff rider home deliver' },
+  { id: 'delivery', group: 'Shops', a: 'Turn on home delivery for a shop', how: 'The page shows what the shop still needs. The shop then sets its areas and smallest order.', tab: 'delivery', words: 'staff rider home deliver' },
   { id: 'phone', group: 'Shops', a: 'Sign out a lost phone', how: 'On the shop’s page, under Phones.', tab: 'now', words: 'stolen device logout' },
   { id: 'due', group: 'Money', a: 'See who has to pay', how: 'Call or WhatsApp from the list. The message is already written.', to: 'money/collect', words: 'due collect late reminder pending' },
   { id: 'pay', group: 'Money', a: 'Record a payment', how: 'After the money has come. The shop’s plan starts or goes on by itself.', tab: 'plan', words: 'paid received cash upi plan renew subscription' },

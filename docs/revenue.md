@@ -3,7 +3,7 @@
 ## 1. Current / planned (Phase 1)
 | Source | How it earns | Build needed |
 |---|---|---|
-| Kirana subscription | **Live (21 Dec):** Pilot free, Pilot Plus ₹149/month; launch plans Plus ₹249 and Pro ₹399 stored, switched off. Paid by UPI/cash to the owner, recorded in Admin → Money | Built (docs/pricing.md) |
+| Kirana subscription | **Live (21 Dec):** Pilot free, Pilot Plus ₹99/month; launch plans Plus ₹249 and Pro ₹399 stored, switched off. Paid by UPI/cash to the owner, recorded in Admin → Money | Built (docs/pricing.md) |
 | Branded carry bags | Brands/local businesses pay for ads on free bags given to kiranas ("Free thaile mangao") | Request flow exists; ad-order tracking in admin (small) |
 | Data selling | Anonymised, aggregated demand/sales insights sold to brands/distributors (T&C clause) | Aggregation + export reports (medium) |
 | Ads on WhatsApp bills | One local/brand offer on every customer bill page | Tiny (start now) |
@@ -31,7 +31,7 @@ Rule: add one income source at a time, and only when the one before works.
 
 | Active shops | Earn from | Go on when |
 |---|---|---|
-| 0 to 30 | Pilot Plus, ₹149 a month | 10 of the first 30 shops pay after their free week |
+| 0 to 30 | Pilot Plus, ₹99 a month | 10 of the first 30 shops pay after their free week |
 | 30 to 100, one area | Local ads on the customer's bill page, sold by hand; branded bags | 3 advertisers pay a second time |
 | 100+ | Distributors at ₹249; launch prices ₹249 and ₹399 | Shops restock in the app every week |
 | 500+ | Brand offers and sponsored items; loan referral; the bigger-store edition | Brands ask for the area |

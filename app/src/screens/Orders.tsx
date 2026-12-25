@@ -32,7 +32,7 @@ export const lname = (l: OLine, lang: Parameters<typeof itemName>[1]) => itemNam
 const Sk = () => <div className="od-list">{[0, 1, 2].map((k) => <div key={k} className="od-card"><i className="vsk" style={{ width: 160, height: 22 }} /><i className="vsk" style={{ width: '80%', height: 18, marginTop: 10 }} /><i className="vsk" style={{ width: '100%', height: 56, marginTop: 14, borderRadius: 14 }} /></div>)}</div>
 
 /** Everything the shop can do to an order, for the list and the order's own page. */
-export function useOrderMoves(reload: () => void) {
+export function useOrderMoves(reload: () => unknown) {
   const { t } = useT()
   const { L } = useL()
   const { store } = useStore()
@@ -43,8 +43,7 @@ export function useOrderMoves(reload: () => void) {
   async function run(o: Order, call: PromiseLike<{ error: { message: string } | null }>) {
     setBusy(o.id)
     const { error } = await call
-    setBusy('')
-    refreshOrders(); reload()
+    refreshOrders(); await reload(); setBusy('') // the buttons wait for the fresh order, so a quick second press never meets the old one
     if (error) {
       errorFx()
       toast({ text: /changed/.test(error.message) ? L('Grahak ne abhi order badla hai. Naya order dekh kar haan karein.', 'ग्राहक ने अभी ऑर्डर बदला है। नया ऑर्डर देखकर हाँ करें।', 'The customer just changed this order. Look again, then accept.') : /bad_step/.test(error.message) ? L('Yeh order beech mein badal gaya. Dobara dekhein.', 'यह ऑर्डर बीच में बदल गया। दोबारा देखें।', 'This order changed meanwhile. Please look again.') : t('saveFailed') })
@@ -61,7 +60,8 @@ export function useOrderMoves(reload: () => void) {
     `${store?.name}: ${o.customer_name} ji, aapka order #${orderCode(o.token)} taiyaar hai. Kul ${money(sumW(o))}. Dukaan se le jaayein. ${location.origin}/o/${o.token}`,
     `${store?.name}: ${o.customer_name} जी, आपका ऑर्डर #${orderCode(o.token)} तैयार है। कुल ${money(sumW(o))}। दुकान से ले जाएँ। ${location.origin}/o/${o.token}`,
     `${store?.name}: ${o.customer_name}, your order #${orderCode(o.token)} is ready. Total ${money(sumW(o))}. Please pick it up at the shop. ${location.origin}/o/${o.token}`))
-  return { busy, move, accept, later, readyMsg, send }
+  const own = (o: Order) => run(o, supabase.rpc('order_go', { p_order: o.id })) // the shop takes it itself
+  return { busy, move, accept, later, readyMsg, send, own }
 }
 
 export function useAgo(full = false) {
@@ -85,21 +85,20 @@ function Trip({ o, full }: { o: Order; full?: boolean }) {
   return <>
     <span className="od-when od-home"><Icon name="truck" size={20} /><span>{full ? place(o) : L('Ghar bhejna hai', 'घर भेजना है', 'Home delivery') + (o.area ? `, ${o.area}` : '')}</span></span>
     {o.status === 'ready' && (o.delivered_at ? <span className="od-when"><Icon name="book" size={20} />{L('Saaman de diya, paise baaki hain', 'सामान दे दिया, पैसे बाकी हैं', 'Delivered, still to be paid')}</span>
-      : o.out_at ? <span className="od-when"><Icon name="clock" size={20} />{L(`${who} le gaye, ${ago(o.out_at)}`, `${who} ले गए, ${ago(o.out_at)}`, `${who} has it, ${ago(o.out_at)}`)}</span>
+      : o.out_at ? <span className="od-when"><Icon name="clock" size={20} />{o.rider ? L(`${who} le gaye, ${ago(o.out_at)}`, `${who} ले गए, ${ago(o.out_at)}`, `${who} has it, ${ago(o.out_at)}`) : L(`Raste mein, ${ago(o.out_at)}`, `रास्ते में, ${ago(o.out_at)}`, `On the way, ${ago(o.out_at)}`)}</span>
       : o.back_reason && <span className="od-when"><Icon name="alert" size={20} />{L('Wapas aaya', 'वापस आया', 'Came back')}: {backWord(o.back_reason, L)}</span>)}
     {o.status === 'done' && o.delivered_at && <span className="od-when"><Icon name="tick" size={20} />{L(`${who} ne pahunchaya`, `${who} ने पहुँचाया`, `Delivered by ${who}`)}</span>}
   </>
 }
 /** Who takes this order to the customer. */
-function SendSheet({ o, onClose, onPick }: { o: Order | null; onClose: () => void; onPick: (id: string) => void }) {
+function SendSheet({ o, onClose, onPick }: { o: Order | null; onClose: () => void; onPick: (id: string | null) => void }) {
   const { L } = useL(), { staff, failed, load } = useDelivery(!!o)
   return <Sheet open={!!o} onClose={onClose}>{o && <>
     <h2 className="h2">{L('Kaun le jayega?', 'कौन ले जाएगा?', 'Who will take it?')}</h2>
     <p className="vlab">{place(o)}</p>
     {!staff ? failed ? <LoadError onRetry={load} /> : <i className="vsk" style={{ height: 56, margin: '12px 0', borderRadius: 14 }} />
-      : <div className="od-rs">{staff.map((s) => <Tap key={s.id} className="od-rc" onClick={() => onPick(s.id)}><span>{s.name}{s.out > 0 && `, ${L(`${s.out} order raste mein`, `${s.out} ऑर्डर रास्ते में`, `${s.out} on the way`)}`}</span><Icon name="chev" size={20} /></Tap>)}
-        {!staff.length && <p className="vlab">{L('Abhi koi delivery staff nahi.', 'अभी कोई डिलीवरी स्टाफ़ नहीं।', 'No delivery staff yet.')}</p>}</div>}
-    <Tap className="btn outline" onClick={() => navigate('/delivery')}><Icon name="plus" size={22} />{L('Staff dekhein', 'स्टाफ़ देखें', 'See staff')}</Tap><div className="gap8" />
+      : <div className="od-rs">{staff.map((s) => <Tap key={s.id} className="od-rc" onClick={() => onPick(s.id)}><span>{s.name}{s.out > 0 && `, ${L(`${s.out} order raste mein`, `${s.out} ऑर्डर रास्ते में`, `${s.out} on the way`)}`}</span><Icon name="chev" size={20} /></Tap>)}</div>}
+    <Tap className="btn outline" onClick={() => onPick(null)}><Icon name="store" size={22} />{L('Dukaan se khud le ja rahe hain', 'दुकान से ख़ुद ले जा रहे हैं', 'The shop takes it itself')}</Tap><div className="gap8" />
     <Tap className="btn quiet" onClick={onClose}>{L('Wapas', 'वापस', 'Back')}</Tap>
   </>}</Sheet>
 }
@@ -233,18 +232,19 @@ export function Orders() {
   const [on, setOn] = useState(true)
   const opened = useRef(false)
   const load = () => {
-    supabase.from('orders').select(COLS).order('created_at', { ascending: false }).limit(100)
+    const got = supabase.from('orders').select(COLS).order('created_at', { ascending: false }).limit(100)
       .then(({ data, error }) => { if (error) setFailed(true); else { setFailed(false); const l = (data ?? []) as unknown as Order[]; setOrders(l)
           // nothing new but some still open: start on those, not on an empty list (first load only)
           if (!opened.current) setTab(STAGES.slice(0, 3).find((s) => l.some((o) => stageOf(o.status) === s)) ?? 'new')
           opened.current = true } }, () => setFailed(true))
     supabase.from('item_requests').select('id,item_id,name,customer_name,phone,status,created_at').in('status', ['open', 'ordered']).order('created_at', { ascending: false })
       .then(({ data }) => setReqs((data ?? []) as Req[]))
+    return got
   }
   useEffect(() => visibleInterval(load, 20000), [])
   useEffect(() => { supabase.from('stores').select('online_on').maybeSingle().then(({ data }) => { if (data) setOn(data.online_on !== false) }) }, [])
-  const { busy, move, accept, readyMsg, send } = useOrderMoves(load), [go, setGo] = useState<Order | null>(null)
-  useDelivery(!!orders?.some((o) => atHome(o) && o.status === 'ready')) // the names of who carries what
+  const { busy, move, accept, readyMsg, send, own } = useOrderMoves(load), [go, setGo] = useState<Order | null>(null)
+  const { staff } = useDelivery(!!orders?.some(atHome)) // who carries what, and whether there is any staff to choose from
   const push = usePush(), gone = useNoShows()
   const [acc, setAcc] = useState<Order | null>(null)
   const words: Record<Stage, string> = { new: t('ordNew'), pack: L('Pack karein', 'पैक करें', 'To pack'), ready: t('st_ready'), old: L('Purane', 'पुराने', 'Past') }
@@ -315,13 +315,13 @@ export function Orders() {
                   <Tap className="btn primary s" disabled={busy === o.id} onClick={() => setAcc(o)}><Icon name="tick" size={22} stroke={3} />{t('accept')}</Tap></>}
                 {st === 'pack' && <Tap className="btn primary s" onClick={open}><Icon name="box" size={24} />{words.pack}</Tap>}
                 {st === 'ready' && <><a className="btn outline s tap" style={{ textDecoration: 'none' }} href={readyMsg(o)} target="_blank" rel="noreferrer">{L('Batayein', 'बताएँ', 'Tell them')}</a>
-                  {atHome(o) && !o.delivered_at ? o.out_at ? <Tap className="btn outline s" onClick={open}>{L('Dekhein', 'देखें', 'See')}</Tap> : <Tap className="btn primary s" disabled={busy === o.id} onClick={() => setGo(o)}><Icon name="truck" size={22} />{L('Bhejein', 'भेजें', 'Send')}</Tap>
+                  {atHome(o) && !o.delivered_at ? o.out_at ? <Tap className="btn outline s" onClick={open}>{L('Dekhein', 'देखें', 'See')}</Tap> : <Tap className="btn primary s" disabled={busy === o.id} onClick={() => staff && !staff.length ? own(o) : setGo(o)}><Icon name="truck" size={22} />{L('Bhejein', 'भेजें', 'Send')}</Tap>
                     : <Tap className="btn primary s" onClick={() => navigate('/bolo?order=' + o.id)}>{t('odBillShort')}</Tap>}</>}
               </div>}
             </article>)
         })}</div>}
       <AcceptSheet o={acc} onClose={() => setAcc(null)} onPick={(m) => { const o = acc!; setAcc(null); void take(o, m) }} />
-      <SendSheet o={go} onClose={() => setGo(null)} onPick={(r) => { const o = go!; setGo(null); void send(o, r) }} />
+      <SendSheet o={go} onClose={() => setGo(null)} onPick={(r) => { const o = go!; setGo(null); void (r ? send(o, r) : own(o)) }} />
       <RejectSheet stage={rej && stageOf(rej.status)} onClose={() => setRej(null)} onConfirm={(r) => { const o = rej!; setRej(null); void move(o, 'rejected', r) }} />
     </main>
   )
@@ -337,12 +337,12 @@ export function OrderDetail({ id }: { id: string }) {
   const [packed, setPacked] = useState(() => packedOf(id))
   const [rej, setRej] = useState(false)
   const [left, setLeft] = useState(false)
-  const load = () => { void supabase.from('orders').select(COLS).eq('id', id).maybeSingle()
-    .then(({ data, error }) => { if (error && error.code !== '22P02') setFailed(true); else { setFailed(false); setO((data ?? null) as unknown as Order | null) } }, () => setFailed(true)) }
+  const load = () => supabase.from('orders').select(COLS).eq('id', id).maybeSingle()
+    .then(({ data, error }) => { if (error && error.code !== '22P02') setFailed(true); else { setFailed(false); setO((data ?? null) as unknown as Order | null) } }, () => setFailed(true))
   // the customer can still change or cancel a new order, so the page keeps itself fresh
   useEffect(() => visibleInterval(load, 15000), [id]) // eslint-disable-line react-hooks/exhaustive-deps
-  const { busy, move, accept, later, readyMsg, send } = useOrderMoves(load), [go, setGo] = useState(false)
-  useDelivery(!!o && atHome(o) && !!o.rider)
+  const { busy, move, accept, later, readyMsg, send, own } = useOrderMoves(load), [go, setGo] = useState(false)
+  const { staff } = useDelivery(!!o && atHome(o))
   const [acc, setAcc] = useState(false)
   const [edit, setEdit] = useState<OLine | null>(null)
   const gone = useNoShows()
@@ -415,8 +415,8 @@ export function OrderDetail({ id }: { id: string }) {
         : canPack ? <Tap className={`btn ${nPacked === avail.length ? 'primary' : 'outline'}`} disabled={!!busy} onClick={() => nPacked === avail.length ? move(o, 'ready') : setLeft(true)}><Icon name="tick" size={22} stroke={3} />{t('odPacked')}</Tap>
         : st === 'ready' ? <div className="vgrid2 w">
           <a className="btn outline tap" style={{ textDecoration: 'none' }} href={readyMsg(o)} target="_blank" rel="noreferrer"><Icon name="wa" size={24} />{L('Batayein', 'बताएँ', 'Tell them')}</a>
-          {atHome(o) && !o.delivered_at && !o.out_at ? <Tap className="btn primary" disabled={!!busy} onClick={() => setGo(true)}><Icon name="truck" size={24} />{L('Bhejein', 'भेजें', 'Send')}</Tap>
-            : atHome(o) && !o.delivered_at ? <Tap className="btn outline" disabled={!!busy} onClick={() => send(o, null)}><Icon name="undo" size={24} />{L('Wapas aaya', 'वापस आया', 'Came back')}</Tap>
+          {atHome(o) && !o.delivered_at && !o.out_at ? <Tap className="btn primary" disabled={!!busy} onClick={() => staff && !staff.length ? own(o) : setGo(true)}><Icon name="truck" size={24} />{L('Bhejein', 'भेजें', 'Send')}</Tap>
+            : atHome(o) && !o.delivered_at && o.rider ? <Tap className="btn outline" disabled={!!busy} onClick={() => send(o, null)}><Icon name="undo" size={24} />{L('Wapas aaya', 'वापस आया', 'Came back')}</Tap>
             : <Tap className="btn primary" onClick={bill}>{t('odBillShort')}</Tap>}
         </div>
         : o.bill_id ? <Tap className="btn outline" onClick={() => navigate('/bill/' + o.bill_id)}><Icon name="bill" size={24} />{L('Bill dekhein', 'बिल देखें', 'See the bill')}</Tap> : null}
@@ -428,12 +428,13 @@ export function OrderDetail({ id }: { id: string }) {
         <Tap className="vrow" onClick={() => setRej(true)}><Icon name="x" size={24} /><span className="t"><b>{L('Order band karein', 'ऑर्डर बंद करें', 'Close the order')}</b></span><Icon name="chev" size={20} /></Tap>
       </div>}
       {st === 'ready' && <div className="vc od-more">
-        {atHome(o) && !o.delivered_at && <Tap className="vrow" onClick={bill}><Icon name="bill" size={24} /><span className="t"><b>{L('Khud diya, bill banayein', 'ख़ुद दिया, बिल बनाएँ', 'I gave it myself, make the bill')}</b></span><Icon name="chev" size={20} /></Tap>}
-        {atHome(o) && o.out_at && !o.delivered_at && <Tap className="vrow" onClick={() => setGo(true)}><Icon name="truck" size={24} /><span className="t"><b>{L('Doosre staff ko dein', 'दूसरे स्टाफ़ को दें', 'Give it to someone else')}</b></span><Icon name="chev" size={20} /></Tap>}
+        {atHome(o) && o.out_at && !o.rider && !o.delivered_at && <Tap className="vrow" disabled={!!busy} onClick={() => send(o, null)}><Icon name="undo" size={24} /><span className="t"><b>{L('Wapas aaya', 'वापस आया', 'Came back')}</b></span></Tap>}
+        {atHome(o) && !o.delivered_at && (!o.out_at || !!o.rider) && <Tap className="vrow" onClick={bill}><Icon name="bill" size={24} /><span className="t"><b>{L('Khud diya, bill banayein', 'ख़ुद दिया, बिल बनाएँ', 'I gave it myself, make the bill')}</b></span><Icon name="chev" size={20} /></Tap>}
+        {atHome(o) && !!o.rider && o.out_at && !o.delivered_at && <Tap className="vrow" onClick={() => setGo(true)}><Icon name="truck" size={24} /><span className="t"><b>{L('Doosre staff ko dein', 'दूसरे स्टाफ़ को दें', 'Give it to someone else')}</b></span><Icon name="chev" size={20} /></Tap>}
         <Tap className="vrow" onClick={() => move(o, 'packing')}><Icon name="undo" size={24} /><span className="t"><b>{L('Wapas packing mein', 'वापस पैकिंग में', 'Back to packing')}</b></span></Tap>
         <Tap className="vrow" onClick={() => setRej(true)}><Icon name="x" size={24} /><span className="t"><b>{atHome(o) ? L('Order band karein', 'ऑर्डर बंद करें', 'Close the order') : L('Lene nahi aaye, band karein', 'लेने नहीं आए, बंद करें', 'Not collected, close it')}</b></span><Icon name="chev" size={20} /></Tap>
       </div>}
-      <SendSheet o={go ? o : null} onClose={() => setGo(false)} onPick={(r) => { setGo(false); void send(o, r) }} />
+      <SendSheet o={go ? o : null} onClose={() => setGo(false)} onPick={(r) => { setGo(false); void (r ? send(o, r) : own(o)) }} />
       <LineSheet l={edit} o={o} onClose={() => setEdit(null)} onDone={() => { setEdit(null); load() }} />
       <Sheet open={left} onClose={() => setLeft(false)}>
         <h2 className="h2">{L(`${avail.length - nPacked} saaman par tick nahi hai`, `${avail.length - nPacked} सामान पर टिक नहीं है`, `${avail.length - nPacked} ${avail.length - nPacked === 1 ? 'item is' : 'items are'} not ticked`)}</h2>

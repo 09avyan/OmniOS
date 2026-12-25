@@ -12,7 +12,7 @@ import { perDay, perks } from './PlanStrip'
 type Plan = PlanInfo['plans'][number]
 const TOOL_ICON: Record<string, string> = { day_close: 'close', order_list: 'list', asked_list: 'asked', month_khata: 'book', rate_alert: 'rate', damage: 'alert', dead_stock: 'dead', gullak: 'pot' }
 // promised, not built: named in one line, never among what the money buys today
-const SOON = ['forecast', 'auto_vasooli', 'auto_bill', 'order_taker', 'ask_reports']
+const SOON = ['staff_soon', 'forecast', 'auto_vasooli', 'auto_bill', 'order_taker', 'ask_reports']
 
 /** The plan page: what you have, what you can get and its price with one button, the difference side by side, then the extra tools. */
 export function Plans2() {
@@ -40,7 +40,7 @@ export function Plans2() {
     [L('Purana hisaab', 'पुराना हिसाब', 'Past records'), days],
     [L('Phone', 'फ़ोन', 'Phones'), (y) => y.limits.phones ?? '–'],
     [L('Ghar delivery', 'घर डिलीवरी', 'Home delivery'), (y) => mark(yes(y, 'delivery'))],
-    [L('Delivery staff ke account', 'डिलीवरी स्टाफ़ के अकाउंट', 'Delivery staff accounts'), (y) => month(y.limits.staff)],
+    [L('Staff ke account', 'स्टाफ़ के अकाउंट', 'Staff accounts'), (y) => y.features.includes('staff_soon') ? L('Jaldi aayega', 'जल्द आएगा', 'Coming soon') : month(y.limits.staff)],
     [L('Bina net ke bill', 'बिना नेट के बिल', 'Bills without internet'), (y) => mark(yes(y, 'offline'))],
     [L('Roz ke sawaal', 'रोज़ के सवाल', 'Questions a day'), (y) => y.limits.asks_day || L('Koi limit nahi', 'कोई लिमिट नहीं', 'No limit')],
     [L('Raseed photo, mahina', 'रसीद फ़ोटो, महीना', 'Receipt photos a month'), (y) => month(y.limits.receipts_month)],

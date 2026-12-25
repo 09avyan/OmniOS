@@ -156,10 +156,11 @@ Deno.serve(async (req) => {
       return error ? fail(error.message) : json({ ok: true });
     }
     case "delete_store": {
-      const { data: su } = await db.from("store_users").select("user_id").eq("store_id", body.store_id);
-      for (const r of su ?? []) await db.auth.admin.deleteUser(r.user_id);
-      const { error } = await db.from("stores").delete().eq("id", body.store_id);
-      return error ? fail(error.message) : json({ ok: true });
+      const { error } = await db.rpc("admin_store_delete", { p_who: who, p_store: body.store_id }); // all or nothing (migration 0062)
+      if (error) return fail(error.message);
+      const logos = db.storage.from("logos"), { data: files } = await logos.list(String(body.store_id));
+      if (files?.length) await logos.remove(files.map((f) => `${body.store_id}/${f.name}`));
+      return json({ ok: true });
     }
     // ---------- reports (SQL functions from migration 0018, service role only) ----------
     case "overview": return rpc("admin_overview");

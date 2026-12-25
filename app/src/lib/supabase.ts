@@ -13,7 +13,7 @@ type Listener = (event: AuthEvent, session: Session | null) => void
 
 // Read-only server functions. Any other write (save bill, payment, stock, insert/update/delete) marks screen
 // caches stale so the next open fetches fresh numbers; reads never do, so screens can skip repeat fetches.
-const READS = /\/rpc\/(home_data|rider_home|delivery_state|staff_list|shop_bootstrap|shop_pulse|today_summary|day_summary|briefing|day_series|ask_low_stock|device_ping|push_[a-z]+|recent_login_alerts|order_status|store_public|public_bill|customer_khata|ask_[a-z_]+|page_error)(\?|$)/
+const READS = /\/rpc\/(home_data|rider_home|delivery_state|staff_list|shop_bootstrap|shop_pulse|today_summary|day_summary|briefing|day_series|ask_low_stock|device_ping|shop_gone|push_[a-z]+|recent_login_alerts|order_status|store_public|public_bill|customer_khata|ask_[a-z_]+|page_error)(\?|$)/
 const urlOf = (input: RequestInfo | URL) => (typeof input === 'string' ? input : input instanceof URL ? input.href : input.url)
 
 const KEY = 'omni-session'
@@ -85,7 +85,10 @@ const authed: typeof fetch = async (input, init) => {
   if (!h.has('Authorization')) h.set('Authorization', `Bearer ${s?.access_token ?? SUPABASE_KEY}`)
   const m = (init?.method ?? 'GET').toUpperCase(), url = urlOf(input)
   if (m !== 'GET' && m !== 'HEAD' && url.includes('/rest/v1/') && !READS.test(url) && !url.includes('/usage_events')) markDirty()
-  return fetch(input, { ...init, headers: h })
+  const r = await fetch(input, { ...init, headers: h })
+  // the server no longer knows this login's shop (deleted, paused, or this phone was removed): lib/store finds out which
+  if (r.status === 403 && s && (await r.clone().text()).includes('no_store')) window.dispatchEvent(new Event('omni-no-store'))
+  return r
 }
 
 const db = new PostgrestClient(`${SUPABASE_URL}/rest/v1`, { fetch: authed })

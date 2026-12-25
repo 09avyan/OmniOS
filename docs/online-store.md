@@ -77,9 +77,11 @@ Left out on purpose: paying in the app, a login for customers, chat. Each one ma
 - Not built: a button that saves the icon by itself (the browser's own menu does it), a short name of our own domain (costs money).
 
 ## Home delivery (25 Dec 2026, migration 0060)
-**Who may use it:** Admin turns it on for one shop at a time (Shops, a shop, Home delivery). Needed: shop running, a plan with home delivery, online orders on, a shop link and a phone number. Customers see it only after the shop has added a delivery person.
+**Who may use it:** Admin turns it on for one shop at a time (Shops, a shop, Home delivery). Needed: shop running, a plan with home delivery, online orders on, a shop link and a phone number. The shop needs no staff account: it takes the order out itself.
 
-**The way of an order:** customer picks "Send it home" and writes the address (and an area, if the shop set areas) → shop accepts and packs → "Bhejein", pick the staff member → the staff member sees it on their own phone: call, map, items → hands it over and says cash, UPI or later (later only if the shop allows it) → the bill is made by itself → the shop takes the cash and ticks it off. If nobody is home, the staff member picks a reason and the order goes back to the shop.
+**Now (migration 0061):** customer orders to their home → shop accepts and packs → "Bhejein" (the customer sees "on the way") → handed over, the shop makes the bill → or "Wapas aaya". Staff accounts are closed (`plans.limits.staff` = 0, feature `staff_soon`) until planned with the owner.
+
+**With staff accounts (built, closed):** customer picks "Send it home" and writes the address (and an area, if the shop set areas) → shop accepts and packs → "Bhejein", pick the staff member → the staff member sees it on their own phone: call, map, items → hands it over and says cash, UPI or later (later only if the shop allows it) → the bill is made by itself → the shop takes the cash and ticks it off. If nobody is home, the staff member picks a reason and the order goes back to the shop.
 
 - No new order status: "on the way" is `ready` with `out_at`. `orders.mode, address, area, rider, out_at, delivered_at, paid, cash_in_at, back_reason`.
 - A staff account signs in with the shop code and its own PIN, on one phone. It can call only the `rider_*` functions: no items, khata, sales or rates.

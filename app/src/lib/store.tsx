@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { supabase, type Session } from './supabase'
 import { deviceKey, deviceLabel } from './auth'
 import { clearCache, setCacheScope } from './swr'
+import { clearIfGone, rememberShop } from './gone'
 
 export type Store = { id: string; code: string; name: string; upi_id: string | null; logo_path?: string | null; owner_name: string | null; language: 'hi' | 'hinglish' | 'en'; status: string; /** set when this phone belongs to a delivery person: their name. They get their own small app (screens/Rider.tsx) */ rider?: string }
 type State = { session: Session | null; store: Store | null; ready: boolean; storeMissing: boolean; reload: () => void }
@@ -24,6 +25,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => { setSession(s); if (!s) { setStore(null); setReady(true); clearCache(); try { localStorage.removeItem('omni-store') } catch { /* ignore */ } } })
     return () => sub.subscription.unsubscribe()
   }, [])
+
+  // deleted, paused or removed while the app is open: the next question to the server (every 30 seconds at most) says "no_store"
+  useEffect(() => {
+    let last = 0
+    const f = () => { if (Date.now() - last < 5000) return; last = Date.now(); void clearIfGone().then((gone) => { if (!gone) setTick((n) => n + 1) }) }
+    window.addEventListener('omni-no-store', f)
+    return () => window.removeEventListener('omni-no-store', f)
+  }, [])
+  useEffect(() => { if (store) rememberShop(store.id) }, [store])
+  useEffect(() => { if (ready && !session) void clearIfGone() }, [ready, session]) // the login ended while the phone was closed
 
   useEffect(() => {
     if (!session) return

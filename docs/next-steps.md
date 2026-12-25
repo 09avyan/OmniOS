@@ -1,8 +1,9 @@
 # Next steps (25 Dec 2026)
 
-## Part 2, not built: Roz ki bandhi (remind the owner every time)
-Daily milk, bread and curd for fixed families ([pricing.md](pricing.md), proposal 6, number 2). The owner wants it planned together in detail first; no code before their yes. Open questions: who brings it (the delivery staff or the customer comes), one list for the morning or two, what happens on a day with no mark, rate changes in the middle of a month, when the money goes into the khata, may the customer say "aaj nahi" themselves.
-Home delivery (part 1) is live: try it with one shop and one staff member for a week.
+## Part 2, not open: staff accounts and their settings (remind the owner every time)
+3 staff accounts for each Pilot Plus shop, shown as "coming soon". Plan with the owner in detail first. Open questions: what staff may do (deliver only, or also bill at the counter), what they must never see (sales, udhaar, rates), who may give a discount or undo a bill, one phone each or a shared one, how their cash is counted, what the owner sees about each person.
+A delivery-only version is already built and tested but closed: `Rider.tsx`, `rider_*` functions, the staff part of `Delivery.tsx`. Open it with `limits.staff` = 3 and without the feature `staff_soon`.
+Home delivery (part 1) is live: try it with one shop for a week. Roz ki bandhi stays a proposal in [pricing.md](pricing.md).
 
 ## In work (24 Dec, evening): start here in a new chat
 Drawn screens are web pages in `docs/design-source/` (`m.html?s=1..6` shopkeeper, add `&w=320&h=640` for a small phone; `adm.html?s=1..14` admin; `ch.html`, `cu.html?s=1,2` customer). They need `packs/` = `app/public/packs` and the Figtree and Mukta fonts beside them. Delete the folder once everything is built.
@@ -12,7 +13,7 @@ Drawn screens are web pages in `docs/design-source/` (`m.html?s=1..6` shopkeeper
 4. **Shopkeeper app: improved navy look** (owner, 25 Dec: "build improved navy"). Live on both sites since 25 Dec. Left as they were on purpose: the page after a bill that has a name (it sends the bill on WhatsApp), the search box on Udhaar, the Maal and Orders pages. Still to do: one real shopkeeper makes a bill; look at it on an old phone in sunlight. On a small phone a long spoken list pushes the microphone picture below the button. Do not bring back the 25 Dec polish; the owner turned it down.
 5. **Photos**: 2,998 files, about 3,140 of 27,500 items. The goal of 5,000 is not reachable from brand sites: Amul, Nestlé, Maggi, Haldiram's, ITC and Everest refuse automatic visits or cannot be reached; Dabur has only advertising banners; Patanjali loads its pictures by script. Best next step: photograph the 100 most sold packs in a shop.
 6. **Research document**: chapters 1 to 5 are written; "The short version" and "Sources and trust" are empty.
-7. **₹149 plan**: proposal of 25 Dec in [pricing.md](pricing.md) (udhaar vasooli and a Fayda page first). Needs the owner's yes and a one-week test by hand.
+7. **Pilot Plus** is ₹99 since 25 Dec (owner).
 7a. **Online orders**: built on 25 Dec, see [online-store.md](online-store.md). Try it with one shop and 10 real customers before adding more.
 7b. **`/v4`**: the owner compares it with the main link; then one of them goes.
 8. **Coding language** (owner must say yes to any change). Advice: keep the present web app; the 39-second wait is a design fault, not a language fault. Second choice: the same app inside a thin Android shell (Play Store, better microphone). Third: a full Android rewrite in Kotlin, months of work, only if real shops hit limits of the browser.
@@ -29,7 +30,6 @@ Drawn screens are web pages in `docs/design-source/` (`m.html?s=1..6` shopkeeper
 
 ## Waiting for the owner
 - **Pictures of 24 Dec, yes or no:** refinements of the present look, the plan and payment page. Nothing of these is built.
-- What goes into the ₹149 plan ([pricing.md](pricing.md), proposal of 24 Dec)?
 - Turn on Google billing before the first real shop? The free speech service may keep and review recordings.
 - May the new admin replace `/admin`?
 - Should the item list carry a printed price as a hint? Today it may not (DECISIONS, 24 Nov).

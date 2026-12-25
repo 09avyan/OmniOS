@@ -13,7 +13,7 @@ Voice-first PWA for kirana shops in Indore; owners are 40–65 on old, slow phon
 - Secrets live only in Supabase secrets. Keep model names and the owner's email out of commits and files.
 
 ## Standing reminder (owner)
-- **Roz ki bandhi** (daily milk and bread, part 2) is not built. Say so in one line at the end of every reply until it is. Plan it with the owner in detail first, then build. Delete this section when it is live.
+- **Staff accounts and their settings** (part 2) are "coming soon", not open. Say so in one line at the end of every reply until they are. Plan them with the owner in detail first, then build. Delete this section when they are live.
 
 ## Not obvious from the code
 - `/` is the new look (`src/ui2/`), `/v2` is the first look, still live: do not copy its patterns. `/v2/admin` is the new admin, waiting for approval; `/admin` stays until then. Both looks share one database.

@@ -14,7 +14,8 @@ type L3 = [string, string, string] // hinglish, hindi, english
 export const FEAT: Record<string, L3> = {
   offline: ['Net na ho tab bhi bill banega', 'नेट न हो तब भी बिल बनेगा', 'Bills work even without internet'],
   ...Object.fromEntries(TOOLS.map((x) => [x.feature, x.name])),
-  delivery: ['Ghar delivery, 3 staff account ke saath', 'घर डिलीवरी, 3 स्टाफ़ अकाउंट के साथ', 'Home delivery with 3 staff accounts'],
+  delivery: ['Ghar delivery', 'घर डिलीवरी', 'Home delivery'],
+  staff_soon: ['3 staff ke account (jaldi aayega)', '3 स्टाफ़ के अकाउंट (जल्द आएगा)', '3 staff accounts (coming soon)'],
   better_hearing: ['Shor mein bhi behtar awaaz pehchaan', 'शोर में भी बेहतर आवाज़ पहचान', 'Hears you better in a noisy shop'],
   forecast: ['Kitna mangwana hai, kitna cash chahiye (jaldi aayega)', 'कितना मँगवाना है, कितना कैश चाहिए (जल्द आएगा)', 'How much to order and the cash you need (coming soon)'],
   auto_vasooli: ['Hafte mein 1 udhaar reminder, apne aap (jaldi aayega)', 'हफ़्ते में 1 उधार रिमाइंडर, अपने आप (जल्द आएगा)', 'One automatic udhaar reminder a week (coming soon)'],

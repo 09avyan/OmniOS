@@ -5,7 +5,7 @@ import { navigate } from '../lib/router'
 import { Tap } from './ui'
 
 export const rsPaise = (p: number) => '₹' + Math.round(p / 100).toLocaleString('en-IN')
-/** What the paid plan for this shop costs, from the database ("₹149"). */
+/** What the paid plan for this shop costs, from the database ("₹99"). */
 export function usePlusPrice() {
   const { plan } = usePlan()
   const p = plan?.plans.find((x) => x.month > 0)
