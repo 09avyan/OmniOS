@@ -1,0 +1,29 @@
+// node pack.mjs <outdir>: self-contained pages of the four designs + index.html with tabs, a real press test, and the picture boards.
+// Needs the tri.mjs pictures in <outdir>. Everything goes to pictures/.
+import {createRequire} from 'module'
+import fs from 'fs'
+const {chromium}=createRequire('/')('playwright'),out=fs.realpathSync(process.argv[2]),here=new URL('.',import.meta.url),dir=new URL('pictures/',here).pathname
+const b=await chromium.launch(),b64=u=>fs.readFileSync(new URL(u)).toString('base64'),T=[['navy','Navy','navy'],['note','Note','note'],['d','Baat','baat'],['e','Khidki','khidki'],['f','Ek kaam','ek-kaam']]
+await Promise.all(T.map(async([f,n,o])=>{const U=new URL(f+'.html',here),A={},p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});await p.goto(U.href)
+ for(const v of await p.evaluate(()=>NAMES())){await p.goto(U.href+'?v='+v);for(const [k,s] of await p.evaluate(()=>[...document.images].map(x=>[x.dataset.n,x.src])))A[k]='data:image/webp;base64,'+b64(s)}
+ if(f=='f')for(const j of [1,2,3,4]){await p.goto(U.href+'?v=home&j='+j);for(const [k,s] of await p.evaluate(()=>[...document.images].map(x=>[x.dataset.n,x.src])))A[k]='data:image/webp;base64,'+b64(s)}
+ fs.writeFileSync(dir+o+'.html',fs.readFileSync(U,'utf8').replace(/<link rel="stylesheet" href="([^"]+)">/,(_,x)=>`<style>${fs.readFileSync(new URL(x,here))}</style>`).replace(/url\((f\/[^)]+)\)/g,(_,x)=>`url(data:font/woff2;base64,${b64(new URL(x,here))})`).replace('/*ASSETS*/',()=>'window.A='+JSON.stringify(A)).replace(/<script src="([^"]+)"><\/script>/g,(_,x)=>`<script>${fs.readFileSync(new URL(x,here),'utf8').replace(/<\/script/g,'<\\/script')}</script>`))
+ // press test on the packed page
+ const L=[],bad=[];p.on('pageerror',e=>bad.push(e.message));p.setDefaultTimeout(9000)
+ const tap=t=>p.locator('button:visible',{hasText:t}).first().click(),sale=x=>p.waitForFunction(x=>document.querySelector('#n')?.textContent==x,x)
+ try{await p.goto('file://'+dir+o+'.html')
+ for(const [k,x] of [['Cash','8,884'],['UPI','8,884'],['Udhaar','8,884']]){await tap(/^\s*(Bolkar bill|Bolo\s*$)/);await p.locator('button:visible',{hasText:/^\s*Cash$/}).waitFor();if(k=='Cash'){await p.locator('[aria-label=zyada]').nth(1).click();await p.getByText('514').first().waitFor();await p.locator('[aria-label=kam]').nth(1).click()}
+  await p.locator('button:visible',{hasText:new RegExp('^\\s*'+k+'$')}).first().click();if(k=='UPI')await tap('Paisa aa gaya');await sale(x);if(k=='Cash'){await p.waitForTimeout(500);await p.screenshot({path:`${out}/${f}-saved-390.png`})}await tap('Wapas lo');await sale('8,460');L.push(k+' ok, undo ok')}
+ }catch(e){bad.push(e.message.split('\n')[0])}
+ console.log(n,(fs.statSync(dir+o+'.html').size/1e6).toFixed(1)+' MB',L.join(' | '),bad.length?'BAD '+bad.join(' / '):'');await p.close()}))
+fs.writeFileSync(dir+'index.html',`<!DOCTYPE html>
+<html lang="hi-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dukaan app: designs</title>
+<meta name="claude:search" content="Five pressable phone designs of a kirana shop app under tabs: Navy (the live look, improved), Note, Baat, Khidki and Ek kaam. Press a tab to change the design, then press inside the phone to make a bill by voice, take money, and see udhaar, orders and stock. Sample shop and sample numbers only.">
+<style>*{box-sizing:border-box;margin:0}html{height:100%}body{height:100%;height:100dvh;display:flex;flex-direction:column;align-items:center;background:#D9DDE1;color:#15181B;font:600 16px system-ui,sans-serif}nav{display:flex;gap:6px;padding:8px;width:100%;max-width:430px}nav button{flex:1;height:48px;border:0;border-radius:12px;background:#fff;color:inherit;font:inherit;white-space:nowrap}nav .on{background:#15181B;color:#fff}iframe{border:0;flex:1;width:100%;max-width:430px;max-height:900px;background:#fff}p{font-size:14px;font-weight:500;padding:6px}</style></head>
+<body><nav>${T.map(t=>`<button data-u="${t[2]}.html">${t[1]}</button>`).join('')}</nav><iframe title="Design" src="navy.html"></iframe><p>Namoona dukaan, namoona hisaab</p>
+<script>{const B=[...document.querySelectorAll('nav button')],F=document.querySelector('iframe'),s=b=>B.forEach(x=>x.className=x==b?'on':'');B.forEach(b=>b.onclick=()=>{F.src=b.dataset.u;s(b)});s(B[0])}</script></body></html>`)
+const ph=(f,v,l)=>`<figure><div><img src="file://${out}/${f}-${v}-390.png"></div><figcaption>${l}</figcaption></figure>`,css=n=>`<style>*{box-sizing:border-box;margin:0}body{background:#D9DDE1;padding:56px 40px 44px;display:grid;grid-template-columns:repeat(${n},1fr);gap:44px 28px;justify-items:center;font:600 30px system-ui;color:#15181B}figure>div{padding:11px;border-radius:54px;background:#101214;box-shadow:0 34px 50px -30px rgba(0,0,0,.55)}img{display:block;width:${n>3?370:390}px;border-radius:44px}figcaption{text-align:center;padding-top:20px}</style>`
+const S=[['home','Home'],['bolo','Bolna'],['bill','Bill'],['saved','Bill ban gaya'],['udhaar','Udhaar'],['maal','Maal']]
+const shot=async(n,c,h)=>{const q=await b.newPage({viewport:{width:c>3?1750:1360,height:900},deviceScaleFactor:1.2}),t=out+`/_${n}.html`;fs.writeFileSync(t,'<!doctype html><meta charset="utf-8">'+css(c)+h);await q.goto('file://'+t);await q.screenshot({path:`${dir}${n}.jpg`,type:'jpeg',quality:86,fullPage:true});fs.unlinkSync(t);await q.close()}
+await Promise.all([shot('abhi-aur-naya',3,[['home','Home'],['check','Bill'],['udhaar','Udhaar']].map(x=>ph('now',x[0],'Abhi: '+x[1])).join('')+[['home','Home'],['bill','Bill'],['udhaar','Udhaar']].map(x=>ph('navy',x[0],'Naya: '+x[1])).join('')),...T.map(([f,n,o],i)=>shot(`${i}-${o}`,3,(f=='navy'?[S[0],['home2','Home, neeche'],...S.slice(1,4),['paisa','Paisa lo'],S[4],['order','Order'],S[5]]:f=='note'?[...S.slice(0,4),['paisa','Paisa lo'],S[4],['order','Order'],S[5],['dena','Dena hai']]:S).map(s=>ph(f,...s)).join('')))])
+await b.close()
