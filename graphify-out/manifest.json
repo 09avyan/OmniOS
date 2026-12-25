@@ -888,9 +888,9 @@
     "semantic_hash": ""
   },
   "DECISIONS.md": {
-    "mtime": 1798184873.1853838,
-    "seen": 1798185114.9095018,
-    "ast_hash": "3ff439e28c9290d567c313cb20fa279d",
+    "mtime": 1798184494.6841917,
+    "seen": 1798184872.8977118,
+    "ast_hash": "09aca323a9d7be6acf3dfe0243169cdf",
     "semantic_hash": ""
   },
   "DESIGN.md": {
@@ -960,9 +960,9 @@
     "semantic_hash": ""
   },
   "docs/next-steps.md": {
-    "mtime": 1798184873.186139,
-    "seen": 1798185114.90956,
-    "ast_hash": "ba55cfc1dc4b55d9c7dc96f8a651f61a",
+    "mtime": 1798184494.6835506,
+    "seen": 1798184872.8977625,
+    "ast_hash": "1b75b374677121d0684c01e5ab40c276",
     "semantic_hash": ""
   },
   "docs/pricing.md": {
@@ -1110,9 +1110,9 @@
     "semantic_hash": ""
   },
   "app/src/ui2/Home.tsx": {
-    "mtime": 1798184976.2558491,
-    "seen": 1798185114.9090948,
-    "ast_hash": "cd51c60d750ebc5206cd45b989c589b8",
+    "mtime": 1798184688.7879624,
+    "seen": 1798184872.897359,
+    "ast_hash": "da18f2012eefccde946c56d4baca26e1",
     "semantic_hash": ""
   },
   "app/src/ui2/customer.css": {
@@ -1182,9 +1182,9 @@
     "semantic_hash": ""
   },
   "app/src/ui2/shop.css": {
-    "mtime": 1798185001.786526,
-    "seen": 1798185114.9091454,
-    "ast_hash": "8e28b0bb3ee53054b2bdd9cb0372fb07",
+    "mtime": 1798184594.0859964,
+    "seen": 1798184872.897392,
+    "ast_hash": "3a93970083dba5d65d60c22cfb5d35cd",
     "semantic_hash": ""
   },
   "app/src/ui2/Tiles.tsx": {

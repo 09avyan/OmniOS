@@ -65,7 +65,7 @@ export function Home2() {
   return (
     <div className="app">
       <main className="screen v2 has-bar hm">
-        <div className="hm-top"><header className="hm-id">
+        <header className="hm-id">
           <ShopMark store={store} />
           <h1>{store?.name}<small>{now.toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' })}</small></h1>
           <Tap className="hm-bell" aria-label={L(`Online order: ${waits}`, `ऑनलाइन ऑर्डर: ${waits}`, `Online orders: ${waits}`)} onClick={() => navigate('/orders')}><Icon name="bell" size={26} />{waits > 0 && <em className={orders.new ? 'new' : ''}>{waits}</em>}</Tap>
@@ -79,7 +79,7 @@ export function Home2() {
               {!h ? <i className="vsk" style={{ width: 180, height: 44, margin: '4px 0' }} /> : <b className="vbig">{rupees(sales)}</b>}
               {cmp && cmp.dir !== 'same' && <p>{cmp.dir === 'up' ? <><Icon name="up" size={16} />{L(`Kal se ${rupees(cmp.gap)} zyada`, `कल से ${rupees(cmp.gap)} ज़्यादा`, `${rupees(cmp.gap)} more than yesterday`)}</> : L(`Kal poore din ${rupees(+h!.brief.yday.sales)}`, `कल पूरे दिन ${rupees(+h!.brief.yday.sales)}`, `Yesterday, whole day: ${rupees(+h!.brief.yday.sales)}`)}</p>}
               {(!h || bills > 0) && <dl className="hm-p">{(h ? split : [[t('payCash'), 0], ['UPI', 0], [t('udhaar'), 0]] as [string, number][]).map(([w, v]) => <div key={w}><dt>{w}</dt><dd>{h ? rupees(v) : '–'}</dd></div>)}</dl>}
-            </section>}</div>
+            </section>}
         {(h === undefined || (h && (lena > 0 || (dena ?? 0) > 0))) && <div className="hm-l" aria-busy={!h}>
           <Tap onClick={() => navigate('/udhaar')}><span>{L('Lena hai', 'लेना है', 'To collect')}<Icon name="chev" size={18} /></span>{h ? <><b>{rupees(lena)}</b><small>{h.owing ? L(`${h.owing} grahak`, `${h.owing} ग्राहक`, `${h.owing} ${h.owing === 1 ? 'customer' : 'customers'}`) : '\u00a0'}</small></> : <i className="vsk" />}</Tap>
           <Tap onClick={() => navigate('/suppliers')}><span>{L('Dena hai', 'देना है', 'To pay')}<Icon name="chev" size={18} /></span>{h ? <><b>{dena == null ? '–' : rupees(dena)}</b><small>{h.sups ? L(`${h.sups} supplier`, `${h.sups} सप्लायर`, `${h.sups} ${h.sups === 1 ? 'supplier' : 'suppliers'}`) : '\u00a0'}</small></> : <i className="vsk" />}</Tap>
