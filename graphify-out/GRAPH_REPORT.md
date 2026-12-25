@@ -1,17 +1,17 @@
 # Graph Report - OmniOS  (2026-12-25)
 
 ## Corpus Check
-- 312 files · ~315,170 words
+- 312 files · ~315,591 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 19 file(s) not represented in the graph (top: .woff2 11, (none) 5, .ico 1)
 
 ## Summary
-- 3192 nodes · 9732 edges · 136 communities (105 shown, 31 thin omitted)
+- 3192 nodes · 9739 edges · 132 communities (99 shown, 33 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 68 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `af8c0142`
+- Built from commit: `9e1d7135`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,9 +20,9 @@
 - v2/Home.tsx
 - shop.ts
 - public.stores
-- normalize.ts
+- Poochho.tsx
 - universe.ts
-- Maal.tsx
+- Udhaar.tsx
 - Voice.tsx
 - Hisaab.tsx
 - Money.tsx
@@ -51,7 +51,7 @@
 - assistant.ts
 - 0041_pilot_tools.sql
 - compilerOptions
-- call
+- useLoad
 - package.json
 - ref_react
 - compilerOptions
@@ -75,7 +75,7 @@
 - Ask-anything assistant ("Poochho") — plan
 - Offline plan (built 21 Dec 2026)
 - Digi Udyog
-- useT
+- router.ts
 - Monetisation plan: plans, payments, revenue, sponsored items
 - ItemArt.tsx
 - Backend notes (Supabase)
@@ -86,7 +86,7 @@
 - scripts
 - StorePage
 - Decisions (fresh start, 21 Nov 2026). Old build's decisions were dropped; each is re-asked.
-- match.ts
+- aisleOf.ts
 - omnios
 - a.js
 - vite.config.ts
@@ -98,7 +98,7 @@
 - tsconfig.json
 - vercel.json
 - V2-CLASSES.md
-- twice.ts
+- crash.ts
 - `/v2` rebuilt from zero (22 Dec 2026)
 - screens/Orders.tsx
 - Design rules: no screen may look made by AI
@@ -114,34 +114,30 @@
 - 0013_fk_indexes.sql
 - Next steps (24 Dec 2026)
 - cu.js
-- call
-- push.ts
+- Ctx
+- ui2/index.ts
 - docs/revenue.md — how Digi Udyog earns
 - Ctx
 - useBrief
 - Tool
 - PhonePe Business: layout facts (gathered 25 Dec 2026)
 - adm2.js
-- universeFinder
+- nameOf
 - vitest
 - base.js
 - flow.mjs
 - _this
-- unpacker
-- linkId
+- isSure
 - icons.js
 - ref_react
-- navigate
-- lazyUniverse
-- Sheet
-- universe.test.ts
+- packs.test.ts
 - Rec
 - i.js
 
 ## God Nodes (most connected - your core abstractions)
-1. `Icon()` - 158 edges
-2. `Tap()` - 118 edges
-3. `navigate()` - 103 edges
+1. `Icon()` - 159 edges
+2. `Tap()` - 119 edges
+3. `navigate()` - 104 edges
 4. `useT()` - 102 edges
 5. `public.stores` - 99 edges
 6. `rupees()` - 94 edges
@@ -155,109 +151,109 @@
   docs/offline-plan.md → app/src/lib/shop.ts
 - `ask()` --indirect_call--> `KEY()`  [INFERRED]
   supabase/functions/understand/index.ts → app/src/voice/flavour.ts
-- `pickLang()` --calls--> `saveLang()`  [EXTRACTED]
-  app/src/screens/Store.tsx → app/src/components/Cx.tsx
-- `oneItem()` --indirect_call--> `kindOf()`  [INFERRED]
-  app/src/screens/Store.tsx → app/src/ui2/ItemArt.tsx
-- `pics()` --calls--> `hasPhoto()`  [EXTRACTED]
-  app/src/screens/store/Home.tsx → app/src/screens/store/parts.tsx
+- `flipSpon()` --calls--> `toast()`  [EXTRACTED]
+  app/src/screens/Settings.tsx → app/src/components/ui.tsx
+- `askName()` --calls--> `askText()`  [EXTRACTED]
+  app/src/screens/Voice.tsx → app/src/components/ui.tsx
+- `bill()` --calls--> `navigate()`  [EXTRACTED]
+  app/src/screens/Orders.tsx → app/src/lib/router.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (136 total, 31 thin omitted)
+## Communities (132 total, 33 thin omitted)
 
 ### Community 0 - "public.bills"
 Cohesion: 0.06
 Nodes (74): public.add_customer(), public.bill_customer(), public._customer(), public.day_summary(), public.order_action(), public.public_balance(), public.set_bill_lang(), public.set_stock() (+66 more)
 
 ### Community 1 - "v2/Home.tsx"
-Cohesion: 0.08
-Nodes (47): Icon(), BottomBar(), tab(), FlowBar(), PlanCard, close(), read(), write() (+39 more)
+Cohesion: 0.09
+Nodes (54): Icon(), AskHost(), BottomBar(), tab(), FlowBar(), Sheet(), Tap(), UpiSheet() (+46 more)
 
 ### Community 2 - "shop.ts"
-Cohesion: 0.08
-Nodes (36): attach(), Boot, bootAt(), BootRaw, Customer, fetchBoot(), num(), own (+28 more)
+Cohesion: 0.09
+Nodes (36): attach(), Boot, bootAt(), BootRaw, Customer, fetchBoot(), loadShop(), num() (+28 more)
 
 ### Community 3 - "public.stores"
 Cohesion: 0.07
 Nodes (55): public.stores, payments_campaign_idx, payments_paid_on_idx, payments_store_idx, public.app_settings, public.audit_log, public.discounts, public.next_receipt_no() (+47 more)
 
-### Community 4 - "normalize.ts"
-Cohesion: 0.09
-Nodes (25): Segment, itemsIn(), BRAND_RE, BRANDS, CASE_WORDS, CaseWord, correct(), dec() (+17 more)
+### Community 4 - "Poochho.tsx"
+Cohesion: 0.12
+Nodes (21): say(), historyFrom(), listen(), NOTHING_STOP, QUIET_STOP, silenceFor(), speechSupported(), log() (+13 more)
 
 ### Community 5 - "universe.ts"
-Cohesion: 0.10
-Nodes (31): add(), autoHi(), build(), buildRow(), fetchFile(), fetchPointer(), findInUniverse(), formsCache (+23 more)
+Cohesion: 0.05
+Nodes (70): findCustomer(), pub, SItem, src, add(), aliasesOf(), autoHi(), build() (+62 more)
 
-### Community 6 - "Maal.tsx"
-Cohesion: 0.08
-Nodes (30): Chips(), SortBy(), NetNote(), useOnline(), useQueued(), isLow(), fetchedAt, k() (+22 more)
+### Community 6 - "Udhaar.tsx"
+Cohesion: 0.06
+Nodes (48): Chips(), SortBy(), All, KEEP, Mark, markedAt(), read(), setMark() (+40 more)
 
 ### Community 7 - "Voice.tsx"
-Cohesion: 0.08
-Nodes (39): billMessage(), MicProps, UpiQr(), enqueueBill(), newClientKey(), canUndo(), ListenError, billText() (+31 more)
+Cohesion: 0.07
+Nodes (47): billMessage(), MicProps, UpiQr(), enqueueBill(), newClientKey(), canUndo(), ListenError, billText() (+39 more)
 
 ### Community 8 - "Hisaab.tsx"
-Cohesion: 0.06
-Nodes (48): NumberSheet(), say(), back(), PeriodBar(), periodOf(), historyFrom(), loadShop(), listen() (+40 more)
+Cohesion: 0.07
+Nodes (46): back(), Period, PeriodBar(), PeriodKey, periodOf(), rangeInstants(), fetchedAt, k() (+38 more)
 
 ### Community 9 - "Money.tsx"
-Cohesion: 0.08
-Nodes (48): Billing, CYCLE, Discounts(), Due, LIMITS, OPEN_LIMIT, PAID_PLANS, PaidRow (+40 more)
+Cohesion: 0.06
+Nodes (65): AdminLogin(), submit(), call(), Billing, CYCLE, Discounts(), Due, LIMITS (+57 more)
 
 ### Community 10 - "Today.tsx"
-Cohesion: 0.13
-Nodes (29): Chart(), active(), add(), before(), daily(), M, MEASURES, n() (+21 more)
+Cohesion: 0.08
+Nodes (44): Chart(), active(), add(), before(), daily(), M, MEASURES, n() (+36 more)
 
 ### Community 11 - "store/Home.tsx"
 Cohesion: 0.11
 Nodes (29): at(), CAT_GROUPS, clockIn(), hourText(), STRIP, stripName(), tileName(), TIMES (+21 more)
 
 ### Community 12 - "parse.ts"
-Cohesion: 0.06
-Nodes (47): isSure(), extendsOnly(), line(), lineOf(), same(), unitOf(), isNumberWord(), ADDRESS (+39 more)
+Cohesion: 0.04
+Nodes (89): read(), itemsIn(), BRAND_RE, BRANDS, CASE_WORDS, CaseWord, correct(), dec() (+81 more)
 
 ### Community 13 - "anon"
 Cohesion: 0.10
 Nodes (27): public.admins, public.is_admin(), public.my_store_id(), public.store_users, public.device_ping(), public.device_revoke(), public.login_attempts, public.my_store_id() (+19 more)
 
 ### Community 14 - "App.tsx"
-Cohesion: 0.07
-Nodes (49): Admin, AllReceipts, App(), AskedList, Aur, Bags, BalancePage, BillDetail (+41 more)
+Cohesion: 0.08
+Nodes (50): Admin, AllReceipts, App(), AskedList, Aur, Bags, BalancePage, BillDetail (+42 more)
 
 ### Community 15 - "public.save_bill"
 Cohesion: 0.07
 Nodes (22): public.open_flags(), public.pay_udhaar(), public.resolve_flag(), public.save_bill(), public.sync_flags, sync_flags_open_idx, udhaar_store_client_key_uq, public._lines_key() (+14 more)
 
 ### Community 16 - "understand"
-Cohesion: 0.07
-Nodes (33): Clip, hear(), hearOn(), markClash(), offUntil(), record(), gated(), go() (+25 more)
+Cohesion: 0.06
+Nodes (45): Clip, hear(), hearOn(), markClash(), offUntil(), record(), gated(), go() (+37 more)
 
 ### Community 17 - "main.tsx"
-Cohesion: 0.10
-Nodes (14): report(), safePath(), sent, watchErrors(), worth(), applyTheme(), get(), setTheme() (+6 more)
+Cohesion: 0.18
+Nodes (9): applyTheme(), get(), setTheme(), Theme, theme(), UNDO_MS, DESK, iosOld (+1 more)
 
 ### Community 18 - "build-universe.mjs"
-Cohesion: 0.08
-Nodes (25): aliasEnc(), align(), body, CH(), dedupe(), dedupeV(), ens, hash (+17 more)
+Cohesion: 0.09
+Nodes (20): aliasEnc(), body, CH(), dedupe(), dedupeV(), ens, hash, here (+12 more)
 
 ### Community 19 - "m.js"
 Cohesion: 0.12
 Nodes (23): AL, cats(), CK(), CT, EX, G, Ghi, head() (+15 more)
 
 ### Community 20 - "successFx"
-Cohesion: 0.07
-Nodes (69): toast(), errorFx(), successFx(), makeLogo(), billTotal(), enqueuePay(), isOffline(), isTmp() (+61 more)
+Cohesion: 0.05
+Nodes (100): NumberSheet(), EmptyText(), HomeBtn(), LoadError(), toast(), TopBar(), buzz(), errorFx() (+92 more)
 
 ### Community 21 - "useLoad"
-Cohesion: 0.06
-Nodes (78): num(), useLoad(), PilotRow, Adverts(), Results(), ItemSetup(), Billing, Codes() (+70 more)
+Cohesion: 0.05
+Nodes (80): num(), PilotRow, Status, STATUS_ORDER, Adverts(), Results(), ItemSetup(), Billing (+72 more)
 
 ### Community 22 - "Reports.tsx"
-Cohesion: 0.06
-Nodes (47): csvCell(), fullTime(), saveFile(), Browse, Cell(), Data(), csv(), label() (+39 more)
+Cohesion: 0.09
+Nodes (30): csvCell(), saveFile(), csv(), csv(), csv(), csv(), csv(), moneyCsv() (+22 more)
 
 ### Community 23 - "BillCard.tsx"
 Cohesion: 0.11
@@ -276,8 +272,8 @@ Cohesion: 0.09
 Nodes (34): B(), b1, b2, base(), chips, day(), day0(), dn (+26 more)
 
 ### Community 27 - "build-aisles.mjs"
-Cohesion: 0.13
-Nodes (18): AISLE, aisle(), all, by, FLAVOUR, guess(), has, { items } (+10 more)
+Cohesion: 0.16
+Nodes (14): AISLE, aisle(), all, by, FLAVOUR, guess(), has, { items } (+6 more)
 
 ### Community 28 - "public.orders"
 Cohesion: 0.07
@@ -288,8 +284,8 @@ Cohesion: 0.15
 Nodes (16): cats(), CT, G, Ghi, HK, home(), L1, L2() (+8 more)
 
 ### Community 30 - "addSegment"
-Cohesion: 0.16
-Nodes (11): addSegment(), combineAlternatives(), key(), all(), commit(), finish(), startOne(), text() (+3 more)
+Cohesion: 0.14
+Nodes (13): addSegment(), combineAlternatives(), key(), all(), commit(), finish(), startOne(), text() (+5 more)
 
 ### Community 31 - "shopList.ts"
 Cohesion: 0.14
@@ -307,33 +303,33 @@ Nodes (43): public.pay_supplier(), supplier_entries_supplier_id_idx, public.ask_
 Cohesion: 0.10
 Nodes (20): compilerOptions, allowImportingTsExtensions, erasableSyntaxOnly, jsx, lib, module, moduleDetection, moduleResolution (+12 more)
 
-### Community 35 - "call"
-Cohesion: 0.07
-Nodes (46): A2, An, Analytics(), Daily(), DAYS, Deep(), Heat(), hr() (+38 more)
+### Community 35 - "useLoad"
+Cohesion: 0.04
+Nodes (103): Admin(), A2, An, Analytics(), Daily(), DAYS, Deep(), Heat() (+95 more)
 
 ### Community 36 - "package.json"
-Cohesion: 0.14
-Nodes (19): dependencies, @fontsource/anek-devanagari@^5.3.1, @fontsource/ibm-plex-sans-devanagari@^5.3.1, @fontsource-variable/figtree@^5.3.1, preact@^11.3.0, qrcode@^1.5.4, @supabase/postgrest-js@^2.119.2, @supabase/supabase-js@^2.119.2 (+11 more)
+Cohesion: 0.13
+Nodes (20): dependencies, @fontsource/anek-devanagari@^5.3.1, @fontsource/hanken-grotesk@^5.3.0, @fontsource/ibm-plex-sans-devanagari@^5.3.1, @fontsource-variable/figtree@^5.3.1, preact@^11.3.0, qrcode@^1.5.4, @supabase/postgrest-js@^2.119.2 (+12 more)
 
 ### Community 37 - "ref_react"
 Cohesion: 0.05
-Nodes (73): PlusNote(), rsPaise(), usePlusPrice(), Entry, I18n, S, Say, useL() (+65 more)
+Nodes (73): PlusNote(), rsPaise(), usePlusPrice(), Say, useL(), useNewOrders(), offerFor(), PlanInfo (+65 more)
 
 ### Community 38 - "compilerOptions"
 Cohesion: 0.11
 Nodes (18): compilerOptions, allowImportingTsExtensions, erasableSyntaxOnly, lib, module, moduleDetection, moduleResolution, noEmit (+10 more)
 
 ### Community 39 - "offlineQueue.ts"
-Cohesion: 0.18
-Nodes (18): enqueue(), flushQueue(), mark(), QKind, Queued, queued, queuedCount(), read() (+10 more)
+Cohesion: 0.24
+Nodes (14): enqueue(), flushQueue(), mark(), QKind, Queued, queued, queuedCount(), read() (+6 more)
 
 ### Community 40 - "draft.ts"
-Cohesion: 0.07
-Nodes (44): nameHit(), priceOf(), LivePreview(), Voice(), reopen(), understand(), correctionRest(), isConfirm() (+36 more)
+Cohesion: 0.08
+Nodes (30): nameHit(), priceOf(), ShopMatchable, reopen(), distinctItems(), Kept, keptDraft(), KeptLine (+22 more)
 
 ### Community 42 - "Shell"
-Cohesion: 0.06
-Nodes (41): Act, adb, Shop, At, Find(), fromHash(), NAV, Shell() (+33 more)
+Cohesion: 0.11
+Nodes (26): At, Desk(), Find(), fromHash(), NAV, Shell(), go(), open() (+18 more)
 
 ### Community 43 - "admin/index.ts"
 Cohesion: 0.15
@@ -353,7 +349,7 @@ Nodes (18): item_codes_code, item_codes_item, line_cost, public.code_guess(), pu
 
 ### Community 48 - "supabase.ts"
 Cohesion: 0.12
-Nodes (18): SUPABASE_KEY, SUPABASE_URL, authed(), AuthEvent, bucket(), current(), db, FnResult (+10 more)
+Nodes (19): SUPABASE_KEY, SUPABASE_URL, authed(), AuthEvent, bucket(), current(), db, FnResult (+11 more)
 
 ### Community 49 - "Adverts.tsx"
 Cohesion: 0.06
@@ -395,9 +391,9 @@ Nodes (8): Build (5 steps), Checks (done = all pass), Not in this plan, Offline 
 Cohesion: 0.33
 Nodes (6): Digi Udyog, For developers, How it is built, Run with Docker, What works today, Where things are
 
-### Community 60 - "useT"
-Cohesion: 0.06
-Nodes (59): askText(), EmptyText(), HomeBtn(), LoadError(), TopBar(), Key, Lang, useT() (+51 more)
+### Community 60 - "router.ts"
+Cohesion: 0.15
+Nodes (20): { base: BASE, ui2 }, depth(), goBack(), here(), linkId(), lookOf(), usePath(), clock() (+12 more)
 
 ### Community 61 - "Monetisation plan: plans, payments, revenue, sponsored items"
 Cohesion: 0.20
@@ -439,9 +435,9 @@ Nodes (19): cartKey(), kept(), readCart(), readSeen(), saveCart(), again(), Stor
 Cohesion: 0.14
 Nodes (14): 23 Dec 2026: shop app round, 24 Dec 2026: all three sides redesigned again (owner), 24 Dec 2026, evening (owner), 24 Dec 2026, later the same day (owner), Decisions (fresh start, 21 Nov 2026). Old build's decisions were dropped; each is re-asked., Login security (23 Nov 2026), Money (20–21 Dec 2026, owner), Offline (21 Dec 2026, owner) (+6 more)
 
-### Community 73 - "match.ts"
-Cohesion: 0.10
-Nodes (38): findCustomer(), parentNames(), lineHit(), load(), pick(), rank(), catalogIndex(), bigrams() (+30 more)
+### Community 73 - "aisleOf.ts"
+Cohesion: 0.39
+Nodes (4): aisleOf(), read(), NAMES, WORDS
 
 ### Community 74 - "omnios"
 Cohesion: 0.33
@@ -467,9 +463,9 @@ Nodes (21): Stepper(), catalogOf(), price(), qtyText(), stepOf(), catOf(), Baske
 Cohesion: 0.09
 Nodes (44): LANGS, addMine(), addSearch(), airy(), CAT, changedPrices(), get(), getJson() (+36 more)
 
-### Community 93 - "twice.ts"
-Cohesion: 0.29
-Nodes (7): rpc, agoWord(), Err, Kind, Twin, twinOf(), twinText()
+### Community 93 - "crash.ts"
+Cohesion: 0.43
+Nodes (5): report(), safePath(), sent, watchErrors(), worth()
 
 ### Community 94 - "`/v2` rebuilt from zero (22 Dec 2026)"
 Cohesion: 0.29
@@ -477,7 +473,7 @@ Nodes (7): Measured, Real feedback from the owner, same day, Round 1: three quie
 
 ### Community 95 - "screens/Orders.tsx"
 Cohesion: 0.06
-Nodes (75): OrderBell(), Owner(), AskHost(), NotFound(), Sheet(), Tap(), UpiSheet(), arrivals (+67 more)
+Nodes (80): NotFound(), notifyFx(), Lang, arrivals, check(), countPhones(), Counts, counts (+72 more)
 
 ### Community 96 - "Design rules: no screen may look made by AI"
 Cohesion: 0.20
@@ -500,8 +496,8 @@ Cohesion: 0.36
 Nodes (9): b64(), EC, Keys, keys(), read(), rest(), send(), SVC (+1 more)
 
 ### Community 101 - "hear/index.ts"
-Cohesion: 0.20
-Nodes (6): BUDGET_MIN, clean(), cors, free(), PER_DAY, SITES
+Cohesion: 0.14
+Nodes (10): cached, session, toggle(), KEY(), BUDGET_MIN, clean(), cors, free() (+2 more)
 
 ### Community 102 - "0016_login_lockout.sql"
 Cohesion: 0.48
@@ -512,12 +508,12 @@ Cohesion: 0.25
 Nodes (8): Digi Udyog: the product in one file, Later, Others in this field, Risks, The idea, The item list ("Universe"), The problem, Words
 
 ### Community 104 - "ui1/index.ts"
-Cohesion: 0.17
-Nodes (6): @fontsource/hanken-grotesk@^5.3.0, @fontsource/martel-sans@^5.3.1, @fontsource/mukta@^5.3.0, @fontsource/hanken-grotesk, @fontsource/martel-sans, @fontsource/mukta
+Cohesion: 0.22
+Nodes (3): @fontsource/martel-sans@^5.3.1, @fontsource/hanken-grotesk, @fontsource/martel-sans
 
 ### Community 105 - "store.tsx"
-Cohesion: 0.20
-Nodes (13): deviceKey(), deviceLabel(), LoginResult, storeLogin(), Ctx, due(), logUsage(), State (+5 more)
+Cohesion: 0.22
+Nodes (12): deviceKey(), deviceLabel(), LoginResult, storeLogin(), Ctx, due(), logUsage(), State (+4 more)
 
 ### Community 106 - "0013_fk_indexes.sql"
 Cohesion: 0.13
@@ -531,14 +527,6 @@ Nodes (6): In work (24 Dec, evening): start here in a new chat, Later, if shops 
 Cohesion: 0.25
 Nodes (3): add(), cd(), S
 
-### Community 109 - "call"
-Cohesion: 0.05
-Nodes (55): Admin(), AdminLogin(), submit(), call(), signOut(), useAdmin(), Dashboard(), act() (+47 more)
-
-### Community 110 - "push.ts"
-Cohesion: 0.35
-Nodes (10): minsLeft(), able(), keyBytes(), pushOff(), pushOn(), pushRefresh(), PushState, pushState() (+2 more)
-
 ### Community 111 - "docs/revenue.md — how Digi Udyog earns"
 Cohesion: 0.50
 Nodes (4): 1. Current / planned (Phase 1), 2. Future, 3. Recommended order (proposal, 23 Dec 2026; waiting for the owner), docs/revenue.md — how Digi Udyog earns
@@ -551,59 +539,43 @@ Nodes (10): 1. Home, top to bottom (only the LEFT half of one Home shot is visib
 Cohesion: 0.29
 Nodes (5): DUE, MH, S5, S6, S8
 
-### Community 117 - "universeFinder"
-Cohesion: 0.36
-Nodes (5): namesOfRow(), pairs(), universeFinder(), alike(), wordsIn()
+### Community 117 - "nameOf"
+Cohesion: 0.40
+Nodes (5): align(), items, nameOf(), unitize(), use()
 
 ### Community 119 - "vitest"
-Cohesion: 0.09
-Nodes (38): Shop, Line, DEV_DIGITS, ENG_ONES, ENG_TENS, FRACTION, MULT, numKey() (+30 more)
+Cohesion: 0.10
+Nodes (29): Shop, catalogIndex(), Line, buildIndex(), Matchable, MatchIndex, nameScore(), Best (+21 more)
 
 ### Community 121 - "flow.mjs"
 Cohesion: 0.22
 Nodes (5): t(), {chromium}, er, { chromium }, [url,out,w='390',h='844',s='2',sel]
 
-### Community 126 - "unpacker"
-Cohesion: 0.53
-Nodes (6): aliasesOf(), unpacker(), nm(), vrow(), words(), unpackUniverse()
+### Community 126 - "isSure"
+Cohesion: 0.80
+Nodes (5): isSure(), extendsOnly(), line(), lineOf(), same()
 
 ### Community 130 - "ref_react"
-Cohesion: 0.07
-Nodes (42): Logo(), P, Period, PeriodKey, rangeInstants(), ShopMark(), Ask, askPick() (+34 more)
-
-### Community 131 - "navigate"
-Cohesion: 0.14
-Nodes (28): rupees(), All, KEEP, Mark, markedAt(), read(), setMark(), contacts() (+20 more)
-
-### Community 132 - "lazyUniverse"
-Cohesion: 0.31
-Nodes (4): Finder, lazyUniverse(), addRows(), sliced()
-
-### Community 134 - "Sheet"
-Cohesion: 0.40
-Nodes (5): draft(), Sheet(), dirty(), good(), save()
-
-### Community 136 - "universe.test.ts"
-Cohesion: 0.15
-Nodes (5): pub, SItem, src, PackedFile, PACKS
+Cohesion: 0.06
+Nodes (45): Logo(), P, ShopMark(), Ask, askPick(), askText(), push(), pushAsk() (+37 more)
 
 ## Knowledge Gaps
-- **31 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **33 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `loadShop()` connect `Hisaab.tsx` to `v2/Home.tsx`, `shop.ts`, `Maal.tsx`, `Voice.tsx`, `successFx`, `ref_react`, `draft.ts`, `Adverts.tsx`, `Offline plan (built 21 Dec 2026)`, `useT`, `match.ts`, `Store.tsx`, `universeFinder`, `ref_react`, `navigate`, `lazyUniverse`?**
+- **Why does `loadShop()` connect `shop.ts` to `v2/Home.tsx`, `Poochho.tsx`, `universe.ts`, `Udhaar.tsx`, `Voice.tsx`, `parse.ts`, `understand`, `successFx`, `ref_react`, `Adverts.tsx`, `Offline plan (built 21 Dec 2026)`, `router.ts`, `Store.tsx`, `vitest`, `ref_react`?**
   _High betweenness centrality (0.084) - this node is a cross-community bridge._
 - **Should `public.bills` be split into smaller, more focused modules?**
   _Cohesion score 0.056806227645697455 - nodes in this community are weakly interconnected._
-- **Why does `The gaps` connect `Offline plan (built 21 Dec 2026)` to `Hisaab.tsx`?**
+- **Why does `The gaps` connect `Offline plan (built 21 Dec 2026)` to `shop.ts`?**
   _High betweenness centrality (0.081) - this node is a cross-community bridge._
 - **Should `v2/Home.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.07692307692307693 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09409701928696669 - nodes in this community are weakly interconnected._
 - **Should `shop.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.07822410147991543 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09146341463414634 - nodes in this community are weakly interconnected._
 - **Should `public.stores` be split into smaller, more focused modules?**
   _Cohesion score 0.07171171171171171 - nodes in this community are weakly interconnected._
-- **Should `normalize.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.0873015873015873 - nodes in this community are weakly interconnected._
+- **Should `Poochho.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.12433862433862433 - nodes in this community are weakly interconnected._

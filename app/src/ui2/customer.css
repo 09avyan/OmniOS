@@ -5,7 +5,7 @@
 @font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url(@fontsource-variable/figtree/files/figtree-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+20A0-20C0}
 .c-doc,.c-doc body{background:#fff}.c-doc{color-scheme:light;scroll-padding:90px 0 180px}.c-doc:has(dialog[open]){overflow:hidden}
 .c{--bg:#fff;--hd:#D5F0E8;--ink:#0E1A18;--ink2:#53615D;--line:#E4E9E7;--line2:#7F8E89;--soft:#F2F5F4;--tint:#E3F5F0;--ac:#00786C;--on-ac:#fff;--am:#FFB31F;--on-am:#0E1A18;--amsoft:#FFF0D2;--sk:#E9EEEC;--p:16px;
-  min-height:100vh;min-height:100dvh;background:#fff;color:var(--ink);font:400 17px/23px Figtree,var(--font);font-variant-numeric:tabular-nums;padding-bottom:calc(94px + var(--safe))}
+  min-height:100vh;min-height:100dvh;background:#fff;color:var(--ink);font:400 17px/23px Figtree,Anek,'Noto Sans Devanagari',system-ui,sans-serif;font-variant-numeric:tabular-nums;padding-bottom:calc(94px + var(--safe))}
 .c.has{padding-bottom:calc(170px + var(--safe))}.c.pay,.c:not(:has(.c-tabs)){padding-bottom:0}.c h1,.c h2,.c h3{margin:0;font-weight:700;letter-spacing:-.01em;text-wrap:balance}.c b,.c strong{font-weight:650}.c em,.c i{font-style:normal}.c img{mix-blend-mode:multiply}
 .c-body,.c-note,.c-wait{max-width:600px;margin:0 auto;padding:0 var(--p) 24px}.c-body .c-note{padding-left:0;padding-right:0}
 .c-hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

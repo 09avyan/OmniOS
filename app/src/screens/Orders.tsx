@@ -5,7 +5,7 @@ import { useL, useT, rupees, type Lang } from '../lib/i18n'
 import { visibleInterval } from '../lib/poll'
 import { supabase } from '../lib/supabase'
 import { useStore } from '../lib/store'
-import { navigate, href, UI2 } from '../lib/router'
+import { navigate, href } from '../lib/router'
 import { errorFx, successFx } from '../lib/feedback'
 import { minsLeft, noShows, orderCode, packedOf, phone10, READY_IN, REASONS, reasonOf, refreshOrders, savePacked, STAGES, stageOf, type Stage } from '../lib/orders'
 import { LoadError, NotFound, Sheet, Tap, toast, TopBar } from '../components/ui'
@@ -187,7 +187,7 @@ export function Orders() {
   }
   return (
     <main className="screen v2 has-bar">
-      <TopBar back="/" title={t('rowOrders')} right={UI2 ? <Tap className="pl-topbtn" onClick={() => navigate('/dukaan')}>{t('settings')}</Tap> : <Tap className="ib b" aria-label={t('myStore')} onClick={() => navigate('/dukaan')}><Icon name="store" size={24} /></Tap>} />
+      <TopBar back="/" title={t('rowOrders')} right={<Tap className="ib b" aria-label={t('myStore')} onClick={() => navigate('/dukaan')}><Icon name="store" size={24} /></Tap>} />
       <div className="vstick"><div className="od-tabs four" role="group">
         {STAGES.map((k) => <button key={k} aria-pressed={tab === k && !showReq} onClick={() => { setTab(k); setShowReq(false); setQ('') }}>
           {k !== 'old' && <b>{orders ? list(k).length : '–'}</b>}<span>{words[k]}</span></button>)}
@@ -284,10 +284,9 @@ export function OrderDetail({ id }: { id: string }) {
       <section className="od-who2 vc">
         <span className="t"><b>{o.customer_name}</b><span>{o.phone}</span><span>{ago(o.created_at)}</span>
           {o.if_out && <span>{L('Agar kuch khatam ho', 'अगर कुछ खत्म हो', 'If something is finished')}: {o.if_out === 'call' ? L('pehle call karein', 'पहले कॉल करें', 'call first') : o.if_out === 'similar' ? L('milta-julta de dein', 'मिलता-जुलता दे दें', 'give a similar one') : L('chhod dein', 'छोड़ दें', 'leave it out')}</span>}</span>
-        {UI2 && <div className="od-notes"><OrderNotes o={o} gone={gone(o)} /></div>}
-        <a className={UI2 ? 'btn outline tap' : 'ib tap'} href={`tel:${o.phone.replace(/\D/g, '')}`} aria-label={t('odCall')}><Icon name="phone" size={24} />{UI2 && 'Call'}</a>
-        <a className={UI2 ? 'btn outline tap' : 'ib tap'} href={wa(o.phone, `${store?.name}: ${o.customer_name} ji, order #${orderCode(o.token)}: `)} target="_blank" rel="noreferrer" aria-label="WhatsApp"><Icon name="wa" size={24} />{UI2 && 'WhatsApp'}</a>
-        {!UI2 && <div className="od-notes"><OrderNotes o={o} gone={gone(o)} /></div>}
+        <a className="ib tap" href={`tel:${o.phone.replace(/\D/g, '')}`} aria-label={t('odCall')}><Icon name="phone" size={24} /></a>
+        <a className="ib tap" href={wa(o.phone, `${store?.name}: ${o.customer_name} ji, order #${orderCode(o.token)}: `)} target="_blank" rel="noreferrer" aria-label="WhatsApp"><Icon name="wa" size={24} /></a>
+        <div className="od-notes"><OrderNotes o={o} gone={gone(o)} /></div>
       </section>
 
       <section className="od-sec">

@@ -147,4 +147,4 @@
 - **Register drawing, and the dark-teal one with a bill sheet over Home, rejected** (owner, 25 Dec): wrong philosophy. Draw from absolute scratch with the PhonePe Business app as inspiration.
 - **Customer Home**: rows of categories always fill the width, and things with a real photo come first, as in the approved picture (25 Dec).
 - **Customer Home polish approved from pictures** (owner, 25 Dec): amber only on "Add all", each part of the shop has its own quiet tile colour, "All" is a white tab joined to the page, names take two lines at most.
-- **Shopkeeper app stays on the last pushed version**, the one live at `/` (owner, 25 Dec). The drawings made since are dropped and the PhonePe Business style redraw is on hold.
+- **Shopkeeper app goes back to the look before 24 Dec** (owner, 25 Dec): navy and blue, Bolo in the middle, Home with the week, who owes and best sellers. Kept from the later version: every fix, and no eye button. The drawings made since are dropped; the PhonePe Business style redraw is on hold.

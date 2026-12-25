@@ -16,7 +16,7 @@ export function stripKind(p: PlanInfo | null): 'grace' | 'trial' | 'asked' | 'of
   return offerFor(p).length ? 'offer' : null
 }
 
-/** One line about the plan on the first screen. */
+/** One line about the plan on the first screen (owner decision: it was at the very bottom, where few saw it). */
 export function PlanStrip({ win }: { win: Win | null }) {
   const { L } = useL()
   const { plan: p } = usePlan()
@@ -32,8 +32,8 @@ export function PlanStrip({ win }: { win: Win | null }) {
       : win?.kind === 'collected' ? L(`Aaj ${rupees(win.rs)} udhaar aaya, isse aur aayega`, `आज ${rupees(win.rs)} उधार आया, इससे और आएगा`, `${rupees(win.rs)} came back today, bring in more`)
       : L('Bina net ke bill, pura purana hisaab', 'बिना नेट के बिल, पूरा पुराना हिसाब', 'Bills without internet, full history')]
   return (
-    <Tap className="vrow vc plan-s" onClick={() => navigate('/plans')}>
-      <span className="t"><b>{head}</b>{sub && <span>{sub}</span>}</span><Icon name="chev" size={20} />
+    <Tap className="plan-s" onClick={() => navigate('/plans')}>
+      <Icon name="spark" size={24} /><span className="t"><b>{head}</b>{sub && <span>{sub}</span>}</span><Icon name="chev" size={20} />
     </Tap>
   )
 }

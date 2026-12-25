@@ -3,11 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0B5752" />
+    <meta name="theme-color" content="#11254A" />
     <link rel="icon" href="/favicon.ico?v=5" sizes="48x48" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=5" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5" />
-    <link rel="manifest" href="/manifest.webmanifest?v=7" />
+    <link rel="manifest" href="/manifest.webmanifest?v=8" />
     <link rel="preconnect" href="https://msqmuvqhbxyrhogbhtta.supabase.co" crossorigin />
     <script>
       // The look before the first paint, so a dark look never flashes white (same rule as src/lib/prefs.ts).
@@ -16,7 +16,7 @@
         try { t = shop ? localStorage.getItem(/^(\/v2)?\/admin/.test(p) ? 'omni-admin-theme' : 'omni-theme') || 'light' : 'light' } catch (e) {}
         if (t === 'auto') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
         d.setAttribute('data-theme', t)
-        d.style.background = t === 'dark' ? '#0B1A1E' : '#fff'
+        d.style.background = t === 'dark' ? '#0B1220' : '#F3F5F9'
         // the shop app is made for a phone: a laptop shows it at phone width
         if (shop && !/^\/(v2|admin)(\/|$)/.test(p)) d.setAttribute('data-shop', '')
         window.addEventListener('load', function () { d.style.background = '' })
