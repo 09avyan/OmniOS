@@ -3,7 +3,7 @@ import { supabase, type Session } from './supabase'
 import { deviceKey, deviceLabel } from './auth'
 import { clearCache, setCacheScope } from './swr'
 
-export type Store = { id: string; code: string; name: string; upi_id: string | null; logo_path?: string | null; owner_name: string | null; language: 'hi' | 'hinglish' | 'en'; status: string }
+export type Store = { id: string; code: string; name: string; upi_id: string | null; logo_path?: string | null; owner_name: string | null; language: 'hi' | 'hinglish' | 'en'; status: string; /** set when this phone belongs to a delivery person: their name. They get their own small app (screens/Rider.tsx) */ rider?: string }
 type State = { session: Session | null; store: Store | null; ready: boolean; storeMissing: boolean; reload: () => void }
 const Ctx = createContext<State>({ session: null, store: null, ready: false, storeMissing: false, reload: () => {} })
 
@@ -34,17 +34,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try { sessionStorage.removeItem('omni-store-at') } catch { /* ignore */ }
     if (fresh && tick === 0) {
       setCacheScope(fresh.id); setStore(fresh); setMissing(false); setReady(true); due('store', 0)
-      setTimeout(() => { if (due('open', 30 * 60_000)) logUsage(fresh!.id, 'open') }, 3000)
+      setTimeout(() => { if (!fresh!.rider && due('open', 30 * 60_000)) logUsage(fresh!.id, 'open') }, 3000)
       return () => { live = false }
     }
     if (store) setReady(true); else setReady(false)
     // the shop row on this phone is recent: no need to ask again (a paused shop is still noticed within 10 minutes)
-    if (!store || tick > 0 || due('store', 10 * 60_000)) supabase.from('stores').select('id,code,name,owner_name,language,status,upi_id,logo_path').maybeSingle().then(({ data, error }) => {
+    // a delivery person's phone may not read the shop at all; their own page says when the account is closed
+    if (!store?.rider && (!store || tick > 0 || due('store', 10 * 60_000))) supabase.from('stores').select('id,code,name,owner_name,language,status,upi_id,logo_path').maybeSingle().then(async ({ data, error }) => {
       if (!live || error) return // no internet: keep the shop already on this phone (offline billing), ask again next time
+      if (!data) {
+        const { data: s } = await supabase.from('store_staff').select('store_id,name,can,active').maybeSingle(), st = s as { store_id: string; name: string; can: string[]; active: boolean } | null
+        if (!live) return
+        if (st?.active && st.can.includes('deliver')) data = { id: st.store_id, code: '', name: '', owner_name: null, language: 'hinglish', status: 'active', upi_id: null, logo_path: null, rider: st.name } as NonNullable<typeof data>
+      }
       setStore(data as Store | null); setMissing(!data); setReady(true)
       if (data) setCacheScope(data.id)
       try { if (data) localStorage.setItem('omni-store', JSON.stringify(data)); else localStorage.removeItem('omni-store') } catch { /* ignore */ }
-      if (data) setTimeout(() => { if (due('open', 30 * 60_000)) logUsage(data.id, 'open') }, 3000)   // bookkeeping waits: Home's own data goes first
+      if (data && !(data as Store).rider) setTimeout(() => { if (due('open', 30 * 60_000)) logUsage(data.id, 'open') }, 3000)   // bookkeeping waits: Home's own data goes first
     })
     // removed from "Phones logged in" (or PIN reset) → log this phone out
     const ping = setTimeout(() => {

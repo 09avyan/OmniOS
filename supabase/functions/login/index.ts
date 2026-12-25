@@ -152,7 +152,7 @@ async function staff(req: Request, body: Record<string, unknown>) {
   if (!/^\d{6}$/.test(pin)) return json({ result: "bad_pin" });
   // the database says whose shop this is, and refuses a helper
   const o = await fetch(`${SB}/rest/v1/rpc/staff_owner`, { method: "POST", headers: { apikey: ANON, Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: "{}", signal: AbortSignal.timeout(5_000) });
-  const me = o.ok ? await o.json() as { store: string; code: string; n: number } | null : null;
+  const me = o.ok ? await o.json() as { store: string; code: string; n: number; max: number } | null : null;
   if (!me?.store) return json({ result: "not_owner" }, 403);
   const own = await signIn(storeEmail(me.code), await storePassword(me.code, pin));
   if (own.down) return json({ result: "offline" });
@@ -169,9 +169,9 @@ async function staff(req: Request, body: Record<string, unknown>) {
     await rest(`store_devices?user_id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ revoked: true }), headers: { Prefer: "return=minimal" } }); // old PIN's phones sign in again
     return json({ result: "ok" });
   }
-  const name = String(body.name ?? "").trim().slice(0, 40), can = (Array.isArray(body.can) ? body.can : []).filter((x) => ["money", "rates", "udhaar", "undo"].includes(String(x)));
+  const name = String(body.name ?? "").trim().slice(0, 40), can = (Array.isArray(body.can) ? body.can : []).filter((x) => ["money", "rates", "udhaar", "undo", "deliver"].includes(String(x)));
   if (!name) return json({ result: "no_name" });
-  if (me.n >= 5) return json({ result: "full" });
+  if (me.n >= me.max) return json({ result: "full" });
   const email = `s${crypto.randomUUID()}@staff.omnidukaan.app`;
   const u = await fetch(`${SB}/auth/v1/admin/users`, { method: "POST", headers: SVC, body: JSON.stringify({ email, password, email_confirm: true }) });
   const id = u.ok ? (await u.json() as { id: string }).id : null;

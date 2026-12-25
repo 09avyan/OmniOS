@@ -8,7 +8,7 @@ import { Pic } from '../../ui2/ItemArt'
 import { splitSize } from '../../lib/aisle'
 import { get, getJson, OPEN, qtyText, readMine, type Item } from '../../lib/cust'
 import { orderCode } from '../../lib/orders'
-import { CAT_GROUPS, catOf, clockIn, hourText, stripName, STRIP, tileName, TIMES, T, usualWords, W } from '../../lib/custText'
+import { CAT_GROUPS, catOf, clockIn, HOME, hourText, STRIP, stripName, T, tileName, TIMES, usualWords, W } from '../../lib/custText'
 import { Card, CatPic, CatPic2, hasPhoto, Section, Shelf, waLink, type Shop, type Spon } from './parts'
 import { catalogOf } from '../../lib/cust'
 
@@ -36,7 +36,7 @@ export function useOrderOn(slug: string) {
 
 /** "Pick up till 9 pm, Palasia"; when shut, when it opens; when online orders are off, that */
 export function HoursLine({ s }: { s: Shop }) {
-  const { d, lang } = s, L = W[lang], area = d.area ? `, ${d.area}` : ''
+  const { d, lang } = s, L = W[lang], area = (d.home ? `, ${HOME[lang].also}` : '') + (d.area ? `, ${d.area}` : '')
   if (!d.online_on) return <p>{L.off}{area}</p>
   if (d.opens) {
     const day = (x: Date) => x.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })

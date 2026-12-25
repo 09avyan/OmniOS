@@ -39,6 +39,8 @@ export function Plans2() {
     [L('Bill, udhaar, stock, online dukaan', 'बिल, उधार, स्टॉक, ऑनलाइन दुकान', 'Bills, udhaar, stock, online shop'), () => mark(true)],
     [L('Purana hisaab', 'पुराना हिसाब', 'Past records'), days],
     [L('Phone', 'फ़ोन', 'Phones'), (y) => y.limits.phones ?? '–'],
+    [L('Ghar delivery', 'घर डिलीवरी', 'Home delivery'), (y) => mark(yes(y, 'delivery'))],
+    [L('Delivery staff ke account', 'डिलीवरी स्टाफ़ के अकाउंट', 'Delivery staff accounts'), (y) => month(y.limits.staff)],
     [L('Bina net ke bill', 'बिना नेट के बिल', 'Bills without internet'), (y) => mark(yes(y, 'offline'))],
     [L('Roz ke sawaal', 'रोज़ के सवाल', 'Questions a day'), (y) => y.limits.asks_day || L('Koi limit nahi', 'कोई लिमिट नहीं', 'No limit')],
     [L('Raseed photo, mahina', 'रसीद फ़ोटो, महीना', 'Receipt photos a month'), (y) => month(y.limits.receipts_month)],

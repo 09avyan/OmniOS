@@ -128,7 +128,6 @@ const SOON: { id: string; icon: string; phase: 2 | 3; h: Key; b: Key }[] = [
   { id: 'staff', icon: 'lock', phase: 2, h: 'sStaffH', b: 'sStaffB' },
   { id: 'ear', icon: 'mic', phase: 2, h: 'sEarH', b: 'sEarB' },
   { id: 'group', icon: 'box', phase: 3, h: 'sGroupH', b: 'sGroupB' },
-  { id: 'delivery', icon: 'bag', phase: 3, h: 'sDeliveryH', b: 'sDeliveryB' },
   { id: 'cust-credit', icon: 'book', phase: 3, h: 'sCredH', b: 'sCredB' },
   { id: 'trends', icon: 'chart', phase: 3, h: 'sTrendsH', b: 'sTrendsB' },
 ]

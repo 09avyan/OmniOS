@@ -300,3 +300,12 @@ i.pay{width:44px;height:44px;flex:none;display:grid;place-items:center;border-ra
 .ob-cust{margin-top:12px;align-self:center;min-height:48px;color:var(--ac);font-weight:600}
 @media print{.qr-print-only *{visibility:visible}.qr-print-only{height:max-content;text-align:center;font:600 22px/30px var(--font)}.qr-print-only b{display:block;font-size:40px;line-height:48px}.qr-print-only img{width:100%}}
 .od-ways{padding:14px!important}.od-ways h2{font:700 20px/26px var(--font)}.od-ways>p{padding-top:12px;border-top:1px solid var(--line);color:var(--ink2);font-size:17px;line-height:24px;overflow-wrap:anywhere}.od-ways>p b{color:var(--ink)}
+/* home delivery: the shop's page (.dl) and the delivery person's app (.rd) */
+.vrow .t .wrap{white-space:normal;overflow:visible}.od-home>span{min-width:0;overflow-wrap:anywhere}
+.dl-pin{margin:16px 0;padding:4px 16px}.dl-pin div{display:flex;align-items:center;justify-content:space-between;min-height:60px}.dl-pin div+div{border-top:1px solid var(--line)}.dl-pin dd{font:700 26px/32px var(--font);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.rd{padding-bottom:calc(32px + var(--safe))}.rd-h{display:flex;align-items:center;gap:8px;padding:12px 0}.rd-h>div{flex:1;min-width:0}.rd-h h1{font:700 24px/30px var(--font);overflow-wrap:anywhere}.rd-h p{font-size:17px;line-height:23px;color:var(--ink2)}
+.rd-o{display:grid;gap:12px;padding:16px}.rd-o header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.rd-o header b{display:block;font:700 22px/28px var(--font);overflow-wrap:anywhere}.rd-o small{font-size:17px;color:var(--ink2)}.rd-o strong{font:700 26px/30px var(--font);font-variant-numeric:tabular-nums}
+.rd-a{display:flex;gap:10px;font-size:20px;line-height:27px}.rd-a svg{flex:none;margin-top:2px;color:var(--ink2)}.rd-a span{min-width:0;overflow-wrap:anywhere}.rd-o .btn{text-decoration:none}
+.rd-o summary{min-height:48px;display:flex;align-items:center;font-size:18px;font-weight:600;cursor:pointer}.rd-o summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid var(--ink2);border-width:0 2px 2px 0;transform:rotate(45deg)}.rd-o details[open] summary::after{transform:rotate(-135deg)}.rd-o ul{margin:0;padding:0;list-style:none}.rd-o li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:18px;line-height:24px}
+.rd .dn b{font:700 28px/34px var(--font)!important;font-variant-numeric:tabular-nums}
+.rd-o header strong{flex:none;white-space:nowrap}.rd-o header span{min-width:0}

@@ -5,7 +5,7 @@ import { rupees } from '../../lib/i18n'
 import { Pic } from '../../ui2/ItemArt'
 import { splitSize } from '../../lib/aisle'
 import { changedPrices, nameOk, phoneOk, price, units, type Item, type Seen } from '../../lib/cust'
-import { catOf, clockIn, IF_OUT, itemsOf, OPENS, phoneMsg, T, W, type IfOut } from '../../lib/custText'
+import { catOf, clockIn, HOME, IF_OUT, itemsOf, OPENS, phoneMsg, T, W, type IfOut } from '../../lib/custText'
 import { sizeOf, Step, type Shop } from './parts'
 
 export type Who = { name: string; phone: string }
@@ -20,7 +20,27 @@ export function Fields({ s, who, setWho, tried }: { s: Shop; who: Who; setWho: (
   </div>
 }
 
+/** where the order goes: null = the customer picks it up */
+export type Home = { address: string; near: string; area: string }
+export const homeOk = (h: Home, areas: string[]) => h.address.trim().length >= 5 && (!areas.length || areas.includes(h.area))
+/** pick up or home, and the address. Shown only where the shop delivers. */
+function Way({ s, k }: { s: Shop; k: Till }) {
+  const L = HOME[s.lang], { min, areas } = s.d.home!, h = k.home, bad = k.tried && k.toHome
+  const set = (p: Partial<Home>) => k.setHome({ ...h, ...p }), noAddr = bad && h.address.trim().length < 5, noArea = bad && areas.length > 0 && !areas.includes(h.area)
+  return <section className="c-card" aria-labelledby="h-way"><h2 id="h-way">{L.how}</h2>
+    <div className="c-op two" role="group" aria-labelledby="h-way"><button aria-pressed={!k.toHome} onClick={() => k.setToHome(false)}>{L.pick}</button><button aria-pressed={k.toHome} onClick={() => k.setToHome(true)}>{L.home}</button></div>
+    {k.toHome && k.total < min && <p className="c-tell" role="status">{L.min(rupees(min), rupees(Math.ceil(min - k.total)))}</p>}
+    {k.toHome && <div className="c-fields one">
+      {areas.length > 0 && <label><span>{L.area}</span><select value={areas.includes(h.area) ? h.area : ''} aria-invalid={noArea} onChange={(e) => set({ area: e.target.value })}><option value="">{L.choose}</option>{areas.map((a) => <option key={a}>{a}</option>)}</select></label>}
+      <label><span>{L.addr}</span><input autoComplete="street-address" maxLength={120} value={h.address} aria-invalid={noAddr} onChange={(e) => set({ address: e.target.value })} /></label>
+      <label><span>{L.near}</span><input maxLength={60} value={h.near} onChange={(e) => set({ near: e.target.value })} /></label>
+      {noArea && <em role="alert">{L.areaErr}</em>}{noAddr && <em role="alert">{L.addrErr}</em>}
+    </div>}
+  </section>
+}
+
 export type Till = {
+  toHome: boolean; setToHome: (v: boolean) => void; home: Home; setHome: (h: Home) => void
   lines: [string, number][]; total: number; seen: Seen; who: Who; setWho: (w: Who) => void; tried: boolean; busy: boolean; err: string; editing: boolean
   ifOut: IfOut; setIfOut: (v: IfOut) => void; place: () => void; keep: (id: string) => void; drop: (id: string) => void
 }
@@ -41,12 +61,13 @@ export function Basket({ s, k }: { s: Shop; k: Till }) {
         return <li key={id}><Pic i={i} cat={catOf(i)} size={52} /><div><b>{name}</b><span>{loose ? F.per(price(i.price), i.unit === 'l' ? 'l' : 'kg') : sizeOf(s, i, size) || price(i.price) + (units[i.unit] && ` / ${units[i.unit]}`)}</span></div><strong>{rupees(n * Number(i.price))}</strong><Step s={s} i={i} /></li>
       })}</ul>
       {d.online_on && <>
+        {d.home && !k.editing && <Way s={s} k={k} />}
         <section className="c-card" aria-labelledby="h-out"><h2 id="h-out">{L.finished}</h2><div className="c-op" role="group" aria-labelledby="h-out">{IF_OUT.map((v, i) => <button key={v} aria-pressed={k.ifOut === v} onClick={() => k.setIfOut(v)}>{L.ifOut[i]}</button>)}</div></section>
         <section className="c-card" aria-label={F.details}><Fields s={s} who={k.who} setWho={k.setWho} tried={k.tried} /></section>
       </>}
-      <section className="c-card c-sum"><p><span>{itemsOf(k.lines.length, lang)}</span><b>{rupees(k.total)}</b></p><p><span>{F.extra}</span><b>{F.noExtra}</b></p>{!d.online_on ? <p className="c-say">{F.closed}</p> : d.opens && <p className="c-say">{OPENS[lang](clockIn(d.opens, lang))}</p>}</section>
+      <section className="c-card c-sum"><p><span>{itemsOf(k.lines.length, lang)}</span><b>{rupees(k.total)}</b></p><p><span>{F.extra}</span><b>{F.noExtra}</b></p>{k.toHome && <p><span>{HOME[lang].free}</span><b>{rupees(0)}</b></p>}{!d.online_on ? <p className="c-say">{F.closed}</p> : d.opens && <p className="c-say">{OPENS[lang](clockIn(d.opens, lang))}</p>}</section>
       {k.err && <p className="c-tell" role="alert">{k.err}</p>}
-      {d.online_on && <div className="c-send"><p><Icon name="store" size={22} />{d.opens ? L.pickPayShut : L.pickPay}</p><button className="c-btn main two" disabled={k.busy} onClick={k.place}><span>{k.busy ? F.sending : k.editing ? F.saveEdit : L.place}</span><span>{rupees(k.total)}</span></button></div>}
+      {d.online_on && <div className="c-send"><p><Icon name={k.toHome ? 'home' : 'store'} size={22} />{k.toHome ? HOME[lang].pay : d.opens ? L.pickPayShut : L.pickPay}</p><button className="c-btn main two" disabled={k.busy} onClick={k.place}><span>{k.busy ? F.sending : k.editing ? F.saveEdit : L.place}</span><span>{rupees(k.total)}</span></button></div>}
     </>}
   </div>
 }

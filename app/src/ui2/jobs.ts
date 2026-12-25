@@ -43,6 +43,7 @@ export function useJobs(h?: HD | null, low: Shop['items'] = []): [string, Tile[]
     [L('Online dukaan', 'ऑनलाइन दुकान', 'Online shop'), [
       { word: L('Online order', 'ऑनलाइन ऑर्डर', 'Online orders'), to: '/orders', note: fresh ? L('Jawab dein', 'जवाब दें', 'Answer them') : L('Naya nahi', 'नया नहीं', 'Nothing new'), icon: 'bag', n: fresh },
       { word: L('Dukaan ka QR', 'दुकान का QR', 'Shop link, QR'), to: '/dukaan', note: L('Grahak ko bhejein', 'ग्राहक को भेजें', 'Share with customers'), icon: 'qr' },
+      { word: L('Ghar delivery', 'घर डिलीवरी', 'Home delivery'), to: '/delivery', note: L('Staff, ilake, cash', 'स्टाफ़, इलाके, कैश', 'Staff, areas, cash'), icon: 'truck' },
       { word: L('Thaile mangayein', 'थैले मँगाएँ', 'Order bags'), to: '/bags', note: L('Aapke naam ke', 'आपके नाम के', 'With your name'), icon: 'bags' },
     ]],
     [L('App', 'ऐप', 'App'), [
@@ -51,5 +52,5 @@ export function useJobs(h?: HD | null, low: Shop['items'] = []): [string, Tile[]
     ]],
   ]
   const paid = new Set(TOOLS.map((x) => x.path))
-  return groups.map(([w, rows]) => [w, rows.map((x) => ({ ...x, paid: paid.has(x.to) }))])
+  return groups.map(([w, rows]) => [w, rows.map((x) => ({ ...x, paid: paid.has(x.to) || x.to === '/delivery' }))])
 }

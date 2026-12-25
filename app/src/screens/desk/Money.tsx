@@ -141,7 +141,7 @@ export const moneyCsv = (act: Act, what: 'payments' | 'subscriptions') => act(as
 }, 'Downloaded.')
 
 // ---------------- Plans and prices ----------------
-const LIMITS: [string, string][] = [['phones', 'Phones'], ['history_days', 'Days of old bills'], ['asks_day', 'Spoken questions a day'], ['receipts_month', 'Supplier bills read a month'], ['sarvam_min_month', 'Better hearing, minutes a month'], ['ai_day', 'AI answers a day']]
+const LIMITS: [string, string][] = [['phones', 'Owner’s phones'], ['staff', 'Delivery staff accounts'], ['history_days', 'Days of old bills'], ['asks_day', 'Spoken questions a day'], ['receipts_month', 'Supplier bills read a month'], ['sarvam_min_month', 'Better hearing, minutes a month'], ['ai_day', 'AI answers a day']]
 const OPEN = ['history_days', 'asks_day'] // empty = no limit, for these two
 type Draft = { month: string; quarter: string; year: string } & Record<string, string>
 const draft = (p: PlanT): Draft => ({ month: String(p.month / 100), quarter: p.quarter == null ? '' : String(p.quarter / 100), year: p.year == null ? '' : String(p.year / 100), ...Object.fromEntries(LIMITS.map(([k]) => [k, p.limits[k] == null ? '' : String(p.limits[k])])) })

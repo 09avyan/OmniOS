@@ -64,7 +64,7 @@ Read in the code and database on 25 Dec, not tried with a real customer. The way
 3. **Time**: 10 minutes more, reminder before the time, bags not collected (5, 7).
 4. **Ready in one press** (6). Sending by itself needs the paid WhatsApp service, so it stays one press.
 
-Left out on purpose: delivery, paying in the app, a login for customers, chat. Each one makes the first order harder.
+Left out on purpose: paying in the app, a login for customers, chat. Each one makes the first order harder.
 
 **Best test before building 2 to 4:** build step 1, then have 10 real customers of one shop order. Write down how many orders were answered in 5 minutes and how many were collected. If the shop does not answer in time, no other step matters.
 
@@ -75,3 +75,15 @@ Left out on purpose: delivery, paying in the app, a login for customers, chat. E
 - The shop's side ("Meri online dukaan"): copy the link (also for Google Maps), a ready greeting for WhatsApp Business, WhatsApp share, and a poster with the name, the QR and the written address.
 - **Decided for the shop:** no list of shops and no search by area. "Kirana" or "store" alone finds nothing. Otherwise the app would show a shop's customers its rivals. A shop that hides its number is not found by number.
 - Not built: a button that saves the icon by itself (the browser's own menu does it), a short name of our own domain (costs money).
+
+## Home delivery (25 Dec 2026, migration 0060)
+**Who may use it:** Admin turns it on for one shop at a time (Shops, a shop, Home delivery). Needed: shop running, a plan with home delivery, online orders on, a shop link and a phone number. Customers see it only after the shop has added a delivery person.
+
+**The way of an order:** customer picks "Send it home" and writes the address (and an area, if the shop set areas) → shop accepts and packs → "Bhejein", pick the staff member → the staff member sees it on their own phone: call, map, items → hands it over and says cash, UPI or later (later only if the shop allows it) → the bill is made by itself → the shop takes the cash and ticks it off. If nobody is home, the staff member picks a reason and the order goes back to the shop.
+
+- No new order status: "on the way" is `ready` with `out_at`. `orders.mode, address, area, rider, out_at, delivered_at, paid, cash_in_at, back_reason`.
+- A staff account signs in with the shop code and its own PIN, on one phone. It can call only the `rider_*` functions: no items, khata, sales or rates.
+- A staff member with an order on the way or cash in hand cannot be removed.
+- Screens: `app/src/screens/Delivery.tsx` (shop), `Rider.tsx` (staff), `desk/Shop.tsx` (admin). Checks: `supabase/checks/delivery-checks.sql`.
+
+Left out on purpose: delivery charge, time slots, live location, a notification on a closed staff phone (the open page looks every 20 seconds).

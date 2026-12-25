@@ -6,7 +6,7 @@ import { Plan } from './Money'
 
 type Profile = { id: string; code: string; name: string; status: string; owner_name: string | null; phone: string | null; area: string | null; city: string | null; pincode: string | null; upi_id: string | null; language: string; open_at: string | null; close_at: string | null; online_on: boolean; public_slug: string | null; created_at: string }
 type Detail = { profile: Profile | null; phones: { id: string; label: string; revoked: boolean; last_seen: string }[]; top_items: { name: string; qty: number; amount: number }[]; usage_30d: Record<string, number>; last_bills: { id: string; at: string; total: number; pay: string; status: string; customer: string | null }[] }
-const TABS = [['now', 'Now'], ['items', 'Items'], ['plan', 'Plan and payments'], ['details', 'Details'], ['close', 'Pause or remove']] as const
+const TABS = [['now', 'Now'], ['items', 'Items'], ['plan', 'Plan and payments'], ['delivery', 'Home delivery'], ['details', 'Details'], ['close', 'Pause or remove']] as const
 export const USE: Record<string, string> = { open: 'Opened the app', bill: 'Made a bill', voice: 'Spoke to the app', voice_save: 'Saved a spoken bill', receipt: 'Photographed a supplier bill', share: 'Shared a bill', udhaar: 'Wrote udhaar', stock: 'Changed stock', stock_in: 'Added stock', stock_check: 'Counted stock', return: 'Took a return', galla: 'Counted the cash box', order: 'Handled an online order', ai: 'Asked the app a question' }
 const PAY: Record<string, string> = { cash: 'Cash', upi: 'UPI', udhaar: 'Udhaar' }
 
@@ -24,6 +24,7 @@ export function ShopPage({ id, tab, row, act, go }: { id: string; tab: string; r
       {at === 'now' && <Now x={x} row={row} run={run} />}
       {items && <div hidden={at !== 'items'}><ItemSetup id={id} act={act} /></div>}
       {at === 'plan' && <Plan id={id} act={act} />}
+      {at === 'delivery' && <Deliver id={id} go={go} run={run} />}
       {at === 'details' && <Details key={JSON.stringify(p)} p={p} run={run} />}
       {at === 'close' && <Close p={p} run={run} go={go} />}
     </> }}</Load>
@@ -43,6 +44,22 @@ function Now({ x, row, run }: { x: Detail; row?: Shop; run: Act }) {
       <Sec title="What they use" note="Times in the last 30 days.">{use.length === 0 ? <None>Nothing yet.</None> : <Facts rows={use.map(([k, n]) => [USE[k] ?? k, n.toLocaleString('en-IN')] as const)} />}</Sec>
     </div>
   </div>
+}
+
+type DState = import('../../lib/delivery').DState
+/** Home delivery for this one shop: what must be in place, and the switch only we have. */
+function Deliver({ id, go, run }: { id: string; go: (to: string) => void; run: Act }) {
+  const s = useLoad<DState>(async () => { const { data, error } = await adb.rpc('delivery_state', { p_store: id }); if (error) throw new Error(error.message); return data as DState }, [id])
+  const flip = (on: boolean) => run(async () => { const { error } = await adb.rpc('delivery_allow', { p_store: id, p_on: on }); if (error) throw new Error(error.message.includes('not_ready') ? 'This shop is not ready yet. See the list.' : error.message); s.silent() }, on ? 'Home delivery is on for this shop.' : 'Home delivery is off for this shop.')
+  return <Load s={s} rows={6}>{(d) => { const need: [boolean, string, string, string?][] = [
+      [d.active, 'The shop is running', 'It is paused.', 'close'], [d.plan, 'It has a plan with home delivery', 'Record a payment for Pilot Plus.', 'plan'], [d.online, 'It takes online orders', 'Turn it on under Details.', 'details'],
+      [d.link, 'It has an online shop address', 'Add one under Details.', 'details'], [d.phone, 'Its phone number is saved', 'Customers and staff call it.', 'details']]
+    return <>
+      <Sec title="Home delivery" note={!d.ok ? 'Off. The shop’s own staff do the deliveries, each with their own PIN.' : d.live ? 'On. Customers can order to their home.' : d.staff === 0 ? 'On, but customers do not see it yet: the shop must add a delivery person first.' : !d.on ? 'On, but the shop has paused it.' : 'On, but something below is missing, so customers do not see it.'}>
+        {d.ok ? <Sure label="Turn off" ask="New orders can only be picked up. Deliveries already on the way are finished." yes="Turn it off" run={() => flip(false)} /> : <button className="b go" disabled={!d.ready} onClick={() => flip(true)}>Turn on for this shop</button>}</Sec>
+      <Sec title="What it needs"><table className="t"><tbody>{need.map(([ok, w, how, tab]) => <tr key={w}><td>{w}{!ok && <span className="sub">{how}</span>}</td><td className="r">{ok ? 'Yes' : <button className="b" onClick={() => go(`shop/${id}/${tab}`)}>Fix this</button>}</td></tr>)}</tbody></table></Sec>
+      {d.ok && <Sec title="Set by the shop"><Facts rows={[['Delivery staff', `${d.staff} of ${d.staff_max}`], ['Smallest order', Number(d.min) ? inr(d.min) : 'None'], ['Areas', d.areas.join(', ') || 'Any address'], ['Paying later', d.later ? 'Allowed' : 'Not allowed']]} /></Sec>}
+    </> }}</Load>
 }
 
 function Details({ p, run }: { p: Profile; run: Act }) {

@@ -1,4 +1,8 @@
-# Next steps (24 Dec 2026)
+# Next steps (25 Dec 2026)
+
+## Part 2, not built: Roz ki bandhi (remind the owner every time)
+Daily milk, bread and curd for fixed families ([pricing.md](pricing.md), proposal 6, number 2). The owner wants it planned together in detail first; no code before their yes. Open questions: who brings it (the delivery staff or the customer comes), one list for the morning or two, what happens on a day with no mark, rate changes in the middle of a month, when the money goes into the khata, may the customer say "aaj nahi" themselves.
+Home delivery (part 1) is live: try it with one shop and one staff member for a week.
 
 ## In work (24 Dec, evening): start here in a new chat
 Drawn screens are web pages in `docs/design-source/` (`m.html?s=1..6` shopkeeper, add `&w=320&h=640` for a small phone; `adm.html?s=1..14` admin; `ch.html`, `cu.html?s=1,2` customer). They need `packs/` = `app/public/packs` and the Figtree and Mukta fonts beside them. Delete the folder once everything is built.

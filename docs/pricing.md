@@ -19,7 +19,10 @@
 
 Source of truth is the `plans` table (migration 0040). Checks: `supabase/checks/plan-checks.sql` (29) and `supabase/checks/tools-checks.sql` (24); both undo themselves.
 
-## Proposal 6 (25 Dec 2026, later the same day, waiting for the owner)
+## Pilot Plus now (25 Dec 2026, owner)
+₹149: **2 phones and 3 staff accounts** (was 5 phones) and **home delivery**, which Admin turns on shop by shop. Next: Roz ki bandhi, planned with the owner first.
+
+## Proposal 6 (25 Dec 2026; owner took 1, now live, and 2, to be planned)
 Proposal 5 (udhaar vasooli, helpers, supplier rates, WhatsApp order to bill, profit) was refused: "none of them are good".
 Every idea below keeps to the pilot's limits: ₹0 to run, no automatic WhatsApp (the owner presses send), works in the browser of an old phone, no licence or partner needed.
 

@@ -1,7 +1,10 @@
 # Backend notes (Supabase)
 
 ## Status
-All migrations up to 0053 are applied to the live project (`msqmuvqhbxyrhogbhtta`, Singapore) and all five functions are deployed (24 Dec 2026). The history below explains each part.
+All migrations up to 0060 are applied to the live project (`msqmuvqhbxyrhogbhtta`, Singapore) and all five functions are deployed (24 Dec 2026). The history below explains each part.
+
+## Added on 25 Dec 2026 (0060)
+- **0060 home delivery:** see [online-store.md](online-store.md). Pilot Plus is now 2 phones and 3 staff accounts; staff phones are not counted as shop phones. Phones already logged in stay; the limit is checked at the next login.
 
 ## Added on 24 Dec 2026 (0048–0053)
 - **0048 helpers:** each helper has their own PIN and sign-in; `can` says what they may do (money, rates, udhaar, undo). The database refuses the rest, not only the app. RPCs `staff_list`, `staff_set`; `login` takes `{staff: "add" | "pin"}`.

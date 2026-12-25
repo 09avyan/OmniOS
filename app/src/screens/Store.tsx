@@ -10,14 +10,14 @@ import { useWide } from '../lib/wide'
 import { navigate } from '../lib/router'
 import { tapFx, successFx, errorFx } from '../lib/feedback'
 import { addMine, addSearch, addShop, catalogOf, get, getJson, nameOf, nameOk, phoneOk, price, put, readCart, readSearches, readSeen, saveCart, saveSearches, stepOf, units, useCustPage, type Cart, type Item, type Seen } from '../lib/cust'
-import { CAT_ORDER, catOf, CATS, itemsOf, M, T, W, type IfOut } from '../lib/custText'
+import { CAT_ORDER, catOf, CATS, HOME, itemsOf, M, T, W, type IfOut } from '../lib/custText'
 import type { L3 as Lang } from '../components/BillCard'
 import { FindShop } from './FindShop'
 import { WholeList } from './StoreList'
 import { Card, CatPic, Grid, hasPhoto, Head, Over, Section, Shelf, sizeOf, Step, type Shop, type Spon, type StoreData, type To } from './store/parts'
 import { FirstWords, HomeBody, HomeHead, HoursLine, mostOf, partsOf, SearchDoor, smallOf, Strip, Tiles, useLast } from './store/Home'
 import { Before, Finder, Results, Typing, type Search } from './store/Search'
-import { Basket, Fields } from './store/Basket'
+import { Basket, Fields, homeOk, type Home } from './store/Basket'
 import { Again, Me, MyOrders } from './store/Pages'
 
 // The shop as its customers see it. One address, many pages in it, so the phone's own Back always works:
@@ -42,6 +42,7 @@ export function StorePage({ slug }: { slug: string }) {
   const [asked, setAsked] = useState<Record<string, boolean>>({})
   const [who, setWho] = useState(() => ({ name: get('omni-cust-name'), phone: get('omni-cust-phone') }))
   const [tried, setTried] = useState(false), [busy, setBusy] = useState(false), [err, setErr] = useState(''), [ifOut, setIfOut] = useState<IfOut>('call')
+  const [toHome, setToHome] = useState(false), [addr, setAddr] = useState<Home>(() => ({ address: '', near: '', area: '', ...getJson<Partial<Home>>('omni-cust-home', {}) }))
   const [brand, setBrand] = useState(''), [sort, setSort] = useState<'best' | 'low' | 'high'>('best'), [only, setOnly] = useState(false)
   const wide = useWide(), [open, setOpen] = useState(() => !!editTok || query.get('v') === 'basket') // the drawer, narrow laptop only
   const L = T[lang]
@@ -79,8 +80,8 @@ export function StorePage({ slug }: { slug: string }) {
     setFailed(false); setD(undefined)
     pub.rpc('store_public', { p_slug: slug }).then(({ data, error }) => { if (error) setFailed(true); else { const v = (data as StoreData) ?? null; if (v) addShop({ slug, name: v.name, area: v.area }); setD(v) } }, () => setFailed(true))
     if (editTok) pub.rpc('order_status', { p_token: editTok }).then(({ data }) => {
-      const o = data as { if_out?: IfOut | null; lines: { item_id: string; qty: number }[] } | null
-      if (o) { setCart(Object.fromEntries(o.lines.map((l) => [l.item_id, Number(l.qty)]))); if (o.if_out) setIfOut(o.if_out) }
+      const o = data as { mode?: string; if_out?: IfOut | null; lines: { item_id: string; qty: number }[] } | null
+      if (o) { setCart(Object.fromEntries(o.lines.map((l) => [l.item_id, Number(l.qty)]))); if (o.if_out) setIfOut(o.if_out); setToHome(o.mode === 'delivery') }
     }, () => {})
   }, [slug, editTok])
   useEffect(load, [load])
@@ -130,11 +131,16 @@ export function StorePage({ slug }: { slug: string }) {
 
   const keepWho = () => { put('omni-cust-name', who.name.trim()); put('omni-cust-phone', who.phone) }
   const whoOk = nameOk(who.name) && phoneOk(who.phone)
+  // the shop may stop delivering while the page is open: then the order is for picking up again
+  const sendHome = toHome && (!!d?.home || !!editTok)
   async function place() {
     setTried(true)
-    if (!whoOk) { setTimeout(() => [...document.querySelectorAll<HTMLElement>('.c-fields [aria-invalid=true]')].find((e) => e.offsetParent)?.focus()); return }
+    const rule = editTok ? null : sendHome ? d!.home! : null
+    if (rule && total < rule.min) { document.getElementById('h-way')?.scrollIntoView({ block: 'center' }); return }
+    if (!whoOk || (rule && !homeOk(addr, rule.areas))) { setTimeout(() => [...document.querySelectorAll<HTMLElement>('.c-fields [aria-invalid=true]')].find((e) => e.offsetParent)?.focus()); return }
     setBusy(true); setErr(''); keepWho()
-    const p_lines = lines.map(([item_id, qty]) => ({ item_id, qty }))
+    const p_lines = lines.map(([item_id, qty]) => ({ item_id, qty })), near = addr.near.trim(), p_to = rule ? { address: addr.address.trim() + (near ? `, ${near}` : ''), area: addr.area } : null
+    if (rule) put('omni-cust-home', JSON.stringify(addr))
     const sent = (t: string) => {
       successFx(); put('omni-last-order-' + slug, JSON.stringify(p_lines)); addMine({ t, s: slug, n: d?.name ?? '', at: new Date().toISOString(), amt: total, c: count })
       put('omni-bought-' + slug, JSON.stringify([...new Set([...p_lines.map((l) => l.item_id), ...getJson<string[]>('omni-bought-' + slug, [])])].slice(0, 24)))
@@ -146,13 +152,13 @@ export function StorePage({ slug }: { slug: string }) {
         if (error) throw error
         sent(editTok); return
       }
-      const { data, error } = await pub.rpc('place_order', { p_slug: slug, p_name: who.name.trim(), p_phone: who.phone, p_lines, p_if_out: ifOut, p_key: sendKey(slug, p_lines) })
+      const { data, error } = await pub.rpc('place_order', { p_slug: slug, p_name: who.name.trim(), p_phone: who.phone, p_lines, p_if_out: ifOut, p_key: sendKey(slug, p_to ? [p_lines, p_to] : p_lines), ...(p_to && { p_to }) })
       if (error) throw error
       put('omni-send-' + slug, '')
       saveCart(slug, {}, {}); setCart({}); setSeen({}); sent(String(data))
     } catch (e) {
       const m = String((e as { message?: string })?.message ?? '')
-      errorFx(); setErr(m.includes('too_many') ? L.tooMany : m.includes('closed') ? L.closed : L.failed)
+      errorFx(); setErr(m.includes('too_many') ? L.tooMany : m.includes('closed') ? L.closed : m.includes('below_min') ? HOME[lang].min(rupees(d?.home?.min ?? 0), rupees(Math.max(1, Math.ceil((d?.home?.min ?? 0) - total)))) : m.includes('no_delivery') || m.includes('bad_area') ? HOME[lang].off : L.failed)
     } finally { setBusy(false) }
   }
   async function request(i: Item) {
@@ -191,7 +197,7 @@ export function StorePage({ slug }: { slug: string }) {
   }
   const sheet = seenItem && <Over name="c-one" title={nm(seenItem)} close={L.close} at={seenItem.id} onClose={back}>{oneItem(seenItem)}</Over>
 
-  const till = { lines, total, seen, who, setWho, tried, busy, err, editing: !!editTok, ifOut, setIfOut, place,
+  const till = { lines, total, seen, who, setWho, tried, busy, err, editing: !!editTok, toHome: sendHome, setToHome, home: addr, setHome: setAddr, ifOut, setIfOut, place,
     keep: (id: string) => setSeen((x) => ({ ...x, [id]: [Number(byId.get(id)!.price), byId.get(id)!.name] })),
     drop: (id: string) => { setCart((c) => { const n = { ...c }; delete n[id]; return n }); setSeen((x) => { const n = { ...x }; delete n[id]; return n }) } }
   const basket = <Basket s={s} k={till} />

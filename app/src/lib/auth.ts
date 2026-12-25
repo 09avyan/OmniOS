@@ -29,7 +29,7 @@ export async function storeLogin(code: string, pin: string, replace = false): Pr
   if (error || !data) return { kind: 'offline' }
   if (data.result === 'ok') {
     // the server sends the shop row with the tokens, so Home paints without another round trip
-    if (data.store) try { localStorage.setItem('omni-store', JSON.stringify(data.store)); sessionStorage.setItem('omni-store-at', String(Date.now())) } catch { /* ignore */ }
+    if (data.store) try { localStorage.setItem('omni-store', JSON.stringify(data.staff?.can?.includes('deliver') ? { ...data.store, rider: data.staff.name } : data.store)); sessionStorage.setItem('omni-store-at', String(Date.now())) } catch { /* ignore */ }
     const { error: e } = await supabase.auth.setSession({ access_token: data.access_token, refresh_token: data.refresh_token })
     return e ? { kind: 'offline' } : { kind: 'ok' }
   }

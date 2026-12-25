@@ -21,6 +21,7 @@ export function perks(x: PlanInfo['plans'][number], L: Say): string[] {
     x.features.includes('offline') ? L('Net band ho tab bhi bill bane', 'नेट बंद हो तब भी बिल बने', 'Bills even without internet') : '',
     !m.history_days ? L('Pura purana hisaab khula', 'पूरा पुराना हिसाब खुला', 'All your past records open') : '',
     n ? L(`${n} aur kaam: order list, mahine ka khata`, `${n} और काम: ऑर्डर लिस्ट, महीने का खाता`, `${n} more tools: order list, monthly khata`) : '',
+    x.features.includes('delivery') ? L(`Ghar delivery, ${m.staff ?? 0} staff account ke saath`, `घर डिलीवरी, ${m.staff ?? 0} स्टाफ़ अकाउंट के साथ`, `Home delivery with ${m.staff ?? 0} staff accounts`) : '',
     (m.phones ?? 0) > 1 ? L(`${m.phones} phone ek saath`, `${m.phones} फ़ोन एक साथ`, `${m.phones} phones together`) : '',
     m.receipts_month ? L(`Mahine mein ${m.receipts_month} parchi ki photo`, `महीने में ${m.receipts_month} पर्ची की फ़ोटो`, `${m.receipts_month} bill photos a month`) : '',
   ].filter(Boolean)

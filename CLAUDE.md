@@ -12,6 +12,9 @@ Voice-first PWA for kirana shops in Indore; owners are 40–65 on old, slow phon
 - Ask before anything that costs money. Sarvam speech is approved within its ₹100 credit.
 - Secrets live only in Supabase secrets. Keep model names and the owner's email out of commits and files.
 
+## Standing reminder (owner)
+- **Roz ki bandhi** (daily milk and bread, part 2) is not built. Say so in one line at the end of every reply until it is. Plan it with the owner in detail first, then build. Delete this section when it is live.
+
 ## Not obvious from the code
 - `/` is the new look (`src/ui2/`), `/v2` is the first look, still live: do not copy its patterns. `/v2/admin` is the new admin, waiting for approval; `/admin` stays until then. Both looks share one database.
 - Money is integer paise. Days are Asia/Kolkata days.

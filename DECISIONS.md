@@ -165,3 +165,5 @@
 - **25 Dec, mic and bill are one page:** search box on top, then the mic box, then the items (owner). Pressing Bolo opens it with the mic already on; pressing an item while speaking does not stop the mic.
 - **25 Dec, customers without the QR** find their shop at `/s` by name or phone. No browsing of shops, so no shop sees its customers led to a rival (our assumption, the owner can change it).
 - **25 Dec, plan:** udhaar vasooli, helpers, supplier rates, WhatsApp order to bill and profit were refused as reasons to pay ₹149. New list in docs/pricing.md, proposal 6.
+- **25 Dec, home delivery:** the shop's own staff deliver, each with a staff account. Only Admin turns it on, for shops that are running, on the plan and take online orders. Pilot Plus: 2 phones and 3 staff accounts instead of 5 phones (owner).
+- **25 Dec, Roz ki bandhi is part 2:** plan it with the owner in detail first, build only after that. Remind the owner at the end of every reply until it is built (owner).

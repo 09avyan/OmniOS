@@ -60,7 +60,7 @@ export type Mine = { t: string; s: string; n: string; at: string; amt: number; c
 const MINE = 'omni-my-orders'
 export const readMine = (): Mine[] => { const v = getJson<Mine[]>(MINE, []); return Array.isArray(v) ? v.filter((m) => m && typeof m.t === 'string') : [] }
 export const addMine = (m: Mine) => put(MINE, JSON.stringify([m, ...readMine().filter((x) => x.t !== m.t)].slice(0, 20)))
-export const wipeMe = () => { try { Object.keys(localStorage).filter((k) => /^omni-(cust-name|cust-phone|my-orders|shops|cart-|last-order-|bought-|searches)/.test(k)).forEach((k) => localStorage.removeItem(k)) } catch { /* private mode */ } }
+export const wipeMe = () => { try { Object.keys(localStorage).filter((k) => /^omni-(cust-name|cust-phone|cust-home|my-orders|shops|cart-|last-order-|bought-|searches)/.test(k)).forEach((k) => localStorage.removeItem(k)) } catch { /* private mode */ } }
 /** the shops this phone has opened, the last one first */
 export type MyShop = { slug: string; name: string; area: string | null }
 export const myShops = () => getJson<MyShop[]>('omni-shops', [])

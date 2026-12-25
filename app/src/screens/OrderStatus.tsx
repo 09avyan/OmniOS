@@ -9,11 +9,11 @@ import { Pic } from '../ui2/ItemArt'
 import { navigate } from '../lib/router'
 import { errorFx } from '../lib/feedback'
 import { nameOf, price, qtyText, readCart, saveCart, useCustPage } from '../lib/cust'
-import { catOf, clockIn, hourText, IF_OUT, S, TIMES, W } from '../lib/custText'
+import { catOf, clockIn, HOME, hourText, IF_OUT, S, TIMES, W } from '../lib/custText'
 import type { L3 as Lang } from '../components/BillCard'
 
 // One order (/o/<token>), for the customer: what is happening now, what to do, what was ordered. It refreshes by itself.
-type OS = { store: string; slug: string; phone: string | null; logo?: string | null; status: string; reason: string | null; name: string; at: string; bill: string | null; area?: string | null; ready_by?: string | null; reply_by?: string | null; if_out?: 'call' | 'similar' | 'skip' | null; close_at?: string | null; lines: { item_id: string; name: string; catalog_id: string | null; name_hi: string | null; unit: string; qty: number; price: number; available: boolean; asked_qty?: number | null; asked_name?: string | null }[] }
+type OS = { mode?: string; address?: string | null; out_at?: string | null; rider?: string | null; delivered_at?: string | null; back?: string | null; store: string; slug: string; phone: string | null; logo?: string | null; status: string; reason: string | null; name: string; at: string; bill: string | null; area?: string | null; ready_by?: string | null; reply_by?: string | null; if_out?: 'call' | 'similar' | 'skip' | null; close_at?: string | null; lines: { item_id: string; name: string; catalog_id: string | null; name_hi: string | null; unit: string; qty: number; price: number; available: boolean; asked_qty?: number | null; asked_name?: string | null }[] }
 
 export function OrderPage({ token }: { token: string }) {
   const [o, setO] = useState<OS | null | undefined>(undefined)
@@ -21,7 +21,7 @@ export function OrderPage({ token }: { token: string }) {
   const [lang, setLang] = useState<Lang>(() => readLang('en'))
   const [sure, setSure] = useState(false), [actErr, setActErr] = useState('')
   const [ask, setAsk] = useState(false), [open, setOpen] = useState<boolean | null>(null)
-  const L = S[lang]
+  const L = S[lang], H = HOME[lang]
   useCustPage(o?.store)
   const load = useCallback(() => pub.rpc('order_status', { p_token: token }).then(({ data, error }) => { if (error) { setO((p) => { if (p === undefined) setFailed(true); return p }); return }; setFailed(false); setO((data as OS) ?? null) }, () => setO((p) => { if (p === undefined) setFailed(true); return p })), [token])
   useEffect(() => visibleInterval(load, 15000), [load])
@@ -42,14 +42,16 @@ export function OrderPage({ token }: { token: string }) {
   const when = `${today ? L.today : at.toLocaleDateString(loc, { day: 'numeric', month: 'short', timeZone })}, ${at.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit', timeZone })}`
   const state = o.status === 'done' ? L.done : o.status === 'cancelled' ? L.cancelled : known?.id === 'noreply' ? TIMES[lang].noreply : known?.id === 'nocollect' || known?.id === 'asked' ? L.ended : L.rejected
   const by = (idx === 1 || idx === 2) && o.ready_by ? (+new Date(o.ready_by) > Date.now() ? TIMES[lang].ready(clockIn(o.ready_by, lang)) : TIMES[lang].late) : ''
-  const title = closed || idx === 4 ? state : ready ? L.ready : idx === 0 ? L.sentTo(o.store) : by || L.heads[idx] || L.steps[0]
+  const home = o.mode === 'delivery', given = home && ready && !!o.delivered_at, out = home && ready && !!o.out_at && !given
+  const title = closed || idx === 4 ? state : given ? H.given : out ? H.out : home && ready ? (o.back === 'nohome' || o.back === 'noanswer' ? H.back : H.packed) : ready ? L.ready : idx === 0 ? L.sentTo(o.store) : by || L.heads[idx] || L.steps[0]
   const say = closed ? (reason && o.status === 'rejected' && known?.id !== 'noreply' ? `${L.why}: ${reason}. ` : '') + `${L.nothing}.${known?.id === 'oos' && !cut ? ' ' + L.which : ''}` : ''
   const shop = '/s/' + o.slug
   /** the same things again: into the basket, next to what is already there */
   const again = () => { const c = readCart(o.slug); for (const l of o.lines) c[l.item_id] = Math.max(c[l.item_id] ?? 0, Number(l.qty)); saveCart(o.slug, c); navigate(shop + '?v=basket') }
   // later than the usual half hour when the order came while the shop was shut
   const slow = o.reply_by && +new Date(o.reply_by) - +at > 31 * 60e3
-  const under = [when, idx === 0 ? (slow ? TIMES[lang].reply(clockIn(o.reply_by!, lang)) : L.auto) : '', idx === 2 ? L.packingNow : idx < 2 ? L.weTell : '', o.close_at ? L.openTill(hourText(o.close_at)) : '']
+  const under = [when, idx === 0 ? (slow ? TIMES[lang].reply(clockIn(o.reply_by!, lang)) : L.auto) : '', idx === 2 ? L.packingNow : idx < 2 ? L.weTell : '', home ? (out && o.rider ? H.by(o.rider) : o.address ?? '') : o.close_at ? L.openTill(hourText(o.close_at)) : '']
+  const steps = home ? [...L.steps.slice(0, 3), H.last] : L.steps
   const doneTo = [0, 1, 1, 2, 3][idx] ?? 0
   const list = open ?? (closed || idx === 4 || cut + moved > 0), items = L.inside(o.lines.length)
   return (
@@ -57,11 +59,11 @@ export function OrderPage({ token }: { token: string }) {
       <header className={`c-ohead${ready ? ' ready' : closed ? ' closed' : ''}`} aria-live="polite">
         <div><i><Icon name={closed ? 'x' : 'tick'} size={30} stroke={3} /></i><h1>{title}</h1></div>
         {say && <p>{say}</p>}
-        {!closed && idx < 4 && <div className="c-say-num"><p>{L.tell}<b className="c-num">{code}</b></p><p>{L.toPay}<b>{rupees(total)}</b></p></div>}
+        {!closed && idx < 4 && <div className="c-say-num"><p>{home ? H.code : L.tell}<b className="c-num">{code}</b></p><p>{given ? H.owe : L.toPay}<b>{rupees(total)}</b></p></div>}
         {(closed || idx === 4) && <p>{L.order} {code}, {when}</p>}
       </header>
       <div className="c-body">
-        {!closed && idx < 4 && <ol className="c-steps">{L.steps.map((st, i) => <li key={st} className={i <= doneTo ? 'past' : i === doneTo + 1 ? 'now' : undefined} aria-current={i === doneTo + 1 ? 'step' : undefined}><i>{i <= doneTo && <Icon name="tick" size={18} stroke={3} />}</i><b>{st}</b>{under[i] && <small>{under[i]}</small>}</li>)}</ol>}
+        {!closed && idx < 4 && <ol className="c-steps">{steps.map((st, i) => <li key={st} className={i <= doneTo ? 'past' : i === doneTo + 1 ? 'now' : undefined} aria-current={i === doneTo + 1 ? 'step' : undefined}><i>{i <= doneTo && <Icon name="tick" size={18} stroke={3} />}</i><b>{st}</b>{under[i] && <small>{under[i]}</small>}</li>)}</ol>}
         {!closed && cut > 0 && <p className="c-tell">{L.cut(cut)}</p>}
         {!closed && moved > 0 && <p className="c-tell">{L.moved(moved)}</p>}
         {!closed && idx < 4 && o.if_out && <p className="c-chose">{W[lang].chose}: <b>{W[lang].ifOut[IF_OUT.indexOf(o.if_out)]}</b></p>}

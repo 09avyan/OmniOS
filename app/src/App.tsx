@@ -52,6 +52,8 @@ const MonthKhata = lazy(() => import('./screens/plus/Money').then((m) => ({ defa
 const Gullak = lazy(() => import('./screens/plus/Money').then((m) => ({ default: m.Gullak })))
 const HomeV2 = lazy(() => UI2 ? import('./ui2/Home').then((m) => ({ default: m.Home2 })) : import('./screens/v2/Home').then((m) => ({ default: m.HomeV2 })))
 const Search = lazy(() => import('./ui2/Search').then((m) => ({ default: m.Search })))
+const Delivery = lazy(() => import('./screens/Delivery').then((m) => ({ default: m.Delivery })))
+const Rider = lazy(() => import('./screens/Rider').then((m) => ({ default: m.Rider })))
 const Khabar = lazy(() => import('./ui2/Khabar').then((m) => ({ default: m.Khabar })))
 const Aur = lazy(() => import('./ui2/Aur').then((m) => ({ default: m.Aur })))
 
@@ -67,7 +69,7 @@ export default function App() {
   return <I18nProvider><StoreProvider><Owner path={path} /><ToastHost /><AskHost /></StoreProvider></I18nProvider>
 }
 
-const NEEDS_NET = new Set(['/khabar', '/receipt', '/wapas', '/poochho', '/galla', '/orders', '/dukaan', '/plans', '/receipts', '/suppliers', '/check', '/bags', '/hisaab', '/mangwana', '/mangi', '/kharab', '/ruka', '/rate', '/mahina', '/gullak', '/galti'])
+const NEEDS_NET = new Set(['/khabar', '/receipt', '/wapas', '/poochho', '/galla', '/orders', '/dukaan', '/plans', '/receipts', '/suppliers', '/check', '/bags', '/hisaab', '/mangwana', '/mangi', '/kharab', '/ruka', '/rate', '/mahina', '/gullak', '/galti', '/delivery'])
 
 function Owner({ path }: { path: string }) {
   const { t } = useT()
@@ -75,8 +77,8 @@ function Owner({ path }: { path: string }) {
   const [langChosen, setLangChosen] = useState(!!savedLang())
   const online = useOnline()
   // warm the billing screen while the owner looks at Home, so the Bolo tap opens instantly
-  useEffect(() => { if (session) { const f = () => { void import('./screens/Voice'); void import('./lib/shop').then((m) => m.loadShop()).catch(() => {}) }; const g = () => { if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return; void import('./screens/Bills'); void import('./screens/Hisaab'); void import('./screens/Maal'); void import('./screens/Orders'); void import('./screens/Poochho') }
-    const id = setTimeout(() => { f(); void import('./screens/Udhaar') }, 1500), id2 = setTimeout(g, 5000); return () => { clearTimeout(id); clearTimeout(id2) } } }, [!!session])
+  useEffect(() => { if (session && !store?.rider) { const f = () => { void import('./screens/Voice'); void import('./lib/shop').then((m) => m.loadShop()).catch(() => {}) }; const g = () => { if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return; void import('./screens/Bills'); void import('./screens/Hisaab'); void import('./screens/Maal'); void import('./screens/Orders'); void import('./screens/Poochho') }
+    const id = setTimeout(() => { f(); void import('./screens/Udhaar') }, 1500), id2 = setTimeout(g, 5000); return () => { clearTimeout(id); clearTimeout(id2) } } }, [!!session, !!store?.rider])
 
   if (!langChosen) return <Language onDone={() => setLangChosen(true)} />
   if (!ready) return <main className="screen"><div style={{ height: 80 }} /><div className="skel" style={{ width: '60%' }} /><div className="gap16" /><div className="skel" style={{ height: 160 }} /></main>
@@ -86,6 +88,8 @@ function Owner({ path }: { path: string }) {
       <Tap className="btn quiet" onClick={() => supabase.auth.signOut()}>{t('logout')}</Tap></main>
   )
 
+  // a delivery person's phone: their own deliveries, whatever address was opened
+  if (store.rider) return <div className="app"><Suspense fallback={<main className="screen v2" />}><Rider /></Suspense></div>
   return <><OrderBell /><Screens path={path} online={online} /></>
 }
 
@@ -128,6 +132,7 @@ function Screens({ path, online }: { path: string; online: boolean }) {
     case '/galla': screen = <Galla />; break
     case '/orders': screen = <Orders />; break
     case '/dukaan': screen = <MyStore />; break
+    case '/delivery': screen = <Delivery />; break
     case '/bags': screen = <Bags />; break
     case '/plans': screen = <Plans />; break
     case '/soon': screen = <Soon />; break

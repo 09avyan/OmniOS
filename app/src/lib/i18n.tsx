@@ -130,8 +130,6 @@ const S = {
   sLoanB: { hinglish: 'Aapke hisaab ke bharose, mehnge supplier udhaar ki jagah sasta loan, bharosemand partner se.', hi: 'आपके हिसाब के भरोसे, महँगे सप्लायर उधार की जगह सस्ता लोन, भरोसेमंद पार्टनर से।', en: 'Based on your records, a cheaper loan instead of costly supplier credit, via licensed partners.' },
   sProfitH: { hinglish: 'Munafa kitna hua', hi: 'मुनाफ़ा कितना हुआ', en: 'Profit tracking' },
   sProfitB: { hinglish: 'Har bill par kitna kamaya, roz aur mahine ka munafa.', hi: 'हर बिल पर कितना कमाया, रोज़ और महीने का मुनाफ़ा।', en: 'How much you earned per bill, daily and monthly profit.' },
-  sDeliveryH: { hinglish: 'Ghar tak delivery app', hi: 'घर तक डिलीवरी ऐप', en: 'Home delivery app' },
-  sDeliveryB: { hinglish: 'Grahak app se mangayenge, sabse paas wali dukaan se maal pahunchega.', hi: 'ग्राहक ऐप से मँगाएँगे, सबसे पास वाली दुकान से माल पहुँचेगा।', en: 'Customers order on an app; the nearest shop delivers.' },
   sCredH: { hinglish: 'Grahak ke liye udhaar', hi: 'ग्राहक के लिए उधार', en: 'Credit for your customers' },
   sCredB: { hinglish: 'Aapke bharose wale grahak app se bhi udhaar par le sakenge.', hi: 'आपके भरोसे वाले ग्राहक ऐप से भी उधार पर ले सकेंगे।', en: 'Customers you trust can buy on credit through the app.' },
   sTrendsH: { hinglish: 'Aas-paas kya bik raha hai', hi: 'आस-पास क्या बिक रहा है', en: 'What sells nearby' },

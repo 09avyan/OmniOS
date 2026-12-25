@@ -40,3 +40,4 @@ Then deploy: supabase functions deploy hear ; supabase functions deploy understa
 0057_last_prices.sql           speed: last sold prices in one pass (output unchanged)
 0058_order_link.sql            online orders: rings again until answered, one basket = one order, no accepting a changed order, less or a similar item, later ready time
 0059_shop_find.sql              a customer finds the shop by name or phone number; khata page leads to the online shop
+0060_delivery.sql               home delivery by the shop's staff: Admin's switch per shop, delivery-only staff accounts, cash with each of them, 2 phones + 3 staff in the paid plans. Then deploy: supabase functions deploy login
