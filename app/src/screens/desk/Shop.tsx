@@ -1,3 +1,4 @@
+import { easyPin } from '../../lib/pin'
 import { DELIVERY } from '../../lib/delivery'
 import { useState } from 'react'
 import { adb, call, inr, num, useLoad, type Act, type Shop } from '../admin/core'
@@ -70,7 +71,7 @@ function Details({ p, run }: { p: Profile; run: Act }) {
   const T = (k: 'name' | 'owner_name' | 'phone' | 'area' | 'city' | 'pincode' | 'upi_id' | 'open_at' | 'close_at', l: string, o: object = {}) => <label>{l}<input value={f[k]} onChange={(e) => setF({ ...f, [k]: k === 'phone' || k === 'pincode' ? e.target.value.replace(/\D/g, '') : e.target.value })} {...o} /></label>
   return <>
     <Sec title="Login" note={`Shop ID ${p.code} never changes. A new PIN logs out every phone of this shop.`}><form className="form" onSubmit={(e) => { e.preventDefault(); const v = pin; setPin(''); void run(() => call('reset_pin', { store_id: p.id, pin: v }), `PIN changed for ${p.name}. Its phones are logged out.`) }}>
-      <label>New PIN, 6 numbers<input inputMode="numeric" maxLength={6} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} /></label><div className="end"><button className="b" disabled={pin.length !== 6}>Change PIN</button></div></form></Sec>
+      <label>New PIN, 6 numbers<input inputMode="numeric" maxLength={6} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} /></label><div className="end"><button className="b" disabled={pin.length !== 6 || easyPin(pin)}>Change PIN</button></div>{pin.length === 6 && easyPin(pin) && <p role="alert">Too easy to guess. Use other numbers.</p>}</form></Sec>
     <Sec title="Shop"><form className="form" onSubmit={(e) => { e.preventDefault(); void run(() => call('store_edit', { p: { store_id: p.id, ...diff } }), 'Details saved.') }}>
       {T('name', 'Shop name', { maxLength: 60 })}{T('owner_name', 'Owner’s name')}{T('phone', 'Phone', { inputMode: 'tel', maxLength: 10 })}{T('upi_id', 'UPI ID')}{T('area', 'Area')}{T('city', 'City')}{T('pincode', 'Postal code', { inputMode: 'numeric', maxLength: 6 })}
       <label>App language<select value={f.language} onChange={(e) => setF({ ...f, language: e.target.value })}><option value="hinglish">Hinglish</option><option value="hi">Hindi</option><option value="en">English</option></select></label>

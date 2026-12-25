@@ -8,7 +8,7 @@
 const SB = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
-const MAX_FAILS = 5, SHOP_MAX_FAILS = 20, LOCK_MIN = 10;
+const MAX_FAILS = 5, SHOP_MAX_FAILS = 20, LOCK_MIN = 10, NET_MAX_FAILS = 15;
 
 // Max-Age: the phone asks "may I?" (preflight) once per 2 hours instead of before every login
 const cors = {
@@ -72,19 +72,20 @@ Deno.serve(async (req) => {
 async function login(req: Request, code: string, pin: string, label: string, key: string | null, replace: boolean) {
   const now = Date.now();
   const since = new Date(now - LOCK_MIN * 60_000).toISOString();
-  const ip = (req.headers.get("x-forwarded-for") ?? req.headers.get("cf-connecting-ip") ?? "").split(",")[0].trim();
-  const device = await deviceHash(`${ip}|${label}`);
+  const ip = (req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim(); // cf- first: a visitor can write the other one
+  const device = await deviceHash(`${ip}|${label}`), net = ip ? await deviceHash(`net|${ip}`) : null;
   const c = encodeURIComponent(code);
   // both lock checks in one round trip
-  const [att, devFails] = await Promise.all([
+  const [att, devFails, netFails] = await Promise.all([
     rest(`login_attempts?select=locked_until&code=eq.${c}`).then((r) => (r as { locked_until: string | null }[])[0] ?? null),
     rest(`login_fails?select=at&code=eq.${c}&device=eq.${device}&at=gt.${encodeURIComponent(since)}&order=at.desc`) as Promise<{ at: string }[]>,
+    net ? rest(`login_fails?select=at&net=eq.${net}&at=gt.${encodeURIComponent(since)}&order=at.desc&limit=${NET_MAX_FAILS}`) as Promise<{ at: string }[]> : [], // one connection trying many shop codes, or changing its phone name
   ]);
   if (att?.locked_until && new Date(att.locked_until).getTime() > now) {
     return json({ result: "locked", until: att.locked_until, scope: "shop" });
   }
-  if (devFails.length >= MAX_FAILS) {
-    return json({ result: "locked", until: new Date(new Date(devFails[0].at).getTime() + LOCK_MIN * 60_000).toISOString(), scope: "device" });
+  if (devFails.length >= MAX_FAILS || netFails.length >= NET_MAX_FAILS) {
+    return json({ result: "locked", until: new Date(new Date((devFails.length >= MAX_FAILS ? devFails : netFails)[0].at).getTime() + LOCK_MIN * 60_000).toISOString(), scope: "device" });
   }
 
   const email = storeEmail(code);
@@ -107,7 +108,7 @@ async function login(req: Request, code: string, pin: string, label: string, key
   if (res.down) return json({ result: "offline" });
 
   if (!res.ok) {
-    await insert("login_fails", { code, device });
+    await insert("login_fails", { code, device, net });
     const n = devFails.length + 1;
     const [store, all] = await Promise.all([
       rest(`stores?select=id&code=eq.${c}`).then((r) => (r as { id: string }[])[0] ?? null),

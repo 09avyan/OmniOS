@@ -4,7 +4,6 @@ import { supabase } from '../lib/supabase'
 import { EmptyText, HomeBtn, LoadError, Tap, toast, TopBar } from '../components/ui'
 import { NumberSheet } from '../components/Pad'
 import { itemName } from '../components/BillCard'
-import { UI2 } from '../lib/router'
 import { invalidateShop } from '../lib/shop'
 import { successFx, errorFx } from '../lib/feedback'
 import { Icon } from '../components/Icon'
@@ -55,7 +54,7 @@ export function StockCheck() {
               <div key={i.id} className="vblock ck">
                 <h2 style={{ font: '700 20px/28px var(--font)' }}>{nm(i)}</h2>
                 {!r ? (
-                  <Tap className={`btn ${counts[i.id] != null || UI2 ? 'outline' : 'primary'} s`} style={{ marginTop: 12 }} onClick={() => setPad(i)}>
+                  <Tap className={`btn ${'outline'} s`} style={{ marginTop: 12 }} onClick={() => setPad(i)}>
                     <Icon name="box" size={22} />{counts[i.id] != null ? `${t('ckCounted')}: ${counts[i.id]} ${unit(i)}` : t('ckCount')}
                   </Tap>
                 ) : gap === 0 ? <span className="vchip ok" style={{ marginTop: 12 }}><Icon name="tick" size={20} stroke={3} />{t('ckMatch')} ({r.counted} {unit(i)})</span> : (

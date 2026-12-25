@@ -7,14 +7,17 @@ import './ui2'
 import { applyTheme } from './lib/prefs'
 import App from './App'
 import { Safe } from './components/Safe'
-import { DESK, UI2, V4 } from './lib/router'
+import { DESK } from './lib/router'
+import { askEarly } from './lib/early'
 import { startQueueSync } from './lib/offlineQueue'
 import { watchErrors } from './lib/crash'
 
-if (UI2) document.documentElement.dataset.ui = '2'
+const ADMIN = /^(\/v2)?\/admin/.test(location.pathname)
+if (!ADMIN) document.documentElement.dataset.ui = '2'
 // a customer who keeps the page on the phone gets their shop from that icon, not the shopkeeper's login
 if (/^\/[sobk](\/|$)/.test(location.pathname)) document.querySelector('link[rel=manifest]')?.setAttribute('href', '/shop.webmanifest')
 if (import.meta.env.PROD) watchErrors()
+askEarly(location.pathname)
 applyTheme()
 startQueueSync()
 // A hairline under the sticky title/search shows only once the page has scrolled (CSS: html[data-scrolled]).
@@ -31,10 +34,8 @@ if ('serviceWorker' in navigator) {
   else if (import.meta.env.PROD) window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).then((r) => setTimeout(() => r.active?.postMessage({ urls: performance.getEntriesByType('resource').map((x) => x.name) }), 1500)).catch(() => {}) })
 }
 const start = () => createRoot(document.getElementById('root')!).render(<StrictMode><Safe><App /></Safe></StrictMode>)
-// The look everyone gets is already in the page. The first look (shop app under /v2, admin) is downloaded only there and in place
-// before the first screen is drawn; the other styles are then switched off.
+// Admin brings its own styles; the shop app's are switched off there.
 const off = (l: CSSStyleSheet[]) => l.forEach((s) => { s.disabled = true })
-if (V4) { document.documentElement.setAttribute('data-look', '4'); import('./ui2/v4.css').then(start, start) }
-else if (UI2) start()
+if (!ADMIN) start()
 else if (DESK) { off([...document.styleSheets]); start() }
 else { const other = [...document.styleSheets]; import('./ui1').then(() => { off(other); start() }, start) }

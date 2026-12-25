@@ -4,7 +4,7 @@ import { storeLogin } from '../lib/auth'
 import { errorFx, successFx } from '../lib/feedback'
 import { Tap, toast } from '../components/ui'
 import { Icon } from '../components/Icon'
-import { navigate, UI2 } from '../lib/router'
+import { navigate } from '../lib/router'
 import { Onboard } from './Onboard'
 
 // Two calm steps: shop code, then a 6-digit PIN on a big keypad.
@@ -19,7 +19,7 @@ export function Login() {
   useEffect(() => { try { sessionStorage.removeItem('omni-removed') } catch { /* ignore */ } }, []) // said once
 
   // load Home's code while the owner types the PIN, so it opens the moment the PIN is right
-  useEffect(() => { const id = setTimeout(() => { void (UI2 ? import('../ui2/Home') : import('./v2/Home')) }, 300); return () => clearTimeout(id) }, [])
+  useEffect(() => { const id = setTimeout(() => { void import("../ui2/Home") }, 300); return () => clearTimeout(id) }, [])
 
   const codeOk = /^[A-Za-z0-9]{4,8}$/.test(code.trim())
   // plan phone limit reached: offer to log out the oldest phone (server does it) and open here
@@ -61,7 +61,7 @@ export function Login() {
       <div className="grow" />
       <p className="vlab" style={{ marginBottom: 16 }}>{t('forgotCode')}</p>
       <Tap className="btn primary" disabled={!codeOk} onClick={() => { setStep('pin'); setPin(''); setErr('') }}>{codeOk ? t('next') : t('codeFirst')}{codeOk && <Icon name="chev" size={22} stroke={2.6} />}</Tap>
-      {UI2 && <Tap className="ob-cust" onClick={() => navigate('/s')}>{t('custDoor')}</Tap>}
+      <Tap className="ob-cust" onClick={() => navigate('/s')}>{t('custDoor')}</Tap>
     </Onboard>
   )
 

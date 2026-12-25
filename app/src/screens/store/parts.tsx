@@ -9,7 +9,7 @@ import { catOf, T } from '../../lib/custText'
 import type { L3 as Lang } from '../../components/BillCard'
 
 export type Spon = { item_id: string; campaign_id: string; catalog_id: string; offer: string | null }
-export type StoreData = { name: string; area: string | null; phone?: string | null; logo?: string | null; online_on: boolean; /** home delivery is on for this shop: smallest order in rupees, the areas it goes to (none = anywhere) */ home?: { min: number; areas: string[]; later: boolean } | null; opens?: string | null; open_at?: string | null; close_at?: string | null; most?: string[] | null; items: Item[]; sponsored?: Spon[] }
+export type StoreData = { name: string; area: string | null; address?: string | null; notice?: string | null; /** the day of the week it is shut, 0 = Sunday */ weekly_off?: number | null; closed_today?: boolean; phone?: string | null; logo?: string | null; online_on: boolean; /** home delivery is on for this shop: smallest order in rupees, the areas it goes to (none = anywhere) */ home?: { min: number; areas: string[]; later: boolean } | null; opens?: string | null; open_at?: string | null; close_at?: string | null; most?: string[] | null; items: Item[]; sponsored?: Spon[] }
 export type To = { v?: string; c?: string; i?: string; q?: string }
 /** what every part of the shop page is given */
 export type Shop = {

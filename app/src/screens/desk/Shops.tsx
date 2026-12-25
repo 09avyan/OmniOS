@@ -1,3 +1,4 @@
+import { easyPin } from '../../lib/pin'
 import { useState } from 'react'
 import { call, inr, num, type Act, type Shop } from '../admin/core'
 import { Facts, Head, Load, None, Tabs, when } from './parts'
@@ -30,12 +31,13 @@ export function Shops({ sh, go, show, task }: { sh: { data: Shop[] | null; err: 
 
 /** A Shop ID made from the name, so nobody has to think of one: "Sharma Kirana Store" gives SHARMA and two numbers. */
 export const suggestId = (name: string, tail: string) => { const w = (name.toUpperCase().match(/[A-Z]+/g) ?? []).filter((x) => !['SHRI', 'SHREE', 'SRI', 'THE', 'NEW', 'M', 'S'].includes(x))[0] ?? ''; return w.length < 2 ? '' : w.slice(0, 6) + tail }
+const pin6 = (): string => { const p = digits(6); return easyPin(p) ? pin6() : p }
 const digits = (n: number) => Array.from(crypto.getRandomValues(new Uint32Array(n)), (x) => x % 10).join('')
 
 export function NewShop({ act, go }: { act: Act; go: (to: string) => void }) {
   const [tail] = useState(() => digits(2)), [own, setOwn] = useState(false)
-  const [f, setF] = useState(() => ({ code: '', pin: digits(6), name: '', owner_name: '', phone: '', area: '', language: 'hinglish' })), [busy, setBusy] = useState(false), [made, setMade] = useState('')
-  const miss = [f.name.trim().length < 2 && 'the shop name', !/^[A-Z0-9]{4,8}$/.test(f.code) && 'a Shop ID of 4 to 8 letters or numbers', !/^\d{6}$/.test(f.pin) && 'a PIN of 6 numbers'].filter(Boolean).join(', ')
+  const [f, setF] = useState(() => ({ code: '', pin: pin6(), name: '', owner_name: '', phone: '', area: '', language: 'hinglish' })), [busy, setBusy] = useState(false), [made, setMade] = useState('')
+  const miss = [f.name.trim().length < 2 && 'the shop name', !/^[A-Z0-9]{4,8}$/.test(f.code) && 'a Shop ID of 4 to 8 letters or numbers', (!/^\d{6}$/.test(f.pin) || easyPin(f.pin)) && 'a PIN of 6 numbers that is hard to guess (not 123456 or 111111)'].filter(Boolean).join(', ')
   const save = async () => { setBusy(true); let id = ''; await act(async () => { id = (await call('create_store', { ...f, area: f.area.trim() || null })).store.id }, `${f.name.trim()} is ready.`); setBusy(false); if (id) { setMade(id); scrollTo(0, 0) } }
   if (made) {
     const text = `${f.name.trim()}\nOpen the app: ${location.origin}\nShop ID: ${f.code}\nPIN: ${f.pin}`

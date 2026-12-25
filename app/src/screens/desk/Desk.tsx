@@ -40,7 +40,7 @@ function useTheme() {
 
 export function Desk() {
   const who = useAdmin(), [theme, flip] = useTheme()
-  return <div className="desk">{who === 'wait' ? null : who === 'out' ? <SignIn /> : who === 'no' ? <main className="gate"><h1>Not an admin</h1><p>This account cannot open the admin.</p><button className="b" onClick={() => signOut()}>Sign out</button></main> : <Shell theme={theme} flip={flip} />}</div>
+  return <div className="desk">{who === 'wait' ? null : who === 'out' ? <SignIn /> : who === 'no' ? <main className="gate"><h1>Not an admin</h1><p>This account cannot open the admin.</p><button className="b" onClick={() => signOut()}>Log out</button></main> : <Shell theme={theme} flip={flip} />}</div>
 }
 
 function Shell({ theme, flip }: { theme: string; flip: () => void }) {
@@ -83,7 +83,7 @@ function Shell({ theme, flip }: { theme: string; flip: () => void }) {
         {menu && <div>
           <button onClick={() => go('help')}>How to use this</button>
           <button onClick={flip}>{theme === 'dark' ? 'Light screen' : 'Dark screen'}</button>
-          <button onClick={() => signOut()}>Sign out</button></div>}</div>
+          <button onClick={() => signOut()}>Log out</button></div>}</div>
     </header>
     <main>
       {here[3].length > 0 && <Tabs label={here[1]} v={at.part} set={(p) => go(`${on}/${p}`)} opts={here[3] as readonly (readonly [string, string])[] as (readonly [string, string])[]} />}

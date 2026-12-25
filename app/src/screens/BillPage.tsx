@@ -1,9 +1,9 @@
-import { href } from '../lib/router'
 import { useCallback, useEffect, useState } from 'react'
 import { pub } from '../lib/supabase'
+import { ask } from '../lib/early'
 import { Icon } from '../components/Icon'
 import { BillCard, billMessage, itemName, type BillData, type BillLine, type L3 } from '../components/BillCard'
-import { Bar, CxBrand, CxError, CxNote, CxWait, readLang, saveLang } from '../components/Cx'
+import { Bar, CxBrand, CxError, CxLost, CxWait, readLang, saveLang } from '../components/Cx'
 import { upiUrl, useCustPage } from '../lib/cust'
 import { rupees } from '../lib/i18n'
 
@@ -24,7 +24,7 @@ export function BillPage({ token }: { token: string }) {
   useCustPage(bill?.store)
   const load = useCallback(() => {
     setFailed(false); setBill(undefined)
-    pub.rpc('public_bill', { p_token: token }).then(({ data, error }) => {
+    void ask('public_bill', { p_token: token }).then(({ data, error }) => {
       if (error) { setFailed(true); return }
       const b = (data as Raw | null) ?? null
       setBill(b)
@@ -41,17 +41,17 @@ export function BillPage({ token }: { token: string }) {
     else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener')
   }
   const top = { lang, onLang: pick }
-  if (!bill) return <main className="c"><Bar {...top} title={bill === null ? L.none : failed ? 'Digi Udyog' : undefined} />{failed ? <CxError lang={lang} onRetry={load} /> : bill === undefined ? <CxWait /> : <CxNote title={L.none} text={L.noneP} />}</main>
+  if (!bill) return <main className="c"><Bar {...top} title={failed || bill === null ? 'Digi Udyog' : undefined} />{failed ? <CxError lang={lang} onRetry={load} /> : bill === undefined ? <CxWait /> : <CxLost lang={lang} title={L.none} text={L.noneP} />}</main>
   return (
     <main className="c c-paper">
       <Bar {...top} title={bill.store} sub={bill.area} />
       <div className="c-body">
         <BillCard lang={lang} b={{ ...bill, no: String(bill.no) }} />
-        {due > 0 && <a className="c-due" href={href('/k/' + bill.khata)}><span><b>{L.due}</b>{L.dueNow}</span><b>{rupees(Math.round(due))}</b></a>}
+        {due > 0 && <a className="c-due" href={'/k/' + bill.khata}><span><b>{L.due}</b>{L.dueNow}</span><b>{rupees(Math.round(due))}</b></a>}
         <div className="c-stack">
           {due > 0 && bill.upi && <a className="c-btn main" href={upiUrl(bill.upi, bill.store, due, bill.customer ?? '')}><Icon name="qr" size={22} />{L.pay}</a>}
-          {bill.pay === 'udhaar' && bill.khata && <a className={`c-btn${due > 0 && bill.upi ? '' : ' main'}`} href={href('/k/' + bill.khata)}>{L.khata}</a>}
-          {bill.slug && <a className={`c-btn${bill.pay === 'udhaar' && bill.khata ? '' : ' main'}`} href={href('/s/' + bill.slug)}>{L.order}</a>}
+          {bill.pay === 'udhaar' && bill.khata && <a className={`c-btn${due > 0 && bill.upi ? '' : ' main'}`} href={'/k/' + bill.khata}>{L.khata}</a>}
+          {bill.slug && <a className={`c-btn${bill.pay === 'udhaar' && bill.khata ? '' : ' main'}`} href={'/s/' + bill.slug}>{L.order}</a>}
           <button className="c-btn" onClick={share}><Icon name="wa" size={22} />{lang === 'en' ? 'Share on WhatsApp' : lang === 'hi' ? 'WhatsApp पर भेजें' : 'WhatsApp par bhejein'}</button>
           {bill.phone && <a className="c-btn" href={'tel:' + bill.phone}><Icon name="phone" size={22} />{L.call}</a>}
         </div>

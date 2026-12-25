@@ -18,7 +18,8 @@ Drawn screens are web pages in `docs/design-source/` (`m.html?s=1..6` shopkeeper
 6. **Research document**: chapters 1 to 5 are written; "The short version" and "Sources and trust" are empty.
 7. **Pilot Plus** is ₹99 since 25 Dec (owner). Not yet proven: ask 3 shops if they would pay it.
 7a. **Online orders**: built on 25 Dec, see [online-store.md](online-store.md). Try it with one shop and 10 real customers before adding more.
-7b. **`/v4`**: the owner compares it with the main link; then one of them goes.
+7b. When `/admin` goes: delete `app/src/screens/admin/`, `app/src/ui1/` and `app/src/styles/` with it.
+7c. **Speed, next step if still needed:** split the shop's code from the customer's start file (about 30 kB less for customers). Left out: it costs the shop one more trip at the first opening.
 8. **Coding language** (owner must say yes to any change). Advice: keep the present web app; the 39-second wait is a design fault, not a language fault. Second choice: the same app inside a thin Android shell (Play Store, better microphone). Third: a full Android rewrite in Kotlin, months of work, only if real shops hit limits of the browser.
 9. Later, at about 50 shops: row rules that use the index (`_visible_stores()`).
 

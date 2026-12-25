@@ -5,7 +5,7 @@ import { readCache, swr, useSynced } from '../lib/swr'
 import { billTotal, enqueuePay, isOffline, isTmp, newClientKey, pendingEffects, useQueued, type Queued } from '../lib/offlineQueue'
 import { offlineOk } from '../lib/plan'
 import { useStore } from '../lib/store'
-import { navigate, UI2 } from '../lib/router'
+import { navigate } from '../lib/router'
 import { custLabel, invalidateShop, loadShop } from '../lib/shop'
 import { errorFx, successFx } from '../lib/feedback'
 import { LoadError, NotFound, Sheet, Tap, toast, TopBar } from '../components/ui'
@@ -77,7 +77,7 @@ export function UdhaarList() {
         {!list ? <RowSk />
           : shown.length === 0 ? <div className="vempty"><h2>{find ? t('noMatch') : t('noUdhaar')}</h2>{!find && <Tap className="btn outline pl-one" onClick={() => setAdding(true)}><Icon name="plus" size={22} />{t('addPerson')}</Tap>}</div>
           : <div className="vc">{shown.map((c) => {
-            const sent = markedAt('remind', c.id) > Date.now() - 7 * 864e5, ask = UI2 && !paying && c.balance > 0 && !!c.share_token
+            const sent = markedAt('remind', c.id) > Date.now() - 7 * 864e5, ask = !paying && c.balance > 0 && !!c.share_token
             const row = <Tap key={c.id} className="vrow" onClick={() => navigate('/udhaar/' + c.id + (paying ? '?pay=1' : ''), paying)}>
               {!ask && <span className="vav">{initials(c.name)}</span>}
               <span className="t"><b>{custLabel(c)}</b>{(c.last_at || days(c) > 0) && <span>{c.balance > 0 && days(c) > 0 ? L(`${days(c)} din se baaki`, `${days(c)} दिन से बाकी`, `Due for ${days(c)} ${days(c) === 1 ? 'day' : 'days'}`) : dayWord(c.last_at!, lang)}</span>}</span>
@@ -153,7 +153,7 @@ export function UdhaarCustomer({ id }: { id: string }) {
   const label: Record<string, string> = { bill: t('udhaarGiven'), payment: t('paySaved'), undo: t('removedWord'), return: t('plWapasWord') }
   const day = (x: string) => dayWord(x, lang)
   const groups: { d: string; list: Entry[] }[] = []
-  if (UI2 && entries.length) groups.push({ d: '', list: entries }) // one ruled khata page; each row carries its own date
+  if (entries.length) groups.push({ d: '', list: entries }) // one ruled khata page; each row carries its own date
   else for (const e of entries) { const d = day(e.created_at); const g = groups[groups.length - 1]; if (g && g.d === d) g.list.push(e); else groups.push({ d, list: [e] }) }
   return (
     <main className="screen v2 has-bar">
@@ -184,7 +184,7 @@ export function UdhaarCustomer({ id }: { id: string }) {
           {g.d && <div className="pl-grp">{g.d}</div>}
           <div className="vc">{g.list.map((e) => {
             const given = Number(e.amount) > 0
-            const inner = <><span className="t"><b>{label[e.kind] ?? e.kind}</b><span>{UI2 && day(e.created_at) + ', '}{clock(e.created_at)}</span></span><span className={`a ${given ? 'ud' : ''}`}>{given ? '+' : '−'}{rupees(Math.abs(Number(e.amount)))}</span></>
+            const inner = <><span className="t"><b>{label[e.kind] ?? e.kind}</b><span>{day(e.created_at) + ', '}{clock(e.created_at)}</span></span><span className={`a ${given ? 'ud' : ''}`}>{given ? '+' : '−'}{rupees(Math.abs(Number(e.amount)))}</span></>
             return e.bill_id ? <Tap key={e.id} className="vrow" onClick={() => navigate('/bill/' + e.bill_id)}>{inner}</Tap> : <div key={e.id} className="vrow">{inner}</div>
           })}</div>
         </section>))}

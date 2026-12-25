@@ -114,5 +114,5 @@ Exact colours, sizes and spacing live in the first lines of each style file, not
 - Today answers "how are we doing and who needs a call": five numbers, one chart, a list, and a register of shops by days.
 - The guide for teammates is inside, under Help; the search box also finds its tasks.
 
-### First look, `/v2`
-Kept so shops can go back. Its rules are in [DESIGN.md](../DESIGN.md). Do not copy from it.
+### First look
+Gone for shops and customers since 26 Dec 2026. Only the old `/admin` still uses it ([DESIGN.md](../DESIGN.md)). Do not copy from it.

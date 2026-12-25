@@ -9,11 +9,11 @@ import { useL } from '../screens/plus/common'
 import { useHome } from './homeData'
 import { useJobs } from './jobs'
 import { PlanStrip } from './PlanStrip'
-import { Rows } from './Tiles'
+import { Jobs } from './Tiles'
 
 const UpiSheet = lazy(() => import('../components/UpiSheet').then((m) => ({ default: m.UpiSheet })))
 
-/** Every job of the shop, a card for each group and a line for each job with what is going on there today; the shop, its QR and help on top. */
+/** Every job of the shop, a card of picture buttons for each group; the shop, its QR and help on top. */
 export function Aur() {
   const { L } = useL()
   const { store } = useStore()
@@ -34,9 +34,9 @@ export function Aur() {
       </section>
       {useJobs(h, low).map(([w, rows], i) => (
         <section key={w} aria-label={w}>
-          {i === 1 && <PlanStrip />}
+          {i === 2 && <PlanStrip />}
           <h2 className="pl-sec">{w}</h2>
-          <Rows list={rows} />
+          <Jobs list={rows} />
         </section>
       ))}
       {qr && <Suspense fallback={null}><UpiSheet upi={store?.upi_id ?? null} name={store?.name ?? ''} onClose={() => setQr(false)} /></Suspense>}

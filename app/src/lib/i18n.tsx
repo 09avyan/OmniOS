@@ -518,8 +518,6 @@ const S = {
   st_cancelled: { hinglish: 'Radd', hi: 'रद्द', en: 'Cancelled' },
   st_rejected: { hinglish: 'Mana kiya', hi: 'मना किया', en: 'Rejected' },
   upiId: { hinglish: 'Mera UPI ID', hi: 'मेरा UPI ID', en: 'My UPI ID' },
-  upiNotSet: { hinglish: 'Abhi nahi daala', hi: 'अभी नहीं डाला', en: 'Not set' },
-  upiAsk: { hinglish: 'UPI ID likhein ya paste karein (jaise: 98xxxxxxxx@ybl)', hi: 'UPI ID लिखें या पेस्ट करें (जैसे: 98xxxxxxxx@ybl)', en: 'Type or paste UPI ID (e.g. 98xxxxxxxx@ybl)' },
   upiBad: { hinglish: 'UPI ID sahi nahi lag raha. Jaise: naam@okaxis', hi: 'UPI ID सही नहीं लग रहा। जैसे: naam@okaxis', en: 'UPI ID looks wrong. e.g. name@okaxis' },
   upiScan: { hinglish: 'Grahak scan karke paise bheje', hi: 'ग्राहक स्कैन करके पैसे भेजे', en: 'Customer scans and pays' },
   upiDone: { hinglish: 'Paise aa gaye', hi: 'पैसे आ गए', en: 'Payment received' },

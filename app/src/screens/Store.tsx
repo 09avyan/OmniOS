@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Bar, CxError, CxNote, CxWait, LangPick, readLang, saveLang, Stepper, Tabs, type Tab } from '../components/Cx'
 import { Icon } from '../components/Icon'
 import { pub } from '../lib/supabase'
+import { ask } from '../lib/early'
 import { rupees } from '../lib/i18n'
 import { kindOf, Pic } from '../ui2/ItemArt'
 import { alike, brandsIn, byName, packsOf, perWhole, splitSize } from '../lib/aisle'
@@ -15,7 +16,7 @@ import type { L3 as Lang } from '../components/BillCard'
 import { FindShop } from './FindShop'
 import { WholeList } from './StoreList'
 import { Card, CatPic, Grid, hasPhoto, Head, Over, Section, Shelf, sizeOf, Step, type Shop, type Spon, type StoreData, type To } from './store/parts'
-import { FirstWords, HomeBody, HomeHead, HoursLine, mostOf, partsOf, SearchDoor, smallOf, Strip, Tiles, useLast } from './store/Home'
+import { FirstWords, HomeBody, HomeHead, HoursLine, isFirst, mostOf, partsOf, SearchDoor, smallOf, Strip, Tiles } from './store/Home'
 import { Before, Finder, Results, Typing, type Search } from './store/Search'
 import { Basket, Fields, homeOk, type Home } from './store/Basket'
 import { Again, Me, MyOrders } from './store/Pages'
@@ -31,8 +32,12 @@ const sendKey = (slug: string, lines: unknown) => { const sig = JSON.stringify(l
 const devId = () => { let v = get('omni-cust-dev'); if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); put('omni-cust-dev', v) } return v }
 type Page = { view: string; aisle: string | null; q: string }
 
+// The shop as this phone last saw it (2 days at most), shown at once while the new list is on its way. Prices are always taken from the server when an order is sent.
+const copyKey = 'omni-shop-copy'
+const lastSeen = (slug: string) => { const c = getJson<{ slug: string; at: number; d: StoreData } | null>(copyKey, null); return c?.slug === slug && Date.now() - c.at < 2 * 864e5 ? c.d : undefined }
+const keepCopy = (slug: string, d: StoreData) => { const v = JSON.stringify({ slug, at: Date.now(), d }); if (v.length < 600_000) put(copyKey, v) } // shortcut: one shop, enough while customers have one kirana
 export function StorePage({ slug }: { slug: string }) {
-  const [d, setD] = useState<StoreData | null | undefined>(undefined)
+  const [d, setD] = useState<StoreData | null | undefined>(() => lastSeen(slug))
   const [failed, setFailed] = useState(false)
   const [lang, setLang] = useState<Lang>(() => readLang('en'))
   const query = new URLSearchParams(location.search), editTok = query.get('edit')
@@ -77,8 +82,8 @@ export function StorePage({ slug }: { slug: string }) {
   }, [at])
 
   const load = useCallback(() => {
-    setFailed(false); setD(undefined)
-    pub.rpc('store_public', { p_slug: slug }).then(({ data, error }) => { if (error) setFailed(true); else { const v = (data as StoreData) ?? null; if (v) addShop({ slug, name: v.name, area: v.area }); setD(v) } }, () => setFailed(true))
+    setFailed(false)
+    void ask('store_public', { p_slug: slug }).then(({ data, error }) => { if (error) { setFailed(true); return } const v = (data as StoreData) ?? null; if (v) { addShop({ slug, name: v.name, area: v.area }); keepCopy(slug, v) } setD(v) })
     if (editTok) pub.rpc('order_status', { p_token: editTok }).then(({ data }) => {
       const o = data as { mode?: string; if_out?: IfOut | null; lines: { item_id: string; qty: number }[] } | null
       if (o) { setCart(Object.fromEntries(o.lines.map((l) => [l.item_id, Number(l.qty)]))); if (o.if_out) setIfOut(o.if_out); setToHome(o.mode === 'delivery') }
@@ -126,7 +131,7 @@ export function StorePage({ slug }: { slug: string }) {
     if (by > 0 && !cart[id]) { const s = spon.find((x) => x.item_id === id); if (s) sponEvent(s, 'add'); note([id]) }
     setCart((c) => ({ ...c, [id]: Math.max(0, +((c[id] ?? 0) + by).toFixed(3)) }))
   }
-  const addMany = (l: { item_id: string; qty: number }[]) => { successFx(); note(l.map((x) => x.item_id)); setCart((c) => ({ ...c, ...Object.fromEntries(l.map((x) => [x.item_id, Math.max(c[x.item_id] ?? 0, Number(x.qty))])) })); toBasket() }
+  const addMany = (l: { item_id: string; qty: number }[]) => { if (l.length) successFx(); note(l.map((x) => x.item_id)); setCart((c) => ({ ...c, ...Object.fromEntries(l.map((x) => [x.item_id, Math.max(c[x.item_id] ?? 0, Number(x.qty))])) })); toBasket() }
   const toBasket = () => { if (!wide) go({ v: 'basket' }); else { go({}); if (innerWidth < 1200) setOpen(true) } }
 
   const keepWho = () => { put('omni-cust-name', who.name.trim()); put('omni-cust-phone', who.phone) }
@@ -170,7 +175,7 @@ export function StorePage({ slug }: { slug: string }) {
   }
 
   if (d === null) return <FindShop bad />
-  if (failed || !d) return <main className="c"><Bar lang={lang} onLang={pickLang} title={failed ? L.shop : undefined} />{failed ? <CxError lang={lang} onRetry={load} /> : <CxWait />}</main>
+  if (!d) return <main className="c"><Bar lang={lang} onLang={pickLang} title={failed ? L.shop : undefined} />{failed ? <CxError lang={lang} onRetry={load} /> : <CxWait />}</main>
 
   const s: Shop = { d, slug, lang, wide, cart, byId, groups, nm, add, addMany, go, back }
   const known = !!aisle && groups.some(([c]) => c === aisle), seenItem = itemId ? byId.get(itemId) : undefined
@@ -233,7 +238,7 @@ export function StorePage({ slug }: { slug: string }) {
       : <CxNote title={L.empty}>{d.phone && <a className="c-btn" href={'tel:' + d.phone}><Icon name="phone" size={22} />{L.call}</a>}</CxNote>
   }
   const V = W[lang]
-  const titles: Record<string, string> = { aisles: L.aisles, again: V.againTab, most: V.most, small: V.small, list: L.listTitle, orders: M[lang].orders, me: V.me, basket: V.checkout, cat: known ? catLabel(aisle!) : '' }
+  const titles: Record<string, string> = { aisles: L.aisles, again: V.usualT, most: V.most, small: V.small, list: L.listTitle, orders: M[lang].orders, me: V.me, basket: V.checkout, cat: known ? catLabel(aisle!) : '' }
   const home = !titles[v] && v !== 'find'
   const editing = editTok && <p className="c-tell">{L.editing}</p>
 
@@ -273,11 +278,11 @@ export function StorePage({ slug }: { slug: string }) {
 }
 /** under the search of the front page: how it works on a first visit, else the strip of categories */
 function Under({ s }: { s: Shop }) {
-  const { first } = useLast(s)
+  const first = isFirst(s)
   if (first && s.d.online_on && s.d.items.length) return <FirstWords s={s} />
   return s.groups.length > 2 ? <Strip s={s} /> : null
 }
-function WideFirst({ s }: { s: Shop }) { return useLast(s).first && s.d.items.length ? <FirstWords s={s} /> : null }
+function WideFirst({ s }: { s: Shop }) { return isFirst(s) && s.d.items.length ? <FirstWords s={s} /> : null }
 /** how many, and Add with the price of that many */
 function Buy({ i, label, lang, onAdd }: { i: Item; label: string; lang: Lang; onAdd: (n: number) => void }) {
   const [n, setN] = useState(1), s = stepOf(i), L = T[lang]

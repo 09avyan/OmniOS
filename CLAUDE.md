@@ -16,7 +16,7 @@ Voice-first PWA for kirana shops in Indore; owners are 40–65 on old, slow phon
 - **Home delivery with staff accounts** is built in part and hidden everywhere (`DELIVERY` in `app/src/lib/delivery.ts`); the to-do list is in `docs/next-steps.md`. Say in one line at the end of every reply that it is not finished. Plan the staff settings with the owner first. Delete this section when it is live.
 
 ## Not obvious from the code
-- `/` is the new look (`src/ui2/`), `/v2` is the first look, still live: do not copy its patterns. `/v2/admin` is the new admin, waiting for approval; `/admin` stays until then. Both looks share one database.
+- Shops and customers have one look, `/` (`src/ui2/`); old `/v1` to `/v4` links are sent there. `src/styles/` and `src/ui1/` serve only the old `/admin`: do not copy their patterns. `/v2/admin` is the new admin, waiting for approval; `/admin` stays until then.
 - Money is integer paise. Days are Asia/Kolkata days.
 - Migrations only add, can be run twice, and are listed in `supabase/migrations/_apply_order.txt`. Every table has row-level security.
 - Shop screens go through i18n in Hindi, Hinglish and English; admin is English only.

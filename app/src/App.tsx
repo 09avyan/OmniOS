@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { I18nProvider, savedLang, useT } from './lib/i18n'
 import { StoreProvider, useStore } from './lib/store'
-import { DESK, linkId, navigate, UI2, usePath } from './lib/router'
+import { DESK, linkId, navigate, usePath } from './lib/router'
 import { AskHost, BottomBar, Tap, ToastHost } from './components/ui'
 import { Language } from './screens/Language'
 import { Login } from './screens/Login'
@@ -11,7 +11,6 @@ import { pushRefresh } from './lib/push'
 import { DELIVERY } from './lib/delivery'
 import { refreshOrders, useOrderCounts } from './lib/orders'
 import { Banner } from './components/Banner'
-const Home = lazy(() => import('./screens/Home').then((m) => ({ default: m.Home })))
 const Settings = lazy(() => import('./screens/Settings').then((m) => ({ default: m.Settings })))
 const Admin = lazy(() => import('./screens/Admin').then((m) => ({ default: m.Admin })))
 const Desk = lazy(() => import('./screens/desk/Desk').then((m) => ({ default: m.Desk })))
@@ -31,12 +30,13 @@ const Maal = lazy(() => import('./screens/Maal').then((m) => ({ default: m.Maal 
 const Orders = lazy(() => import('./screens/Orders').then((m) => ({ default: m.Orders })))
 const OrderDetail = lazy(() => import('./screens/Orders').then((m) => ({ default: m.OrderDetail })))
 const MyStore = lazy(() => import('./screens/Orders').then((m) => ({ default: m.MyStore })))
+const ShopDetails = lazy(() => import('./screens/ShopDetails').then((m) => ({ default: m.ShopDetails })))
 const Hisaab = lazy(() => import('./screens/Hisaab').then((m) => ({ default: m.Hisaab })))
 const Galla = lazy(() => import('./screens/Hisaab').then((m) => ({ default: m.Galla })))
 const Bags = lazy(() => import('./screens/Extras').then((m) => ({ default: m.Bags })))
 const Terms = lazy(() => import('./screens/Extras').then((m) => ({ default: m.Terms })))
 const Soon = lazy(() => import('./screens/Extras').then((m) => ({ default: m.Soon })))
-const Plans = lazy(() => UI2 ? import('./ui2/Plans').then((m) => ({ default: m.Plans2 })) : import('./screens/Plans').then((m) => ({ default: m.Plans })))
+const Plans = lazy(() => import('./ui2/Plans').then((m) => ({ default: m.Plans2 })))
 const Wapas = lazy(() => import('./screens/Wapas').then((m) => ({ default: m.Wapas })))
 const Poochho = lazy(() => import('./screens/Poochho').then((m) => ({ default: m.Poochho })))
 const Receipt = lazy(() => import('./screens/Receipt').then((m) => ({ default: m.Receipt })))
@@ -51,7 +51,7 @@ const DeadStock = lazy(() => import('./screens/plus/Stock').then((m) => ({ defau
 const RateAlerts = lazy(() => import('./screens/plus/Stock').then((m) => ({ default: m.RateAlerts })))
 const MonthKhata = lazy(() => import('./screens/plus/Money').then((m) => ({ default: m.MonthKhata })))
 const Gullak = lazy(() => import('./screens/plus/Money').then((m) => ({ default: m.Gullak })))
-const HomeV2 = lazy(() => UI2 ? import('./ui2/Home').then((m) => ({ default: m.Home2 })) : import('./screens/v2/Home').then((m) => ({ default: m.HomeV2 })))
+const HomePage = lazy(() => import('./ui2/Home').then((m) => ({ default: m.Home2 })))
 const Search = lazy(() => import('./ui2/Search').then((m) => ({ default: m.Search })))
 const Delivery = lazy(() => import('./screens/Delivery').then((m) => ({ default: m.Delivery })))
 const Rider = lazy(() => import('./screens/Rider').then((m) => ({ default: m.Rider })))
@@ -70,7 +70,7 @@ export default function App() {
   return <I18nProvider><StoreProvider><Owner path={path} /><ToastHost /><AskHost /></StoreProvider></I18nProvider>
 }
 
-const NEEDS_NET = new Set(['/khabar', '/receipt', '/wapas', '/poochho', '/galla', '/orders', '/dukaan', '/plans', '/receipts', '/suppliers', '/check', '/bags', '/hisaab', '/mangwana', '/mangi', '/kharab', '/ruka', '/rate', '/mahina', '/gullak', '/galti', '/delivery'])
+const NEEDS_NET = new Set(['/khabar', '/receipt', '/wapas', '/poochho', '/galla', '/orders', '/dukaan', '/details', '/plans', '/receipts', '/suppliers', '/check', '/bags', '/hisaab', '/mangwana', '/mangi', '/kharab', '/ruka', '/rate', '/mahina', '/gullak', '/galti', '/delivery'])
 
 function Owner({ path }: { path: string }) {
   const { t } = useT()
@@ -83,7 +83,7 @@ function Owner({ path }: { path: string }) {
 
   if (!langChosen) return <Language onDone={() => setLangChosen(true)} />
   if (!ready) return <main className="screen"><div style={{ height: 80 }} /><div className="skel" style={{ width: '60%' }} /><div className="gap16" /><div className="skel" style={{ height: 160 }} /></main>
-  if (!session) return <Login />
+  if (!session) return path === '/terms' ? <div className="app"><Suspense fallback={<main className="screen v2" />}><Terms /></Suspense></div> : <Login />
   if (storeMissing || !store) return (
     <main className="screen"><div style={{ height: 60 }} /><div className="err">{t('pausedStore')}</div><div className="gap24" />
       <Tap className="btn quiet" onClick={() => supabase.auth.signOut()}>{t('logout')}</Tap></main>
@@ -112,16 +112,15 @@ function Screens({ path, online }: { path: string; online: boolean }) {
   const wait = <main className="screen v2" />
   // offline: bills and udhaar work; screens that need the server say so instead of failing
   if (!online && (NEEDS_NET.has(path) || path.startsWith('/orders/') || (path === '/bolo' && location.search.includes('manual=stock')))) return <div className="app"><NeedsNet /><BottomBar onMic={() => navigate('/bolo')} /></div>
-  if (path === '/') return <Suspense fallback={wait}><HomeV2 /></Suspense>
+  if (path === '/') return <Suspense fallback={wait}><HomePage /></Suspense>
   if (path === '/bolo') return <Suspense fallback={wait}><Voice key={location.search} /></Suspense>
   if (path === '/receipt') return <Suspense fallback={wait}><Receipt /></Suspense>
   if (path === '/wapas') return <Suspense fallback={wait}><Wapas /></Suspense>
   if (path === '/poochho') return <Suspense fallback={wait}><Poochho /></Suspense>
-  const tab = path === '/v1' ? 'home' : path.startsWith('/bill') ? 'bill' : path.startsWith('/maal') ? 'maal' : path.startsWith('/udhaar') ? 'udhaar' : undefined
-  const bar = UI2 && tab !== 'udhaar' && tab !== 'maal' ? 'more' : tab
+  const tab = path.startsWith('/bill') ? 'bill' : path.startsWith('/maal') ? 'maal' : path.startsWith('/udhaar') ? 'udhaar' : undefined
+  const bar = (tab !== 'udhaar') && tab !== 'maal' ? 'more' : tab
   let screen
   switch (path) {
-    case '/v1': screen = <Home />; break // the previous Home, kept but no longer the default
     case '/dhoondo': screen = <Search />; break
     case '/khabar': screen = <Khabar />; break
     case '/aur': screen = <Aur />; break
@@ -133,7 +132,8 @@ function Screens({ path, online }: { path: string; online: boolean }) {
     case '/galla': screen = <Galla />; break
     case '/orders': screen = <Orders />; break
     case '/dukaan': screen = <MyStore />; break
-    case '/delivery': screen = DELIVERY ? <Delivery /> : <HomeV2 />; break
+    case '/details': screen = <ShopDetails />; break
+    case '/delivery': screen = DELIVERY ? <Delivery /> : <HomePage />; break
     case '/bags': screen = <Bags />; break
     case '/plans': screen = <Plans />; break
     case '/soon': screen = <Soon />; break
@@ -157,7 +157,7 @@ function Screens({ path, online }: { path: string; online: boolean }) {
   }
   return (
     <div className="app bar" key={path}>
-      {tab !== 'home' && <NetNote />}
+      <NetNote />
       <Suspense fallback={<main className="screen v2" />}>{screen}</Suspense>
       <BottomBar active={bar} onMic={() => navigate('/bolo')} />
     </div>

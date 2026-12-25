@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { logoUrl, makeLogo } from '../lib/logo'
 import QRCode from 'qrcode'
 import { useL, useT, rupees, type Lang } from '../lib/i18n'
 import { visibleInterval } from '../lib/poll'
 import { supabase } from '../lib/supabase'
 import { useStore } from '../lib/store'
-import { navigate, href, UI2 } from '../lib/router'
+import { navigate } from '../lib/router'
 import { Pic } from '../ui2/ItemArt'
 import { errorFx, successFx } from '../lib/feedback'
 import { backWord, useDelivery } from '../lib/delivery'
@@ -305,7 +304,7 @@ export function Orders() {
                 <i className="od-av" aria-hidden>{initials(o.customer_name)}</i>
                 <span className="od-who"><b>{o.customer_name}</b><span>{ago(o.created_at)}</span></span>
                 <span className="od-items">#{orderCode(o.token)}, {some.length} {t('odCheez')}: {lines.slice(0, 2).map((l) => lname(l, lang)).join(', ')}{lines.length > 2 ? ` +${lines.length - 2}` : ''}</span>
-                {UI2 && <span className="od-ps">{lines.slice(0, 5).map((l) => <Pic key={l.id} i={{ name: lname(l, 'hinglish'), catalog_id: l.items?.catalog_id ?? null }} size={40} />)}{lines.length > 5 && <b>+{lines.length - 5}</b>}</span>}
+                <span className="od-ps">{lines.slice(0, 5).map((l) => <Pic key={l.id} i={{ name: lname(l, 'hinglish'), catalog_id: l.items?.catalog_id ?? null }} size={40} />)}{lines.length > 5 && <b>+{lines.length - 5}</b>}</span>
                 <Trip o={o} /><OrderNotes o={o} gone={gone(o)} />
                 <span className="od-ft"><span className={`od-amt ${dead ? 'dead' : ''}`}>{money(sumW(o))}</span>
                   {st === 'pack' && done > 0 ? <span className="vchip">{done}/{some.length} {t('odPackedN')}</span> : st === 'old' && <span className="vchip">{reasonOf(o.reason)?.id === 'noreply' ? L('Jawab nahi diya', 'जवाब नहीं दिया', 'Not answered') : t(('st_' + o.status) as 'st_new')}</span>}</span>
@@ -393,7 +392,7 @@ export function OrderDetail({ id }: { id: string }) {
                     <span>{/^(pc|pcs|nag)$/i.test(l.unit ?? '') ? +l.qty : `${+l.qty} ${l.unit}`} × {money(l.price)}</span>{l.available && <Was l={l} />}</span>
                 </Tap>
                 <span className="od-r"><em>{l.available ? money(lineTot(l)) : t('notAvail')}</em>
-                  {canEdit && <Tap className="od-no" aria-pressed={!l.available} aria-label={`${lname(l, lang)}: ${l.available ? UI2 ? L('Kam hai ya nahi hai', 'कम है या नहीं है', 'Less or not available') : t('notAvail') : t('odBack')}`} onClick={() => UI2 && l.available ? setEdit(l) : toggle(l)}>{l.available ? UI2 ? L('Kam / nahi hai', 'कम / नहीं है', 'Less / none') : t('notAvail') : t('odBack')}</Tap>}</span>
+                  {canEdit && <Tap className="od-no" aria-pressed={!l.available} aria-label={`${lname(l, lang)}: ${l.available ? L('Kam hai ya nahi hai', 'कम है या नहीं है', 'Less or not available') : t('odBack')}`} onClick={() => l.available ? setEdit(l) : toggle(l)}>{l.available ? L('Kam / nahi hai', 'कम / नहीं है', 'Less / none') : t('odBack')}</Tap>}</span>
               </div>)
           })}
         </div>
@@ -411,7 +410,7 @@ export function OrderDetail({ id }: { id: string }) {
           <Tap className="btn outline" disabled={!!busy} onClick={() => setRej(true)}>{t('reject')}</Tap>
           <Tap className="btn primary" disabled={!!busy} onClick={() => setAcc(true)}><Icon name="tick" size={22} stroke={3} />{t('accept')}</Tap>
         </div>
-        : canPack && UI2 && nPacked === avail.length ? <a className="btn primary tap" style={{ textDecoration: 'none' }} href={readyMsg(o)} target="_blank" rel="noreferrer" onClick={() => void move(o, 'ready')}><Icon name="wa" size={24} />{L('Taiyaar, grahak ko batayein', 'तैयार, ग्राहक को बताएँ', 'Ready, tell the customer')}</a>
+        : canPack && nPacked === avail.length ? <a className="btn primary tap" style={{ textDecoration: 'none' }} href={readyMsg(o)} target="_blank" rel="noreferrer" onClick={() => void move(o, 'ready')}><Icon name="wa" size={24} />{L('Taiyaar, grahak ko batayein', 'तैयार, ग्राहक को बताएँ', 'Ready, tell the customer')}</a>
         : canPack ? <Tap className={`btn ${nPacked === avail.length ? 'primary' : 'outline'}`} disabled={!!busy} onClick={() => nPacked === avail.length ? move(o, 'ready') : setLeft(true)}><Icon name="tick" size={22} stroke={3} />{t('odPacked')}</Tap>
         : st === 'ready' ? <div className="vgrid2 w">
           <a className="btn outline tap" style={{ textDecoration: 'none' }} href={readyMsg(o)} target="_blank" rel="noreferrer"><Icon name="wa" size={24} />{L('Batayein', 'बताएँ', 'Tell them')}</a>
@@ -422,8 +421,8 @@ export function OrderDetail({ id }: { id: string }) {
         : o.bill_id ? <Tap className="btn outline" onClick={() => navigate('/bill/' + o.bill_id)}><Icon name="bill" size={24} />{L('Bill dekhein', 'बिल देखें', 'See the bill')}</Tap> : null}
       </div>
       {canPack && avail.length > 0 && <div className="vc od-more">
-        {UI2 && o.ready_by && <Tap className="vrow" disabled={!!busy} onClick={() => later(o)}><Icon name="clock" size={24} /><span className="t"><b>{L('10 minute aur chahiye', '10 मिनट और चाहिए', '10 more minutes')}</b><span>{L('Grahak ko naya time dikhega', 'ग्राहक को नया समय दिखेगा', 'The customer sees the new time')}</span></span></Tap>}
-        {UI2 && nPacked === avail.length && <Tap className="vrow" disabled={!!busy} onClick={() => move(o, 'ready')}><Icon name="tick" size={24} /><span className="t"><b>{L('Taiyaar, message nahi bhejna', 'तैयार, मैसेज नहीं भेजना', 'Ready, without a message')}</b></span></Tap>}
+        {o.ready_by && <Tap className="vrow" disabled={!!busy} onClick={() => later(o)}><Icon name="clock" size={24} /><span className="t"><b>{L('10 minute aur chahiye', '10 मिनट और चाहिए', '10 more minutes')}</b><span>{L('Grahak ko naya time dikhega', 'ग्राहक को नया समय दिखेगा', 'The customer sees the new time')}</span></span></Tap>}
+        {(nPacked === avail.length) && <Tap className="vrow" disabled={!!busy} onClick={() => move(o, 'ready')}><Icon name="tick" size={24} /><span className="t"><b>{L('Taiyaar, message nahi bhejna', 'तैयार, मैसेज नहीं भेजना', 'Ready, without a message')}</b></span></Tap>}
         <Tap className="vrow" onClick={bill}><Icon name="bill" size={24} /><span className="t"><b>{t('odBillNow')}</b></span><Icon name="chev" size={20} /></Tap>
         <Tap className="vrow" onClick={() => setRej(true)}><Icon name="x" size={24} /><span className="t"><b>{L('Order band karein', 'ऑर्डर बंद करें', 'Close the order')}</b></span><Icon name="chev" size={20} /></Tap>
       </div>}
@@ -455,57 +454,21 @@ export function MyStore() {
   const { t } = useT()
   const { L } = useL()
   const push = usePush()
-  const [hrs, setHrs] = useState({ open_at: '08:00', close_at: '21:00' })
   const { store, reload } = useStore()
   const [qr, setQr] = useState('')
   const [slug, setSlug] = useState<string | null | undefined>(undefined)
   const [failed, setFailed] = useState(false)
-  const [on, setOn] = useState(true)
-  const [phoneOn, setPhoneOn] = useState(true)
-  const [logo, setLogo] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
-  const fileRef = useRef<HTMLInputElement>(null)
+  const [on, setOn] = useState(true), [shown, setShown] = useState(true)
   const load = () => {
     setFailed(false)
-    supabase.from('stores').select('public_slug,online_on,logo_path,open_at,close_at,show_phone').maybeSingle().then(({ data, error }) => { if (error) { setFailed(true); return } setSlug(data?.public_slug ?? null); setOn(data?.online_on ?? true); setPhoneOn(data?.show_phone ?? true); setLogo(data?.logo_path ?? null); if (data) setHrs({ open_at: String(data.open_at).slice(0, 5), close_at: String(data.close_at).slice(0, 5) }) }, () => setFailed(true))
-  }
-  // owner picks a photo -> squared and shrunk on the phone -> <store_id>/logo.* in the public logos bucket
-  async function upload(f?: File) {
-    if (!f || !store) return
-    setBusy(true)
-    try {
-      const b = await makeLogo(f), ext = b.type === 'image/png' ? 'png' : 'webp', name = `${store.id}/logo.${ext}`
-      const up = await supabase.storage.from('logos').upload(name, b, { upsert: true, contentType: b.type, cacheControl: '3600' })
-      if (up.error) throw up.error
-      const path = `${name}?v=${Date.now()}`
-      const { error } = await supabase.from('stores').update({ logo_path: path }).eq('id', store.id)
-      if (error) throw error
-      successFx(); setLogo(path); toast({ text: t('logoDone') })
-    } catch { errorFx(); toast({ text: t('logoFail') }) } finally { setBusy(false); if (fileRef.current) fileRef.current.value = '' }
-  }
-  async function removeLogo() {
-    if (!store) return
-    const { error } = await supabase.from('stores').update({ logo_path: null }).eq('id', store.id)
-    if (error) { errorFx(); return }
-    successFx(); setLogo(null)
-    supabase.storage.from('logos').remove([`${store.id}/logo.webp`, `${store.id}/logo.png`]).then(() => {}, () => {}) // the file too; a leftover is harmless
+    supabase.from('stores').select('public_slug,online_on,phone,show_phone').maybeSingle().then(({ data, error }) => { if (error) { setFailed(true); return } setSlug(data?.public_slug ?? null); setOn(data?.online_on ?? true); setShown(!!data?.phone && data.show_phone) }, () => setFailed(true))
   }
   useEffect(load, [])
   const link = slug ? `${location.origin}/s/${slug}` : ''
   useEffect(() => { if (link) QRCode.toDataURL(link, { width: 480, margin: 1, color: { dark: '#1F1A14', light: '#FFFFFF' } }).then(setQr) }, [link])
-  async function saveHours(p: Partial<typeof hrs>) {
-    if (!Object.values(p)[0]) return // the time was cleared: keep the old one
-    const old = hrs; setHrs({ ...hrs, ...p })
-    const { error } = await supabase.from('stores').update(p).eq('id', store!.id)
-    if (error) { errorFx(); setHrs(old); toast({ text: t('saveFailed') }) } else { successFx(); toast({ text: t('saved') }) }
-  }
   async function toggle() {
     const { error } = await supabase.from('stores').update({ online_on: !on }).eq('id', store!.id)
     if (error) { errorFx(); return } successFx(); setOn(!on); reload()
-  }
-  async function togglePhone() {
-    const { error } = await supabase.from('stores').update({ show_phone: !phoneOn }).eq('id', store!.id)
-    if (error) { errorFx(); toast({ text: t('saveFailed') }) } else { successFx(); setPhoneOn(!phoneOn); toast({ text: t('saved') }) }
   }
   return (
     <main className="screen v2 has-bar">
@@ -517,29 +480,12 @@ export function MyStore() {
           <span>{push.st === 'blocked' ? L('Phone ne roka hai. Browser ki settings mein Notifications ko Allow karein.', 'फ़ोन ने रोका है। ब्राउज़र की सेटिंग में Notifications को Allow करें।', 'Blocked on this phone. Allow notifications in the browser settings.')
             : push.st === 'no' ? onIphone() ? L('iPhone par pehle app ko Home Screen par jodein.', 'iPhone पर पहले ऐप को होम स्क्रीन पर जोड़ें।', 'On iPhone, first add the app to the Home Screen.') : L('Is phone par nahi chalega. App khula rakhein, ghanti bajegi.', 'इस फ़ोन पर नहीं चलेगा। ऐप खुला रखें, घंटी बजेगी।', 'Not possible on this phone. Keep the app open and the bell will ring.')
             : L('App band ho tab bhi', 'ऐप बंद हो तब भी', 'Even with the app closed')}</span></span>{(push.st === 'on' || push.st === 'off') && <span className={`pl-sw ${push.st === 'on' ? 'on' : ''}`} aria-hidden="true" />}</Tap>}
-        <div className="vc vblock">
-          <b>{L('Dukaan ka time', 'दुकान का समय', 'Shop hours')}</b>
-          <div className="od-hrs">
-            <label><span className="vlab">{L('Khulti hai', 'खुलती है', 'Opens')}</span><input type="time" value={hrs.open_at} onChange={(e) => saveHours({ open_at: e.target.value })} /></label>
-            <label><span className="vlab">{L('Band hoti hai', 'बंद होती है', 'Closes')}</span><input type="time" value={hrs.close_at} onChange={(e) => saveHours({ close_at: e.target.value })} /></label>
-          </div>
-          <p className="vlab">{L('30 minute mein jawab na mile to order apne aap band hota hai. Raat ke order ka time dukaan khulne se ginte hain.', '30 मिनट में जवाब न मिले तो ऑर्डर अपने आप बंद होता है। रात के ऑर्डर का समय दुकान खुलने से गिनते हैं।', 'An order closes by itself if not answered in 30 minutes. For orders at night, the time counts from opening.')}</p>
-        </div>
-        <Tap className="vrow vc" style={{ minHeight: 72 }} onClick={togglePhone} role="switch" aria-checked={phoneOn}><span className="t"><b>{L('Online dukaan par mera phone number dikhayein', 'ऑनलाइन दुकान पर मेरा फ़ोन नंबर दिखाएँ', 'Show my phone number on my online shop')}</b></span><span className={`pl-sw ${phoneOn ? 'on' : ''}`} aria-hidden="true" /></Tap>
-        <div className="vc vblock vlogo">
-          <span className="vlogo-img">{logoUrl(logo) ? <img src={logoUrl(logo)} alt="" /> : <Icon name="camera" size={28} />}</span>
-          <span className="t"><b>{t('logoTitle')}</b><small>{t('logoHint')}</small></span>
-          <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => upload(e.target.files?.[0])} />
-          <div className="vlogo-acts">
-            <Tap className="btn outline s" disabled={busy} onClick={() => fileRef.current?.click()}><Icon name="camera" size={22} />{busy ? t('logoBusy') : logo ? t('logoChange') : t('logoAdd')}</Tap>
-            {logo && !busy && <Tap className="btn outline s" onClick={removeLogo}><Icon name="x" size={22} />{t('logoRemove')}</Tap>}
-          </div>
-        </div>
+        <Tap className="vrow vc" style={{ minHeight: 72 }} onClick={() => navigate('/details')}><Icon name="store" size={24} /><span className="t"><b>{L('Dukaan ki jaankari', 'दुकान की जानकारी', 'Shop details')}</b><span>{L('Naam, number, pata, time, logo', 'नाम, नंबर, पता, समय, लोगो', 'Name, number, address, hours, logo')}</span></span><Icon name="chev" size={22} /></Tap>
         <div className="vc vblock vcenter">
           <div className="vfig">{store?.name}</div>
           {qr && <div className="vqr"><img src={qr} alt="QR" /></div>}
           <p className="vlab" style={{ wordBreak: 'break-all', marginTop: 16 }}>{link}</p>
-          <a className="btn outline tap" style={{ textDecoration: 'none', marginTop: 12 }} href={href('/s/' + slug)} target="_blank" rel="noreferrer"><Icon name="eye" size={24} />{t('seeAsCust')}</a>
+          <a className="btn outline tap" style={{ textDecoration: 'none', marginTop: 12 }} href={'/s/' + slug} target="_blank" rel="noreferrer"><Icon name="eye" size={24} />{t('seeAsCust')}</a>
         </div>
         <a className="btn wa tap" style={{ textDecoration: 'none' }} href={`https://wa.me/?text=${encodeURIComponent(`${store?.name} se ab online order karein, dukaan se le jaayein: ${link}`)}`} target="_blank" rel="noreferrer"><Icon name="wa" size={24} />{t('shareStore')}</a>
         <div className="vc rw od-ways"><h2>{L('Bina QR ke bhi grahak kholein', 'बिना QR के भी ग्राहक खोलें', 'Without the QR too')}</h2>
@@ -547,7 +493,7 @@ export function MyStore() {
             { i: 'grid' as const, b: L('Link copy karein', 'लिंक कॉपी करें', 'Copy the link'), s: L('Google Maps par apni dukaan ke “Website” mein bhi yahi daalein', 'Google Maps पर अपनी दुकान के “Website” में भी यही डालें', 'Also paste it as “Website” of your shop on Google Maps'), x: link },
             { i: 'wa' as const, b: L('WhatsApp Business ka auto jawab', 'WhatsApp Business का ऑटो जवाब', 'WhatsApp Business auto reply'), s: L('Copy karke Greeting message mein daalein. Naye grahak ko link apne aap jayega', 'कॉपी करके Greeting message में डालें। नए ग्राहक को लिंक अपने आप जाएगा', 'Copy it into Greeting message. New customers get the link by themselves'), x: L(`Namaste! ${store?.name} mein swagat hai. Saaman yahan chunein, taiyaar milega: ${link}`, `नमस्ते! ${store?.name} में स्वागत है। सामान यहाँ चुनें, तैयार मिलेगा: ${link}`, `Welcome to ${store?.name}. Choose your items here and we keep them ready: ${link}`) },
           ].map((w) => <Tap key={w.b} onClick={() => navigator.clipboard.writeText(w.x).then(() => { successFx(); toast({ text: L('Copy ho gaya', 'कॉपी हो गया', 'Copied') }) }, () => { errorFx(); toast({ text: w.x }) })}><i><Icon name={w.i} size={22} /></i><span className="t"><b>{w.b}</b><span>{w.s}</span></span></Tap>)}
-          <p>{L('Grahak ', 'ग्राहक ', 'A customer can open ')}<b>{location.host}/s</b>{phoneOn ? L(' kholkar dukaan ka naam ya aapka phone number likhe, to bhi dukaan khulegi.', ' खोलकर दुकान का नाम या आपका फ़ोन नंबर लिखे, तो भी दुकान खुलेगी।', ' and write your shop name or phone number.') : L(' kholkar dukaan ka naam likhe, to bhi dukaan khulegi.', ' खोलकर दुकान का नाम लिखे, तो भी दुकान खुलेगी।', ' and write your shop name.')}</p>
+          <p>{L('Grahak ', 'ग्राहक ', 'A customer can open ')}<b>{location.host}/s</b>{!shown ? L(' kholkar dukaan ka naam likhe, to bhi dukaan khulegi.', ' खोलकर दुकान का नाम लिखे, तो भी दुकान खुलेगी।', ' and write your shop name.') : L(' kholkar dukaan ka naam ya aapka phone number likhe, to bhi dukaan khulegi.', ' खोलकर दुकान का नाम या आपका फ़ोन नंबर लिखे, तो भी दुकान खुलेगी।', ' and write your shop name or phone number.')}</p>
         </div>
         <Tap className="btn outline" onClick={() => window.print()}><Icon name="print" size={24} />{t('printQr')}</Tap>
       </div>}
