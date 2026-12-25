@@ -5,6 +5,7 @@ declare rep text := ''; sid uuid := '3c5ff93b-d15b-4579-9c34-ce78dbc23ed0'; own 
 begin
   select user_id into own from public.store_users where store_id = sid limit 1;
   select id into ad from auth.users where id in (select user_id from public.admins) limit 1;
+  update public.plans set features = features || 'delivery'::text where id = 'pro' and not ('delivery' = any (features)); -- hidden for now (0063): opened inside the test only
   insert into auth.users (id, email) values (r1, 'zz1@staff.invalid'), (r2, 'zz2@staff.invalid');
   -- 1 the shop cannot switch it on by itself
   rep := rep || case when not has_column_privilege('authenticated', 'public.stores', 'delivery_ok', 'update') then 'PASS' else 'FAIL' end || ' 1 a shop has no right to write the switch' || chr(10);

@@ -509,7 +509,6 @@ const S = {
   logoFail: { hinglish: 'Logo nahi laga, dobara koshish karein', hi: 'लोगो नहीं लगा, दोबारा कोशिश करें', en: 'Logo did not upload, try again' },
   shareStore: { hinglish: 'WhatsApp par bhejein', hi: 'व्हाट्सऐप पर भेजें', en: 'Send on WhatsApp' },
   printQr: { hinglish: 'QR poster print karein', hi: 'QR पोस्टर प्रिंट करें', en: 'Print QR poster' },
-  deliverySoon: { hinglish: 'Ghar tak delivery: jaldi aa raha hai', hi: 'घर तक डिलीवरी: जल्दी आ रही है', en: 'Home delivery: coming soon' },
   st_new: { hinglish: 'Naya', hi: 'नया', en: 'New' },
   st_accepted: { hinglish: 'Le liya', hi: 'ले लिया', en: 'Accepted' },
   st_packing: { hinglish: 'Pack ho raha', hi: 'पैक हो रहा', en: 'Packing' },

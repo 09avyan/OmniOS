@@ -1,11 +1,12 @@
 # Backend notes (Supabase)
 
 ## Status
-All migrations up to 0062 are applied to the live project (`msqmuvqhbxyrhogbhtta`, Singapore) and all five functions are deployed (24 Dec 2026). The history below explains each part.
+All migrations up to 0063 are applied to the live project (`msqmuvqhbxyrhogbhtta`, Singapore) and all five functions are deployed (25 Dec 2026). The history below explains each part.
 
 ## Added on 25 Dec 2026 (0060)
 - **0060 home delivery:** see [online-store.md](online-store.md). Pilot Plus is now 2 phones; staff phones are not counted as shop phones. Phones already logged in stay; the limit is checked at the next login.
 
+- **0063** hides home delivery and staff accounts: no plan has the feature, so nobody can turn it on.
 - **0062 deleting a shop** is all or nothing (`admin_store_delete`; before, a shop with a recorded payment stayed without a login). An open phone gets "no_store" on its next question (30 seconds at most), asks `shop_gone`, clears everything it kept (`app/src/lib/gone.ts`) and opens the login page. Payments stay as income, without the shop.
 - **0061:** Pilot Plus ₹99; staff accounts closed; `order_go` for a shop that delivers itself.
 
@@ -16,7 +17,7 @@ All migrations up to 0062 are applied to the live project (`msqmuvqhbxyrhogbhtta
 - **Spoken text** goes to Sarvam's text model first; the free Gemini 4 model is the backup, because it answered none of 11 test sentences in time. Photos use Gemini 4 only, with up to 4 tries.
 - **0051 locks:** a shop cannot write its own usage counts below zero, page errors go in through `page_error` (short text, no personal data), at most 60 online orders an hour for a shop and 200 lines an order. The website sends a strict list of allowed sources (`app/vercel.json`); a change to the script inside `app/index.html` needs its new hash there, and a test checks it.
 - **0052 account:** `my_plan()` also returns `account`: the last 6 subscription payments (amount, day, how, receipt number), the next amount and day, and where to pay. Never the reference, notes or who received it. Helpers get nothing.
-- **0053 five phones:** `shop_rev` has one row per shop. Every function that saves something calls `_touch(store)` first, so phones of one shop save one after the other (before: 33 of 40 bills failed when 5 phones saved the same items at once; after: 0 of 200). A new function that writes for a shop must do the same. The app sends `ask: true`; if the same bill (named customer: same items within 15 min; walk-in: same 2+ items, quantities and total within 3 min), payment (same person and amount, 15 min), supplier bill (3 days) or stock (15 min) exists, the server saves nothing and raises `same_bill`, `same_pay`, `same_receipt` or `same_stock` with the earlier entry in `details`; `same_ok: true` saves it anyway. Entries made offline cannot ask: they are saved and go on the "Check these" list. `shop_pulse()` is asked every 30 s by the open app: open orders and the change number; a new number makes open screens load again. Checks: `supabase/checks/five-phones-checks.sql`.
+- **0053 several phones (limit is 2 since 0060):** `shop_rev` has one row per shop. Every function that saves something calls `_touch(store)` first, so phones of one shop save one after the other (before: 33 of 40 bills failed when 5 phones saved the same items at once; after: 0 of 200). A new function that writes for a shop must do the same. The app sends `ask: true`; if the same bill (named customer: same items within 15 min; walk-in: same 2+ items, quantities and total within 3 min), payment (same person and amount, 15 min), supplier bill (3 days) or stock (15 min) exists, the server saves nothing and raises `same_bill`, `same_pay`, `same_receipt` or `same_stock` with the earlier entry in `details`; `same_ok: true` saves it anyway. Entries made offline cannot ask: they are saved and go on the "Check these" list. `shop_pulse()` is asked every 30 s by the open app: open orders and the change number; a new number makes open screens load again. Checks: `supabase/checks/five-phones-checks.sql`.
 - **App errors** from shop and customer pages appear in Admin, Reports as "App error", once for each error and visit.
 
 ## Money (0032–0037)

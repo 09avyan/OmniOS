@@ -174,3 +174,4 @@
 ## 25 Dec 2026, night (owner)
 - **Item list as large as real sources allow** (target 50,000): 37,291 after the first pass. Names only from dated sources; none invented. Photos: studio pictures only, target 15,000; keep them full and uncut.
 - **A general word is never guessed** ("chips", "sabun"): 1) the shop's own item of that name, 2) its clear usual (70% of at least 5 bills), 3) else ask "Kaunsa?", best sellers, then stocked, then common brands (`app/src/voice/kinds.ts`).
+- **25 Dec, home delivery is hidden completely** (shop, customer, plan page, Admin) until everything about it is built, staff accounts included; done later (owner). This replaces "coming soon" and "Admin turns it on". To-do list: docs/next-steps.md.

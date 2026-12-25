@@ -1,3 +1,4 @@
+import { DELIVERY } from '../../lib/delivery'
 import { useState } from 'react'
 import { adb, call, inr, num, useLoad, type Act, type Shop } from '../admin/core'
 import { Facts, Load, Month, None, Reach, Sec, Sure, Tabs, clock, day, many, when } from './parts'
@@ -6,7 +7,7 @@ import { Plan } from './Money'
 
 type Profile = { id: string; code: string; name: string; status: string; owner_name: string | null; phone: string | null; area: string | null; city: string | null; pincode: string | null; upi_id: string | null; language: string; open_at: string | null; close_at: string | null; online_on: boolean; public_slug: string | null; created_at: string }
 type Detail = { profile: Profile | null; phones: { id: string; label: string; revoked: boolean; last_seen: string }[]; top_items: { name: string; qty: number; amount: number }[]; usage_30d: Record<string, number>; last_bills: { id: string; at: string; total: number; pay: string; status: string; customer: string | null }[] }
-const TABS = [['now', 'Now'], ['items', 'Items'], ['plan', 'Plan and payments'], ['delivery', 'Home delivery'], ['details', 'Details'], ['close', 'Pause or remove']] as const
+const ALL = [['now', 'Now'], ['items', 'Items'], ['plan', 'Plan and payments'], ['delivery', 'Home delivery'], ['details', 'Details'], ['close', 'Pause or remove']] as const, TABS = ALL.filter(([k]) => DELIVERY || k !== 'delivery')
 export const USE: Record<string, string> = { open: 'Opened the app', bill: 'Made a bill', voice: 'Spoke to the app', voice_save: 'Saved a spoken bill', receipt: 'Photographed a supplier bill', share: 'Shared a bill', udhaar: 'Wrote udhaar', stock: 'Changed stock', stock_in: 'Added stock', stock_check: 'Counted stock', return: 'Took a return', galla: 'Counted the cash box', order: 'Handled an online order', ai: 'Asked the app a question' }
 const PAY: Record<string, string> = { cash: 'Cash', upi: 'UPI', udhaar: 'Udhaar' }
 
