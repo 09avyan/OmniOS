@@ -1,3 +1,4 @@
+import { Done } from '../components/Done'
 import { useEffect, useRef, useState } from 'react'
 import { useT, rupees } from '../lib/i18n'
 import { askTwin } from '../lib/twice'
@@ -105,7 +106,7 @@ export function Receipt() {
   if (phase === 'done') return (
     <main className="screen v2 has-foot">
       <TopBar title={t('rcSaved')} />
-      <div className="vempty"><Icon name="tick" size={56} stroke={2.6} /><h2>{t('rcSaved')}</h2></div>
+      <Done title={t('stockAdded')} big={rupees(total)} sub={supplier.trim() || undefined} rows={lines.map((l) => [l.match ? nm(l.match) : l.said, `+ ${l.qty ?? ''}`])} />
       <div className="vfoot"><div className="vgrid2"><Tap className="btn outline" onClick={() => navigate('/receipts', true)}><Icon name="doc" size={22} />{t('rowReceipts')}</Tap><HomeBtn className="primary" /></div></div>
     </main>
   )

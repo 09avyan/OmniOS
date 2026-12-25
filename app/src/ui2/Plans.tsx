@@ -7,6 +7,7 @@ import { Tap, TopBar } from '../components/ui'
 import { pick, rsPaise, TOOLS } from '../screens/plus/common'
 import { FEAT, useWant } from '../screens/Plans'
 import { Tiles } from './Tiles'
+import { perDay, perks } from './PlanStrip'
 
 type Plan = PlanInfo['plans'][number]
 const TOOL_ICON: Record<string, string> = { day_close: 'close', order_list: 'list', asked_list: 'asked', month_khata: 'book', rate_alert: 'rate', damage: 'alert', dead_stock: 'dead', gullak: 'pot' }
@@ -48,12 +49,13 @@ export function Plans2() {
   return (
     <main className="screen v2 has-bar pn">
       <TopBar back="/" title={L('Mera plan', 'मेरा प्लान', 'My plan')} />
-      <div className="vc pn-now" role="status"><Icon name="spark" size={28} /><span className="t"><b>{p.name}</b><span>{status}</span></span></div>
+      <section className="dn" role="status"><i><Icon name="spark" size={28} /></i><span className="t"><b>{p.name}</b><span>{status}</span></span></section>
 
       {x && <section className="vc pn-o" aria-labelledby="pn-h">
         {offers.length > 1 && <div className="hm-f" role="group" aria-label={L('Plan chunein', 'प्लान चुनें', 'Choose a plan')}>{offers.map((o) => <Tap key={o.id} aria-pressed={o.id === x.id} onClick={() => setSel(o.id)}>{o.name}</Tap>)}</div>}
         <h2 id="pn-h">{x.name}</h2>
-        <p className="pn-p"><b>{rsPaise(x.month)}</b> {L('mahina', 'महीना', 'a month')}</p>
+        <p className="pn-p"><b>{rsPaise(x.month)}</b> {L(`mahina, yaani roz ₹${perDay(x.month)}`, `महीना, यानी रोज़ ₹${perDay(x.month)}`, `a month, ₹${perDay(x.month)} a day`)}</p>
+        <ul className="pn-k">{perks(x, L).map((w) => <li key={w}><Icon name="tick" size={22} />{w}</li>)}</ul>
         {mine && !p.in_grace ? null : asked
           ? <p className="pn-ok"><Icon name="tick" size={22} />{L('Aapne maanga hai. Hum call karenge.', 'आपने माँगा है। हम कॉल करेंगे।', 'Requested. We will call you.')}</p>
           : <Tap className="btn primary" disabled={!!busy} onClick={() => want(x.id)}>{busy ? '…' : p.in_grace ? L('Aage chalu rakhein', 'आगे चालू रखें', 'Keep it on') : L('Mujhe yeh chahiye', 'मुझे यह चाहिए', 'I want this')}</Tap>}

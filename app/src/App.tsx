@@ -1,14 +1,15 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { I18nProvider, savedLang, useL, useT } from './lib/i18n'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { I18nProvider, savedLang, useT } from './lib/i18n'
 import { StoreProvider, useStore } from './lib/store'
 import { DESK, linkId, navigate, UI2, usePath } from './lib/router'
-import { AskHost, BottomBar, Tap, toast, ToastHost } from './components/ui'
+import { AskHost, BottomBar, Tap, ToastHost } from './components/ui'
 import { Language } from './screens/Language'
 import { Login } from './screens/Login'
 import { NeedsNet, NetNote } from './components/NetNote'
 import { useOnline } from './lib/offlineQueue'
 import { pushRefresh } from './lib/push'
-import { useOrderAlert, useOrderCounts } from './lib/orders'
+import { refreshOrders, useOrderCounts } from './lib/orders'
+import { Banner } from './components/Banner'
 const Home = lazy(() => import('./screens/Home').then((m) => ({ default: m.Home })))
 const Settings = lazy(() => import('./screens/Settings').then((m) => ({ default: m.Settings })))
 const Admin = lazy(() => import('./screens/Admin').then((m) => ({ default: m.Admin })))
@@ -50,6 +51,7 @@ const MonthKhata = lazy(() => import('./screens/plus/Money').then((m) => ({ defa
 const Gullak = lazy(() => import('./screens/plus/Money').then((m) => ({ default: m.Gullak })))
 const HomeV2 = lazy(() => UI2 ? import('./ui2/Home').then((m) => ({ default: m.Home2 })) : import('./screens/v2/Home').then((m) => ({ default: m.HomeV2 })))
 const Search = lazy(() => import('./ui2/Search').then((m) => ({ default: m.Search })))
+const Khabar = lazy(() => import('./ui2/Khabar').then((m) => ({ default: m.Khabar })))
 const Aur = lazy(() => import('./ui2/Aur').then((m) => ({ default: m.Aur })))
 
 export default function App() {
@@ -63,7 +65,7 @@ export default function App() {
   return <I18nProvider><StoreProvider><Owner path={path} /><ToastHost /><AskHost /></StoreProvider></I18nProvider>
 }
 
-const NEEDS_NET = new Set(['/receipt', '/wapas', '/poochho', '/galla', '/orders', '/dukaan', '/plans', '/receipts', '/suppliers', '/check', '/bags', '/hisaab', '/mangwana', '/mangi', '/kharab', '/ruka', '/rate', '/mahina', '/gullak', '/galti'])
+const NEEDS_NET = new Set(['/khabar', '/receipt', '/wapas', '/poochho', '/galla', '/orders', '/dukaan', '/plans', '/receipts', '/suppliers', '/check', '/bags', '/hisaab', '/mangwana', '/mangi', '/kharab', '/ruka', '/rate', '/mahina', '/gullak', '/galti'])
 
 function Owner({ path }: { path: string }) {
   const { t } = useT()
@@ -85,18 +87,18 @@ function Owner({ path }: { path: string }) {
   return <><OrderBell /><Screens path={path} online={online} /></>
 }
 
-/** A new online order: the bell and a line on whichever screen is open. While a bill is being made there is no button, so a tap cannot lose the bill. */
+/** New orders and messages: the bell and the banner, on whichever screen is open. */
 function OrderBell() {
-  const { L } = useL()
   const { lang } = useT()
   useEffect(() => { pushRefresh(lang).catch(() => {}) }, [lang])
   useOrderCounts() // keeps the count fresh on every screen
-  const say = useRef(L); say.current = L
-  useOrderAlert(useCallback((n: number) => toast({
-    text: n > 1 ? say.current(`${n} naye online order aaye`, `${n} नए ऑनलाइन ऑर्डर आए`, `${n} new online orders`) : say.current('Naya online order aaya', 'नया ऑनलाइन ऑर्डर आया', 'New online order'),
-    action: /\/bolo$/.test(location.pathname) ? undefined : { label: say.current('Dekhein', 'देखें', 'See'), run: () => navigate('/orders') },
-  }), []))
-  return null
+  // a push reached this phone while the app is open: look now, not at the next half minute
+  useEffect(() => {
+    const f = (e: MessageEvent) => { if (e.data?.push) refreshOrders() }
+    navigator.serviceWorker?.addEventListener('message', f)
+    return () => navigator.serviceWorker?.removeEventListener('message', f)
+  }, [])
+  return <Banner />
 }
 
 function Screens({ path, online }: { path: string; online: boolean }) {
@@ -114,6 +116,7 @@ function Screens({ path, online }: { path: string; online: boolean }) {
   switch (path) {
     case '/v1': screen = <Home />; break // the previous Home, kept but no longer the default
     case '/dhoondo': screen = <Search />; break
+    case '/khabar': screen = <Khabar />; break
     case '/aur': screen = <Aur />; break
     case '/settings': screen = <Settings />; break
     case '/bill': screen = <Bills />; break

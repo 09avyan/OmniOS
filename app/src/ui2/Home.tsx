@@ -27,7 +27,6 @@ import { usePlan } from '../lib/plan'
 import { JUST_MS, justSaved, undoBill } from '../lib/undo'
 
 const HomeOrders = lazy(() => import('./HomeActs').then((m) => ({ default: m.HomeOrders })))
-const UpiSheet = lazy(() => import('../components/UpiSheet').then((m) => ({ default: m.UpiSheet })))
 
 /** A block of Home: its name, a way to the full page, then the content. */
 function Block({ title, to, link, children }: { title: string; to: string; link: string; children: React.ReactNode }) {
@@ -44,9 +43,8 @@ export function Home2() {
   const tools = useToolsToday()
   const { h, low, load } = useHome()
 
-  const sales = h ? +h.sum.sales : 0, bills = h ? +h.sum.bills : 0, back = h ? +(h.sum.udhaar_collected ?? 0) : 0, now = new Date()
+  const sales = h ? +h.sum.sales : 0, bills = h ? +h.sum.bills : 0, now = new Date()
   const cmp = h ? vsYesterday(sales, +h.brief.yday.sales) : null
-  const win = back > 0 ? { kind: 'collected' as const, rs: back } : cmp?.dir === 'up' ? { kind: 'sales' as const, rs: cmp.gap } : null
   const split: [string, number][] = h ? [[t('payCash'), +h.sum.cash], ['UPI', +h.sum.upi], [t('udhaar'), +h.sum.udhaar_given]] : []
   const week = weekBars(h?.week ?? [], now, sales), sold = week.days.filter((d) => d.sales > 0).length
   const lena = +(h?.brief.udhaar_total ?? 0), dena = h?.dena
@@ -56,7 +54,6 @@ export function Home2() {
   const [just, setJustNow] = useState(justSaved)
   const [undoing, setUndoing] = useState(false)
   useEffect(() => { if (just) { const id = setTimeout(() => setJustNow(null), JUST_MS - (Date.now() - just.at)); return () => clearTimeout(id) } }, [just])
-  const [qr, setQr] = useState(false)
   const [bar, setBar] = useState(6) // the day pressed in the 7 day bars; 6 = today
   // one khata to remind: quiet for a week, not reminded in the last 7 days; after the press it stays, ticked, until Home opens again
   const [asked, setAsked] = useState('')
@@ -66,9 +63,11 @@ export function Home2() {
   useEffect(() => { if (dueId) contacts([dueId]).then(setWho, () => {}) }, [dueId])
   const dueAt = due && who.get(due.id)
   const lowNow = low.filter((i) => !markedAt('ordered', i.id)), out = lowNow.filter((i) => i.stock <= 0).length
-  const waits = orders.new || orders.pack + orders.ready
+  const waits = orders.new || orders.pack + orders.ready, bell = orders.new + orders.inbox
 
   const todo: { key: string; icon: string; head: string; sub: string; to: string }[] = []
+  if (orders.pack) todo.push({ key: 'p', icon: 'box', head: L(`${orders.pack} order pack karne hain`, `${orders.pack} ऑर्डर पैक करने हैं`, `${orders.pack} ${orders.pack === 1 ? 'order' : 'orders'} to pack`), sub: L('Saaman nikaal lein', 'सामान निकाल लें', 'Get the items together'), to: '/orders' })
+  if (orders.ready) todo.push({ key: 'd', icon: 'store', head: L(`${orders.ready} order taiyaar`, `${orders.ready} ऑर्डर तैयार`, `${orders.ready} ${orders.ready === 1 ? 'order' : 'orders'} ready`), sub: L('Grahak aaye to bill banayein', 'ग्राहक आए तो बिल बनाएँ', 'Make the bill when the customer comes'), to: '/orders' })
   if (tools.rates) todo.push({ key: 'r', icon: 'rate', head: L(`${tools.rates} saaman ka rate badla`, `${tools.rates} सामान का रेट बदला`, `Buying price changed on ${tools.rates}`), sub: L('Bechne ka daam dekh lein', 'बेचने का दाम देख लें', 'Check your selling price'), to: '/rate' })
   if (tools.asked) todo.push({ key: 'a', icon: 'asked', head: L(`${tools.asked} cheez mangi par nahi thi`, `${tools.asked} चीज़ माँगी पर नहीं थी`, `${tools.asked} asked for, not in shop`), sub: L('Dekhein kya rakhna chahiye', 'देखें क्या रखना चाहिए', 'See what to start keeping'), to: '/mangi' })
   const jobs = orders.new + (due && due.id !== asked ? 1 : 0) + (lowNow.length ? 1 : 0) + todo.length
@@ -79,7 +78,7 @@ export function Home2() {
         <header className="hm-id">
           <ShopMark store={store} />
           <h1>{store?.name}<small>{now.toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' })}</small></h1>
-          <Tap className="hm-bell" aria-label={L(`Online order: ${waits}`, `ऑनलाइन ऑर्डर: ${waits}`, `Online orders: ${waits}`)} onClick={() => navigate('/orders')}><Icon name="bell" size={26} />{waits > 0 && <em className={orders.new ? 'new' : ''}>{waits}</em>}</Tap>
+          <Tap className="hm-bell" aria-label={L(`Khabar: ${bell} nayi`, `ख़बर: ${bell} नई`, `Alerts: ${bell} new`)} onClick={() => navigate('/khabar')}><Icon name="bell" size={26} />{bell > 0 && <em className="new">{bell}</em>}</Tap>
         </header>
         {just ? <div className="hm-just" role="status"><b>{rupees(just.total)} {just.pay === 'udhaar' ? L('udhaar likha', 'उधार लिखा', 'on udhaar') : just.pay === 'upi' ? L('UPI se aaya', 'UPI से आया', 'by UPI') : L('cash aaya', 'कैश आया', 'in cash')}</b>
           <Tap className="btn s" disabled={undoing} onClick={async () => { setUndoing(true); if (await undoBill(just, t)) { setJustNow(null); load() } setUndoing(false) }}><Icon name="undo" size={20} />{t('undoBill')}</Tap></div>
@@ -91,8 +90,7 @@ export function Home2() {
                 <Tap className="hm-go" onClick={() => navigate('/hisaab')}>{h ? L(`${bills} bill`, `${bills} बिल`, `${bills} ${bills === 1 ? 'bill' : 'bills'}`) : L('Hisaab', 'हिसाब', 'Report')}<Icon name="chev" size={16} /></Tap></div>
               {!h ? <i className="vsk" style={{ width: 180, height: 44, margin: '4px 0' }} /> : <b className="vbig">{rupees(sales)}</b>}
               {cmp && cmp.dir !== 'same' && <p>{cmp.dir === 'up' ? <><Icon name="up" size={16} />{L(`Kal se ${rupees(cmp.gap)} zyada`, `कल से ${rupees(cmp.gap)} ज़्यादा`, `${rupees(cmp.gap)} more than yesterday`)}</> : L(`Kal poore din ${rupees(+h!.brief.yday.sales)}`, `कल पूरे दिन ${rupees(+h!.brief.yday.sales)}`, `Yesterday, whole day: ${rupees(+h!.brief.yday.sales)}`)}</p>}
-              {bills > 0 && <div className="hm-sh" aria-hidden="true">{split.map(([w, v]) => <i key={w} style={{ flexGrow: v }} />)}</div>}
-              {(!h || bills > 0) && <dl className="hm-p">{(h ? split : [[t('payCash'), 0], ['UPI', 0], [t('udhaar'), 0]] as [string, number][]).map(([w, v]) => <div key={w}><dt>{w}</dt><dd>{h ? rupees(v) : '–'}</dd></div>)}</dl>}
+              {(!h || bills > 0) && <dl className="hm-p">{(h ? split : [[t('payCash'), 0], ['UPI', 0], [t('udhaar'), 0]] as [string, number][]).map(([w, v]) => <div key={w}><dt>{w}</dt><dd>{h ? rupees(v) : '–'}</dd><i aria-hidden="true"><u style={{ width: `${sales > 0 ? (v / sales) * 100 : 0}%` }} /></i></div>)}</dl>}
             </section>}
         {(h === undefined || (h && (lena > 0 || (dena ?? 0) > 0))) && <div className="hm-l" aria-busy={!h}>
           <Tap onClick={() => navigate('/udhaar')}><span>{L('Lena hai', 'लेना है', 'To collect')}<Icon name="chev" size={18} /></span>{h ? <><b>{rupees(lena)}</b><small>{h.owing ? L(`${h.owing} grahak`, `${h.owing} ग्राहक`, `${h.owing} ${h.owing === 1 ? 'customer' : 'customers'}`) : '\u00a0'}</small></> : <i className="vsk" />}</Tap>
@@ -101,7 +99,7 @@ export function Home2() {
         {kept && <Tap className="hm-kept" onClick={() => navigate('/bolo?manual=1')}><Icon name="bill" size={24} /><span className="t"><b>{L('Adhoora bill', 'अधूरा बिल', 'Unfinished bill')}</b><span>{kept.draft.customerName ? kept.draft.customerName + ', ' : ''}{L(`${kept.lines.length} saaman`, `${kept.lines.length} सामान`, `${kept.lines.length} ${kept.lines.length === 1 ? 'item' : 'items'}`)}{kept.total > 0 ? `, ${rupees(kept.total)}` : ''}</span></span><b>{L('Poora karein', 'पूरा करें', 'Finish')}</b></Tap>}
         <Tiles list={[
           { word: L('Bill likhein', 'बिल लिखें', 'New bill'), to: '/bolo?manual=1', icon: 'bill' },
-          { word: L('Mera QR', 'मेरा QR', 'My QR'), to: 'qr', icon: 'qr', run: () => setQr(true) },
+          { word: L('Order', 'ऑर्डर', 'Orders'), to: '/orders', icon: 'bag', n: waits },
           { word: L('Paisa mila', 'पैसा मिला', 'Got paid'), to: '/udhaar?pay=1', icon: 'cash' },
           { word: L('Maal aaya', 'माल आया', 'Stock came'), to: '/bolo?manual=stock', icon: 'stockin' },
         ]} />
@@ -138,7 +136,7 @@ export function Home2() {
             ))}
           </div>
         </section>}
-        <PlanStrip win={win} />
+        <PlanStrip />
         <CheckList L={L} />
         {h && sold > 1 && <Block title={L('7 din ki bikri', '7 दिन की बिक्री', 'Sales, 7 days')} to="/hisaab" link={L('Hisaab', 'हिसाब', 'Report')}>
           <div className="vc hm-w">
@@ -150,7 +148,6 @@ export function Home2() {
         </Block>}
         {h && <TodayBills rows={h.rows} bills={bills} />}
       </main>
-      {qr && <Suspense fallback={null}><UpiSheet upi={store?.upi_id ?? null} name={store?.name ?? ''} onClose={() => setQr(false)} /></Suspense>}
       <BottomBar active="home" onMic={() => navigate('/bolo')} />
     </div>
   )

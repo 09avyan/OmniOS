@@ -4,8 +4,8 @@ import { orderCode, REASONS, reasonOf, stageOf, unseen } from '../orders'
 it('every order status sits in exactly one of the four tabs', () => {
   expect(['new', 'accepted', 'packing', 'ready', 'billing', 'done', 'cancelled', 'rejected'].map(stageOf)).toEqual(['new', 'pack', 'pack', 'ready', 'ready', 'old', 'old', 'old'])
 })
-it('the bell rings only for orders not seen before, and not for those waiting when the app opens', () => {
-  expect(unseen(null, ['a', 'b'])).toBe(0)
+it('the bell rings only for orders not seen before; when the app opens it speaks up for all that wait', () => {
+  expect(unseen(null, ['a', 'b'])).toBe(2)
   expect(unseen(new Set(['a']), ['a'])).toBe(0)
   // one was taken and another came in at the same time: the count is the same, the bell still rings
   expect(unseen(new Set(['a']), ['b'])).toBe(1)

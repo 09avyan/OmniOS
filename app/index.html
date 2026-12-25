@@ -16,7 +16,7 @@
         try { t = shop ? localStorage.getItem(/^(\/v2)?\/admin/.test(p) ? 'omni-admin-theme' : 'omni-theme') || 'light' : 'light' } catch (e) {}
         if (t === 'auto') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
         d.setAttribute('data-theme', t)
-        d.style.background = t === 'dark' ? '#0B1220' : '#F3F5F9'
+        d.style.background = t === 'dark' ? '#0A0F1C' : '#F3F5F9'
         // the shop app is made for a phone: a laptop shows it at phone width
         if (shop && !/^\/(v2|admin)(\/|$)/.test(p)) d.setAttribute('data-shop', '')
         window.addEventListener('load', function () { d.style.background = '' })

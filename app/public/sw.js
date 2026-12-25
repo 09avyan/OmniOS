@@ -36,6 +36,8 @@ async function tidy(us) {
 const ORDER = { hi: ['नया ऑनलाइन ऑर्डर', 'देखने के लिए दबाएँ'], hinglish: ['Naya online order', 'Dekhne ke liye dabayein'], en: ['New online order', 'Tap to see it'] }
 self.addEventListener('push', (e) => e.waitUntil(caches.open('omni-push').then((c) => c.match('/push-lang')).then((r) => (r ? r.text() : 'hinglish')).catch(() => 'hinglish').then((l) => {
   const [title, body] = ORDER[l] || ORDER.hinglish
+  // an open app looks at once and rings its own bell
+  self.clients.matchAll({ type: 'window' }).then((ws) => ws.forEach((w) => w.postMessage({ push: 1 })))
   return self.registration.showNotification(title, { body, tag: 'order', renotify: true, icon: '/icon-192.png', vibrate: [300, 150, 300], data: '/orders' })
 })))
 self.addEventListener('notificationclick', (e) => {

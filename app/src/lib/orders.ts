@@ -50,33 +50,36 @@ export function savePacked(order: string, ids: Set<string>) {
 }
 
 // ---------- open orders and other phones' changes, shared by every screen: one question every 30 s while the app is on screen ----------
-export type Counts = Record<'new' | 'pack' | 'ready', number>
-let counts: Counts = { new: 0, pack: 0, ready: 0 }
+export type Counts = Record<'new' | 'pack' | 'ready' | 'inbox', number>
+/** What just came in; on the first look, what was already waiting. */
+export type Alert = { orders: number; messages: number; at: number }
+let counts: Counts = { new: 0, pack: 0, ready: 0, inbox: 0 }
 let seen: Set<string> | null = null
 let lastCheck = 0
 let rev: number | null = null // the shop's change number (migration 0053)
 let stopPoll: (() => void) | undefined
 const subs = new Set<(c: Counts) => void>()
-const arrivals = new Set<(n: number) => void>()
+const arrivals = new Set<(a: Alert) => void>()
 
-/** New orders not seen before. Null = first look since the app opened: no sound for what was already waiting. */
-export function unseen(before: Set<string> | null, now: string[]) { return before ? now.filter((id) => !before.has(id)).length : 0 }
+/** New orders not seen before. Null = first look since the app opened: everything that waits. */
+export function unseen(before: Set<string> | null, now: string[]) { return before ? now.filter((id) => !before.has(id)).length : now.length }
 
 const check = (force = false) => {
   if (!force && Date.now() - lastCheck < 25000) return
   lastCheck = Date.now()
   void supabase.rpc('shop_pulse').then(({ data, error }) => {
     if (error || !data) return
-    const p = data as { rev: number; orders: { id: string; status: string }[] }
+    const p = data as { rev: number; inbox?: number; orders: { id: string; status: string }[] }
     // something was saved since the last look, by this phone or another one: open screens fetch again, nobody works on old numbers
     if (rev !== null && p.rev !== rev) { markDirty(); void import('./shop').then((m) => m.invalidateShop()); window.dispatchEvent(new Event('omni-synced')) }
     rev = p.rev
-    const rows = p.orders, next: Counts = { new: 0, pack: 0, ready: 0 }
+    const rows = p.orders, next: Counts = { new: 0, pack: 0, ready: 0, inbox: p.inbox ?? 0 }
     rows.forEach((r) => { next[stageOf(r.status) as 'new']++ })
     const fresh = unseen(seen, rows.filter((r) => r.status === 'new').map((r) => r.id))
+    const messages = seen ? Math.max(0, next.inbox - counts.inbox) : next.inbox
     seen = new Set(rows.map((r) => r.id))
     counts = next; subs.forEach((f) => f(next))
-    if (fresh) { notifyFx(); arrivals.forEach((f) => f(fresh)) }
+    if (fresh || messages) { notifyFx(fresh ? 'order' : 'message'); arrivals.forEach((f) => f({ orders: fresh, messages, at: Date.now() })) }
   })
 }
 /** Ask again now: after the shop moved an order, so the badges are right at once. */
@@ -92,7 +95,7 @@ export function useOrderCounts() {
   return c
 }
 export const useNewOrders = () => useOrderCounts().new
-/** Runs when orders come in while the app is open, on whichever screen the owner is. */
-export function useOrderAlert(run: (n: number) => void) {
+/** Runs when orders or messages come in while the app is open, and once at the start when some wait. */
+export function useOrderAlert(run: (a: Alert) => void) {
   useEffect(() => { arrivals.add(run); return () => { arrivals.delete(run) } }, [run])
 }

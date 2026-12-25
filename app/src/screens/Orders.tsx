@@ -5,7 +5,8 @@ import { useL, useT, rupees, type Lang } from '../lib/i18n'
 import { visibleInterval } from '../lib/poll'
 import { supabase } from '../lib/supabase'
 import { useStore } from '../lib/store'
-import { navigate, href } from '../lib/router'
+import { navigate, href, UI2 } from '../lib/router'
+import { Pic } from '../ui2/ItemArt'
 import { errorFx, successFx } from '../lib/feedback'
 import { minsLeft, noShows, orderCode, packedOf, phone10, READY_IN, REASONS, reasonOf, refreshOrders, savePacked, STAGES, stageOf, type Stage } from '../lib/orders'
 import { LoadError, NotFound, Sheet, Tap, toast, TopBar } from '../components/ui'
@@ -220,6 +221,7 @@ export function Orders() {
                 <i className="od-av" aria-hidden>{initials(o.customer_name)}</i>
                 <span className="od-who"><b>{o.customer_name}</b><span>{ago(o.created_at)}</span></span>
                 <span className="od-items">#{orderCode(o.token)}, {some.length} {t('odCheez')}: {lines.slice(0, 2).map((l) => lname(l, lang)).join(', ')}{lines.length > 2 ? ` +${lines.length - 2}` : ''}</span>
+                {UI2 && <span className="od-ps">{lines.slice(0, 5).map((l) => <Pic key={l.id} i={{ name: lname(l, 'hinglish'), catalog_id: l.items?.catalog_id ?? null }} size={40} />)}{lines.length > 5 && <b>+{lines.length - 5}</b>}</span>}
                 <OrderNotes o={o} gone={gone(o)} />
                 <span className="od-ft"><span className={`od-amt ${dead ? 'dead' : ''}`}>{money(sumW(o))}</span>
                   {st === 'pack' && done > 0 ? <span className="vchip">{done}/{some.length} {t('odPackedN')}</span> : st === 'old' && <span className="vchip">{reasonOf(o.reason)?.id === 'noreply' ? L('Jawab nahi diya', 'जवाब नहीं दिया', 'Not answered') : t(('st_' + o.status) as 'st_new')}</span>}</span>

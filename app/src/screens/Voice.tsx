@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useT, rupees } from '../lib/i18n'
+import { useL, useT, rupees } from '../lib/i18n'
 import { useStore } from '../lib/store'
 import { supabase } from '../lib/supabase'
 import { pickBest } from '../voice/pickBest'
@@ -27,6 +27,8 @@ import { enqueueBill, enqueuePay, flushQueue, isOffline, isTmp, newClientKey } f
 import { askTwin } from '../lib/twice'
 import { NumberSheet } from '../components/Pad'
 import { Icon } from '../components/Icon'
+import { Done } from '../components/Done'
+import { splitQty } from '../voice/typed'
 import { billMessage } from '../components/BillCard'
 import { UpiQr } from '../components/UpiSheet'
 import { keepSize } from '../lib/when'
@@ -279,6 +281,7 @@ export function Voice() {
           {live && shop && <LivePreview p={live} shop={shop} />}
           {msg && <p className="fl-calm" role="status">{msg}</p>}
           {!listening && !busy && <TypeBox focus={micOff} value={typed} onChange={setTyped} onGo={() => typed.trim() && understand(typed.trim(), false)} />}
+          {UI2 && !listening && !busy && <Tap className="btn vo" onClick={() => navigate('/bolo?manual=1', true)}><Icon name="bill" size={24} />{lang === 'en' ? 'Make the bill by tapping' : lang === 'hi' ? 'दबाकर या लिखकर बिल बनाएँ' : 'Dabakar ya likhkar bill banayein'}</Tap>}
           {listening && (
             <div className="fl-stage">
               <div className="fl-wave" aria-hidden="true">{[14, 26, 44, 22, 52, 34, 18, 48, 28, 40, 16, 30, 20].map((h, i) => <i key={i} style={{ height: h }} />)}</div>
@@ -457,11 +460,11 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
     if (line.key === 'new') setDraft({ ...draft, lines: [...draft.lines, { key: 'n' + Date.now(), said: '', candidates: [m], price: pr, priceSure: false, ...patch }] })
     else fix(line)(patch)
   }
-  // one tap = one more of it: a new row, or +1 on the row already in the bill
-  const addOne = (m: ShopMatchable) => {
+  // one tap = one more of it (or as many as were typed): a new row, or added to the row already in the bill
+  const addOne = (m: ShopMatchable, by = 1) => {
     const l = draft.lines.find((x) => x.match?.id === m.id)
-    if (l) fix(l)({ qty: +((l.qty ?? 0) + 1).toFixed(3) })
-    else applyMatch({ key: 'new', said: '', match: null, candidates: [], sure: true, qty: 1, price: null, priceSure: false }, m)
+    if (l) fix(l)({ qty: +((l.qty ?? 0) + by).toFixed(3) })
+    else applyMatch({ key: 'new', said: '', match: null, candidates: [], sure: true, qty: by, price: null, priceSure: false }, m)
   }
   const counts = new Map(draft.lines.filter((l) => l.match).map((l) => [l.match!.id, l.qty ?? 0]))
   const [strip] = useState(draft.heard !== '') // a spoken bill: one row to add from; a bill made by pressing: the whole grid. Never changes while the bill is open.
@@ -595,7 +598,7 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
   const n = draft.lines.length
   const L2 = (hg: string, hi: string, en: string) => (lang === 'en' ? en : lang === 'hi' ? hi : hg)
   const nStr = n === 0 ? '' : n === 1 ? t('itemsN1') : t('itemsN').replace('{n}', String(n)) // 0: the status line already says "no items yet"
-  const newItem = () => setPick({ key: 'new', said: '', match: null, candidates: [], sure: true, qty: 1, price: null, priceSure: false })
+  const newItem = (said = '') => setPick({ key: 'new', said, match: null, candidates: [], sure: true, qty: 1, price: null, priceSure: false })
   // version 2 has no separate payment page: the three ways to pay are the save buttons
   const payNow = (p: 'cash' | 'upi' | 'udhaar') => {
     if (p === 'upi') return choose(p)
@@ -639,8 +642,9 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
           </div>
         )}
 
+        {UI2 && <TypeAdd shop={shop} counts={counts} onAdd={addOne} onNew={newItem} />}
         {n === 0
-          ? <div className="fl-card fl-empty"><Icon name="mic" size={28} /><p>{t('sayItems')}</p></div>
+          ? UI2 && quick.length > 0 ? null : <div className="fl-card fl-empty"><Icon name="mic" size={28} /><p>{t('sayItems')}</p></div>
           : <div className="fl-card fl-list">
               {draft.lines.map((l) => <LineRow key={l.key} l={l} isBill={isBill} onPick={() => setPick(l)} onChoose={(m) => applyMatch(l, m)} onPad={(field) => setPad({ line: l, field })} fix={fix(l)}
                 onRemove={() => setDraft({ ...draft, lines: draft.lines.filter((x) => x.key !== l.key) })} />)}
@@ -648,7 +652,7 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
         {listening && <p className={`fl-words sm ${words ? '' : 'eg'}`} aria-live="polite">{words || t('fixEg')}</p>}
         {quick.length > 0 && (
           <section className="fl-quick" aria-label={t('quickAdd')}>
-            {UI2 ? <header className="hm-h"><h2>{L2('Dabakar jodein', 'दबाकर जोड़ें', 'Tap to add')}</h2><Tap onClick={newItem}>{L2('Sab maal', 'सब माल', 'All items')}<Icon name="chev" size={18} /></Tap></header> : <h2 className="fl-lab">{t('quickAdd')}</h2>}
+            {UI2 ? <header className="hm-h"><h2>{L2('Dabakar jodein', 'दबाकर जोड़ें', 'Tap to add')}</h2><Tap onClick={() => newItem()}>{L2('Sab maal', 'सब माल', 'All items')}<Icon name="chev" size={18} /></Tap></header> : <h2 className="fl-lab">{t('quickAdd')}</h2>}
             <div className={`fl-qg ${strip ? 'strip' : ''}`}>
               {quick.map((m) => {
                 const c = counts.get(m.id), pr = m.shop?.price ?? m.shop?.learned_price ?? m.lastPrice ?? null
@@ -662,7 +666,7 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
           </section>
         )}
         <div className="fl-add">
-          {(!UI2 || !quick.length) && <Tap className="btn outline s" onClick={newItem}><Icon name="plus" size={22} />{t('addItemBtn')}</Tap>}
+          {(!UI2 || !quick.length) && <Tap className="btn outline s" onClick={() => newItem()}><Icon name="plus" size={22} />{t('addItemBtn')}</Tap>}
           <Tap className={`btn vo ${UI2 ? '' : 's'} ${listening ? 'on' : ''}`} onClick={mic.onMic}><Icon name="mic" size={22} />{listening ? t('micSpeaking') : t(draft.lines.length ? 'micFix' : 'micAdd')}</Tap>
         </div>
         {isBill && draft.customer && <Tap className="ulink fl-notme" onClick={askName}>{t('notThisOne')}</Tap>}
@@ -779,6 +783,35 @@ function LineRow({ l, isBill, onPick, onChoose, onPad, fix, onRemove }: { l: Lin
           </div>
         </Sheet>
       )}
+    </div>
+  )
+}
+
+/** Typing a bill: the list changes with every letter, "2 maggi" adds two, Enter takes the first. The box empties and stays ready for the next item. */
+function TypeAdd({ shop, counts, onAdd, onNew }: { shop: Shop; counts: Map<string, number>; onAdd: (m: ShopMatchable, by: number) => void; onNew: (said: string) => void }) {
+  const { t, lang } = useT()
+  const { L } = useL()
+  const [q, setQ] = useState('')
+  const box = useRef<HTMLInputElement>(null)
+  const { text, qty, part } = splitQty(q)
+  const list = useMemo(() => (text ? searchItems(text, shop, 6) : []), [text, shop])
+  const by = (m: ShopMatchable) => (qty == null || (part && !m.loose) ? 1 : qty)
+  const add = (m: ShopMatchable) => { onAdd(m, by(m)); setQ(''); box.current?.focus() }
+  return (
+    <div className="ta">
+      <label className="pl-search"><Icon name="search" size={22} /><input ref={box} type="search" enterKeyHint="done" autoComplete="off" autoCorrect="off" spellCheck={false} value={q} placeholder={L('Likhkar jodein, jaise 2 maggi', 'लिखकर जोड़ें, जैसे 2 मैगी', 'Type to add, like 2 maggi')} aria-label={L('Likhkar jodein', 'लिखकर जोड़ें', 'Type to add')}
+        onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && list[0]) { e.preventDefault(); add(list[0]) } }} />
+        {q && <Tap className="od-clr" aria-label={t('remove')} onClick={() => { setQ(''); box.current?.focus() }}><Icon name="x" size={22} /></Tap>}</label>
+      {text && <div className="vc ta-l">
+        {list.map((m) => { const pr = m.shop?.price ?? m.shop?.learned_price ?? m.lastPrice ?? null, u = unitLabel(m.shop?.unit ?? m.unit), has = counts.get(m.id); return (
+          // the finger must not take the cursor out of the box, or the keyboard would close after every item
+          <Tap key={m.id} className="vrow" onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={() => add(m)}>
+            <Pic i={{ name: itemLabel(m, 'hinglish'), catalog_id: m.id }} size={36} />
+            <span className="t"><b>{itemLabel(m, lang)}</b><span>{[pr != null ? `₹${+pr.toFixed(2)}${u ? '/' + u : ''}` : '', has ? L(`bill mein ${+has.toFixed(3)}`, `बिल में ${+has.toFixed(3)}`, `${+has.toFixed(3)} in bill`) : ''].filter(Boolean).join(', ')}</span></span>
+            <span className="ta-p"><Icon name="plus" size={20} />{+by(m).toFixed(3)}</span>
+          </Tap>) })}
+        <Tap className="vrow ta-n" onClick={() => { setQ(''); onNew(text) }}><Icon name="plus" size={22} /><span className="t">{L(`"${text}" naya jodein`, `"${text}" नया जोड़ें`, `Add "${text}" as new`)}</span></Tap>
+      </div>}
     </div>
   )
 }
@@ -909,12 +942,14 @@ function AnswerView({ draft, mic }: { draft: Draft; mic: MicProps }) {
       <main className="screen v2 fl-pg">
         <TopBar title={t('answerTitle')} back="/" />
         <p className="vlab">{t('heard')}: "{draft.heard}"</p>
-        <div className="vc vcenter" style={{ marginTop: 16, padding: '32px 24px' }}>
+        {UI2 && m?.shop?.stock_known ? <Done icon="box" title={itemLabel(m, lang)} sub={t('stockLeft')} big={fmtQty(Math.max(0, m.shop.stock), m.shop.unit)}
+          rows={m.shop.price != null ? [[lang === 'en' ? 'Selling price' : lang === 'hi' ? 'बेचने का दाम' : 'Bechne ka daam', `₹${+(+m.shop.price).toFixed(2)}`]] : []}>
+          <Tap className="btn vo" onClick={() => navigate('/bolo?manual=stock')}><Icon name="stockin" size={24} />{t('plMaalAaya')}</Tap></Done> : <div className="vc vcenter" style={{ marginTop: 16, padding: '32px 24px' }}>
           {m && <div className="h2">{lang === 'hi' ? m.hi : m.shop?.name ?? m.hinglish}</div>}
           {m?.shop?.stock_known
             ? <><div className="vbig" style={{ marginTop: 8 }}>{fmtQty(Math.max(0, m.shop.stock), m.shop.unit)}</div><div className="vlab">{t('stockLeft')}</div></>
             : <p style={{ marginTop: 8 }}>{m ? t('stockUnknown') : t('notUnderstood')}</p>}
-        </div>
+        </div>}
       </main>
       <FlFoot mic={mic}><HomeBtn className="outline fl-home" /><Tap className="btn primary" onClick={() => goBack()}>{t('ok')}</Tap></FlFoot>
     </div>
@@ -941,21 +976,32 @@ function SavedView({ saved, onUndo }: { saved: Saved; onUndo: () => void }) {
   const billNo = saved.kind === 'bill' && !saved.queued && saved.token ? sub1(t('flBillNo'), saved.token.replace(/[^A-Za-z0-9]/g, '').slice(0, 4).toUpperCase()) : ''
   const pill = saved.kind === 'bill' ? [saved.customer ?? '', payWord].filter(Boolean).join(', ') : saved.kind === 'payment' ? saved.customer : ''
   const khata = ud ? { who: saved.kind === 'bill' ? saved.customer ?? '' : '', bal: saved.kind === 'bill' ? saved.balance ?? 0 : 0 } : saved.kind === 'payment' ? { who: saved.customer, bal: saved.balance } : null
+  const lines: [React.ReactNode, React.ReactNode, boolean?][] = saved.kind === 'payment' ? [] : saved.lines.filter((l) => l.match).map((l) => {
+    const u = l.match!.shop?.unit ?? l.match!.unit, known = l.match!.shop?.stock_known
+    return [<>{itemLabel(l.match!, lang)}{saved.kind === 'bill' && <small>{fmtQty(l.qty, u)}</small>}{saved.kind === 'stock' && known && <small>{t('stockLeft')}: {fmtQty(+(l.match!.shop!.stock + (l.qty ?? 0)).toFixed(3), u)}</small>}</>, saved.kind === 'bill' ? rupees(lineTotal(l)) : `+ ${fmtQty(l.qty, u)}`]
+  })
+  const rows: typeof lines = saved.kind === 'payment'
+    ? [[t('balanceNow'), rupees(saved.balance + saved.amount)], [t('paySaved'), `− ${rupees(saved.amount)}`], [t('newBal'), rupees(saved.balance), true]]
+    : saved.kind === 'stock' ? lines
+    : [...lines, ...(saved.discount > 0 ? [[t('flChhoot'), `− ${rupees(saved.discount)}`] as typeof lines[number]] : []), [t('flTotal'), rupees(saved.total), true], ...(khata?.who ? [[`${khata.who}: ${t('newBal')}`, rupees(khata.bal)] as typeof lines[number]] : [])]
   return (
     <div className={`app at-${ud || saved.kind === 'payment' ? 'udhaar' : saved.kind === 'stock' ? 'maal' : 'bill'}`}>
       <main className="screen v2 fl-pg fl-pg2 fl-saved">
         <div className="fl-st"><h1>{billNo}</h1><Tap className="ib" aria-label={t('goHome')} onClick={() => navigate('/', true)}><Icon name="x" size={24} /></Tap></div>
-        <div className="fl-mid"><div className="fl-slip">
+        {UI2 ? <Done icon={saved.kind === 'bill' && saved.queued ? 'cloudOff' : 'tick'} title={title} big={big != null ? rupees(big) : undefined} sub={pill || undefined} rows={rows}>
+          {saved.kind === 'bill' && saved.queued && <p className="fl-stat">{t('queuedToast')}</p>}
+          {saved.kind === 'payment' && saved.queued && <p className="fl-stat">{t('syncLater')}</p>}
+          {saved.kind === 'bill' && saved.unrecorded && <p className="fl-stat">{t('unrecordedNote')}</p>}
+        </Done> : <div className="fl-mid"><div className="fl-slip">
           <span className="fl-tick"><Icon name={saved.kind === 'bill' && saved.queued ? 'cloudOff' : 'tick'} size={48} stroke={2.4} /></span>
           <h2 className="fl-h1" role="status">{title}</h2>
           {big != null && <div className="fl-tot c">{rupees(big)}</div>}
           {pill && <span className={`fl-pill ${ud ? 'ud' : ''}`}>{pill}</span>}
-          {UI2 && khata && khata.who && <p className="fl-bal"><span>{t('newBal')}</span><b>{rupees(khata.bal)}</b></p>}
           {saved.kind === 'stock' && <p className="fl-stat">+ {lineSummary}</p>}
           {saved.kind === 'bill' && saved.queued && <p className="fl-stat">{t('queuedToast')}</p>}
           {saved.kind === 'payment' && saved.queued && <p className="fl-stat">{t('syncLater')}</p>}
           {saved.kind === 'bill' && saved.unrecorded && <p className="fl-stat">{t('unrecordedNote')}</p>}
-        </div></div>
+        </div></div>}
         {!UI2 && khata && khata.who && <div className="fl-ud"><span>{sub1(t('flKhate'), khata.who)}</span><b>{t('newBal')} {rupees(khata.bal)}</b></div>}
         {negative && <div className="fl-note"><b>{t('stockWasZero')}</b><Tap className="btn s outline" onClick={() => navigate('/maal')}>{t('openMaal')}</Tap></div>}
         {saved.kind === 'bill' && !saved.queued && canUndo(saved.savedAt) && (

@@ -70,7 +70,7 @@ export function Settings() {
         <h2 className="pl-sec">{t('plSecVoice')}</h2>
         <div className="vc">
           <Tap className="vrow" role="switch" aria-checked={snd} onClick={() => { setSound(!snd); setSnd(!snd) }}><Icon name="sound" size={24} /><span className="t"><b>{t('sound')}</b></span><span className={`pl-sw ${snd ? 'on' : ''}`}>{snd ? t('on') : t('off')}</span></Tap>
-          <R icon="sound" label={t('testSound')} onClick={notifyFx} />
+          <R icon="sound" label={t('testSound')} onClick={() => notifyFx()} />
         </div>
 
         <h2 className="pl-sec">{t('plSecPhones')}</h2>

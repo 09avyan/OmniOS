@@ -1,3 +1,4 @@
+import { Done } from '../components/Done'
 import { useEffect, useState } from 'react'
 import { rupees, useT } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
@@ -87,9 +88,10 @@ export function Wapas() {
   if (done) return (
     <main className="screen v2 has-foot">
       <TopBar title={L('वापसी हो गई', 'Wapas ho gaya', 'Return saved')} />
-      <div className="vempty"><Icon name="tick" size={56} stroke={2.6} /><h2>{rupees(done.refund)}</h2>
-        <p>{done.pay === 'udhaar' ? L(`उधार ₹${Math.round(done.refund)} कम हुआ${done.balance != null ? `, बाकी ${rupees(done.balance)}` : ''}`, `Udhaar ₹${Math.round(done.refund)} kam hua${done.balance != null ? `, baaki ${rupees(done.balance)}` : ''}`, `Udhaar reduced by ₹${Math.round(done.refund)}${done.balance != null ? `, due ${rupees(done.balance)}` : ''}`)
-          : L('ग्राहक को यह रकम वापस दें', 'Grahak ko yeh paisa wapas dein', 'Hand this amount back to the customer')}</p></div>
+      <Done title={L('वापसी हो गई', 'Wapas ho gaya', 'Return saved')} big={rupees(done.refund)}
+        sub={done.pay === 'udhaar' ? L(`उधार ₹${Math.round(done.refund)} कम हुआ${done.balance != null ? `, बाकी ${rupees(done.balance)}` : ''}`, `Udhaar ₹${Math.round(done.refund)} kam hua${done.balance != null ? `, baaki ${rupees(done.balance)}` : ''}`, `Udhaar reduced by ₹${Math.round(done.refund)}${done.balance != null ? `, due ${rupees(done.balance)}` : ''}`)
+          : L('ग्राहक को यह रकम वापस दें', 'Grahak ko yeh paisa wapas dein', 'Hand this amount back to the customer')}
+        rows={(sel?.bill_lines ?? []).filter((l) => (qty[l.id] ?? 0) > 0).map((l) => [l.name, `${qty[l.id]}`])} />
       <div className="vfoot"><HomeBtn className="primary" /></div>
     </main>
   )

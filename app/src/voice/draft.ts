@@ -172,7 +172,9 @@ export function dropSaid(cur: Line[], items: ParsedItem[], shop: Shop): Line[] {
 
 /** Search for the "Doosri / kuch aur" picker: any catalogue or shop item by name. */
 export function searchItems(q: string, shop: Shop, limit = 6): ShopMatchable[] {
-  const own = q.trim().length > 1 ? shop.items.map((i) => shop.byMatchId.get(i.catalog_id ?? 'shop:' + i.id)).filter((m) => m && (nameHit(m.hinglish, q) || nameHit(m.hi, q))) as ShopMatchable[] : []
+  const own = q.trim() ? shop.items.map((i) => shop.byMatchId.get(i.catalog_id ?? 'shop:' + i.id)).filter((m) => m && (nameHit(m.hinglish, q) || nameHit(m.hi, q))) as ShopMatchable[] : []
+  // what the shop sells most comes first, so a letter or two is enough
+  own.sort((a, b) => (shop.top?.get(b.id) ?? 0) - (shop.top?.get(a.id) ?? 0))
   return distinctItems([...own, ...toMatchables(matchName(q, shop.index, limit + 6), shop)]).slice(0, limit)
 }
 
