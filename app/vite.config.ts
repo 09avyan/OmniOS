@@ -8,7 +8,7 @@ export default defineConfig({
     name: 'asset-list', apply: 'build',
     generateBundle(_, bundle) { this.emitFile({ type: 'asset', fileName: 'asset-list.json', source: JSON.stringify(Object.keys(bundle).filter((f) => f.startsWith('assets/'))) }) },
   }],
-  test: { testTimeout: 20000 }, // the 7.8k-item matcher tests are slow when the machine is busy
+  test: { testTimeout: 30000, hookTimeout: 90000 }, // the whole-list matcher tests index 37,000 items first
   server: { fs: { allow: ['..'] } }, // catalogue lives in ../supabase/seed
   build: {
     target: ['es2019', 'safari13'], cssTarget: 'safari13',

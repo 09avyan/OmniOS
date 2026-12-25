@@ -2,6 +2,7 @@ import type { Parsed, ParsedItem, Rate } from './parse'
 import { isCase, phonKey, type CaseWord } from './normalize'
 import { dice, matchName, type Candidate } from './match'
 import { nameHit } from '../lib/find'
+import { kindChoices, kindOf, ownByName } from './kinds'
 import { chooseFlavour, type FlavourChoice } from './flavour'
 import { priceOf, findCustomer, type Shop, type ShopMatchable, type Customer } from '../lib/shop'
 
@@ -12,6 +13,7 @@ export type Line = {
   match: ShopMatchable | null
   candidates: ShopMatchable[]
   sure: boolean          // false -> yellow "Yahi wali?" until Haan/Doosri
+  /** a general word ("chips"): the owner picks which one */ kind?: boolean
   qty: number | null
   price: number | null   // per unit
   priceSure: boolean     // false -> price box highlighted ("Daam sahi?")
@@ -99,7 +101,11 @@ export function openCases(l: Pick<Line, 'cases' | 'price' | 'priceSure'>, size: 
 }
 
 export function lineFrom(said0: ParsedItem, shop: Shop): Line {
-  const candidates = toMatchables(said0.candidates, shop)
+  // "chips", "sabun": a kind of thing, not a product. See kinds.ts for the order of choices.
+  const kind = kindOf(said0.said), own = kind ? ownByName(said0.said, shop) : null
+  const ask = kind && !own ? kindChoices(kind, shop) : null
+  if (ask && !ask.usual && ask.list.length > 1) return { key: 'l' + ++n, said: said0.said, match: null, candidates: ask.list, sure: false, kind: true, qty: said0.qty ?? 1, price: null, priceSure: false, flavour: null }
+  const candidates = own ? [own] : ask?.usual ? [ask.usual, ...ask.list.filter((m) => m.id !== ask.usual!.id)] : ask?.list.length ? ask.list : toMatchables(said0.candidates, shop)
   // several flavours/sizes of one product: pick this shop's favourite (else the Universe default) without asking; "badlo" stays one tap away
   const flavour = candidates[0] ? chooseFlavour(candidates[0], said0.said, shop, shop.flavour) : null
   const match = flavour?.match ?? candidates[0] ?? null
@@ -116,7 +122,7 @@ export function lineFrom(said0: ParsedItem, shop: Shop): Line {
   const amountLine = p.rupees != null && price == null
   const qty = amountLine ? 1 : qtyFor(p, match, price), said = saidPrice(p.rate, qty, price)
   return {
-    key: 'l' + ++n, said: p.said, match, candidates, sure: (p.sure || ((p.candidates[0]?.score ?? 0) >= 0.8 && soldBefore(match, candidates, shop))) && !!match,
+    key: 'l' + ++n, said: p.said, match, candidates, sure: (p.sure || !!own || !!ask?.usual || ((p.candidates[0]?.score ?? 0) >= 0.8 && soldBefore(match, candidates, shop))) && !!match,
     qty, price: said ?? (amountLine ? p.rupees : price), priceSure: said != null || amountLine ? true : priceSure, flavour,
     ...(amountLine ? { rupees: p.rupees! } : {}), ...(said != null ? { priceSaid: true } : {}),
   }
@@ -172,6 +178,8 @@ export function dropSaid(cur: Line[], items: ParsedItem[], shop: Shop): Line[] {
 
 /** Search for the "Doosri / kuch aur" picker: any catalogue or shop item by name. */
 export function searchItems(q: string, shop: Shop, limit = 6): ShopMatchable[] {
+  const kind = kindOf(q)
+  if (kind) { const c = kindChoices(kind, shop).list; if (c.length) return c.slice(0, Math.max(limit, 8)) }
   const own = q.trim() ? shop.items.map((i) => shop.byMatchId.get(i.catalog_id ?? 'shop:' + i.id)).filter((m) => m && (nameHit(m.hinglish, q) || nameHit(m.hi, q))) as ShopMatchable[] : []
   // what the shop sells most comes first, so a letter or two is enough
   own.sort((a, b) => (shop.top?.get(b.id) ?? 0) - (shop.top?.get(a.id) ?? 0))

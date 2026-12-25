@@ -749,7 +749,7 @@ function LineRow({ l, isBill, onPick, onChoose, onPad, fix, onRemove }: { l: Lin
     <div className="fl-it q">
       <b className="fl-n">{name}</b><span className="fl-a">?</span>
       <p className="fl-qt">{t('flWhichItem')}</p>
-      {l.candidates.length > 0 && <div className="fl-ch">{distinctItems(l.candidates, true).slice(0, 2).map((m) => <Tap key={m.id} className="fl-opt" onClick={() => onChoose(m)}>{opt(m)}</Tap>)}</div>}
+      {l.candidates.length > 0 && <div className="fl-ch">{distinctItems(l.candidates, true).slice(0, l.kind ? 4 : 2).map((m) => <Tap key={m.id} className="fl-opt" onClick={() => onChoose(m)}>{opt(m)}</Tap>)}</div>}
       <div className="fl-ch"><Tap className="btn s primary" onClick={onPick}>{t('pickItem')}</Tap><Tap className="btn s outline" onClick={onRemove}><Icon name="x" size={22} />{t('remove')}</Tap></div>
     </div>
   )

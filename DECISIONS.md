@@ -170,3 +170,7 @@
 - **25 Dec, Pilot Plus costs ₹99 a month** instead of ₹149 (owner).
 - **25 Dec, a deleted shop is gone everywhere** (owner): the server refuses it at once, open phones clear all its data, waiting bills too. Payments recorded in Admin stay in the income (ours).
 - **25 Dec, one word for each thing** (owner: the shop terms were too alike): "Shop ID" / "Dukaan ID" (was code), "PIN" only for the login secret, "Postal code" (was PIN code), "Link for customers" (was online shop address). Admin fills in the Shop ID and PIN by itself; the owner gets them on WhatsApp.
+
+## 25 Dec 2026, night (owner)
+- **Item list as large as real sources allow** (target 50,000): 37,291 after the first pass. Names only from dated sources; none invented. Photos: studio pictures only, target 15,000; keep them full and uncut.
+- **A general word is never guessed** ("chips", "sabun"): 1) the shop's own item of that name, 2) its clear usual (70% of at least 5 bills), 3) else ask "Kaunsa?", best sellers, then stocked, then common brands (`app/src/voice/kinds.ts`).

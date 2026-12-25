@@ -1,3 +1,4 @@
+import { kindOf } from './kinds'
 import { readNumber, isNumberWord } from './numbers'
 import { FILLER, SEPARATORS, tokenize, unitOf, isCase, extractPay, type Unit, type PayWord } from './normalize'
 import { dice, isSure, matchName, type Candidate, type Matchable, type MatchIndex } from './match'
@@ -345,7 +346,7 @@ export function parseItems(toks: string[], idx: MatchIndex): ParsedItem[] {
       }
     }
     return { said, qty, unit, rupees: d.rupees, candidates, sure, ...(rate ? { rate } : {}) }
-  }).filter((d) => d.said && !(d.qty === null && d.rupees === null && !d.rate && !d.sure && (d.candidates[0]?.score ?? 0) < WEAK))   // chatter / mishears with no quantity and no real match are dropped, not shown as bill lines
+  }).filter((d) => d.said && !(d.qty === null && d.rupees === null && !d.rate && !d.sure && (d.candidates[0]?.score ?? 0) < WEAK && !kindOf(d.said)))   // chatter (a bare "chips" is not chatter) / mishears with no quantity and no real match are dropped, not shown as bill lines
 }
 
 export function parse(text: string, idx: MatchIndex, knownCustomers: string[] = []): Parsed {

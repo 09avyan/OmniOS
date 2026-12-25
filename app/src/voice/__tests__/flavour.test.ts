@@ -21,7 +21,7 @@ beforeAll(async () => {
   await loadUniverse()
   const list = universeMatchables() as ShopMatchable[]
   shop = { items: [], customers: [], index: buildIndex(list), byMatchId: new Map(list.map((m) => [m.id, m])), flavour: {}, shopKey: 'test', top: new Map(), uniReady: Promise.resolve() }
-})
+}, 60_000)
 const top = (said: string) => matchName(said, shop.index)[0].item as ShopMatchable
 
 describe('flavour engine: default pick', () => {
