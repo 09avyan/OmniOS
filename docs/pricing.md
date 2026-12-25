@@ -22,6 +22,15 @@ Source of truth is the `plans` table (migrations 0040, 0060 to 0063). Checks: `s
 ## Changed on 25 Dec 2026 (owner)
 Pilot Plus: ₹99 a month (was ₹149), 2 phones (was 5). Home delivery and 3 staff accounts join it when they are finished; until then no plan names them. The texts below with ₹149 are older proposals, kept as history.
 
+## Proposal 7 (25 Dec 2026, from web research; nothing decided, nothing built)
+No proof found that any kirana pays an app monthly for more sales. Shops do pay for a soundbox (about ₹25 to ₹150) and billing apps are listed at ₹49 to ₹349. Sources are mostly search summaries; no Indore shop was asked.
+
+**Pilot PRO ₹199, free to run:** 1) regular grahak: who stopped coming, whose monthly ration is due; 2) distributor dues book with "claim before the window closes"; 3) UPI proof file and day-close match; 4) monthly "what PRO earned you" line.
+**Later, needs something first:** helper report (staff accounts), bulk buyers (they want credit), festival and function orders (seasonal).
+**Launch, paid:** automatic WhatsApp reminders (expected at ₹199, not a selling point alone); Hindi voice-note offers. AI phone calls do not fit ₹50 a shop.
+
+**Test first:** 5 shops, 7 days, on paper, then ask for ₹199 in cash.
+
 ## Proposal 6 (25 Dec 2026; owner took 1; partly built, hidden for now)
 Proposal 5 (udhaar vasooli, helpers, supplier rates, WhatsApp order to bill, profit) was refused: "none of them are good".
 Every idea below keeps to the pilot's limits: ₹0 to run, no automatic WhatsApp (the owner presses send), works in the browser of an old phone, no licence or partner needed.
