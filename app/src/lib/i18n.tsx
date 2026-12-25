@@ -1,3 +1,4 @@
+import { LANG_KEY, savedLang } from './basics'
 import { createContext, useContext, useState, type ReactNode } from 'react'
 
 export type Lang = 'hi' | 'hinglish' | 'en'
@@ -681,10 +682,6 @@ const S = {
 
 export type Key = keyof typeof S
 
-const LANG_KEY = 'omni-lang'
-export function savedLang(): Lang | null {
-  try { const v = localStorage.getItem(LANG_KEY); return v === 'hi' || v === 'hinglish' || v === 'en' ? v : null } catch { return null }
-}
 
 type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (k: Key) => string }
 const I18n = createContext<Ctx>({ lang: 'hinglish', setLang: () => {}, t: (k) => S[k].hinglish })
@@ -714,4 +711,4 @@ export const LANGS: { id: Lang; label: string; sub: string }[] = [
 ]
 
 /** Money is shown in whole rupees, never with decimals (owner rule, 30 Nov). Bills are stored in whole rupees too, so shown = saved. */
-export const rupees = (n: number) => { const r = Math.round(+n.toFixed(6)); return (r < 0 ? '−₹' : '₹') + Math.abs(r).toLocaleString('en-IN') }
+export { rupees, savedLang } from './basics'

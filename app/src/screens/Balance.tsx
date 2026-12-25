@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { rupees } from '../lib/i18n'
+import { rupees } from '../lib/basics'
 import { ask } from '../lib/early'
 import { Icon } from '../components/Icon'
 import type { L3 } from '../components/BillCard'

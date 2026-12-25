@@ -5,7 +5,7 @@ import { Icon } from '../components/Icon'
 import { BillCard, billMessage, itemName, type BillData, type BillLine, type L3 } from '../components/BillCard'
 import { Bar, CxBrand, CxError, CxLost, CxWait, readLang, saveLang } from '../components/Cx'
 import { upiUrl, useCustPage } from '../lib/cust'
-import { rupees } from '../lib/i18n'
+import { rupees } from '../lib/basics'
 
 // Public bill page the customer opens from WhatsApp. No login; shows only this one bill.
 type Raw = Omit<BillData, 'no' | 'lines'> & { lang: string; slug: string | null; phone: string | null; upi: string | null; khata: string | null; no: number; lines: BillLine[] }

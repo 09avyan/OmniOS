@@ -18,6 +18,7 @@ if (!ADMIN) document.documentElement.dataset.ui = '2'
 if (/^\/[sobk](\/|$)/.test(location.pathname)) document.querySelector('link[rel=manifest]')?.setAttribute('href', '/shop.webmanifest')
 if (import.meta.env.PROD) watchErrors()
 askEarly(location.pathname)
+if (!ADMIN && !/^\/[sobk](\/|$)/.test(location.pathname)) void import('./OwnerApp') // a shop's phone: fetch the shop's app right away
 applyTheme()
 startQueueSync()
 // A hairline under the sticky title/search shows only once the page has scrolled (CSS: html[data-scrolled]).

@@ -1,6 +1,6 @@
 import { Component, type ReactNode } from 'react'
 import { report } from '../lib/crash'
-import { savedLang } from '../lib/i18n'
+import { savedLang } from '../lib/basics'
 
 /** One broken page must not leave a white screen: say so, offer a way on, and tell Admin. Moving to another page clears it. */
 export class Safe extends Component<{ children: ReactNode }, { bad: boolean }> {

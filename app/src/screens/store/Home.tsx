@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Icon } from '../../components/Icon'
 import { pub } from '../../lib/supabase'
-import { rupees } from '../../lib/i18n'
+import { rupees } from '../../lib/basics'
 import { navigate } from '../../lib/router'
 import { logoUrl } from '../../lib/logo'
 import { Pic } from '../../ui2/ItemArt'

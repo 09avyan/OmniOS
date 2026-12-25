@@ -5,7 +5,7 @@ import { Bar, CxBrand, CxError, CxLost, CxWait, LangPick, readLang, saveLang, Ta
 import { Icon } from '../components/Icon'
 import { pub } from '../lib/supabase'
 import { ask as askFor } from '../lib/early'
-import { rupees } from '../lib/i18n'
+import { rupees } from '../lib/basics'
 import { Pic } from '../ui2/ItemArt'
 import { navigate } from '../lib/router'
 import { errorFx } from '../lib/feedback'

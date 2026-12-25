@@ -1,4 +1,4 @@
-import { rupees } from '../lib/i18n'
+import { rupees } from '../lib/basics'
 import { CATALOG } from '../voice/catalog'
 import { norm } from '../lib/universe'
 import { clock } from '../lib/when'

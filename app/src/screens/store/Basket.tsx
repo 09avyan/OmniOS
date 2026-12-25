@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Icon } from '../../components/Icon'
 import { CxNote } from '../../components/Cx'
-import { rupees } from '../../lib/i18n'
+import { rupees } from '../../lib/basics'
 import { Pic } from '../../ui2/ItemArt'
 import { splitSize } from '../../lib/aisle'
 import { changedPrices, nameOk, phoneOk, price, units, type Item, type Seen } from '../../lib/cust'
