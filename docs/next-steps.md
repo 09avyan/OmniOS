@@ -5,7 +5,11 @@ Drawn screens are web pages in `docs/design-source/` (`m.html?s=1..6` shopkeeper
 1. **Build the new admin (approved 24 Dec)** at `/v2/admin`, in `app/src/screens/desk/`, from `adm.html?s=1..14`. Start with the Messages pages, because they need item 3. Black and white, colour only for state. Real data only: a figure we do not collect is left out, not made up.
 2. **Speed is live** (`0056_speed.sql`; Home on a slow phone 47 s to about 1 s of work, measured by simulation). Left: test on a real old phone; names such as "nisha" or "lokesh" may be heard as items; an item outside the common list can be missed in the first 9 seconds after opening; long-term cache for photos in `app/vercel.json`; a smaller login logo.
 3. **Inbox both ways**: tables and functions are live (`0055_inbox.sql`). Left: actions `inbox`, `thread`, `message` in `supabase/functions/admin/index.ts` and deploy; a Messages page in `app/src/screens/desk/`; the shop's icon with number in `app/src/ui2/Home.tsx` (`shop_pulse` already returns `inbox`, share it in `lib/orders.ts`), an `/inbox` screen in three languages, `inbox` in the read list of `lib/supabase.ts`; tests, and the attack check. Phone notifications for messages are left out for now.
-4. **Shopkeeper app at `/v3`**: the register design, `docs/design-source/register/index.html?s=1..6` (`&w=320` for a small phone; needs the IBM Plex Sans latin and devanagari woff2 files from `@fontsource` in `f/` and pack photos in `packs/`). Build only after the owner's yes. Order: first page with the speaking key, speaking, check, cash with change, UPI, udhaar, then Khata, Hisaab, Maal, the rest. The bill logic, voice and database stay as they are. On a yes, change `docs/design-rules.md` to these colours, font and five tabs.
+4. **Shopkeeper app at `/v3`: draw it again from absolute scratch, inspired by the PhonePe Business app** (owner, 25 Dec). Start here in a new chat, no helpers.
+   - What the owner wants: a merchant payment app's way of working, extremely professional, premium, modern, very easy, for daily use; own elements, not a copy. No WhatsApp look, no register or bill-sheet idea, **no barcode scanner**.
+   - Checked facts about PhonePe Business: `docs/design-source/paybiz/phonepe-facts.md` (store name bar, "today's collection" amount with number of payments over a plain list, History with Transactions and Settlements, date and filter chips, tabs Home, QR, Account, History). Home's right half, QR and Account pages could not be seen: ask the owner for 3 or 4 screenshots of his own app first.
+   - Reuse from `docs/design-source/paybiz/` only the materials: Google Sans, icons, pack and loose photos, QR maker, the press-through engine (`app.js` draws `?s=1..7` as sheets, else a working prototype; `flow.mjs` presses through it). Its layout is the rejected dark-teal and marigold one: do not keep it.
+   - Then: pictures of Home first, the owner's yes on Home, only then the other screens; then build, billing and taking money first.
 5. **Photos**: 2,708 photo files after removing 11 wrong ones and adding 6. Correct the counts in README. 14 photos have small holes from cutting (worst `oil-patanjali-soya`).
 6. **Research document**: chapters 1 to 5 are written; "The short version" and "Sources and trust" are empty.
 7. **New ₹149 proposal** for [pricing.md](pricing.md): WhatsApp order becomes a bill, monthly ration lists, udhaar promises followed up, calling back customers who stopped, 5 phones, 90 minutes of better hearing. Sending by itself needs the paid WhatsApp service, so every message is one press.
@@ -19,10 +23,10 @@ Drawn screens are web pages in `docs/design-source/` (`m.html?s=1..6` shopkeeper
 4. Revenue: being planned with the owner ([revenue.md](revenue.md)).
 5. Distributor side: planned, built at about 30 active shops in one area ([distributor.md](distributor.md)). Until then, ask 3 merchants for an introduction to their wholesaler.
 
-6. Screens for the tools whose database side is ready (helpers, profit, expiry, barcode, GST bill, khata by photo, first day, printing), after the pictures are approved.
+6. Screens for the tools whose database side is ready (helpers, profit, expiry, GST bill, khata by photo, first day, printing), after the pictures are approved.
 
 ## Waiting for the owner
-- **Pictures of 24 Dec, yes or no:** refinements of the present look, the shopkeeper app at `/v3`, the new admin, the plan and payment page. Nothing of these is built.
+- **Pictures of 24 Dec, yes or no:** refinements of the present look, the plan and payment page. Nothing of these is built.
 - What goes into the ₹149 plan ([pricing.md](pricing.md), proposal of 24 Dec)?
 - Turn on Google billing before the first real shop? The free speech service may keep and review recordings.
 - May the new admin replace `/admin`?

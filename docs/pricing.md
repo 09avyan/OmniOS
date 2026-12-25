@@ -24,7 +24,7 @@ Weakest point first: a longer feature list will not sell ₹149. A shopkeeper pa
 
 | | Pilot, ₹0 | Pilot Plus, ₹149 |
 |---|---|---|
-| Gets a shop going | barcode, first-day price list, printing, bill and day summary on WhatsApp, 1 khata page by photo | the same, khata pages by photo without limit |
+| Gets a shop going | first-day price list, printing, bill and day summary on WhatsApp, 1 khata page by photo | the same, khata pages by photo without limit |
 | Udhaar | reminders one by one | **Monday list:** who to ask today, message ready, and how much came back |
 | Helpers | none | 3 helpers, own PIN, own limits, name on every bill |
 | Money | today's sales | **profit** by item, items sold at a loss, GST bills |

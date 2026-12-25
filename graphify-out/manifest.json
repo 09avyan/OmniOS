@@ -888,9 +888,9 @@
     "semantic_hash": ""
   },
   "DECISIONS.md": {
-    "mtime": 1798137911.9009955,
-    "seen": 1798137916.5464258,
-    "ast_hash": "a7551a20e051f4c66ae9b9ca05adbdca",
+    "mtime": 1798179973.8641214,
+    "seen": 1798179979.951339,
+    "ast_hash": "3ac020081a8f7e2f4afb43cbc4261508",
     "semantic_hash": ""
   },
   "DESIGN.md": {
@@ -960,15 +960,15 @@
     "semantic_hash": ""
   },
   "docs/next-steps.md": {
-    "mtime": 1798137911.9021595,
-    "seen": 1798137916.5464735,
-    "ast_hash": "b88aeece7924a66a4ec112d5f54c3dca",
+    "mtime": 1798179973.863164,
+    "seen": 1798179979.9513652,
+    "ast_hash": "5dfbab175eae92add3cb7ac3c00921f6",
     "semantic_hash": ""
   },
   "docs/pricing.md": {
-    "mtime": 1798130162.2248647,
-    "seen": 1798130299.866278,
-    "ast_hash": "6e4c6738b4d6b55b7f1562bab7d96045",
+    "mtime": 1798179973.8641214,
+    "seen": 1798179979.9513693,
+    "ast_hash": "9ea52803031a36abacdab2fb2b8417d7",
     "semantic_hash": ""
   },
   "docs/product-overview.md": {
@@ -1116,9 +1116,9 @@
     "semantic_hash": ""
   },
   "app/src/ui2/customer.css": {
-    "mtime": 1798136568.2304177,
-    "seen": 1798136795.0300267,
-    "ast_hash": "cfbe72ddcc6d354f014fe823b05648a5",
+    "mtime": 1798179771.7099073,
+    "seen": 1798179979.9511526,
+    "ast_hash": "a775d923c6f9bdd924077ba74ccbf8d1",
     "semantic_hash": ""
   },
   "app/src/ui2/index.ts": {
@@ -17952,9 +17952,9 @@
     "semantic_hash": ""
   },
   "app/src/screens/store/Home.tsx": {
-    "mtime": 1798132676.7969131,
-    "seen": 1798133011.5715966,
-    "ast_hash": "538e0ce6aff079c39468a41be43a01d2",
+    "mtime": 1798179765.0354095,
+    "seen": 1798179979.9511156,
+    "ast_hash": "cfc0c6cd969ebb24bd06069a592e2d86",
     "semantic_hash": ""
   },
   "app/src/screens/store/Pages.tsx": {
@@ -17970,9 +17970,9 @@
     "semantic_hash": ""
   },
   "app/src/screens/store/parts.tsx": {
-    "mtime": 1798132435.1310813,
-    "seen": 1798133011.5716007,
-    "ast_hash": "2560df7cd14c684ce1701810fcdc5951",
+    "mtime": 1798179771.6903076,
+    "seen": 1798179979.9511206,
+    "ast_hash": "fc5be03dd7d942a7d519bda1c9043aaf",
     "semantic_hash": ""
   },
   "supabase/migrations/0054_shop_page.sql": {
@@ -18171,6 +18171,288 @@
     "mtime": 1798137911.8697064,
     "seen": 1798137916.5464633,
     "ast_hash": "6c2de5e869349bc8b7ad45f534edd500",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/app.css": {
+    "mtime": 1798179973.8338513,
+    "seen": 1798179979.9512372,
+    "ast_hash": "952d0522bf4b89dcbec9ba37314010dd",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/app.js": {
+    "mtime": 1798179973.8337986,
+    "seen": 1798179979.9512386,
+    "ast_hash": "9b24c8635f5c4be063a59629525c2fba",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/flow.mjs": {
+    "mtime": 1798179973.8428605,
+    "seen": 1798179979.9512396,
+    "ast_hash": "17608227713d06f769227de0869b5636",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/icons.js": {
+    "mtime": 1798179973.8338706,
+    "seen": 1798179979.9512408,
+    "ast_hash": "fbd7db464503a6238652a45c0c8f3ef3",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/qr.js": {
+    "mtime": 1798179973.8338919,
+    "seen": 1798179979.951242,
+    "ast_hash": "fbb6b69bce6abf116d6eb147ad5484a5",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/index.html": {
+    "mtime": 1798179973.8339808,
+    "seen": 1798179979.9513571,
+    "ast_hash": "7a8fb5ae294c6e4b7d0ec240c03a3571",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/phonepe-facts.md": {
+    "mtime": 1798179973.8411367,
+    "seen": 1798179979.951359,
+    "ast_hash": "495de63fdf463da94f4033c7a66a2d98",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/atta.webp": {
+    "mtime": 1798179973.8379855,
+    "seen": 1798179979.9560926,
+    "ast_hash": "d520e0df8e136aedb7ed15c82957e06f",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/bread.webp": {
+    "mtime": 1798179973.838058,
+    "seen": 1798179979.9560943,
+    "ast_hash": "50028b524e74221a949d871fce3a7d36",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/butter.webp": {
+    "mtime": 1798179973.8380852,
+    "seen": 1798179979.9560957,
+    "ast_hash": "88dd403555d803a0d4ead99c8dcd9700",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/coffee.webp": {
+    "mtime": 1798179973.8381052,
+    "seen": 1798179979.9560974,
+    "ast_hash": "3dbb6b230f5a0298d28e1e99466f65f4",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/crunchem.webp": {
+    "mtime": 1798179973.8381252,
+    "seen": 1798179979.956099,
+    "ast_hash": "20df948fcfa1af918abb2ca9b48f50c8",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/frooti.webp": {
+    "mtime": 1798179973.8381515,
+    "seen": 1798179979.9561005,
+    "ast_hash": "efb69cd3d3b41e8868ba666901644cba",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/garam-masala.webp": {
+    "mtime": 1798179973.8382044,
+    "seen": 1798179979.9561014,
+    "ast_hash": "5230f8f3dffee92fc87209e7ef56b39b",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/ghee.webp": {
+    "mtime": 1798179973.8382242,
+    "seen": 1798179979.956103,
+    "ast_hash": "bb7092fef8ec034950bd275609e787f6",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/haldi.webp": {
+    "mtime": 1798179973.8382425,
+    "seen": 1798179979.9561043,
+    "ast_hash": "cab2fddfb03219465486631318598f72",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/kurkure.webp": {
+    "mtime": 1798179973.838263,
+    "seen": 1798179979.956106,
+    "ast_hash": "6cdf60f37f93255167aeb84660bff0c1",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/l-chana.webp": {
+    "mtime": 1798179973.838289,
+    "seen": 1798179979.9561074,
+    "ast_hash": "a64992b4eccefe5dbc10ad07c9e4ede1",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/l-chilli.webp": {
+    "mtime": 1798179973.8383155,
+    "seen": 1798179979.9561088,
+    "ast_hash": "9f1c3b5630facee6c49f21712a42def9",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/l-egg.webp": {
+    "mtime": 1798179973.8384137,
+    "seen": 1798179979.9561098,
+    "ast_hash": "061f0d69f8ad5000ea2f75869b464494",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/l-flour.webp": {
+    "mtime": 1798179973.8384428,
+    "seen": 1798179979.956111,
+    "ast_hash": "11ce53b6c5405fcd308f214576ede232",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/l-onion.webp": {
+    "mtime": 1798179973.8384962,
+    "seen": 1798179979.9561121,
+    "ast_hash": "ff544a6204137dcd8fa051876ef7493a",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/l-peanut.webp": {
+    "mtime": 1798179973.8385255,
+    "seen": 1798179979.956113,
+    "ast_hash": "aab415ac9c50b9f217dc2f7d2c4fb2e4",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/l-potato.webp": {
+    "mtime": 1798179973.8385758,
+    "seen": 1798179979.9561143,
+    "ast_hash": "486609e3568b9aa1968e8ee9dec1191b",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/l-rice.webp": {
+    "mtime": 1798179973.8386,
+    "seen": 1798179979.9561152,
+    "ast_hash": "6f1ca732d1bb03daa5576f793dcd1163",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/l-tomato.webp": {
+    "mtime": 1798179973.8386621,
+    "seen": 1798179979.956116,
+    "ast_hash": "12e2bf9e05c339366732c899ca7c1fb0",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/l-turmeric.webp": {
+    "mtime": 1798179973.8386867,
+    "seen": 1798179979.9561179,
+    "ast_hash": "e5cff94e6c5f9a46f705151512f54d21",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/lays.webp": {
+    "mtime": 1798179973.8387263,
+    "seen": 1798179979.9561188,
+    "ast_hash": "1f4b92470d1052506ae26d8e39c0f755",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/maggi.webp": {
+    "mtime": 1798179973.8388076,
+    "seen": 1798179979.9561203,
+    "ast_hash": "d0ce615b568fb9746b33de7e2f0ecd74",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/milk-bikis.webp": {
+    "mtime": 1798179973.8388324,
+    "seen": 1798179979.9561217,
+    "ast_hash": "db949980fbbff92e0dffb1950ac69217",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/milk.webp": {
+    "mtime": 1798179973.8388631,
+    "seen": 1798179979.9561234,
+    "ast_hash": "cd2dcd2b65938157f64ea27885d1dc04",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/oil.webp": {
+    "mtime": 1798179973.838881,
+    "seen": 1798179979.9561248,
+    "ast_hash": "5ce77216a02927e0a9404459faa1fcf7",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/parle-g.webp": {
+    "mtime": 1798179973.83891,
+    "seen": 1798179979.9561255,
+    "ast_hash": "b9c399783e75e4d58ec3f386fa5d5b64",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/ratlami-sev.webp": {
+    "mtime": 1798179973.8389425,
+    "seen": 1798179979.9561265,
+    "ast_hash": "6ab7d16c5215f75e0d7334a949d06f66",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/red-label.webp": {
+    "mtime": 1798179973.8389661,
+    "seen": 1798179979.9561276,
+    "ast_hash": "d57d7f5b1172220e862090c355d2444e",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/salt.webp": {
+    "mtime": 1798179973.8389854,
+    "seen": 1798179979.9561293,
+    "ast_hash": "6ad43b29019c9472ab8b273b50c85f6a",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/shampoo.webp": {
+    "mtime": 1798179973.83901,
+    "seen": 1798179979.9561305,
+    "ast_hash": "a801af078485706e3a65f81a3c133c39",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/soap.webp": {
+    "mtime": 1798179973.8390257,
+    "seen": 1798179979.9561317,
+    "ast_hash": "c23d99e62678c86927acb4405860128b",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/sugar.webp": {
+    "mtime": 1798179973.8390481,
+    "seen": 1798179979.956133,
+    "ast_hash": "7253914af71240e1799867d660590a6f",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/surf.webp": {
+    "mtime": 1798179973.839073,
+    "seen": 1798179979.9561338,
+    "ast_hash": "93da4d5db16d88ed1c247f00343f75f5",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/tata-tea.webp": {
+    "mtime": 1798179973.8391235,
+    "seen": 1798179979.9561348,
+    "ast_hash": "34cccdb8b20f253d3841a72dfc2a537c",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/thums-up.webp": {
+    "mtime": 1798179973.839144,
+    "seen": 1798179979.9561362,
+    "ast_hash": "ebb530ecc3122702e90be6bb8c554657",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/tiger.webp": {
+    "mtime": 1798179973.8391607,
+    "seen": 1798179979.9561377,
+    "ast_hash": "800c110647d252fa3b85a627444045d4",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/timepass.webp": {
+    "mtime": 1798179973.8391907,
+    "seen": 1798179979.9561388,
+    "ast_hash": "8434872e9817f754b806f4f8d758741f",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/toor-dal.webp": {
+    "mtime": 1798179973.8392136,
+    "seen": 1798179979.9561398,
+    "ast_hash": "ed9f5b51d9341f9cd331f54b9e6c36b1",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/toothpaste.webp": {
+    "mtime": 1798179973.8392484,
+    "seen": 1798179979.9561412,
+    "ast_hash": "1d96a65e991e1064eaa87e0df39bb806",
+    "semantic_hash": ""
+  },
+  "docs/design-source/paybiz/img/wagh-bakri.webp": {
+    "mtime": 1798179973.8392713,
+    "seen": 1798179979.956143,
+    "ast_hash": "e6ec2ac28725308c4f94609e9febc6b6",
     "semantic_hash": ""
   },
   "app/package-lock.json": {

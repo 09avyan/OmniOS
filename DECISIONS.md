@@ -142,3 +142,7 @@
 - **Shopkeeper app: drawn again from zero** (owner; the green signboard direction is dropped too). It must be modern, very easy, and feel like an app they already use every day. Drawn as a chat list like WhatsApp; waiting for the owner's yes.
 - **WhatsApp-style shopkeeper app rejected** (owner, 24 Dec). Wanted: a professional daily app of the PhonePe kind, but not a copy: own elements, premium and modern colours and layout.
 - **Parchi drawing rejected** (owner, 24 Dec): "childish and really AI made". Drawn again from zero as a shop register, `docs/design-source/register/`: maroon of a khata book's cloth cover for the page head and the speaking key, black for money keys, everything else ink on white with thin lines; IBM Plex Sans; no cards, circles, avatars or drawn pictures. Waiting for the owner.
+
+- **Barcode scanner: not to be made** (owner, 25 Dec).
+- **Register drawing, and the dark-teal one with a bill sheet over Home, rejected** (owner, 25 Dec): wrong philosophy. Draw from absolute scratch with the PhonePe Business app as inspiration.
+- **Customer Home**: rows of categories always fill the width, and things with a real photo come first, as in the approved picture (25 Dec).

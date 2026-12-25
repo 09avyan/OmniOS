@@ -9,7 +9,7 @@ import { splitSize } from '../../lib/aisle'
 import { get, getJson, OPEN, qtyText, readMine, type Item } from '../../lib/cust'
 import { orderCode } from '../../lib/orders'
 import { CAT_GROUPS, catOf, clockIn, hourText, stripName, STRIP, tileName, TIMES, T, usualWords, W } from '../../lib/custText'
-import { Card, CatPic, CatPic2, Section, Shelf, waLink, type Shop, type Spon } from './parts'
+import { Card, CatPic, CatPic2, hasPhoto, Section, Shelf, waLink, type Shop, type Spon } from './parts'
 import { catalogOf } from '../../lib/cust'
 
 type Line = { item_id: string; qty: number }
@@ -77,11 +77,12 @@ export function Strip({ s }: { s: Shop }) {
   return <nav className="c-strip" aria-label={T[s.lang].aisles}><button aria-current="page"><Icon name="store" size={44} />{T[s.lang].allTab}</button>{l.map((c) => <button key={c} onClick={() => s.go({ c })}><CatPic s={s} c={c} size={44} />{stripName(c, s.lang)}</button>)}</nav>
 }
 
-/** categories as picture tiles, four in a row; the first of a group is double wide when that fills the row */
+/** categories as picture tiles, four cells in a row; the first ones are wider when that is what fills the last row */
 export function Tiles({ s, cats }: { s: Shop; cats: string[] }) {
+  const wide = (4 - (cats.length % 4)) % 4
   return <nav className="c-tiles">{cats.map((c, n) => {
-    const wide = n === 0 && cats.length % 4 === 3
-    return <button key={c} className={wide ? 'w' : undefined} onClick={() => s.go({ c })}><span><CatPic s={s} c={c} size={wide ? 70 : 66} />{wide && <CatPic2 s={s} c={c} size={70} />}</span>{tileName(c, s.lang)}</button>
+    const w = n < wide
+    return <button key={c} className={cats.length === 1 ? 'w all' : w ? 'w' : undefined} onClick={() => s.go({ c })}><span><CatPic s={s} c={c} size={w ? 70 : 66} />{w && <CatPic2 s={s} c={c} size={70} />}</span>{tileName(c, s.lang)}</button>
   })}</nav>
 }
 export const partsOf = (s: Shop) => CAT_GROUPS.map((g, n) => ({ title: T[s.lang].parts[n], cats: [...g].sort((a, b) => +(b === 'atta-rice-dal') - +(a === 'atta-rice-dal')).filter((c) => s.groups.some(([x]) => x === c)) })).filter((p) => p.cats.length)
@@ -117,7 +118,9 @@ export const smallOf = (s: Shop) => s.d.items.filter((i) => i.in_stock && i.pric
 /** everything below the strip */
 export function HomeBody({ s, spon, sponBox, editing }: { s: Shop; spon: Spon[]; sponBox: (e: HTMLElement | null) => void; editing: boolean }) {
   const { d, lang } = s, L = W[lang], last = useLast(s), on = useOrderOn(s.slug)
-  const most = mostOf(s), small = smallOf(s), parts = partsOf(s)
+  // the front rows show things with a real photo first
+  const pics = (l: Item[]) => [...l].sort((a, b) => +hasPhoto(b) - +hasPhoto(a))
+  const most = pics(mostOf(s)), small = pics(smallOf(s)), parts = partsOf(s)
   const mostSec = most.length >= 3 && <Section id="most" title={L.most} lang={lang} onMore={() => s.go({ v: 'most' })}><ul className="c-grid home">{most.slice(0, last.first ? 3 : 6).map((i) => <Card key={i.id} s={s} i={i} />)}</ul></Section>
   return <div className="c-home">
     {!editing && on && <OrderOn s={s} on={on} />}
