@@ -1,0 +1,39 @@
+/* /v4: the same screens in other clothes. Idea: the shop's bahi khata, the red cloth ledger every kirana already trusts.
+   One red (what you can press, and Bolo), white paper, no cards inside cards; the day's sale is the biggest thing on the page.
+   Bars float over the page as frosted glass. Everything here sits on top of shop.css. */
+:root[data-look="4"]{--gr:#F1F1F4;--hd:#9E1B32;--sh:none;--s2:#F1F1F4;--tint:#F7E6E9;--ink:#1A1719;--ink2:#605A5E;--ink3:#605A5E;--line:#E2DFE2;--line2:#8F868B;--ac:#9E1B32;--fill:#9E1B32;--am:#9E1B32;--on-am:#fff;--amsoft:#F7E6E9;--sk:#E3E1E5;--bar:#DDB4BC;--sk2:#F6F5F7;--r1:10px;--r2:14px;--r3:22px;
+  --glass:rgba(250,250,252,.9);--rim:rgba(255,255,255,.9);--spring:cubic-bezier(.32,.72,0,1)}
+:root[data-look="4"][data-theme=dark]{--gr:#000;--hd:#9E1B32;--sh:none;--bg:#1C1A1C;--s:#1C1A1C;--s2:#2B282B;--tint:#43202A;--ink:#F7F4F5;--ink2:#BDB4B8;--ink3:#BDB4B8;--line:#363135;--line2:#8D8389;--ac:#FF9AAA;--fill:#BE2A45;--am:#BE2A45;--amsoft:#43202A;--sk:#262326;--bar:#7A3A47;--sk2:#383338;--glass:rgba(34,31,34,.9);--rim:rgba(255,255,255,.12)}
+[data-look="4"] .tap{transition:transform .25s var(--spring),background-color .14s,opacity .14s}
+[data-look="4"] :is(.btn,.go,.hm-find,.hm-bell,.hm-l button).tap:active:not(:disabled){transform:scale(.97);opacity:1}
+[data-look="4"] .btn{border-radius:28px}[data-look="4"] .btn.vo svg{color:currentColor}[data-look="4"] .btn.vo{color:var(--ac);font-weight:700}[data-look="4"] .btn.vo.on{color:#fff}
+[data-look="4"] .vbig{letter-spacing:-.035em}
+
+/* page heads: glass, no line under them */
+[data-look="4"] .vtop h1{font:700 26px/32px var(--font);letter-spacing:-.015em}
+[data-look="4"][data-scrolled] .vtop:not(:has(+.pl-hero)){box-shadow:none;background:var(--glass)}
+
+/* the dock: four places in one glass strip, Bolo beside it */
+[data-look="4"] .bar2{inset:auto 0 0;padding:0 12px calc(12px + var(--safe));background:none;box-shadow:none;pointer-events:none;gap:0}
+[data-look="4"] .bar2::before{content:"";position:absolute;left:12px;right:92px;top:0;bottom:calc(12px + var(--safe));z-index:-1;border-radius:34px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--rim),0 8px 28px -8px rgba(26,10,16,.32)}
+[data-look="4"] .bar2 button{pointer-events:auto;min-height:68px;border-radius:34px}[data-look="4"] .bar2 .on{color:var(--ac)}
+[data-look="4"] .bar2 .go{order:9;flex:0 0 72px;height:68px;margin:0 0 0 8px;border-radius:34px;font-size:16px;box-shadow:0 8px 24px -8px rgba(110,14,34,.65)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){[data-look="4"] .bar2::before,[data-look="4"][data-scrolled] .vtop{-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}}
+@media (max-width:359px){[data-look="4"] .bar2{padding-inline:8px}[data-look="4"] .bar2::before{left:8px;right:82px}[data-look="4"] .bar2 .go{flex-basis:68px;margin-left:6px}}
+
+[data-look="4"] .hs-col{fill:var(--bar)}[data-look="4"] .hs-col.on{fill:var(--ac)}[data-look="4"] .au-shop>div :is(button,a){color:#9E1B32;border-radius:26px}
+
+/* Home: the sale stands on the page itself, like the first line of the ledger */
+[data-look="4"] .hm-id h1{font:700 28px/32px var(--font);letter-spacing:-.02em}[data-look="4"] .hm-id small{letter-spacing:0;margin-top:2px}[data-look="4"] .hm-id .smk{order:3}[data-look="4"] .hm-bell{border-radius:50%}[data-look="4"] .smk{border-radius:50%}
+[data-look="4"] .hm-find{border-radius:26px;background:var(--sk);min-height:48px}[data-look="4"] .hm-find svg{color:var(--ink2)}
+[data-look="4"] .hm .hm-money{margin:20px 0 12px;padding:0;background:none;color:var(--ink);border-radius:0}
+[data-look="4"] .hm-money .vbig{font:800 clamp(56px,19vw,76px)/1 var(--font);letter-spacing:-.045em;margin:0 0 6px -3px}[data-look="4"] .hm-mh h2{opacity:1;color:var(--ink2)}[data-look="4"] .hm-money p{color:var(--ink2);opacity:1}
+[data-look="4"] .hm-go{background:none;color:var(--ac);padding:0;font-size:17px}
+[data-look="4"] .hm-p{gap:0;margin:16px 0 0;border-radius:var(--r3);overflow:hidden;background:var(--bg)}[data-look="4"] .hs-split .hm-p{margin-inline:-16px;border-radius:0}
+[data-look="4"] .hm-p div,[data-look="4"] .hs-split .hm-p div{--k:var(--ac);min-height:58px;padding:0 16px 4px;border-radius:0;background:none}[data-look="4"] .hm-p div+div{box-shadow:inset 0 1px 0 var(--line)}
+[data-look="4"] .hm-p i{inset:auto auto 0 0;height:4px;border-radius:0 2px 2px 0}[data-look="4"] .hm-p div:nth-child(2){--k:var(--ink)}[data-look="4"] .hm-p div:nth-child(3){--k:var(--bar)}[data-look="4"] .hm-p dt svg{color:var(--ink2)}[data-look="4"] .hm-p small{color:var(--ink2);opacity:1}
+[data-look="4"] .hm-h h2{font:700 24px/30px var(--font);letter-spacing:-.015em}[data-look="4"] .hm section{margin-top:32px}[data-look="4"] .hm section.hm-money{margin-top:20px}
+[data-look="4"] .sheet{border-radius:30px 30px 0 0;animation:up .38s var(--spring)}[data-look="4"] .scrim{background:rgba(0,0,0,.36)}
+[data-look="4"] .crown{background:var(--tint);color:var(--ac)}
+@media (prefers-reduced-motion:reduce){[data-look="4"] .tap{transition:none}[data-look="4"] .sheet{animation:fade .2s}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:root[data-look="4"]{--glass:var(--bg);--rim:var(--line2)}}

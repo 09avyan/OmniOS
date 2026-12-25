@@ -7,6 +7,8 @@ it('everything has the new look, except the shop app under /v2 and admin', () =>
     expect(lookOf('/v2' + p)).toEqual({ base: '/v2', ui2: true })
   }
   for (const p of ['/', '/bolo', '/settings', '/orders', '/bill/1', '/v2x']) expect(lookOf(p)).toEqual({ base: '', ui2: true })
+  for (const p of ['/v4', '/v4/', '/v4/bolo']) expect(lookOf(p)).toEqual({ base: '/v4', ui2: true })
+  expect(lookOf('/v4/admin').ui2).toBe(false)
   for (const p of ['/v2', '/v2/', '/v2/settings', '/v2/admin']) expect(lookOf(p)).toEqual({ base: '/v2', ui2: false })
   expect(lookOf('/admin')).toEqual({ base: '', ui2: false })
 })

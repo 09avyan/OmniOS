@@ -1,4 +1,4 @@
-import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Icon } from './Icon'
 import { tapFx } from '../lib/feedback'
@@ -117,7 +117,23 @@ export function FlowBar({ mic, children, className = '' }: { mic?: MicProps; chi
 export function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
   if (!open) return null
   // Portal to <body> so the sheet always sits above the bottom bar and mic.
-  return createPortal(<><div className="scrim" onClick={onClose} /><div className="sheet" role="dialog" aria-modal="true">{children}</div></>, document.body)
+  return createPortal(<><div className="scrim" onClick={onClose} /><div className="sheet" role="dialog" aria-modal="true">{UI2 && <Grab onClose={onClose} />}{children}</div></>, document.body)
+}
+
+/** The handle of a sheet: it follows the finger, and a pull or a flick down closes it. */
+function Grab({ onClose }: { onClose: () => void }) {
+  const from = useRef<{ y: number; last: number; at: number; v: number } | null>(null)
+  const put = (el: HTMLElement, y: number, move: string) => { const s = el.parentElement!.style; s.animation = 'none'; s.transition = move; s.transform = y ? `translateY(${y}px)` : '' }
+  const end = (el: HTMLElement) => {
+    const f = from.current; if (!f) return
+    from.current = null
+    const h = el.parentElement!.offsetHeight
+    if (f.last - f.y + f.v * 200 > h * 0.4) { put(el, h, 'transform .2s ease-out'); setTimeout(onClose, 200) } else put(el, 0, 'transform .3s cubic-bezier(.22,1,.36,1)')
+  }
+  return <div className="grab" aria-hidden="true"
+    onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); from.current = { y: e.clientY, last: e.clientY, at: e.timeStamp, v: 0 } }}
+    onPointerMove={(e) => { const f = from.current; if (!f) return; const dt = e.timeStamp - f.at; if (dt > 0) f.v = (e.clientY - f.last) / dt; f.last = e.clientY; f.at = e.timeStamp; const d = e.clientY - f.y; put(e.currentTarget, d > 0 ? d : d / 6, 'none') }}
+    onPointerUp={(e) => end(e.currentTarget)} onPointerCancel={(e) => end(e.currentTarget)} />
 }
 
 // One toast at a time, with an optional undo action.

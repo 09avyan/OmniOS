@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { useL } from '../lib/i18n'
-import { offerFor, trialLeft, usePlan, type PlanInfo } from '../lib/plan'
+import { offerFor, trialLeft, usePlan, usePlanDown, type PlanInfo } from '../lib/plan'
 import { dayWord } from '../lib/when'
 import { Icon } from '../components/Icon'
-import { Tap, TopBar } from '../components/ui'
+import { LoadError, Tap, TopBar } from '../components/ui'
 import { pick, rsPaise, TOOLS } from '../screens/plus/common'
 import { FEAT, useWant } from '../screens/Plans'
-import { Tiles } from './Tiles'
+import { Crown, Rows } from './Tiles'
 import { perDay, perks } from './PlanStrip'
 
 type Plan = PlanInfo['plans'][number]
@@ -17,10 +17,11 @@ const SOON = ['forecast', 'auto_vasooli', 'auto_bill', 'order_taker', 'ask_repor
 /** The plan page: what you have, what you can get and its price with one button, the difference side by side, then the extra tools. */
 export function Plans2() {
   const { L, lang } = useL()
-  const { plan: p } = usePlan()
+  const { plan: p, reload } = usePlan()
+  const down = usePlanDown()
   const { want, busy } = useWant()
   const [sel, setSel] = useState('')
-  if (!p) return <main className="screen v2 has-bar"><TopBar back="/" title={L('Mera plan', 'मेरा प्लान', 'My plan')} /><i className="vsk" style={{ height: 88, borderRadius: 16 }} /><i className="vsk" style={{ height: 320, borderRadius: 16, marginTop: 12 }} /></main>
+  if (!p) return <main className="screen v2 has-bar"><TopBar back="/" title={L('Mera plan', 'मेरा प्लान', 'My plan')} />{down ? <LoadError onRetry={reload} /> : <><i className="vsk" style={{ height: 88, borderRadius: 16 }} /><i className="vsk" style={{ height: 320, borderRadius: 16, marginTop: 12 }} /></>}</main>
   const base = p.plans.find((x) => x.id === (p.is_pilot ? 'pilot' : 'free'))
   const offers = offerFor(p).sort((a, b) => Number(b.id === 'pilot_pro') - Number(a.id === 'pilot_pro'))
   const x: Plan | undefined = offers.find((o) => o.id === sel) ?? offers.find((o) => o.id === p.plan) ?? offers[0]
@@ -28,7 +29,7 @@ export function Plans2() {
   const status = p.in_grace ? L('Date nikal gayi. Kuch din aur chalega.', 'तारीख़ निकल गई। कुछ दिन और चलेगा।', 'The date has passed. It works for a few more days.')
     : paid ? p.ends_on && p.ends_on < '2090' /* 2099 = given for good */ ? L(`${dayWord(p.ends_on, lang)} tak chalu`, `${dayWord(p.ends_on, lang)} तक चालू`, `On till ${dayWord(p.ends_on, lang)}`) : L('Chalu hai', 'चालू है', 'On')
     : left != null ? (left === 1 ? L('Free hafte ka aakhri din', 'फ़्री हफ़्ते का आख़िरी दिन', 'Last day of your free week') : L(`Free hafta, ${left} din baaki`, `फ़्री हफ़्ता, ${left} दिन बाकी`, `Free week, ${left} days left`))
-    : L('Free', 'फ़्री', 'Free')
+    : L('Bill, udhaar aur stock free', 'बिल, उधार और स्टॉक फ़्री', 'Bills, udhaar and stock are free')
   const days = (y: Plan) => y.limits.history_days ? L(`${y.limits.history_days} din`, `${y.limits.history_days} दिन`, `${y.limits.history_days} days`) : L('Pura', 'पूरा', 'All')
   const yes = (y: Plan, f: string) => y.features.includes(f)
   const mark = (on: boolean) => on ? <Icon name="tick" size={20} /> : '–'
@@ -53,7 +54,7 @@ export function Plans2() {
 
       {x && <section className="vc pn-o" aria-labelledby="pn-h">
         {offers.length > 1 && <div className="hm-f" role="group" aria-label={L('Plan chunein', 'प्लान चुनें', 'Choose a plan')}>{offers.map((o) => <Tap key={o.id} aria-pressed={o.id === x.id} onClick={() => setSel(o.id)}>{o.name}</Tap>)}</div>}
-        <h2 id="pn-h">{x.name}</h2>
+        <h2 id="pn-h">{x.name}<Crown /></h2>
         <p className="pn-p"><b>{rsPaise(x.month)}</b> {L(`mahina, yaani roz ₹${perDay(x.month)}`, `महीना, यानी रोज़ ₹${perDay(x.month)}`, `a month, ₹${perDay(x.month)} a day`)}</p>
         <ul className="pn-k">{perks(x, L).map((w) => <li key={w}><Icon name="tick" size={22} />{w}</li>)}</ul>
         {mine && !p.in_grace ? null : asked
@@ -72,7 +73,7 @@ export function Plans2() {
 
       {x && tools.length > 0 && <section>
         <h2 className="pl-sec">{L(`${x.name} ke aur kaam`, `${x.name} के और काम`, `More in ${x.name}`)}</h2>
-        <Tiles wide list={tools.map((k) => ({ word: pick(k.name, lang), to: k.path, icon: TOOL_ICON[k.feature] ?? k.icon }))} />
+        <Rows list={tools.map((k) => ({ word: pick(k.name, lang), to: k.path, note: pick(k.why, lang).split(/[.।]/)[0], icon: TOOL_ICON[k.feature] ?? k.icon, paid: true }))} />
         {soon.length > 0 && <p className="pn-n">{L('Jaldi aayega', 'जल्द आएगा', 'Coming soon')}: {soon.join(', ')}</p>}
       </section>}
       {p.contact?.phone && <a className="btn outline tap pn-call" href={`tel:${p.contact.phone}`}><Icon name="phone" size={24} />{L('Humein call karein', 'हमें कॉल करें', 'Call us')}</a>}

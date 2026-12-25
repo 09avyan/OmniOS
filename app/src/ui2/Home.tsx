@@ -11,11 +11,11 @@ import { NetNote } from '../components/NetNote'
 import { periodOf, rangeInstants } from '../components/Period'
 import { CheckList } from '../screens/v2/CheckList'
 import { useToolsToday } from '../screens/plus/HomeTools'
-import { useL } from '../screens/plus/common'
+import { TOOLS, useL } from '../screens/plus/common'
 import { vsYesterday, weekBars } from '../screens/v2/homeLogic'
 import { useOrderCounts } from '../lib/orders'
 import { Pic } from './ItemArt'
-import { Tiles } from './Tiles'
+import { Crown, Tiles } from './Tiles'
 import { PlanStrip } from './PlanStrip'
 import { useHome, type Row } from './homeData'
 import { clock, keepSize } from '../lib/when'
@@ -90,7 +90,8 @@ export function Home2() {
                 <Tap className="hm-go" onClick={() => navigate('/hisaab')}>{h ? L(`${bills} bill`, `${bills} बिल`, `${bills} ${bills === 1 ? 'bill' : 'bills'}`) : L('Hisaab', 'हिसाब', 'Report')}<Icon name="chev" size={16} /></Tap></div>
               {!h ? <i className="vsk" style={{ width: 180, height: 44, margin: '4px 0' }} /> : <b className="vbig">{rupees(sales)}</b>}
               {cmp && cmp.dir !== 'same' && <p>{cmp.dir === 'up' ? <><Icon name="up" size={16} />{L(`Kal se ${rupees(cmp.gap)} zyada`, `कल से ${rupees(cmp.gap)} ज़्यादा`, `${rupees(cmp.gap)} more than yesterday`)}</> : L(`Kal poore din ${rupees(+h!.brief.yday.sales)}`, `कल पूरे दिन ${rupees(+h!.brief.yday.sales)}`, `Yesterday, whole day: ${rupees(+h!.brief.yday.sales)}`)}</p>}
-              {(!h || bills > 0) && <dl className="hm-p">{(h ? split : [[t('payCash'), 0], ['UPI', 0], [t('udhaar'), 0]] as [string, number][]).map(([w, v]) => <div key={w}><dt>{w}</dt><dd>{h ? rupees(v) : '–'}</dd><i aria-hidden="true"><u style={{ width: `${sales > 0 ? (v / sales) * 100 : 0}%` }} /></i></div>)}</dl>}
+              {(!h || bills > 0) && <dl className="hm-p">{(h ? split : [[t('payCash'), 0], ['UPI', 0], [t('udhaar'), 0]] as [string, number][]).map(([w, v], i) => { const pc = sales > 0 ? Math.round((v / sales) * 100) : 0; return (
+                <div key={w}><i aria-hidden="true" style={{ width: `${pc}%` }} /><dt><Icon name={['cash', 'qr', 'book'][i]} size={22} />{w}</dt><dd>{h ? <>{pc > 0 && pc < 100 && <small>{pc}%</small>}{rupees(v)}</> : '–'}</dd></div>) })}</dl>}
             </section>}
         {(h === undefined || (h && (lena > 0 || (dena ?? 0) > 0))) && <div className="hm-l" aria-busy={!h}>
           <Tap onClick={() => navigate('/udhaar')}><span>{L('Lena hai', 'लेना है', 'To collect')}<Icon name="chev" size={18} /></span>{h ? <><b>{rupees(lena)}</b><small>{h.owing ? L(`${h.owing} grahak`, `${h.owing} ग्राहक`, `${h.owing} ${h.owing === 1 ? 'customer' : 'customers'}`) : '\u00a0'}</small></> : <i className="vsk" />}</Tap>
@@ -131,7 +132,7 @@ export function Home2() {
             {todo.map((x) => (
               <Tap key={x.key} className="vrow need" onClick={() => navigate(x.to)}>
                 <i><Icon name={x.icon} size={24} /></i>
-                <span className="t"><b>{x.head}</b><span>{x.sub}</span></span><Icon name="chev" size={18} />
+                <span className="t"><b>{x.head}{TOOLS.some((k) => k.path === x.to) && <Crown />}</b><span>{x.sub}</span></span><Icon name="chev" size={18} />
               </Tap>
             ))}
           </div>
@@ -141,7 +142,7 @@ export function Home2() {
         {h && sold > 1 && <Block title={L('7 din ki bikri', '7 दिन की बिक्री', 'Sales, 7 days')} to="/hisaab" link={L('Hisaab', 'हिसाब', 'Report')}>
           <div className="vc hm-w">
             <dl><div role="status"><dt>{bar === 6 ? L('Aaj', 'आज', 'Today') : new Date(week.days[bar].day + 'T06:00:00Z').toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', timeZone: 'Asia/Kolkata' })}</dt><dd>{rupees(week.days[bar].sales)}</dd></div><div><dt>{L('Kul 7 din', 'कुल 7 दिन', 'All 7 days')}</dt><dd>{rupees(week.total)}</dd></div></dl>
-            <ol>{week.days.map((d, i) => <li key={d.day} className={i === bar ? 'now' : ''}><Tap aria-pressed={i === bar} aria-label={`${d.day}: ${rupees(d.sales)}`} onClick={() => setBar(i)}>
+            <ol onPointerMove={(e) => { if (e.pressure > 0) { const r = e.currentTarget.getBoundingClientRect(); setBar(Math.min(6, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * 7)))) } }}>{week.days.map((d, i) => <li key={d.day} className={i === bar ? 'now' : ''}><Tap aria-pressed={i === bar} aria-label={`${d.day}: ${rupees(d.sales)}`} onClick={() => setBar(i)}>
               <i style={{ height: `${d.sales ? Math.max(4, (d.sales / week.max) * 72) : 2}px` }} />
               <span>{new Date(d.day + 'T06:00:00Z').toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'short', timeZone: 'Asia/Kolkata' })}</span></Tap></li>)}</ol>
           </div>

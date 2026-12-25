@@ -22,7 +22,7 @@ The owner speaks as they would to a customer: "Sharma ji, do kilo cheeni, ek Mag
 Rules that do not change: nothing saves before the owner confirms; how it is paid is the owner's tap; doubts are asked beside the item and never stop the bill; saved things can be undone; nothing in the app is made up.
 
 ## The item list ("Universe")
-25,000 items with Hindi, Hinglish and English names, spoken forms, sizes and flavours, so no shop has to set up a catalogue. **Names and sizes only, no prices.** A shop's price is typed, comes with stock, or is learned after 3 bills at the same price.
+27,500 items with Hindi, Hinglish and English names, spoken forms, sizes and flavours, so no shop has to set up a catalogue. **Names and sizes only, no prices.** A shop's price is typed, comes with stock, or is learned after 3 bills at the same price.
 
 - "Maggi" picks this shop's usual flavour, or the default one, with a small "change".
 - "Maggi chicken" uses exactly that.

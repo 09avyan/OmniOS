@@ -19,3 +19,40 @@ Pick up only, pay at the counter only. What it looks like: [design-rules.md](des
 - Pack (tick, or mark "not there", and the customer sees the new total), then ready, then bill.
 - Items customers asked for: one list with the item, how many people and who.
 - Settings: online on or off, hours, link, QR.
+
+## Plan: the full order, step by step (25 Dec 2026, waiting for the owner)
+Read in the code and database on 25 Dec, not tried with a real customer. The way from basket to counter is complete. What is weak is every place where one side waits and nobody tells them.
+
+### Where an order can go wrong today
+| | What happens now | Why it hurts |
+|---|---|---|
+| 1 | The shop's phone gets **one** notification. If it is missed, the order closes by itself after 30 minutes | A lost sale and a customer who does not come back. The worst one |
+| 2 | On a bad network, pressing Send again can make a **second order** | The shop packs twice |
+| 3 | The shop can only say "there" or "not there". 3 asked, 2 on the shelf, cannot be written | The whole item is lost, or a phone call |
+| 4 | "Give a similar one" is asked of the customer, but the shop has no place to choose the similar item | Wrong bill, or an argument at the counter |
+| 5 | The ready time cannot be moved. If the shop is late, the customer sees the old time | They come, and wait |
+| 6 | The customer hears "ready" only if the order page is open, or the shop presses WhatsApp | The bag stands there |
+| 7 | An order nobody collects stays under "Ready" for ever | Items off the shelf, wrong count on Home |
+| 8 | The customer can change the order until the second it is accepted; the shop's page can be 15 seconds old | The shop accepts something it has not seen |
+
+### The flow we want
+| Step | Customer | Shop | By itself |
+|---|---|---|---|
+| 1 Send | Name, phone, "if something is finished". One press, one order, even on a bad network | | Each basket carries its own number; the same number twice is the same order |
+| 2 Ring | "Sent. The shop answers by 4:10" | Rings, notification | Again after 5 and 15 minutes if nobody opened it |
+| 3 Answer | Sees the ready time | Accept with 15, 30 or 60 minutes, or no with a reason | If the order changed since the shop opened it, it shows the change and asks again |
+| 4 Pack | Sees packing, and any change with the new total | Tick; write a smaller amount; choose a similar item | "Call first" orders show the call button at the item that is missing |
+| 5 Late | Sees the new time | "10 minutes more", one press | Reminder to the shop 5 minutes before the time |
+| 6 Ready | Order number and total | "Ready" opens the finished WhatsApp message in the same press | |
+| 7 Collect | Says the number, pays cash, UPI or udhaar | Number or name, then the bill is already filled | Order and bill are joined; stock goes down once |
+| 8 Not collected | Reminder, then "closed" | Next morning: "2 bags not collected", remind or put back | Never closed without the shop's yes |
+
+### Order of work
+1. **Never lose an order**: ring again (1), no double order (2), check for a change before accepting (8). Database and two screens, no new page.
+2. **Say what is really in the bag**: smaller amount and similar item (3, 4).
+3. **Time**: 10 minutes more, reminder before the time, bags not collected (5, 7).
+4. **Ready in one press** (6). Sending by itself needs the paid WhatsApp service, so it stays one press.
+
+Left out on purpose: delivery, paying in the app, a login for customers, chat. Each one makes the first order harder.
+
+**Best test before building 2 to 4:** build step 1, then have 10 real customers of one shop order. Write down how many orders were answered in 5 minutes and how many were collected. If the shop does not answer in time, no other step matters.

@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useT, rupees } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
 import { useStore } from '../lib/store'
-import { navigate } from '../lib/router'
+import { navigate, UI2 } from '../lib/router'
+import { Crown } from '../ui2/Tiles'
 import { HomeBtn, LoadError, Tap, TopBar } from '../components/ui'
 import { NumberSheet } from '../components/Pad'
 import { itemName } from '../components/BillCard'
@@ -122,6 +123,13 @@ function Split({ cash, upi, ud, total }: { cash: number; upi: number; ud: number
   const parts = [{ k: 'cash', l: t('payCash'), v: cash }, { k: 'upi', l: t('payUpi'), v: upi }, { k: 'ud', l: t('udhaarGiven'), v: ud }]
   const live = parts.filter((p) => p.v > 0)
   const sum = cash + upi + ud
+  if (UI2) return (
+    <div className="vc hs-split">
+      <div className="hs-chead"><b>{t('hsSplit')}</b></div>
+      <dl className="hm-p">{parts.map((p, i) => { const pc = sum > 0 ? Math.round((p.v / sum) * 100) : 0; return (
+        <div key={p.k}><i aria-hidden="true" style={{ width: `${pc}%` }} /><dt><Icon name={['cash', 'qr', 'book'][i]} size={22} />{p.l}</dt><dd>{pc > 0 && pc < 100 && <small>{pc}%</small>}{rupees(p.v)}</dd></div>) })}</dl>
+    </div>
+  )
   return (
     <div className="vc hs-split">
       <div className="hs-chead"><b>{t('hsSplit')}</b></div>
@@ -271,7 +279,7 @@ export function Galla() {
   const gapText = (c: Close) => { const g = Math.round((c.counted_paise - c.expected_paise) / 100); return g === 0 ? L('Barabar', 'बराबर', 'Matched') : g < 0 ? L(`${rupees(-g)} kam`, `${rupees(-g)} कम`, `${rupees(-g)} short`) : L(`${rupees(g)} zyada`, `${rupees(g)} ज़्यादा`, `${rupees(g)} extra`) }
   return (
     <main className="screen v2 has-bar">
-      <TopBar back="/" title={L('Din band karein', 'दिन बंद करें', 'Close the day')} />
+      <TopBar back="/" title={<>{L('Din band karein', 'दिन बंद करें', 'Close the day')}{UI2 && <Crown />}</>} />
       {failed ? <LoadError onRetry={retry} /> : !s ? <div className="vstack"><Sk h={190} /><Sk h={140} /></div> : (
         <div className="vstack">
           {same && <div className="vbanner" role="status"><Icon name="tick" size={26} stroke={3} /><b>{L('Aaj ka din band ho chuka hai', 'आज का दिन बंद हो चुका है', 'Today is already closed')}: {gapText(closed)}</b></div>}

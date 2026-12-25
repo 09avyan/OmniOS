@@ -13,7 +13,7 @@ A voice-first app that runs a kirana (neighbourhood grocery) shop, built for own
 - Stock in by voice or supplier-bill photo, udhaar payments, returns ("wapas"), galla (cash drawer) check, Poochho (ask anything about sales or stock), Hisaab by day/week/month.
 - Online shop for customers (pickup only), laid out like a quick-commerce app on phone and laptop, with orders the owner accepts and packs; customer bill and khata pages.
 - Plans: **Pilot** (free, 1 phone, 21 days of history) and **Pilot Plus** (₹149/month, 5 phones, offline, full history, 90 min of better voice, 10 shop tools). Launch plans (Free, Plus ₹249, Pro ₹399) are stored but switched off. Payments are manual (UPI or cash, recorded by the admin). Limits: [docs/pricing.md](docs/pricing.md).
-- **Two looks, one app and one database:** `/` is the new look (since 22 Dec 2026), for shops and customers. `/v2` is the first look of the shop app, kept so shops can go back. The new admin waits for approval at `/v2/admin`; `/admin` is the first one. Old `/v3` links open the same page at `/`.
+- **Two looks, one app and one database:** `/` is the new look (since 22 Dec 2026), for shops and customers. `/v2` is the first look of the shop app, kept so shops can go back. The new admin waits for approval at `/v2/admin`; `/admin` is the first one. `/v4` is a further look to compare: the same screens in red and glass, one file, `app/src/ui2/v4.css`. Old `/v3` links open the same page at `/`.
 - Admin (English): shops, plans and payments, revenue, pilots, sponsored items, usage, logs, bags, CSV export.
 - Works on slow networks: small Preact build, cached data, service worker; bills made offline are queued and sent later.
 
@@ -25,7 +25,7 @@ A voice-first app that runs a kirana (neighbourhood grocery) shop, built for own
 | Screens | `app/src/screens/` (new look: `app/src/ui2/`, first look: `app/src/ui1/` + `app/src/styles/`) |
 | Database tables and functions (Supabase, RLS on every table) | `supabase/migrations/` (order in `_apply_order.txt`) |
 | Server functions: login, hear (speech), understand (AI), admin, order-push (new-order notifications; call once with `{"init":true}` to make its key) | `supabase/functions/` |
-| Item catalogue + Universe (25,000 items) | `supabase/seed/`, built into `app/public/universe/` |
+| Item catalogue + Universe (27,500 items) | `supabase/seed/`, built into `app/public/universe/` |
 | Pack photos | `app/public/packs/`, mapped in `app/src/ui2/packs.ts` |
 | Database checks (undo themselves) | `supabase/checks/` |
 

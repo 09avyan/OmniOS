@@ -1,5 +1,5 @@
 import { useT } from '../lib/i18n'
-import { useL } from '../screens/plus/common'
+import { TOOLS, useL } from '../screens/plus/common'
 import { useToolsToday } from '../screens/plus/HomeTools'
 import { useNewOrders } from '../lib/orders'
 import { rupees } from '../lib/i18n'
@@ -29,7 +29,7 @@ export function useJobs(h?: HD | null, low: Shop['items'] = []): [string, Tile[]
     [L('Bill aur hisaab', 'बिल और हिसाब', 'Bills and accounts'), [
       { word: L('Saare bill', 'सारे बिल', 'All bills'), to: '/bill', note: h ? L(`Aaj ${+h.sum.bills}`, `आज ${+h.sum.bills}`, `${+h.sum.bills} today`) : undefined, icon: 'bills' },
       { word: L('Galti sudhaarein', 'गलती सुधारें', 'Fix a mistake'), to: '/galti', note: L('Bill ya maal wapas lein', 'बिल या माल वापस लें', 'Undo a bill or stock'), icon: 'undo' },
-      { word: L('Saaman wapas', 'सामान वापस', 'Items returned'), to: '/wapas', note: L('Grahak lauta raha hai', 'ग्राहक लौटा रहा है', 'A customer returns it'), icon: 'bag' },
+      { word: L('Saaman wapas', 'सामान वापस', 'Items returned'), to: '/wapas', note: L('Grahak lauta raha hai', 'ग्राहक लौटा रहा है', 'A customer returns it'), icon: 'returned' },
       { word: L('Hisaab', 'हिसाब', 'Sales report'), to: '/hisaab', note: h ? L(`Aaj ${rupees(+h.sum.sales)}`, `आज ${rupees(+h.sum.sales)}`, `${rupees(+h.sum.sales)} today`) : undefined, icon: 'chart' },
       { word: L('Din band karein', 'दिन बंद करें', 'Close the day'), to: '/galla', note: d.closed ? L('Aaj ho gaya', 'आज हो गया', 'Done today') : L('Galla milayein', 'गल्ला मिलाएँ', 'Match the cash box'), icon: 'close' },
       { word: L('Mahine ka khata', 'महीने का खाता', 'Monthly khata'), to: '/mahina', note: h?.owing ? L(`${h.owing} grahak`, `${h.owing} ग्राहक`, `${h.owing} customers`) : L('Grahak ko bhejein', 'ग्राहक को भेजें', 'Send to customers'), icon: 'book' },
@@ -50,5 +50,6 @@ export function useJobs(h?: HD | null, low: Shop['items'] = []): [string, Tile[]
       { word: t('settings'), to: '/settings', note: L('Bhasha, awaaz, phone', 'भाषा, आवाज़, फ़ोन', 'Language, sound, phones'), icon: 'gear' },
     ]],
   ]
-  return groups
+  const paid = new Set(TOOLS.map((x) => x.path))
+  return groups.map(([w, rows]) => [w, rows.map((x) => ({ ...x, paid: paid.has(x.to) }))])
 }

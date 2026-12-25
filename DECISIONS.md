@@ -153,3 +153,9 @@
 - **25 Dec: "Build improved navy".** The sample `docs/design-source/merchant-home/tri/navy.html` is built into the shop app: bill rows with photo and stepper, three equal ways to pay, "Abhi karna hai" on Home, four shortcuts with the shop's payment QR, "Yaad" on every udhaar row, two columns in Aur. A paid bill without a name goes straight Home, where it can be taken back for one minute. Kept against the sample: the plan line (shops that pay do not see it) and the two notices, rate changed and asked for, as rows in "Abhi karna hai". Best sellers left Home.
 
 - **25 Dec, after the navy look went live** (owner): Orders takes the place of "Mera QR" on Home (the QR is in Aur); the plan is a box with what it gives and its price; every tile in Aur says what is going on there; no lone tick or number on an empty page after saving (`Done.tsx`); typing on the bill page, the list changes with every letter; a loud bell for orders and a lower one for messages; an amber banner for 5 seconds on arrival and when the app opens; new dark colours.
+
+## 25 Dec 2026, evening (owner)
+- **Paid tools carry a crown** everywhere they are named. The Plans page must never be empty: Pilot Plus is offered to every shop while it is the only plan on sale.
+- **Item list 27,500**, photos goal 5,000. Not reached: see next-steps. Damaged photos are repaired or removed, never left in.
+- **`/v4`**: a further look, asked for by name, with the Apple and frontend design skills. Same screens and data in other clothes (one file, `app/src/ui2/v4.css`): red of the bahi khata, floating glass bar. The main link stays navy until the owner chooses.
+- **Online order flow and the ₹149 plan**: planned first (online-store.md, pricing.md), built after a yes.

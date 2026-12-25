@@ -26,19 +26,22 @@ export const tapFx = () => { buzz(10); tone(880, 30, 0.03) }
 export const successFx = () => { buzz(30); tone(660, 90); setTimeout(() => tone(990, 120), 90) }
 export const errorFx = () => { buzz(40); tone(220, 140, 0.05) }
 
-// The shop's bell. Loud on purpose: a kirana counter is noisy and small phone speakers carry 1 to 3 kHz best, so each note is a struck bell
-// (partials at 1, 2, 2.76, 4.07) and a compressor lets it play near full level without crackling. An order rings twice; a message once, lower.
-const BELL: [number, number, number][] = [[1, 0.5, 1], [2, 0.32, 0.7], [2.76, 0.22, 0.45], [4.07, 0.1, 0.25]]
-const TUNE = { order: [[1175, 0], [1568, 0.16], [2093, 0.32], [1175, 1], [1568, 1.16], [2093, 1.32]], message: [[1318, 0], [1047, 0.2]] }
+// The shop's bell. Loud on purpose: a kirana counter is noisy and small phone speakers carry 1 to 3 kHz best. Each note is a struck metal bar
+// (a hard click, then partials at 1, 2.76 and 5.4 that die at their own speed) with a short room echo; a limiter keeps it near full level without crackling.
+// An order is a rising four-note call, played twice; a message is two soft falling notes. They must never be mistaken for each other.
+const BAR: [number, number, number][] = [[1, 0.6, 0.9], [2, 0.18, 0.5], [2.76, 0.2, 0.28], [5.4, 0.09, 0.1]]
+const CALL: [number, number][] = [[1047, 0], [1319, 0.13], [1568, 0.26], [2093, 0.39]]
+const TUNE: Record<'order' | 'message', [number, number][]> = { order: [...CALL, ...CALL.map(([f, t]): [number, number] => [f, t + 1.15])], message: [[1568, 0], [1175, 0.17]] }
 export function ring(c: BaseAudioContext, kind: keyof typeof TUNE) {
-  const t0 = c.currentTime + 0.02, comp = c.createDynamicsCompressor(), out = c.createGain()
-  comp.threshold.value = -14; comp.ratio.value = 8; comp.attack.value = 0.002; comp.release.value = 0.12; out.gain.value = 0.9
-  comp.connect(out).connect(c.destination)
-  for (const [f, at] of TUNE[kind]) for (const [mul, vol, len] of BELL) {
+  const t0 = c.currentTime + 0.02, inn = c.createGain(), comp = c.createDynamicsCompressor(), out = c.createGain(), echo = c.createDelay(0.3), back = c.createGain(), soft = c.createBiquadFilter()
+  comp.threshold.value = -16; comp.ratio.value = 12; comp.attack.value = 0.001; comp.release.value = 0.1; out.gain.value = kind === 'order' ? 0.76 : 0.72
+  echo.delayTime.value = 0.085; back.gain.value = 0.22; soft.type = 'lowpass'; soft.frequency.value = 3200
+  inn.connect(comp); inn.connect(echo); echo.connect(soft).connect(back).connect(comp); back.connect(echo); comp.connect(out).connect(c.destination)
+  for (const [f, at] of TUNE[kind]) for (const [mul, vol, len] of BAR) for (const cents of mul === 1 ? [-4, 4] : [0]) {
     const o = c.createOscillator(), g = c.createGain(), t = t0 + at
-    o.frequency.value = f * mul
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + len)
-    o.connect(g).connect(comp); o.start(t); o.stop(t + len + 0.02)
+    o.frequency.value = f * mul; o.detune.value = cents; if (mul === 1) o.type = 'triangle'
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + len)
+    o.connect(g).connect(inn); o.start(t); o.stop(t + len + 0.02)
   }
 }
 export function notifyFx(kind: keyof typeof TUNE = 'order') {

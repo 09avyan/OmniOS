@@ -15,6 +15,8 @@ import { errorFx, successFx } from '../../lib/feedback'
 import { LoadError, Tap, toast, TopBar } from '../../components/ui'
 import { NumberSheet } from '../../components/Pad'
 import { Icon } from '../../components/Icon'
+import { UI2 } from '../../lib/router'
+import { Crown } from '../../ui2/Tiles'
 import { PlusNote, rsPaise, usePlusPrice } from '../../components/PlusNote'
 
 // What every Pilot Plus tool shares: the locked page, loading data, sending on WhatsApp, and catching items by voice.
@@ -46,7 +48,7 @@ function Locked({ feature }: { feature: string }) {
   const x = TOOLS.find((k) => k.feature === feature)!
   return (
     <div className="vempty pt-lock">
-      <span className="pt-lock-i"><Icon name={x.icon} size={40} /></span>
+      <span className="pt-lock-i"><Icon name={UI2 ? 'crown' : x.icon} size={40} /></span>
       <h2>{pick(x.name, lang)}</h2>
       <p>{pick(x.why, lang)}</p>
       {price && <p className="pt-lock-p">{L(`Yeh ${price.name} mein hai, ${price.rs} mahina. Baaki sab free chalta rahega.`, `यह ${price.name} में है, ${price.rs} महीना। बाकी सब फ़्री चलता रहेगा।`, `This is in ${price.name}, ${price.rs} a month. Everything else stays free.`)}</p>}
@@ -62,7 +64,7 @@ export function ToolPage<T>({ feature, title, data, children }: { feature: strin
   const x = TOOLS.find((k) => k.feature === feature)!
   return (
     <main className="screen v2 has-bar">
-      <TopBar back="/" title={title ?? pick(x.name, lang)} />
+      <TopBar back="/" title={UI2 ? <>{title ?? pick(x.name, lang)}<Crown /></> : title ?? pick(x.name, lang)} />
       {data.locked ? <Locked feature={feature} /> : data.failed ? <LoadError onRetry={data.load} />
         : data.v === undefined ? <div className="vstack" aria-busy="true"><i className="vsk" style={{ height: 120, borderRadius: 18 }} /><i className="vsk" style={{ height: 220, borderRadius: 18 }} /></div>
         : children(data.v)}

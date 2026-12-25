@@ -19,7 +19,30 @@
 
 Source of truth is the `plans` table (migration 0040). Checks: `supabase/checks/plan-checks.sql` (29) and `supabase/checks/tools-checks.sql` (24); both undo themselves.
 
-## Proposal: make ₹149 worth it (24 Dec 2026, waiting for the owner)
+## Proposal of 25 Dec 2026 (waiting for the owner)
+**Why it does not feel worth even ₹99:** most of the eight paid tools show a list, and the shopkeeper still does the work. Nothing in the app ever says "this brought you ₹800". More tools will not change that.
+
+**The idea in one sentence: the plan brings back udhaar, and shows the rupees.** A small shop is owed far more than ₹149; one old khata paid back covers the plan.
+
+| New in ₹149 | What the app does | What the shopkeeper does | Work to build |
+|---|---|---|---|
+| **1. Udhaar vasooli** | Every morning picks 5 people to ask, by amount, age and how they paid before, and writes the message. Notes "I will pay on the 5th" and asks again on the 5th | Presses WhatsApp 5 times | Medium. Khata, phones and reminders exist |
+| **2. Fayda page** | Counts only money paid within 7 days of a reminder, plus old stock sold and supplier claims received | Reads one number beside "plan: ₹149" | Small |
+| **3. WhatsApp order to bill** | Turns a pasted or shared customer message into a bill or packing list | Checks it, presses save | Medium. The list reader exists on the customer page |
+| **4. Mahine ka ration** | Keeps each family's monthly list, says when it is due, fills the bill and the message | One press for each family | Medium |
+| **5. Lost customers** | Finds regulars who stopped for 3 weeks and writes the message | Presses WhatsApp | Small |
+
+Stays in the plan: the eight tools, 5 phones, all history, 90 minutes of better hearing. Stays free: bills, udhaar, stock, online orders.
+
+**Promise to sell it:** "If the Fayda page shows less than ₹149 this month, the next month is free." It costs us little, and it removes the one real objection.
+
+**Weakest point [likely]:** we count a payment as ours when it may have come anyway. The rule must be strict (within 7 days, only the amount paid) and written on the page, or one wrong number ends the trust.
+
+**Recommendation:** build 1 and 2 only, then ask for money. 3 next, because it saves work every day. 4 and 5 only if shops ask.
+
+**This is the fourth version of this plan in four days, with no shop asked.** Test it by hand first: with 3 shops, pick 5 old khatas each on Monday, send the messages with the owner standing there, and on Sunday count what came back. If it is under ₹500 a shop, this idea is wrong, and we have built nothing.
+
+## Proposal: make ₹149 worth it (24 Dec 2026, rejected by the owner the same day)
 Weakest point first: a longer feature list will not sell ₹149. A shopkeeper pays when the app shows rupees that came back. So the plan is built around udhaar, helpers and profit, and it shows its own result every month.
 
 | | Pilot, ₹0 | Pilot Plus, ₹149 |

@@ -6,7 +6,7 @@ import { createRoot } from 'react-dom/client'
 import './ui2'
 import { applyTheme } from './lib/prefs'
 import App from './App'
-import { DESK, UI2 } from './lib/router'
+import { DESK, UI2, V4 } from './lib/router'
 import { startQueueSync } from './lib/offlineQueue'
 import { watchErrors } from './lib/crash'
 
@@ -31,6 +31,7 @@ const start = () => createRoot(document.getElementById('root')!).render(<StrictM
 // The look everyone gets is already in the page. The first look (shop app under /v2, admin) is downloaded only there and in place
 // before the first screen is drawn; the other styles are then switched off.
 const off = (l: CSSStyleSheet[]) => l.forEach((s) => { s.disabled = true })
-if (UI2) start()
+if (V4) { document.documentElement.setAttribute('data-look', '4'); import('./ui2/v4.css').then(start, start) }
+else if (UI2) start()
 else if (DESK) { off([...document.styleSheets]); start() }
 else { const other = [...document.styleSheets]; import('./ui1').then(() => { off(other); start() }, start) }

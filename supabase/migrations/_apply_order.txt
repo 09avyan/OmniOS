@@ -37,3 +37,4 @@ Then deploy: supabase functions deploy hear ; supabase functions deploy understa
 0054_shop_page.sql             customers' shop page: what to do when an item is finished, hours, the shop's phone (with its own switch), what the shop sells most
 0055_inbox.sql                 messages between Admin and a shop, both ways, with an unread number (shop_pulse carries it)
 0056_speed.sql                 speed: balances per shop, order check, low stock, billing start data, admin analytics (outputs unchanged)
+0057_last_prices.sql           speed: last sold prices in one pass (output unchanged)
