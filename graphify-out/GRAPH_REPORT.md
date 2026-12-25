@@ -1,7 +1,7 @@
 # Graph Report - OmniOS  (2026-12-25)
 
 ## Corpus Check
-- 312 files · ~315,103 words
+- 312 files · ~315,123 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 19 file(s) not represented in the graph (top: .woff2 11, (none) 5, .ico 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f522dbc1`
+- Built from commit: `a54e6091`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -594,11 +594,11 @@ Nodes (5): pub, SItem, src, PackedFile, PACKS
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `loadShop()` connect `Hisaab.tsx` to `v2/Home.tsx`, `shop.ts`, `Maal.tsx`, `Voice.tsx`, `successFx`, `ref_react`, `draft.ts`, `Adverts.tsx`, `Offline plan (built 21 Dec 2026)`, `useT`, `match.ts`, `Store.tsx`, `universeFinder`, `ref_react`, `navigate`, `lazyUniverse`?**
-  _High betweenness centrality (0.099) - this node is a cross-community bridge._
+  _High betweenness centrality (0.090) - this node is a cross-community bridge._
 - **Should `public.bills` be split into smaller, more focused modules?**
   _Cohesion score 0.056806227645697455 - nodes in this community are weakly interconnected._
 - **Why does `The gaps` connect `Offline plan (built 21 Dec 2026)` to `Hisaab.tsx`?**
-  _High betweenness centrality (0.093) - this node is a cross-community bridge._
+  _High betweenness centrality (0.086) - this node is a cross-community bridge._
 - **Should `v2/Home.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.07692307692307693 - nodes in this community are weakly interconnected._
 - **Should `shop.ts` be split into smaller, more focused modules?**

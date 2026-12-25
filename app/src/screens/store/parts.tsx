@@ -34,11 +34,11 @@ export function CatPic({ s, c, size }: { s: Shop; c: string; size: number }) {
   const i = s.groups.find(([x]) => x === c)?.[1].find(hasPhoto) ?? s.groups.find(([x]) => x === c)?.[1][0]
   return i ? <Pic i={i} cat={c} size={size} /> : <span className="pic"><AisleArt cat={c} size={size} /></span>
 }
-/** a second picture for a double wide tile, of another kind of thing */
+/** a second picture for a wide tile, of another kind of thing if it can; never a drawing beside a photo */
 export function CatPic2({ s, c, size }: { s: Shop; c: string; size: number }) {
   const l = s.groups.find(([x]) => x === c)?.[1] ?? [], first = l.find(hasPhoto) ?? l[0]
   const other = (x: Item) => x !== first && kindOf(x) !== kindOf(first)
-  const two = first && (l.find((x) => other(x) && hasPhoto(x)) ?? l.find(other) ?? l.find((x) => x !== first))
+  const two = first && (l.find((x) => other(x) && hasPhoto(x)) ?? l.find((x) => x !== first && hasPhoto(x)) ?? (hasPhoto(first) ? undefined : l.find(other) ?? l.find((x) => x !== first)))
   return two ? <Pic i={two} cat={c} size={size} /> : null
 }
 
