@@ -17,9 +17,9 @@ beforeAll(async () => {
 })
 
 describe('universe data', () => {
-  it('has exactly 37291 distinct top-level items; variants are not counted', () => {
-    expect(src.items).toHaveLength(37291)
-    expect(new Set(src.items.map((i) => i.id)).size).toBe(37291)
+  it('has exactly 37616 distinct top-level items; variants are not counted', () => {
+    expect(src.items).toHaveLength(37616)
+    expect(new Set(src.items.map((i) => i.id)).size).toBe(37616)
     expect(src.items.reduce((n, i) => n + (i.variants?.length ?? 0), 0)).toBeGreaterThan(11000)
   })
   it('every packed food item has its pack sizes or flavours', () => {
@@ -529,7 +529,7 @@ describe('packed universe file', () => {
   const keep = (names: string[], aliases: string[]) => { const seen = new Set(names.map(norm)); return aliases.filter((a) => { const k = norm(a); if (!k || seen.has(k)) return false; seen.add(k); return true }) }
   it('is the version-12 format, small, and says how many items it holds', () => {
     expect(pointer.v).toBe(30); expect(file.v).toBe(30); expect(file.p).toBe(2)
-    expect(pointer.items).toBe(37291); expect(file.i).toHaveLength(37291)
+    expect(pointer.items).toBe(37616); expect(file.i).toHaveLength(37616)
     expect(pointer.variants).toBe(src.items.reduce((n, i) => n + (i.variants?.length ?? 0), 0))
     // phones download it once: stay well under the old format (290 KB gzipped at 5,000 items); budget 220 KB at 5,500, 290 KB at 7,871, 480 KB at ~13,000 (v20), 520 KB at 17,500 with sizes (v24), 550 KB at 19,000 (v25), 610 KB at 25,000 (v28), 880 KB at 37,500 (v30)
     expect(gzipSync(raw).length).toBeLessThan(880 * 1024)

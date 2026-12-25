@@ -103,8 +103,8 @@ function lookUp(p: string, idx: MatchIndex): Candidate[] {
   const need = Math.max(1, Math.floor(used * 0.3))
   const strong: number[] = []
   for (const n of touched) { if (cnt[n] >= need) strong.push(n) }
-  if (strong.length > 250) strong.sort((a, b) => cnt![b] - cnt![a])
-  for (let i = 0; i < Math.min(250, strong.length); i++) seen.add(strong[i])
+  if (strong.length > 400) strong.sort((a, b) => cnt![b] - cnt![a])
+  for (let i = 0; i < Math.min(400, strong.length); i++) seen.add(strong[i])
   for (const n of touched) cnt[n] = 0
   for (const n of idx.exact.get(pf) ?? []) seen.add(n)
   for (const n of idx.exact.get(p) ?? []) seen.add(n)

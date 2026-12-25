@@ -25,13 +25,13 @@ personal-care,face,hair
 baby,baby
 sauces,pickle
 personal-care,soap,shampoo
-sauces,sauce
 health,protein
-snacks-biscuits,chips
-noodles-pasta,noodles
-atta-rice-dal,basmati
-tea-coffee,tea
 personal-care,body
+snacks-biscuits,chips
+sauces,sauce
+noodles-pasta,noodles
+tea-coffee,tea
+atta-rice-dal,basmati
 pooja,agarbatti
 stationery,pen
 snacks-biscuits,cookies
@@ -52,28 +52,32 @@ frozen,frozen
 snacks-biscuits,namkeen,biscuits
 spices,garam masala
 pet,cat
-tea-coffee,coffee
+personal-care,lip
 oil-ghee,ghee
+tea-coffee,coffee
 snacks-biscuits,mixture
+personal-care,perfume
 pet,dog
 snacks-biscuits,biscuit
+personal-care,lipstick
 dairy-bread,cake
 personal-care,pads
 atta-rice-dal,atta
 spices,everest
 sauces,achar
+personal-care,deodorant
 snacks-biscuits,bhujia
 cleaning,dishwash
+personal-care,nail
 atta-rice-dal,masoor
 pooja,pooja
 noodles-pasta,ready
-personal-care,deodorant,lipstick,lip
 spices,badshah
 atta-rice-dal,urad
 sauces,ketchup
 snacks-biscuits,balaji
-personal-care,nail
 spices,chilli powder
+personal-care,sunscreen
 noodles-pasta,soup
 health,whey
 spices,shan
@@ -82,14 +86,14 @@ chocolates,cadbury
 stationery,camlin
 spices,chicken masala
 noodles-pasta,pasta
-personal-care,sunscreen,handwash,perfume
+personal-care,handwash
 baby,pants
 household,bulb
 noodles-pasta,gits
 snacks-biscuits,sev
+personal-care,lotion
 beverages,sharbat
 snacks-biscuits,khakhra
-personal-care,lotion
 dairy-bread,dahi
 personal-care,deo
 oil-ghee,sunflower oil
@@ -98,27 +102,27 @@ spices,sambar
 sauces,jam,chutney
 pooja,diya
 atta-rice-dal,toor
+tea-coffee,chai
 dry-fruit,happilo
 sauces,mayonnaise
 cleaning,gala
 personal-care,gillette
 pooja,camphor
-atta-rice-dal,moong
-household,mug
-personal-care,ponds
-pooja,incense
-snacks-biscuits,wafers
-household,plastic
-health,baidyanath
-household,battery
-tea-coffee,chai
-household,cooker
-beverages,juice
-snacks-biscuits,lays
-dry-fruit,nutraj
 personal-care,kajal
 stationery,pencil
+household,plastic
+atta-rice-dal,moong
 personal-care,serum
+household,mug
+pooja,incense
+snacks-biscuits,wafers
+health,baidyanath
+household,cooker
+beverages,juice
+household,battery
+snacks-biscuits,lays
+dry-fruit,nutraj
+personal-care,ponds
 atta-rice-dal,chawal
 spices,mirch
 personal-care,toothbrush
@@ -134,6 +138,7 @@ spices,turmeric powder
 noodles-pasta,vermicelli
 household,fan
 snacks-biscuits,ladoo,marie
+personal-care,shower gel
 spices,suhana
 personal-care,beauty
 dairy-bread,bun
@@ -144,15 +149,14 @@ pooja,sambrani
 oil-ghee,tel
 stationery,book
 atta-rice-dal,kabuli
+personal-care,compact
 household,cover
 spices,cumin
 tea-coffee,nescafe
 personal-care,shaving
 dry-fruit,raisins
 household,cable,pipe
-personal-care,shower gel
 baby,cerelac
-personal-care,compact
 pooja,om shanthi
 snacks-biscuits,papdi
 beverages,paper boat
@@ -184,7 +188,9 @@ cleaning,harpic
 frozen,kwality walls
 personal-care,sabun
 atta-rice-dal,sooji
-household,steel,led
+household,steel
+personal-care,foundation
+household,led
 atta-rice-dal,lobia
 snacks-biscuits,rasgulla
 sauces,veeba
@@ -201,7 +207,7 @@ pooja,rangoli
 spices,sakthi
 household,wire,door
 spices,eastern
-personal-care,nivea
+personal-care,eyeliner,nivea
 sauces,paste
 oil-ghee,soyabean oil
 beverages,squash
@@ -210,13 +216,13 @@ dry-fruit,cashews
 household,container
 spices,dalchini
 snacks-biscuits,kurkure
-personal-care,lakme
 cleaning,spotzero
 health,vicks
 stationery,calculator
 household,cell
 health,churna
 atta-rice-dal,masoori
+personal-care,skin
 noodles-pasta,batter
 spices,biryani masala
 tea-coffee,girnar
@@ -230,12 +236,11 @@ fruit-veg,kela
 pet,whiskas
 household,aluminium
 health,chyawanprash
+oil-ghee,coconut oil
 stationery,copy
 dairy-bread,doodh
 noodles-pasta,ramen
 household,tap
-personal-care,aloe
-oil-ghee,coconut oil
 pet,aquarium
 spices,bhaji masala
 dairy-bread,cow milk
@@ -247,6 +252,7 @@ dairy-bread,shrikhand
 personal-care,socks
 chocolates,alpenliebe
 spices,black pepper,cardamom
+personal-care,hand wash
 baby,luvlap
 spices,meat masala
 beverages,tropicana
@@ -254,7 +260,6 @@ personal-care,beard
 cleaning,fabric conditioner
 personal-care,conditioner
 beverages,fruit power
-personal-care,maybelline
 health,pudin
 sauces,spread
 spices,vrd
@@ -262,12 +267,12 @@ snacks-biscuits,wafer
 beverages,cola
 personal-care,colgate
 snacks-biscuits,gathiya
-personal-care,hand wash
 household,hook
 health,isabgol
 chocolates,kitkat
 spices,rasam
 pooja,samagri
+personal-care,aloe
 pet,bird
 tea-coffee,brooke
 personal-care,glow
@@ -275,16 +280,17 @@ atta-rice-dal,dalia
 spices,dhani
 household,engine
 health,hajmola
+personal-care,mascara
 snacks-biscuits,monaco
 dry-fruit,pistachios
 pooja,puja
 household,plate
 oil-ghee,sesame oil
-personal-care,skin
 frozen,sumeru
 household,valve
 noodles-pasta,bagrrys
 snacks-biscuits,chiwda
+personal-care,concealer
 baby,diapers
 pet,adult
 spices,kbm
@@ -303,7 +309,6 @@ spices,goldiee
 household,lock,mobile
 chocolates,snickers
 atta-rice-dal,soya chunks
-snacks-biscuits,too
 household,torch
 oil-ghee,vanaspati
 health,vati
@@ -319,6 +324,7 @@ chocolates,pulse
 spices,rajesh
 dairy-bread,cheese slices
 atta-rice-dal,chitra
+personal-care,facewash
 cleaning,floor
 snacks-biscuits,good day
 pooja,mala
@@ -335,7 +341,7 @@ cleaning,air freshener
 stationery,fevicol
 spices,ginger powder
 personal-care,henna
-stationery,ink,kangaro
+stationery,highlighter,ink,kangaro
 noodles-pasta,kitchens of
 baby,lactogen
 atta-rice-dal,millet
@@ -348,10 +354,10 @@ personal-care,whisper
 dry-fruit,wonderland
 noodles-pasta,yippee
 health,bandage
+personal-care,blush
 household,boat
-stationery,castell,classmate
+stationery,classmate
 spices,curry masala
-personal-care,facewash,foundation
 frozen,itc master
 atta-rice-dal,kala chana
 snacks-biscuits,mathri
@@ -361,11 +367,13 @@ sugar-salt,brown sugar
 spices,sabji masala
 frozen,safal
 atta-rice-dal,semolina
+snacks-biscuits,too
 household,towel
 dairy-bread,bakery
+stationery,castell
+personal-care,comb
 spices,dhaniya
 household,extension
-personal-care,eyeliner
 chocolates,fabelle
 household,helmet
 snacks-biscuits,kachori
@@ -388,23 +396,25 @@ pooja,cones
 stationery,diary
 snacks-biscuits,doritos
 spices,eagle
+personal-care,expert
 snacks-biscuits,farsan
 personal-care,fiama
 dry-fruit,gond
 chocolates,gum
-stationery,highlighter
 household,induction
 beverages,kinley
 chocolates,kismi
-snacks-biscuits,parle,masala papad
+snacks-biscuits,parle
+dairy-bread,full
+snacks-biscuits,masala papad
+personal-care,moisturizer
+household,light
 personal-care,multani
 household,padlock,plier
 cleaning,pril
 household,screwdriver
 fruit-veg,seb
 beverages,shake,tang
-personal-care,vaseline
-household,light
 health,amrutanjan
 dairy-bread,amul cheese
 fruit-veg,ber
@@ -413,11 +423,10 @@ snacks-biscuits,britannia tiger
 household,charger
 stationery,chart
 spices,chhole masala
-personal-care,comb
 cleaning,excel
 baby,feeding bottle
 pet,fish food
-dairy-bread,full cream,gowardhan
+dairy-bread,gowardhan
 fruit-veg,grapes
 spices,kasuri methi
 dry-fruit,king uncle
@@ -453,7 +462,6 @@ household,umbrella
 cleaning,ariel
 household,bedsheet,beej
 fruit-veg,pyaaz
-personal-care,blush
 spices,chukde
 household,cling
 noodles-pasta,dhokla
@@ -497,9 +505,9 @@ fruit-veg,amrood
 household,badminton,bluetooth
 cleaning,cockroach
 health,crocin
+sauces,dip
 stationery,eraser
 cleaning,exo
-personal-care,expert
 chocolates,ferrero rocher
 stationery,file
 beverages,gatorade
@@ -523,17 +531,17 @@ dairy-bread,sudha
 chocolates,toblerone
 household,tyre
 cleaning,ujala
+personal-care,vaseline
 dairy-bread,whipping
 chocolates,amul chocolate
 household,anchor
 health,ashwagandha,band aid
-personal-care,biotique,blades
+personal-care,blades
 household,borosil
 snacks-biscuits,chitale
 spices,cinnamon
 snacks-biscuits,crax
 baby,diaper
-sauces,dip
 cleaning,dish wash
 dairy-bread,dodla
 household,foil
@@ -549,6 +557,7 @@ beverages,mirinda
 frozen,nuggets
 personal-care,off
 household,paint
+personal-care,primer
 atta-rice-dal,red rice
 dry-fruit,roasted salted
 fruit-veg,saag
@@ -567,11 +576,11 @@ pet,pet
 household,mat
 fruit-veg,arbi
 spices,asafoetida
+personal-care,biotique
 household,blanket
 oil-ghee,canola
 atta-rice-dal,chickpeas
 spices,chilli whole
-personal-care,concealer
 health,dabur honitus
 sugar-salt,dhampur
 cleaning,domex
@@ -613,7 +622,10 @@ household,basket
 health,betadine
 snacks-biscuits,bihar,bounce
 personal-care,bra
-dairy-bread,brownie,buffalo milk
+dairy-bread,brownie
+household,bucket
+cleaning,mop
+dairy-bread,buffalo milk
 pooja,chandan
 noodles-pasta,chocos
 personal-care,cleanser
@@ -637,10 +649,9 @@ frozen,kawan
 household,lamp
 spices,laung
 dry-fruit,magaz
+chocolates,mars
 beverages,masala soda
-personal-care,mascara
 atta-rice-dal,matta,mix dal
-personal-care,moisturizer
 frozen,momos
 fruit-veg,mooli
 dairy-bread,nandini,lassi
@@ -648,6 +659,7 @@ household,glass
 cleaning,odonil block
 noodles-pasta,payasam
 spices,peri masala
+dry-fruit,pistachio
 atta-rice-dal,ponni,quinoa
 spices,rajma masala
 pooja,rakhi
@@ -673,8 +685,6 @@ snacks-biscuits,bikis,bourbon
 beverages,bournvita
 atta-rice-dal,broken wheat
 tea-coffee,bru
-household,bucket
-cleaning,mop
 household,carrom,cement
 fruit-veg,chakotra
 snacks-biscuits,chana jor,chipps
@@ -720,7 +730,6 @@ fruit-veg,papita
 dairy-bread,parag
 snacks-biscuits,peda
 stationery,pens
-dry-fruit,pistachio
 household,polythene
 spices,poppy
 household,press
@@ -778,6 +787,7 @@ dairy-bread,dlecta
 cleaning,duster
 noodles-pasta,elements seeds
 health,equal
+personal-care,eyeshadow
 spices,fennel
 atta-rice-dal,flattened,fortune dal
 dairy-bread,fresh pav
@@ -815,8 +825,6 @@ snacks-biscuits,nutri choice
 spices,oregano
 household,parda
 sauces,patanjali honey
-personal-care,primer
-chocolates,mars
 snacks-biscuits,pringles,puri kit
 atta-rice-dal,puttu
 household,rack
@@ -859,7 +867,6 @@ chocolates,chupa
 health,digene
 fruit-veg,dragon
 dry-fruit,dried apricot
-dairy-bread,fat
 stationery,fevicryl
 pooja,flower garland
 snacks-biscuits,gajak
@@ -878,8 +885,8 @@ chocolates,kinder joy
 stationery,linc
 cleaning,liquid refill
 personal-care,lotus herbals
+dairy-bread,low fat
 household,machis
-pet,me
 spices,misal masala
 stationery,mouse
 sauces,murabba
@@ -887,9 +894,7 @@ fruit-veg,gajar
 atta-rice-dal,murmura
 fruit-veg,pear
 dairy-bread,rabri
-household,rassi
-personal-care,repair
-household,rod
+household,rassi,rod
 pooja,roli
 household,screw
 personal-care,shikakai
@@ -944,7 +949,6 @@ household,earbuds
 chocolates,eclairs
 personal-care,everyuth
 dry-fruit,walnut
-personal-care,eyeshadow
 baby,farex
 snacks-biscuits,flips
 sauces,forest honey
@@ -980,6 +984,7 @@ snacks-biscuits,masala peanuts
 household,matchbox
 pooja,mauli
 beverages,mineral
+personal-care,moisturiser
 dry-fruit,munakka
 beverages,natural mixed
 baby,nestle nestum
@@ -1005,6 +1010,7 @@ household,saw
 cleaning,scrubber
 household,serving
 atta-rice-dal,sharmili
+pooja,sindoor
 beverages,soda water
 spices,sonth
 atta-rice-dal,soya wadi
@@ -1070,7 +1076,7 @@ personal-care,dettol
 atta-rice-dal,dried peas
 dry-fruit,dried
 fruit-veg,aloo bukhara,plum,elephant
-personal-care,foot,fair
+personal-care,fair
 pooja,flowers
 frozen,french fries
 dairy-bread,fresh paneer
@@ -1098,7 +1104,9 @@ household,pot
 fruit-veg,kathal,kele
 snacks-biscuits,kellogs
 household,kerosene
-noodles-pasta,khichdi,knorr
+noodles-pasta,khichdi
+pet,kitten
+noodles-pasta,knorr
 atta-rice-dal,kolam rice
 beverages,kombucha
 snacks-biscuits,mad
@@ -1111,8 +1119,9 @@ health,mass
 atta-rice-dal,masuri
 household,mattress
 spices,methi dana
+dairy-bread,milk powder,soya milk
+beverages,badam milk
 atta-rice-dal,millets
-personal-care,moisturiser
 fruit-veg,muskmelon
 snacks-biscuits,namak pare
 sugar-salt,namak
@@ -1137,6 +1146,7 @@ sauces,pure honey
 household,raincoat
 spices,raita masala
 beverages,real activ
+personal-care,repair,foot
 stationery,reynolds
 snacks-biscuits,roasted makhana
 household,rolling
@@ -1151,7 +1161,6 @@ noodles-pasta,sevai
 fruit-veg,shakarkandi
 snacks-biscuits,shakarpara
 personal-care,shaver
-pooja,sindoor
 household,slicer
 beverages,smoothie
 fruit-veg,spring onion
@@ -1365,8 +1374,11 @@ fruit-veg,lotus stem
 household,machhar coil
 frozen,machhli
 sauces,mapro crush
+beverages,crush
 household,masher
 dairy-bread,mawa packet
+personal-care,maybelline
+pet,me
 atta-rice-dal,meetha soda
 spices,methi powder
 stationery,microsd
@@ -1382,6 +1394,7 @@ spices,mutton masala
 frozen,mutton
 atta-rice-dal,nariyal powder
 stationery,navneet
+personal-care,night
 beverages,nimbooz
 stationery,notes
 noodles-pasta,nut mix
@@ -1430,6 +1443,7 @@ personal-care,rui,rumal
 atta-rice-dal,sabudana packet
 oil-ghee,safed makhan
 sauces,saffola honey
+spices,saffron
 atta-rice-dal,samak,sampann dal
 spices,sampann spices
 household,sandals
@@ -1453,8 +1467,6 @@ household,slides
 beverages,smoothies
 health,soframycin
 personal-care,solution
-dairy-bread,soya milk,milk powder
-beverages,badam milk
 household,spatula,speaker
 stationery,square
 frozen,steak
@@ -1475,7 +1487,7 @@ snacks-biscuits,thenkuzhal,tiger krunch
 fruit-veg,tinda
 cleaning,toilet acid
 personal-care,tooth,toothpicks
-household,tubelight
+household,tray,tubelight
 spices,undhiyu
 personal-care,vajradanti,vatika,veet
 household,velcro
@@ -1554,7 +1566,7 @@ household,chopping
 noodles-pasta,classic masala
 atta-rice-dal,masala oats
 snacks-biscuits,classic salted
-personal-care,cold cream,collagen
+personal-care,cold cream
 chocolates,compound chocolate
 household,confetti,cookware
 spices,cool prickly
@@ -1562,7 +1574,6 @@ personal-care,dermi
 dairy-bread,cottage,cream cheese,creambell
 beverages,crown
 noodles-pasta,crunchy muesli
-beverages,crush
 fruit-veg,cucumber
 spices,curry leaf
 pooja,cycle haripriya,cycle speciality
@@ -1603,7 +1614,6 @@ snacks-biscuits,ghevar
 pooja,gomti
 household,disc
 pooja,good luck
-atta-rice-dal,grain rice
 fruit-veg,grapefruit
 household,grater
 sauces,gulkand
@@ -1642,7 +1652,10 @@ sugar-salt,kolhapuri jaggery
 beverages,koolerz
 dairy-bread,kulcha
 spices,laal
-household,lace,lantern
+household,lace
+personal-care,lakme
+pooja,lakshmi
+household,lantern
 tea-coffee,lavazza
 pooja,laxmi
 cleaning,liquid vaporiser
@@ -1744,7 +1757,6 @@ sugar-salt,tirupati jaggery
 household,tong
 snacks-biscuits,coated
 spices,magic masala
-household,tray
 snacks-biscuits,try,roasted chana
 dairy-bread,modern
 dry-fruit,trail
@@ -1839,6 +1851,7 @@ dairy-bread,banas
 stationery,bank
 household,banner
 stationery,birthday
+snacks-biscuits,bar variety
 household,barbie
 atta-rice-dal,barilla lasagne
 cleaning,bathroom brush
@@ -1903,6 +1916,7 @@ household,bags
 frozen,breast
 pet,breeding
 dairy-bread,brie
+personal-care,brightening
 snacks-biscuits,britannia golmaal,britannia jeera,britannia timepass
 fruit-veg,broad
 atta-rice-dal,broken rice,brown chickpea
@@ -1945,10 +1959,10 @@ household,chakki,chakla
 pooja,chameli,champa
 cleaning,chandi polish
 snacks-biscuits,chandrakala
-household,channel
-pooja,charan
-household,charging
-fruit-veg,charlie,cheera
+household,channel,charging
+fruit-veg,charlie
+atta-rice-dal,charminar
+fruit-veg,cheera
 atta-rice-dal,chena
 fruit-veg,cherries
 sauces,chhagan
@@ -1994,6 +2008,7 @@ dairy-bread,coconut macaroon,coconut patties
 household,cocopeat
 health,cold pack
 baby,colicaid
+personal-care,collagen
 stationery,coloured
 household,commode
 stationery,compass
@@ -2145,8 +2160,7 @@ chocolates,goli loose
 fruit-veg,gongura
 household,goodknight
 cleaning,fabric
-personal-care,mens,night
-spices,saffron
+personal-care,mens
 household,gota patti
 dairy-bread,gouda,govind
 stationery,grammar
@@ -2271,7 +2285,7 @@ household,kundi,kursi
 pooja,kusha
 atta-rice-dal,kwality fruit
 beverages,lahori
-pooja,lakshmi,lal dhaga
+pooja,lal dhaga
 fruit-veg,lal palak
 household,lalten
 stationery,laminating
@@ -2554,6 +2568,10 @@ noodles-pasta,roasted seviyan
 dairy-bread,rohini
 pooja,rose garland
 personal-care,rosemary oil
+beverages,rosemary water
+personal-care,bella
+atta-rice-dal,black rice
+spices,organic tattva
 atta-rice-dal,rosy
 dairy-bread,roti pack
 household,roti warmer,rubber ball
@@ -2580,7 +2598,7 @@ frozen,salmon
 household,shin
 pooja,shiv
 household,shower arm
-personal-care,shower cap
+personal-care,shower
 pet,shrimp
 atta-rice-dal,sihori
 snacks-biscuits,sikkim

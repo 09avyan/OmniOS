@@ -26,7 +26,7 @@ A voice-first app that runs a kirana (neighbourhood grocery) shop, built for own
 | Screens | `app/src/screens/` (new look: `app/src/ui2/`, first look: `app/src/ui1/` + `app/src/styles/`) |
 | Database tables and functions (Supabase, RLS on every table) | `supabase/migrations/` (order in `_apply_order.txt`) |
 | Server functions: login, hear (speech), understand (AI), admin, order-push (new-order notifications; call once with `{"init":true}` to make its key) | `supabase/functions/` |
-| Item catalogue + Universe (37,291 items) | `supabase/seed/`, built into `app/public/universe/` |
+| Item catalogue + Universe (37,616 items) | `supabase/seed/`, built into `app/public/universe/` |
 | Pack photos | `app/public/packs/`, mapped in `app/src/ui2/packs.ts` |
 | Database checks (undo themselves) | `supabase/checks/` |
 
