@@ -26,6 +26,7 @@ import { contacts, remindUrl, reminded } from '../lib/remind'
 import { usePlan } from '../lib/plan'
 import { JUST_MS, justSaved, undoBill } from '../lib/undo'
 
+const BellAsk = lazy(() => import('./HomeActs').then((m) => ({ default: m.BellAsk })))
 const HomeOrders = lazy(() => import('./HomeActs').then((m) => ({ default: m.HomeOrders })))
 
 /** A block of Home: its name, a way to the full page, then the content. */
@@ -105,6 +106,7 @@ export function Home2() {
           { word: L('Maal aaya', 'माल आया', 'Stock came'), to: '/bolo?manual=stock', icon: 'stockin' },
         ]} />
         <NetNote />
+        {h && <Suspense fallback={null}><BellAsk /></Suspense>}
         {(jobs > 0 || due) && <section className="hm-jobs">
           <header className="hm-h"><h2>{L('Abhi karna hai', 'अभी करना है', 'To do now')}{jobs > 0 && <em>{jobs}</em>}</h2></header>
           <div className="vc">

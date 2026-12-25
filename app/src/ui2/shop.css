@@ -107,7 +107,7 @@ html[data-scrolled] .vtop{box-shadow:0 1px 0 var(--line)}
 .hm-w ol{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end}.hm-w li{text-align:center;font-size:16px;line-height:22px;color:var(--ink2);white-space:nowrap}.hm-w li button{display:flex;flex-direction:column;justify-content:flex-end;width:100%;height:104px;text-align:center}.hm-w li i{display:block;margin-bottom:6px;border-radius:7px;background:var(--bar)}.hm-w .now{color:var(--ink);font-weight:700}.hm-w .now i{background:var(--ac)}
 .hm .vrow .t b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.hm-b .vrow{min-height:60px;padding:8px 0}
 .hm-f{display:flex;gap:4px;margin:0 -8px;padding:8px 0 4px}.hm-f button{flex:1 1 auto;min-height:44px;padding:0 8px;border-radius:var(--r2);text-align:center;white-space:nowrap;font:400 17px/24px var(--font);color:var(--ink2)}.hm-f [aria-pressed=true]{background:var(--tint);color:var(--ink);font-weight:700}
-.pay{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:var(--r2);background:var(--tint);color:var(--ac)}
+i.pay{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:var(--r2);background:var(--tint);color:var(--ac)}
 .need i{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:var(--r2);background:var(--amsoft);font-style:normal}.vrow>.pic{width:44px;height:44px}.vrow i.vav{font-style:normal}.hm-e{padding:8px 0;color:var(--ink2)}
 
 /* controls */
@@ -288,3 +288,5 @@ html[data-scrolled] .vtop{box-shadow:0 1px 0 var(--line)}
 .t b,.od-chk b,.hm-jt b,h2{text-wrap:pretty}.hm-w ol{touch-action:pan-y}
 .hm .vrow .t b:has(.crown){display:block}
 .od-few{display:grid;grid-template-columns:52px 44px 52px 1fr;align-items:center;gap:4px;margin-top:16px}.od-few>button:not(.btn){height:52px;display:grid;place-items:center;border-radius:var(--r2);background:var(--tint)}.od-few>button:disabled{opacity:.4}.od-few b{text-align:center;font:700 24px/1 var(--font)}.od-few .btn{margin-left:8px;width:auto}
+/* one line each under an order item; a message moves to the top while a sheet is open, so it never covers its buttons */
+.od-chk .t>span{display:block}body:has(.sheet) .toast{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto}

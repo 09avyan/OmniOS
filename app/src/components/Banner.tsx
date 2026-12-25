@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useL } from '../lib/i18n'
 import { navigate } from '../lib/router'
-import { useOrderAlert, type Alert } from '../lib/orders'
+import { useNewOrders, useOrderAlert, type Alert } from '../lib/orders'
 import { Icon } from './Icon'
 import { Tap } from './ui'
 
@@ -14,7 +14,8 @@ export function Banner() {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useOrderAlert(useCallback((x: Alert) => { clearTimeout(timer.current); setA(x); timer.current = setTimeout(() => setA(null), STAY) }, []))
   useEffect(() => () => clearTimeout(timer.current), [])
-  if (!a) return null
+  const open = useNewOrders()
+  if (!a || (a.orders > 0 && !open && !a.messages)) return null // answered meanwhile
   const o = a.orders, m = a.messages
   const head = o ? (o > 1 ? L(`${o} naye order`, `${o} नए ऑर्डर`, `${o} new orders`) : L('Naya order', 'नया ऑर्डर', 'New order')) : m > 1 ? L(`${m} naye sandesh`, `${m} नए संदेश`, `${m} new messages`) : L('Naya sandesh', 'नया संदेश', 'New message')
   const sub = o && m ? L(`aur ${m} sandesh`, `और ${m} संदेश`, `and ${m} ${m > 1 ? 'messages' : 'message'}`) : o ? L('Grahak jawab ka intezaar kar raha hai', 'ग्राहक जवाब का इंतज़ार कर रहा है', 'The customer is waiting for your answer') : L('Digi Udyog se', 'डिजी उद्योग से', 'From Digi Udyog')

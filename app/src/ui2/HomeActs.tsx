@@ -4,10 +4,12 @@ import { supabase } from '../lib/supabase'
 import { visibleInterval } from '../lib/poll'
 import { navigate } from '../lib/router'
 import { stageOf } from '../lib/orders'
-import { Tap } from '../components/ui'
+import { Tap, toast } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { AcceptSheet, COLS, lname, RejectSheet, sumW, useAgo, useOrderMoves, type Order } from '../screens/Orders'
 import { Pic } from './ItemArt'
+import { pushOn, pushState } from '../lib/push'
+import { errorFx, successFx } from '../lib/feedback'
 
 /** Orders waiting for a yes or no, answered right on Home (loaded only when there is one). */
 export function HomeOrders({ n }: { n: number }) {
@@ -36,5 +38,20 @@ export function HomeOrders({ n }: { n: number }) {
       <AcceptSheet o={acc} onClose={() => setAcc(null)} onPick={(m) => { const o = acc!; setAcc(null); void accept(o, m) }} />
       <RejectSheet stage={rej && stageOf(rej.status)} onClose={() => setRej(null)} onConfirm={(r) => { const o = rej!; setRej(null); void move(o, 'rejected', r) }} />
     </>
+  )
+}
+
+/** The online shop is on but this phone stays silent when the app is closed: one press turns the order bell on. */
+export function BellAsk() {
+  const { L } = useL()
+  const { t, lang } = useT()
+  const [st, setSt] = useState('')
+  useEffect(() => { pushState().then(async (s) => { if (s === 'off' && (await supabase.from('stores').select('online_on').maybeSingle()).data?.online_on) setSt(s) }, () => {}) }, [])
+  if (st !== 'off') return null
+  return (
+    <Tap className="vrow vc need" onClick={() => pushOn(lang).then((s) => { setSt(s); if (s === 'on') { successFx(); toast({ text: L('Ab order aate hi phone bajega', 'अब ऑर्डर आते ही फ़ोन बजेगा', 'Your phone will ring for new orders') }) } }, () => { errorFx(); toast({ text: t('saveFailed') }) })}>
+      <i><Icon name="bell" size={24} /></i>
+      <span className="t"><b>{L('Order ki ghanti chalu karein', 'ऑर्डर की घंटी चालू करें', 'Turn on the order bell')}</b><span>{L('App band ho tab bhi phone bajega', 'ऐप बंद हो तब भी फ़ोन बजेगा', 'Rings even when the app is closed')}</span></span><Icon name="chev" size={18} />
+    </Tap>
   )
 }

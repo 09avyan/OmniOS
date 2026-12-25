@@ -27,6 +27,7 @@ Pick up only, pay at the counter only. What it looks like: [design-rules.md](des
 - "Less / none" on an item: give fewer, give a similar item, or none. The customer sees what they asked for and what they get.
 - "10 more minutes" moves the time on the customer's page. When everything is ticked, one press marks the order ready and opens the WhatsApp message.
 - A ready bag nobody collected says for how many days it has waited.
+- Home asks once more to turn on the order bell when the online shop is on and the phone is silent. **On 25 Dec no shop phone had it on**, so nothing could ring with the app closed.
 - Not built: reminder to the shop before the time, reminder to a customer who did not come, telling the customer without WhatsApp.
 Checks: `supabase/checks/order-link-checks.sql` (11, undo themselves).
 
