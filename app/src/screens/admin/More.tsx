@@ -113,14 +113,14 @@ export function CreateStore({ onDone, act }: { onDone: () => void; act: Act }) {
   const ok = /^[A-Z0-9]{4,8}$/.test(f.code) && /^\d{6}$/.test(f.pin) && f.name.trim().length >= 2
   return <section className="ad-card"><h2>Create a shop</h2>
     <div className="ad-form">
-      <label>Shop code (4-8)<input className="ad-in" value={f.code} maxLength={8} onChange={(e) => setF({ ...f, code: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })} /></label>
-      <label>6-digit PIN<input className="ad-in" inputMode="numeric" maxLength={6} value={f.pin} onChange={(e) => setF({ ...f, pin: e.target.value.replace(/\D/g, '') })} /></label>
+      <label>Shop ID, 4 to 8 letters or numbers<input className="ad-in" value={f.code} maxLength={8} onChange={(e) => setF({ ...f, code: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })} /></label>
+      <label>PIN, 6 numbers<input className="ad-in" inputMode="numeric" maxLength={6} value={f.pin} onChange={(e) => setF({ ...f, pin: e.target.value.replace(/\D/g, '') })} /></label>
       <label>Shop name<input className="ad-in" value={f.name} onChange={set('name')} /></label>
       <label>Owner name<input className="ad-in" value={f.owner_name} onChange={set('owner_name')} /></label>
       <label>Phone<input className="ad-in" inputMode="tel" value={f.phone} onChange={set('phone')} /></label>
-      <label>Area<input className="ad-in" value={f.area} onChange={set('area')} /></label>
+      <label>Area in the city<input className="ad-in" value={f.area} onChange={set('area')} /></label>
       <label>Language<select className="ad-in" value={f.language} onChange={set('language')}><option value="hinglish">Hinglish</option><option value="hi">Hindi</option><option value="en">English</option></select></label>
     </div>
-    <div className="ad-acts"><button className="ad-b pri" disabled={!ok} onClick={() => act(() => call('create_store', f), `Shop ${f.code} created. Give the owner the code and PIN.`).then(onDone)}>Create shop</button><button className="ad-b" onClick={onDone}>Cancel</button></div>
+    <div className="ad-acts"><button className="ad-b pri" disabled={!ok} onClick={() => act(() => call('create_store', f), `Shop ${f.code} created. Give the owner the Shop ID and PIN.`).then(onDone)}>Create shop</button><button className="ad-b" onClick={onDone}>Cancel</button></div>
   </section>
 }

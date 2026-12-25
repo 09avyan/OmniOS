@@ -58,7 +58,7 @@ function Bag({ x, act, reload }: { x: Prod; act: Act; reload: () => void }) {
 type Req = { bag_requests: { id: string; store_id: string; qty: number; status: string; created_at: string }[]; item_requests: { id: string; name: string; customer_name: string | null; phone: string | null; status: string; created_at: string }[] }
 type Vote = { feature: string; store_id: string }
 const FEAT: Record<string, string> = { plan_dukaan: 'Paid plan, ₹99 a month', plan_plus: 'Paid plan, ₹249 a month', 'ai-udhaar': 'AI that collects udhaar', 'ai-orders': 'AI that takes orders', 'ai-promo': 'AI ideas for offers', 'khata-photo': 'Paper khata by photo', offline: 'Working without internet', loan: 'Loans', profit: 'Profit on each item', dailywa: 'Daily summary on WhatsApp', scan: 'Barcode scanning', gst: 'GST invoice',
-  reorder: 'Ordering stock by itself', expense: 'Expenses', staff: 'Sign-in for staff', ear: 'Better hearing', group: 'Buying together with other shops', delivery: 'Home delivery', 'cust-credit': 'Credit for customers', trends: 'What sells nearby' }
+  reorder: 'Ordering stock by itself', expense: 'Expenses', staff: 'Login for staff', ear: 'Better hearing', group: 'Buying together with other shops', delivery: 'Home delivery', 'cust-credit': 'Credit for customers', trends: 'What sells nearby' }
 const BAG: Record<string, string> = { new: 'New', sent: 'Sent', done: 'Delivered', cancelled: 'Cancelled' }
 
 export function Requests({ act, shops, open }: { act: Act; shops: Shop[]; open: (id: string) => void }) {

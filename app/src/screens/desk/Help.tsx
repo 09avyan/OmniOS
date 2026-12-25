@@ -9,7 +9,7 @@ const DAY = [
   ['Look for shops that went quiet.', 'A shop that stops making bills usually has a problem you can fix in one call.'],
 ]
 const WORDS: [string, string][] = [
-  ['Code and PIN', 'What an owner signs in with. The code stays; the PIN can be changed.'], ['Udhaar', 'Goods a shop gave its customers on credit. It is owed to the shop, not to us.'],
+  ['Shop ID and PIN', 'What an owner logs in with. The Shop ID says which shop and never changes. The PIN is secret and can be changed.'], ['Link for customers', 'The web page where a shop’s customers order. It has nothing to do with the login.'], ['Udhaar', 'Goods a shop gave its customers on credit. It is owed to the shop, not to us.'],
   ['Busy, slowing, quiet', 'Used in the last 2 days, 3 to 7 days ago, or longer ago than that.'], ['Pilot shop', 'One of the first shops, with its own price.'],
   ['Free week', 'Seven days of everything free, offered to a shop after 14 busy days.'], ['Late', 'The plan has ended but still works for a few days, so the owner has time to pay.'],
 ]
@@ -21,7 +21,7 @@ export function Help({ go }: { go: (to: string) => void }) {
       <Sec title="We share one account"><ul className="plain">
         <li>Everybody sees the same shops and can change the same things. The app does not record who did it, so tell each other.</li>
         <li>Signing out only signs out the phone or computer you are holding.</li>
-        <li>Buttons that delete ask you to type the shop’s code first. If you are not sure, pause the shop instead.</li>
+        <li>Buttons that delete ask you to type the Shop ID first. If you are not sure, pause the shop instead.</li>
         <li>Keep the password to yourselves. If somebody leaves the team, the owner has to change it.</li></ul></Sec>
     </div>
     {[...new Set(TASKS.map((t) => t.group))].map((g) => <Sec key={g} title={g}><table className="t tap tasks"><tbody>{TASKS.filter((t) => t.group === g).map((t) => <tr key={t.id} onClick={() => go(linkOf(t))}><td><button className="name" onClick={(e) => { e.stopPropagation(); go(linkOf(t)) }}>{t.a}</button></td><td>{t.how}</td></tr>)}</tbody></table></Sec>)}

@@ -114,7 +114,7 @@ function ShopSearch({ sh, pick }: { sh: Shop[] | null; pick: (id: string) => voi
   const hits = k && sh ? sh.filter((s) => `${s.code} ${s.name}`.toLowerCase().includes(k)).slice(0, 6) : []
   const jump = (id: string) => { pick(id); setT('') }
   return <div className="ad-gs">
-    <input className="ad-in" placeholder="Find a shop by code or name" aria-label="Find a shop" value={t} onChange={(e) => setT(e.target.value)}
+    <input className="ad-in" placeholder="Find a shop by ID or name" aria-label="Find a shop" value={t} onChange={(e) => setT(e.target.value)}
       onKeyDown={(e) => { if (e.key === 'Enter' && hits[0]) jump(hits[0].id); if (e.key === 'Escape') setT('') }} />
     {k && <div className="ad-gs-list" role="listbox">{hits.length === 0 ? <p className="ad-empty">{sh ? 'No shop matches.' : 'Loading shops…'}</p> : hits.map((s) => <button key={s.id} role="option" aria-selected="false" className="ad-row" onClick={() => jump(s.id)}><b>{s.code}</b><span className="g">{s.name}</span></button>)}</div>}
   </div>

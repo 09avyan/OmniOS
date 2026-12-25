@@ -87,7 +87,7 @@ export function Delivery() {
   }
 
   const status = d.live ? L('Grahak ghar mangwa sakte hain', 'ग्राहक घर मँगवा सकते हैं', 'Customers can order to their home') : !d.plan ? L('Plan khatam, isliye band hai', 'प्लान ख़त्म, इसलिए बंद है', 'Off, because the plan has ended') : !d.on ? L('Aapne roka hai', 'आपने रोका है', 'Paused by you') : L('Online order band hain', 'ऑनलाइन ऑर्डर बंद हैं', 'Online orders are off')
-  const pinText = form && `${store?.name}\n${L('App kholein', 'ऐप खोलें', 'Open the app')}: ${location.origin}\n${L('Dukaan ka code', 'दुकान का कोड', 'Shop code')}: ${store?.code}`
+  const pinText = form && `${store?.name}\n${L('App kholein', 'ऐप खोलें', 'Open the app')}: ${location.origin}\n${L('Dukaan ID', 'दुकान ID', 'Shop ID')}: ${store?.code}`
   return (
     <main className="screen v2 has-bar dl">
       <TopBar back="/" title={title} />
@@ -129,7 +129,7 @@ export function Delivery() {
       <Sheet open={!!form} onClose={() => setForm(null)}>{form && (form.done ? <>
         <h2 className="h2">{L(`${form.name} ke liye`, `${form.name} के लिए`, `For ${form.name}`)}</h2>
         <p className="vlab" style={{ marginTop: 6 }}>{L('Yeh unhe batayein. PIN dobara nahi dikhega.', 'यह उन्हें बताएँ। PIN दोबारा नहीं दिखेगा।', 'Tell them this. The PIN is not shown again.')}</p>
-        <dl className="vc dl-pin"><div><dt>{L('Dukaan ka code', 'दुकान का कोड', 'Shop code')}</dt><dd>{store?.code}</dd></div><div><dt>PIN</dt><dd>{form.pin}</dd></div></dl>
+        <dl className="vc dl-pin"><div><dt>{L('Dukaan ID', 'दुकान ID', 'Shop ID')}</dt><dd>{store?.code}</dd></div><div><dt>PIN</dt><dd>{form.pin}</dd></div></dl>
         <a className="btn primary tap" style={{ textDecoration: 'none' }} href={waShare(`${pinText}\nPIN: ${form.pin}`)} target="_blank" rel="noreferrer"><Icon name="wa" size={24} />{L('WhatsApp par bhejein', 'WhatsApp पर भेजें', 'Send on WhatsApp')}</a><div className="gap8" />
         <Tap className="btn quiet" onClick={() => setForm(null)}>{L('Ho gaya', 'हो गया', 'Done')}</Tap>
       </> : <form onSubmit={(e) => { e.preventDefault(); void saveStaff() }}>

@@ -29,7 +29,7 @@ export async function call(action: string, body: object = {}) {
   if (error) {
     let msg = error.message
     try { msg = (await (error as { context?: Response }).context?.json())?.error ?? msg } catch { /* keep msg */ }
-    throw new Error(/^Failed to (send|fetch)/.test(msg) ? 'Could not reach the server. Check the internet.' : msg)
+    throw new Error(/^Failed to (send|fetch)/.test(msg) ? 'Could not reach the server. Check the internet.' : msg.replace(/store code/i, 'Shop ID'))
   }
   return data
 }

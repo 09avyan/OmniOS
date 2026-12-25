@@ -2,9 +2,9 @@
     `tab` = the task is about one shop, so it asks which shop first and opens that part of the shop's page. */
 export type Task = { id: string; group: string; a: string; how: string; to?: string; tab?: string; words?: string }
 export const TASKS: Task[] = [
-  { id: 'new', group: 'Shops', a: 'Add a new shop', how: 'Give it a name, a code and a 6-digit PIN. The owner signs in with the code and the PIN.', to: 'shops/new', words: 'create open join sign up' },
+  { id: 'new', group: 'Shops', a: 'Add a new shop', how: 'Type its name. The app makes a Shop ID and a PIN, and the owner logs in with these two.', to: 'shops/new', words: 'create open join sign up login id code' },
   { id: 'items', group: 'Shops', a: 'Set up what a shop sells', how: 'Tick items from the ready list, then save.', tab: 'items', words: 'products stock catalogue tick' },
-  { id: 'pin', group: 'Shops', a: 'Change a shop’s PIN', how: 'For an owner who forgot it. All phones of that shop are signed out.', tab: 'details', words: 'forgot password login locked' },
+  { id: 'pin', group: 'Shops', a: 'Change a shop’s PIN', how: 'For an owner who forgot it. All phones of that shop are logged out.', tab: 'details', words: 'forgot password login locked' },
   { id: 'edit', group: 'Shops', a: 'Correct a shop’s details', how: 'Name, phone, area, UPI ID, opening hours, language.', tab: 'details', words: 'edit change address number hours language' },
   { id: 'pause', group: 'Shops', a: 'Pause or remove a shop', how: 'Pausing deletes nothing and can be undone. Removing cannot.', tab: 'close', words: 'stop delete block clear' },
   { id: 'delivery', group: 'Shops', a: 'Turn on home delivery for a shop', how: 'The page shows what the shop still needs. The shop then sets its areas and smallest order.', tab: 'delivery', words: 'staff rider home deliver' },

@@ -102,7 +102,7 @@ export function Shops({ open, q, setQ, create, sh }: { open: (id: string) => voi
   return (
     <>
       <div className="ad-tools">
-        <input className="ad-in" placeholder="Search code, shop, area" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search shops" />
+        <input className="ad-in" placeholder="Search Shop ID, name, area" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search shops" />
         <button className="ad-b pri" onClick={create}>New shop</button>
       </div>
       <Load s={sh} rows={6}>{(list) => {
@@ -146,7 +146,7 @@ export function ShopDrawer({ id, close, act }: { id: string; close: () => void; 
             <div className="ad-acts">
               <button className="ad-b" onClick={() => setPanel(panel === 'pin' ? '' : 'pin')}>Reset PIN</button>
               <button className="ad-b" onClick={() => run(() => call('set_status', { store_id: p.id, status: p.status === 'active' ? 'paused' : 'active' }), `${p.code} ${p.status === 'active' ? 'paused' : 'resumed'}.`)}>{p.status === 'active' ? 'Pause' : 'Resume'}</button>
-              <button className="ad-b" onClick={() => { const v = (prompt('Public store link name (a-z, 0-9, -), e.g. sharma-kirana-rajwada', '') ?? '').trim().toLowerCase(); if (v) run(async () => { const { error } = await adb.rpc('set_store_slug', { p_store: p.id, p_slug: v }); if (error) throw new Error(error.message.includes('taken') ? 'That link is taken' : 'Link: 4-40 letters, numbers or -') }, `Link set: /s/${v}`) }}>Store link</button>
+              <button className="ad-b" onClick={() => { const v = (prompt('Link for customers (a-z, 0-9, -), like sharma-kirana-rajwada', '') ?? '').trim().toLowerCase(); if (v) run(async () => { const { error } = await adb.rpc('set_store_slug', { p_store: p.id, p_slug: v }); if (error) throw new Error(error.message.includes('taken') ? 'That link is taken' : 'Link: 4-40 letters, numbers or -') }, `Link set: /s/${v}`) }}>Store link</button>
               <button className="ad-b dng" onClick={() => setPanel(panel === 'del' ? '' : 'del')}>Delete</button>
             </div>
             {panel === 'pin' && <div className="ad-inline"><input className="ad-in" inputMode="numeric" maxLength={6} placeholder="New 6-digit PIN" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} />
