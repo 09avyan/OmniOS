@@ -13,7 +13,7 @@ A voice-first app that runs a kirana (neighbourhood grocery) shop, built for own
 - Stock in by voice or supplier-bill photo, udhaar payments, returns ("wapas"), galla (cash drawer) check, Poochho (ask anything about sales or stock), Hisaab by day/week/month.
 - Online shop for customers (pickup only), laid out like a quick-commerce app on phone and laptop, with orders the owner accepts and packs; customer bill and khata pages.
 - Plans: **Pilot** (free, 1 phone, 21 days of history) and **Pilot Plus** (₹99/month, 2 phones, offline, full history, 90 min of better voice, 10 shop tools). Launch plans (Free, Plus ₹249, Pro ₹399) are stored but switched off. Payments are manual (UPI or cash, recorded by the admin). Limits: [docs/pricing.md](docs/pricing.md).
-- **Two looks, one app and one database:** `/` is the new look (since 22 Dec 2026), for shops and customers. `/v2` is the first look of the shop app, kept so shops can go back. The new admin waits for approval at `/v2/admin`; `/admin` is the first one. `/v4` is a further look to compare: the same screens in red and glass, one file, `app/src/ui2/v4.css`. Old `/v3` links open the same page at `/`.
+- **One look** for shops and customers (`/`, `src/ui2/`). Old links with `/v1` to `/v4` open the same page there. The new admin waits for approval at `/v2/admin`; `/admin` is the first one.
 - Admin (English): shops, plans and payments, revenue, pilots, sponsored items, usage, logs, bags, CSV export. Adding a shop needs only its name: Shop ID and PIN are filled in and go to the owner on WhatsApp. Deleting a shop clears its phones too.
 - **Built but hidden:** home delivery and staff accounts, until all of it is finished ([docs/next-steps.md](docs/next-steps.md)).
 - Works on slow networks: small Preact build, cached data, service worker; bills made offline are queued and sent later.
@@ -38,7 +38,7 @@ A voice-first app that runs a kirana (neighbourhood grocery) shop, built for own
 | The product: brief, short profile, overview | [PROJECT.md](PROJECT.md), [PRODUCT.md](PRODUCT.md), [docs/product-overview.md](docs/product-overview.md) |
 | Next steps | [docs/next-steps.md](docs/next-steps.md) |
 | Design: rules and all three sides, nothing may look AI-made | [docs/design-rules.md](docs/design-rules.md) |
-| Design: the first look (`/v2`) | [DESIGN.md](DESIGN.md) |
+| Design: the first look (only the old `/admin` still uses it) | [DESIGN.md](DESIGN.md) |
 | Made-up test users and what they said (history) | [docs/merchant-walkthrough.md](docs/merchant-walkthrough.md) |
 | Online shop | [docs/online-store.md](docs/online-store.md) |
 | Money: prices, revenue, plan history | [docs/pricing.md](docs/pricing.md), [docs/revenue.md](docs/revenue.md), [docs/monetisation-plan.md](docs/monetisation-plan.md) |

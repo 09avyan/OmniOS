@@ -1,7 +1,7 @@
 import { LANGS, useT, type Lang } from '../lib/i18n'
 import { Tap } from '../components/ui'
 import { Icon } from '../components/Icon'
-import { navigate, UI2 } from '../lib/router'
+import { navigate } from '../lib/router'
 import { Onboard } from './Onboard'
 
 // First launch: shown before login. Title in all three languages, since we don't know theirs yet.
@@ -17,7 +17,7 @@ export function Language({ onDone, current }: { onDone: (l: Lang) => void; curre
           </Tap>
         ))}
       </div>
-      {UI2 && !current && <Tap className="ob-cust" onClick={() => navigate('/s')}>ग्राहक हैं? अपनी दुकान खोलें / Customer? Open your shop</Tap>}
+      {!current && <Tap className="ob-cust" onClick={() => navigate('/s')}>ग्राहक हैं? अपनी दुकान खोलें / Customer? Open your shop</Tap>}
     </Onboard>
   )
 }

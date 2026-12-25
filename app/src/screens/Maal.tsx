@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useL, useT, rupees } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
 import { markDirty, swr, useSynced } from '../lib/swr'
-import { navigate, UI2 } from '../lib/router'
+import { navigate } from '../lib/router'
 import { invalidateShop, type ShopItem, isLow } from '../lib/shop'
 import { CATALOG } from '../voice/catalog'
 import { Pic } from '../ui2/ItemArt'
@@ -83,14 +83,11 @@ export function Maal() {
           </div>
           {shown.length === 0 ? <div className="vempty" style={{ paddingTop: 24 }}><h2>{flt === 'dead' && !dead ? t('loading') : t('noMatch')}</h2></div> : <div className="vc">{shown.map((i) => (
             <Tap key={i.id} className="vrow" onClick={() => setOpen(i)}>
-              {UI2 && <Pic i={i} size={36} />}
+              <Pic i={i} size={36} />
               <span className="t"><b>{nameOf(i)}</b><span>{price(i) != null ? `₹${Math.round(price(i)!)}${units[i.unit] ? '/' + units[i.unit] : ''}` : t('noPrice')}{markedAt('ordered', i.id) ? `, ${L('mangaya hai', 'मँगाया है', 'ordered')}` : ''}</span></span>
               <span className={`a ${isLow(i) ? 'ud' : ''}`}>{!i.stock_known ? '—' : i.stock <= 0 ? <span className="vchip out">{t('plOut')}</span> : `${fmt(i.stock)} ${units[i.unit] || L('nag', 'नग', 'pc')}`}</span>
             </Tap>))}</div>}
-          {!UI2 && <div className="pl-ways">
-            <Tap className="btn vo" onClick={() => navigate('/bolo?stock=1')}><Icon name="mic" size={26} />{t('stockByVoice')}</Tap>
-            <Tap className="btn outline" onClick={() => navigate('/receipt')}><Icon name="camera" size={22} />{t('stockByPhoto')}</Tap>
-          </div>}
+          
           <ForecastCard />
         </>}
 

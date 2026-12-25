@@ -10,7 +10,7 @@ const k = (key: string) => 'omni-c:' + scope + ':' + key
 export function readCache<T>(key: string): T | undefined {
   const mk = scope + ':' + key
   if (mem.has(mk)) return mem.get(mk) as T
-  try { const v = localStorage.getItem(k(key)); if (v) { const x = JSON.parse(v) as T; mem.set(mk, x); return x } } catch { /* ignore */ }
+  try { const v = localStorage.getItem(k(key)); if (v) { const x = JSON.parse(v) as T | null; if (x !== null) { mem.set(mk, x); return x } } } catch { /* ignore */ }
   return undefined
 }
 export function writeCache(key: string, v: unknown, max = 400_000) {
@@ -27,6 +27,7 @@ export async function swr<T>(key: string, fetcher: () => Promise<T>, set: (v: T)
   if (old !== undefined && at !== undefined && at > dirtyAt && Date.now() - at < MAX_AGE) return
   const fresh = await fetcher()
   fetchedAt.set(scope + ':' + key, Date.now())
+  if (fresh == null) return // an empty answer is not data: keep what is on screen
   writeCache(key, fresh); set(fresh)
 }
 

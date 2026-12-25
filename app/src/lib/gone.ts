@@ -4,7 +4,7 @@ import { pub } from './supabase'
 // this clears the copy the phone keeps for speed and for working offline, waiting bills included.
 const LAST = 'omni-last-shop'
 /** What belongs to the phone or to its owner as a customer of other shops, not to the deleted shop. */
-const KEEP = /^omni-(universe|dev$|lang$|sound$|theme$|admin|cust|my-orders|shops|cart-|bought-|last-order-|send-)/
+const KEEP = /^omni-(universe|dev$|lang$|sound$|theme$|admin|cust|my-orders|shops|cart-|bought-|last-order-|usual-|shop-copy|send-)/
 export const rememberShop = (id: string) => { try { localStorage.setItem(LAST, id) } catch { /* private mode */ } }
 export const shopKeys = (keys: string[]) => keys.filter((k) => k.startsWith('omni-') && !KEEP.test(k))
 

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { visibleInterval } from '../lib/poll'
 import { orderCode, reasonOf } from '../lib/orders'
-import { Bar, CxBrand, CxError, CxNote, CxWait, LangPick, readLang, saveLang, Tabs } from '../components/Cx'
+import { Bar, CxBrand, CxError, CxLost, CxWait, LangPick, readLang, saveLang, Tabs } from '../components/Cx'
 import { Icon } from '../components/Icon'
 import { pub } from '../lib/supabase'
+import { ask as askFor } from '../lib/early'
 import { rupees } from '../lib/i18n'
 import { Pic } from '../ui2/ItemArt'
 import { navigate } from '../lib/router'
@@ -13,7 +14,7 @@ import { catOf, clockIn, HOME, hourText, IF_OUT, S, TIMES, W } from '../lib/cust
 import type { L3 as Lang } from '../components/BillCard'
 
 // One order (/o/<token>), for the customer: what is happening now, what to do, what was ordered. It refreshes by itself.
-type OS = { mode?: string; address?: string | null; out_at?: string | null; rider?: string | null; delivered_at?: string | null; back?: string | null; store: string; slug: string; phone: string | null; logo?: string | null; status: string; reason: string | null; name: string; at: string; bill: string | null; area?: string | null; ready_by?: string | null; reply_by?: string | null; if_out?: 'call' | 'similar' | 'skip' | null; close_at?: string | null; lines: { item_id: string; name: string; catalog_id: string | null; name_hi: string | null; unit: string; qty: number; price: number; available: boolean; asked_qty?: number | null; asked_name?: string | null }[] }
+type OS = { shop_address?: string | null; /** when the shop opens next, if it is shut now */ opens?: string | null; mode?: string; address?: string | null; out_at?: string | null; rider?: string | null; delivered_at?: string | null; back?: string | null; store: string; slug: string; phone: string | null; logo?: string | null; status: string; reason: string | null; name: string; at: string; bill: string | null; area?: string | null; ready_by?: string | null; reply_by?: string | null; if_out?: 'call' | 'similar' | 'skip' | null; close_at?: string | null; lines: { item_id: string; name: string; catalog_id: string | null; name_hi: string | null; unit: string; qty: number; price: number; available: boolean; asked_qty?: number | null; asked_name?: string | null }[] }
 
 export function OrderPage({ token }: { token: string }) {
   const [o, setO] = useState<OS | null | undefined>(undefined)
@@ -23,7 +24,7 @@ export function OrderPage({ token }: { token: string }) {
   const [ask, setAsk] = useState(false), [open, setOpen] = useState<boolean | null>(null)
   const L = S[lang], H = HOME[lang]
   useCustPage(o?.store)
-  const load = useCallback(() => pub.rpc('order_status', { p_token: token }).then(({ data, error }) => { if (error) { setO((p) => { if (p === undefined) setFailed(true); return p }); return }; setFailed(false); setO((data as OS) ?? null) }, () => setO((p) => { if (p === undefined) setFailed(true); return p })), [token])
+  const load = useCallback(() => askFor('order_status', { p_token: token }).then(({ data, error }) => { if (error) { setO((p) => { if (p === undefined) setFailed(true); return p }); return }; setFailed(false); setO((data as OS) ?? null) }, () => setO((p) => { if (p === undefined) setFailed(true); return p })), [token])
   useEffect(() => visibleInterval(load, 15000), [load])
   const langs = { lang, onLang: (l: Lang) => { setLang(l); saveLang(l) } }
   async function cancel() {
@@ -32,7 +33,7 @@ export function OrderPage({ token }: { token: string }) {
     if (error) { errorFx(); setActErr(L.failed); return }
     setSure(false); load()
   }
-  if (!o) return <main className="c"><Bar {...langs} title={failed ? L.order : o === null ? L.none[0] : undefined} />{failed ? <CxError lang={lang} onRetry={() => { setFailed(false); load() }} /> : o === undefined ? <CxWait /> : <CxNote title={L.none[0]} text={L.none[1]} />}</main>
+  if (!o) return <main className="c"><Bar {...langs} title={failed ? L.order : o === null ? 'Digi Udyog' : undefined} />{failed ? <CxError lang={lang} onRetry={() => { setFailed(false); load() }} /> : o === undefined ? <CxWait /> : <CxLost lang={lang} title={L.none[0]} text={L.none[1]} />}</main>
 
   const idx = { new: 0, accepted: 1, packing: 2, ready: 3, billing: 3, done: 4 }[o.status as 'new'] ?? -1
   const closed = o.status === 'rejected' || o.status === 'cancelled', ready = idx === 3
@@ -50,7 +51,7 @@ export function OrderPage({ token }: { token: string }) {
   const again = () => { const c = readCart(o.slug); for (const l of o.lines) c[l.item_id] = Math.max(c[l.item_id] ?? 0, Number(l.qty)); saveCart(o.slug, c); navigate(shop + '?v=basket') }
   // later than the usual half hour when the order came while the shop was shut
   const slow = o.reply_by && +new Date(o.reply_by) - +at > 31 * 60e3
-  const under = [when, idx === 0 ? (slow ? TIMES[lang].reply(clockIn(o.reply_by!, lang)) : L.auto) : '', idx === 2 ? L.packingNow : idx < 2 ? L.weTell : '', home ? (out && o.rider ? H.by(o.rider) : o.address ?? '') : o.close_at ? L.openTill(hourText(o.close_at)) : '']
+  const under = [when, idx === 0 ? (slow ? TIMES[lang].reply(clockIn(o.reply_by!, lang)) : L.auto) : '', idx === 2 ? L.packingNow : idx < 2 ? L.weTell : '', home ? (out && o.rider ? H.by(o.rider) : o.address ?? '') : [o.opens ? W[lang].shut(clockIn(o.opens, lang)) : o.close_at ? L.openTill(hourText(o.close_at)) : '', [o.shop_address, o.shop_address && o.area].filter(Boolean).join(', ')].filter(Boolean).join('. ')]
   const steps = home ? [...L.steps.slice(0, 3), H.last] : L.steps
   const doneTo = [0, 1, 1, 2, 3][idx] ?? 0
   const list = open ?? (closed || idx === 4 || cut + moved > 0), items = L.inside(o.lines.length)

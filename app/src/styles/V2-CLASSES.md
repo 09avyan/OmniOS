@@ -1,4 +1,4 @@
-# v2 classes (src/styles/v2.css)
+# v2 classes (src/styles/v2.css), only for the old /admin
 Tokens: --bg --s --s2 --line --line2 --ink --ink2 --ink3 --ac(ink) --on-ac --vf/--vt (teal, voice only) --vsoft --ud/--udsoft (udhaar amber) --ok/--oksoft --wa --r1/r2/r3 (8/14/18) --sk. Dark via [data-theme=dark] (Settings > Rang).
 Page: `<main className="screen v2 has-bar|has-flow|has-foot|has-foot2">` (16px gutters, room for bars/footers).
 Top bar: `.vtop` (+`.bk` when first item is a back `.ib`) with `<h1>`, icon buttons `.ib` (+`.b` outlined). `<TopBar/>` in ui.tsx does this. Chips: `.vchip` (+ud/ok/v). `.vwho` customer chip.

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode 
 import { createPortal } from 'react-dom'
 import { Icon } from './Icon'
 import { tapFx } from '../lib/feedback'
-import { goBack, navigate, UI2 } from '../lib/router'
+import { goBack, navigate } from '../lib/router'
 import { useT } from '../lib/i18n'
 
 // Every tappable thing goes through Tap: instant press state + vibration + soft click.
@@ -55,12 +55,6 @@ export function LoadError({ onRetry }: { onRetry: () => void }) {
 }
 
 type TabId = 'home' | 'bill' | 'maal' | 'udhaar' | 'more'
-const TABS: { id: TabId; icon: string; key: 'tabHome' | 'tabBill' | 'tabMaal' | 'tabUdhaar'; path: string; color?: string }[] = [
-  { id: 'home', icon: 'home', key: 'tabHome', path: '/' },
-  { id: 'bill', icon: 'receipt', key: 'tabBill', path: '/bill' },
-  { id: 'udhaar', icon: 'book', key: 'tabUdhaar', path: '/udhaar' },
-  { id: 'maal', icon: 'box', key: 'tabMaal', path: '/maal' },
-]
 
 // Version 2: four places, and Bolo in the middle where the thumb is.
 const TABS2: { id: TabId; icon: string; key?: 'tabHome' | 'tabUdhaar' | 'tabMaal'; path: string }[] = [
@@ -74,28 +68,12 @@ export function BottomBar({ active, flow = false, micLabel, listening = false, o
 }) {
   const { t, lang } = useT()
   if (flow) return <FlowBar mic={{ listening, micLabel, onMic }} />
-  if (UI2) {
-    const tab2 = (x: (typeof TABS2)[number]) => <Tap key={x.id} className={active === x.id ? 'on' : ''} onClick={() => navigate(x.path, true)} aria-current={active === x.id ? 'page' : undefined}><Icon name={x.icon + (active === x.id ? '!' : '-')} size={26} />{x.key ? t(x.key) : lang === 'en' ? 'More' : lang === 'hi' ? 'और' : 'Aur'}</Tap>
-    return (
-      <nav className="bar2" aria-label="tabs">
-        {TABS2.slice(0, 2).map(tab2)}
-        <Tap className="go" onClick={onMic} aria-label={t('mic')}><Icon name="mic" size={28} />{t('mic')}</Tap>
-        {TABS2.slice(2).map(tab2)}
-      </nav>
-    )
-  }
-  const tab = (x: (typeof TABS)[number]) => (
-    <Tap key={x.id} className={`dk-tab ${active === x.id ? 'on' : ''}`} onClick={() => navigate(x.path, true)} aria-current={active === x.id ? 'page' : undefined}>
-      <Icon name={x.icon} size={24} />{t(x.key)}
-    </Tap>
-  )
+  const tab2 = (x: (typeof TABS2)[number]) => <Tap key={x.id} className={active === x.id ? 'on' : ''} onClick={() => navigate(x.path, true)} aria-current={active === x.id ? 'page' : undefined}><Icon name={x.icon + (active === x.id ? '!' : '-')} size={26} />{x.key ? t(x.key) : lang === 'en' ? 'More' : lang === 'hi' ? 'और' : 'Aur'}</Tap>
   return (
-    <nav className="dock" aria-label="tabs">
-      {tab(TABS[0])}{tab(TABS[1])}
-      <Tap className={`dk-mic ${listening ? 'listening' : ''}`} onClick={onMic} aria-label={micLabel ?? t('mic')}>
-        <i><Icon name="mic" size={30} /></i><span>{micLabel ?? t('mic')}</span>
-      </Tap>
-      {tab(TABS[2])}{tab(TABS[3])}
+    <nav className="bar2" aria-label="tabs">
+      {TABS2.slice(0, 2).map(tab2)}
+      <Tap className="go" onClick={onMic} aria-label={t('mic')}><Icon name="mic" size={28} />{t('mic')}</Tap>
+      {TABS2.slice(2).map(tab2)}
     </nav>
   )
 }
@@ -117,7 +95,7 @@ export function FlowBar({ mic, children, className = '' }: { mic?: MicProps; chi
 export function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
   if (!open) return null
   // Portal to <body> so the sheet always sits above the bottom bar and mic.
-  return createPortal(<><div className="scrim" onClick={onClose} /><div className="sheet" role="dialog" aria-modal="true">{UI2 && <Grab onClose={onClose} />}{children}</div></>, document.body)
+  return createPortal(<><div className="scrim" onClick={onClose} /><div className="sheet" role="dialog" aria-modal="true"><Grab onClose={onClose} />{children}</div></>, document.body)
 }
 
 /** The handle of a sheet: it follows the finger, and a pull or a flick down closes it. */
@@ -169,7 +147,7 @@ export function AskHost() {
     <Sheet open={!!a} onClose={() => done(null)}>
       {a && <>
         <h2 className="h2">{a.title}</h2>{a.text && <p className="vlab" style={{ marginTop: 6 }}>{a.text}</p>}<div className="gap16" />
-        {a.pick ? <><Tap className="btn primary" onClick={() => done('0')}>{a.pick[0]}</Tap><div className="gap8" /><Tap className="btn outline" onClick={() => done('1')}>{a.pick[1]}</Tap></> : <><input className="input" ref={focusOnMount} inputMode={a.mode === 'tel' ? 'tel' : undefined} type={a.mode === 'email' ? 'email' : 'text'} placeholder={a.placeholder} value={v}
+        {a.pick ? <><Tap className="btn primary" onClick={() => done('0')}>{a.pick[0]}</Tap><div className="gap8" /><Tap className="btn outline" onClick={() => done('1')}>{a.pick[1]}</Tap></> : <><input className="input" aria-label={a.title} ref={focusOnMount} inputMode={a.mode === 'tel' ? 'tel' : undefined} type={a.mode === 'email' ? 'email' : 'text'} placeholder={a.placeholder} value={v}
           onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && v.trim() && done(v.trim())} />
         <div className="gap16" />
         <Tap className="btn primary" disabled={!v.trim()} onClick={() => done(v.trim())}><Icon name="tick" size={22} stroke={3} />{t('ok')}</Tap></>}

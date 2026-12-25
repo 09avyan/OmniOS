@@ -20,7 +20,7 @@ import { chooseFlavour, recordSales } from '../voice/flavour'
 import { correctionRest, removeRest, isConfirm } from '../voice/correction'
 import { command } from '../voice/commands'
 import { parse as parseQuestion } from '../lib/assistant'
-import { goBack, navigate, UI2 } from '../lib/router'
+import { goBack, navigate } from '../lib/router'
 import { Pic } from '../ui2/ItemArt'
 import { errorFx, successFx } from '../lib/feedback'
 import { askText, HomeBtn, LoadError, Sheet, Tap, toast, TopBar, type MicProps } from '../components/ui'
@@ -282,8 +282,8 @@ export function Voice() {
 
   // ---------- LISTEN ----------
   // the bill page with the mic open: search on top, the mic box, then the items. Nothing moves when the first item arrives.
-  const lost = UI2 && stage === 'review' && draft && shop && (draft.intent === 'unknown' || (draft.intent !== 'payment' && draft.intent !== 'bill' && draft.intent !== 'query' && draft.lines.length === 0 && draft.heard !== '')) ? draft.heard : null
-  if (UI2 && (stage === 'listen' || lost !== null)) {
+  const lost = (stage === 'review') && draft && shop && (draft.intent === 'unknown' || (draft.intent !== 'payment' && draft.intent !== 'bill' && draft.intent !== 'query' && draft.lines.length === 0 && draft.heard !== '')) ? draft.heard : null
+  if (stage === 'listen' || lost !== null) {
     const live = listening && shop && words ? (liveCache.current?.w === words ? liveCache.current.p : (liveCache.current = { w: words, p: parse(words, shop.index, shop.customers.map((c) => c.name)) }).p) : null
     const some = !!live && (live.items.length > 0 || !!live.customer)
     const press = (m: ShopMatchable, by = 1) => {
@@ -309,41 +309,6 @@ export function Voice() {
       </div>
     )
   }
-  if (stage === 'listen') {
-    const soon = !late && !listening && !err && !busy && !words
-    const msg = err === 'denied' ? t('micDenied') : err === 'unsupported' ? t('noMicSupport') : err === 'network' ? t('offline') : err ? t('noSpeech') : null
-    const micOff = err === 'denied' || err === 'unsupported' // not the owner's fault: say so calmly and put typing first
-    const head0 = micOff ? t('micOff') : err === 'network' ? t('netOff') : t('notHeard')
-    const live = listening && shop && words ? (liveCache.current?.w === words ? liveCache.current.p : (liveCache.current = { w: words, p: parse(words, shop.index, shop.customers.map((c) => c.name)) }).p) : null
-    const parts = words.trim().split(/\s+/).filter(Boolean)
-    const head = listening ? parts.slice(0, -2).join(' ') : words, tail = listening ? parts.slice(-2).join(' ') : ''
-    return (
-      <div className={`app ${listening ? 'at-say' : ''}`}>
-        <main className={`screen v2 fl-pg fl-ls${live ? " lv" : ""}`}>
-          <div className="fl-lt"><Tap className="btn outline s fl-x" onClick={() => goBack('/')}><Icon name="x" size={22} />{t('flBand')}</Tap></div>
-          <div className={`fl-sun ${listening ? 'on' : ''}`}>{listening && <i aria-hidden="true" />}{listening || soon ? `${t('sunRaha')}…` : busy ? t('understanding') : msg ? head0 : t('listenTitle')}</div>
-          <p className="fl-words" aria-live="polite">{head}{head && tail ? ' ' : ''}{tail && <span className="tail">{tail}</span>}{listening && <span className="tail">…</span>}</p>
-          {live && shop && <LivePreview p={live} shop={shop} />}
-          {msg && <p className="fl-calm" role="status">{msg}</p>}
-          {!listening && !busy && !soon && <TypeBox focus={micOff} value={typed} onChange={setTyped} onGo={() => typed.trim() && understand(typed.trim(), false)} />}
-          {listening && (
-            <div className="fl-stage">
-              <div className="fl-wave" aria-hidden="true">{[14, 26, 44, 22, 52, 34, 18, 48, 28, 40, 16, 30, 20].map((h, i) => <i key={i} style={{ height: h }} />)}</div>
-              <div className="fl-disc" aria-hidden="true"><i><Icon name="mic" size={40} /></i></div>
-              {quiet != null
-                ? <button type="button" className="fl-quiet" onClick={() => { stopRef.current?.hold?.(); setQuiet(null) }}><p role="status">{t('flKeepTalking')}</p><span aria-hidden="true"><i style={{ transform: `scaleX(${Math.min(1, quiet / 1800)})` }} /></span><b>{t('flHold')}</b></button>
-                : <p className="fl-hint">{t('flSpeakHint')}</p>}
-            </div>
-          )}
-        </main>
-        {listening
-          ? <div className="fl-foot"><Tap className="btn primary" onClick={() => stopRef.current?.stop()}><Icon name="tick" size={22} stroke={2.6} />{t('hoGaya')}</Tap></div>
-          : err === 'unsupported' ? null
-          : <FlFoot mic={{ listening, micLabel: t('mic'), onMic: () => start(false) }}><Tap className={`btn ${micOff ? 'outline' : 'primary'}`} onClick={() => start(false)}>{micOff ? t('micTryAgain') : t('listenAgain')}</Tap></FlFoot>}
-      </div>
-    )
-  }
-
   // ---------- DONE ----------
   if (stage === 'done' && saved) return <SavedView saved={saved} onUndo={async () => {
     if (saved.kind === 'bill' && saved.billId && await undoBill({ id: saved.billId, at: saved.savedAt, fromOrder: saved.fromOrder }, t)) navigate(saved.fromOrder ? '/orders' : '/', true)
@@ -382,7 +347,7 @@ export function Voice() {
       fix={fix} mic={mic} listening={listening} words={appendMode ? words : ''} quiet={quiet} micBusy={busy} onHold={() => { stopRef.current?.hold?.(); setQuiet(null) }}
       onSaved={(s) => {
         keepDraft(slot, null, '')
-        if (UI2 && s.kind === 'bill' && !s.queued) {
+        if ((s.kind === 'bill') && !s.queued) {
           setJust({ id: s.billId, total: s.total, pay: s.pay, at: s.savedAt, fromOrder: s.fromOrder })
           // paid, no name, nothing to warn about: straight home, where "Wapas lein" waits for a minute. A name keeps the page that sends the bill on WhatsApp.
           if (!s.customer && !s.fromOrder && s.pay !== 'udhaar' && !s.unrecorded && !wentBelowZero(s.lines)) { navigate('/', true); return }
@@ -406,7 +371,7 @@ function LivePreview({ p, shop }: { p: ReturnType<typeof parse>; shop: Shop }) {
       {p.customer && <div className="vrow" style={{ minHeight: 56 }}><span className="t"><b>{p.customer}</b></span></div>}
       {lines.map(({ i, l }, k) => (
         <div key={k} className="vrow">
-          {UI2 && l.match && <Pic i={{ name: itemLabel(l.match, 'hinglish'), catalog_id: l.match.id }} size={36} />}
+          {l.match && <Pic i={{ name: itemLabel(l.match, 'hinglish'), catalog_id: l.match.id }} size={36} />}
           <span className="t"><b>{l.match ? itemLabel(l.match, lang) : `"${i.said}"`}</b><span>{l.match ? `${fmtQty(l.qty, l.match.shop?.unit ?? l.match.unit)}${l.price != null ? ` × ₹${+l.price.toFixed(2)}` : ''}` : t('whatIsThis')}</span></span>
           {l.price != null && <span className="a">{rupees(lineTotal(l))}</span>}
         </div>
@@ -518,7 +483,6 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
   const unsure = draft.lines.find((l) => !l.sure || !l.match)
   const noPrice = isBill ? draft.lines.find((l) => l.match && l.price == null) : undefined
   const noSize = draft.lines.find((l) => l.match && l.sure && l.cases && l.qty == null) // "2 bori": what does one hold?
-  const status = draft.lines.length === 0 ? t('flEmpty') : custPending ? t('flCustPend') : unsure ? sub1(t('flSurePend'), nm(unsure)) : noSize ? `${nm(noSize)}: ${caseAsk(noSize, t)}` : noPrice ? sub1(t('flPricePend'), nm(noPrice)) : !ready ? t('fixFirst') : t('flOk')
   const lockWhy = draft.lines.length === 0 ? t('flFirstAdd') : custPending ? t('flFirstCust') : unsure ? sub1(t('flFirstSure'), nm(unsure)) : noSize ? caseAsk(noSize, t) : noPrice ? sub1(t('flFirstPrice'), nm(noPrice)) : t('flFirstFix')
 
   // the counter reminder: they are standing here, so say what is still owed (no phone number needed)
@@ -567,7 +531,7 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
   // ---------- UPI: the QR, nothing else ----------
   if (isBill && step === 'upi') {
     const upiId = store?.upi_id ?? null
-    const back = () => { setDraft({ ...draft, pay: null }); setStep(UI2 ? 'check' : 'pay') }
+    const back = () => { setDraft({ ...draft, pay: null }); setStep('check') }
     return (
       <div className="app">
         <main className="screen v2 fl-pg fl-upi">
@@ -653,15 +617,8 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
   return (
     <div className={`app ${isBill ? '' : 'at-maal'}`}>
       <main className="screen v2 fl-pg">
-        <TopBar title={isBill ? (UI2 ? who ?? L2('Naya bill', 'नया बिल', 'New bill') : t('flCheck')) : n === 0 ? t('plMaalAaya') : t('stockInTitle')} back="/" right={UI2 && isBill && <Tap className="pl-topbtn" onClick={() => setCustOpen(true)}>{draft.customerName ? t('change') : t('addName')}</Tap>} />
-        {!UI2 && <><div className="fl-meta">
-          <span className="m">{isBill ? who ?? t('walkInShort') : nStr}</span>
-          {isBill && <Tap className="fl-chip" onClick={() => setCustOpen(true)}><Icon name="user" size={20} /><u>{draft.customerName ? t('change') : t('addName')}</u></Tap>}
-        </div>
-        <div className="fl-hero">
-          {isBill && <div className="fl-tot" aria-label={t('flTotal')}>{rupees(net)}</div>}
-          <p className={`fl-stat ${ready ? 'ok' : ''}`} aria-live="polite">{isBill && nStr ? `${nStr}${lang === 'hi' ? '। ' : '. '}` : ''}{status}</p>
-        </div></>}
+        <TopBar title={isBill ? (who ?? L2('Naya bill', 'नया बिल', 'New bill')) : n === 0 ? t('plMaalAaya') : t('stockInTitle')} back="/" right={isBill && <Tap className="pl-topbtn" onClick={() => setCustOpen(true)}>{draft.customerName ? t('change') : t('addName')}</Tap>} />
+        
         {onFresh && n > 0 && <div className="fl-kept" role="status"><span>{isBill ? L2('Adhoora bill wapas khola', 'अधूरा बिल वापस खोला', 'Your unfinished bill') : L2('Adhoori list wapas kholi', 'अधूरी लिस्ट वापस खोली', 'Your unfinished list')}</span><Tap className="ulink" onClick={onFresh}>{L2('Naya shuru karein', 'नया शुरू करें', 'Start new')}</Tap></div>}
         {noNetNote}
         {dueCard}
@@ -686,25 +643,25 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
           </div>
         )}
 
-        {UI2 && <TypeAdd shop={shop} counts={counts} onAdd={addOne} onNew={newItem} />}
-        {UI2 && <MicBox on={listening} busy={micBusy} words={words} quiet={quiet} eg={t(n ? 'fixEg' : 'flSpeakHint')} head={t(n ? 'micFix' : 'micAdd')} sub={t(n ? 'fixEg' : 'micBoxEg')} onStart={mic.onMic!} onStop={mic.onMic!} onHold={onHold} />}
+        <TypeAdd shop={shop} counts={counts} onAdd={addOne} onNew={newItem} />
+        <MicBox on={listening} busy={micBusy} words={words} quiet={quiet} eg={t(n ? 'fixEg' : 'flSpeakHint')} head={t(n ? 'micFix' : 'micAdd')} sub={t(n ? 'fixEg' : 'micBoxEg')} onStart={mic.onMic!} onStop={mic.onMic!} onHold={onHold} />
         {n === 0
-          ? UI2 && quick.length > 0 ? null : <div className="fl-card fl-empty"><Icon name="mic" size={28} /><p>{t('sayItems')}</p></div>
+          ? (quick.length > 0) ? null : <div className="fl-card fl-empty"><Icon name="mic" size={28} /><p>{t('sayItems')}</p></div>
           : <div className="fl-card fl-list">
               {draft.lines.map((l) => <LineRow key={l.key} l={l} isBill={isBill} onPick={() => setPick(l)} onChoose={(m) => applyMatch(l, m)} onPad={(field) => setPad({ line: l, field })} fix={fix(l)}
                 onRemove={() => setDraft({ ...draft, lines: draft.lines.filter((x) => x.key !== l.key) })} />)}
             </div>}
-        {!UI2 && listening && <p className={`fl-words sm ${words ? '' : 'eg'}`} aria-live="polite">{words || t('fixEg')}</p>}
+        
         <QuickGrid shop={shop} counts={counts} strip={strip} onAdd={addOne} onAll={() => newItem()} />
         <div className="fl-add">
-          {(!UI2 || !quick.length) && <Tap className="btn outline s" onClick={() => newItem()}><Icon name="plus" size={22} />{t('addItemBtn')}</Tap>}
-          {!UI2 && <Tap className={`btn vo s ${listening ? 'on' : ''}`} onClick={mic.onMic}><Icon name="mic" size={22} />{listening ? t('micSpeaking') : t(draft.lines.length ? 'micFix' : 'micAdd')}</Tap>}
+          {(!quick.length) && <Tap className="btn outline s" onClick={() => newItem()}><Icon name="plus" size={22} />{t('addItemBtn')}</Tap>}
+          
         </div>
         {isBill && draft.customer && <Tap className="ulink fl-notme" onClick={askName}>{t('notThisOne')}</Tap>}
       </main>
       <div className="fl-foot">
         {ready
-          ? (isBill && UI2
+          ? (isBill
               ? <>
                   <div className="fl-sumr">
                     <span>{nStr}<Tap className="ulink" onClick={() => setDiscOpen(true)}>{disc > 0 ? `${t('flChhoot')} − ${rupees(disc)}` : t('flChhoot')}</Tap></span>
@@ -782,15 +739,15 @@ function LineRow({ l, isBill, onPick, onChoose, onPad, fix, onRemove }: { l: Lin
   const priceTxt = l.price == null ? t('priceAsk') : `₹${+l.price.toFixed(2)} ${unitLabel(unit) ? '/ ' + unitLabel(unit) : ''}`.trim()
   return (
     <div className="fl-it">
-      {UI2 && <Pic i={{ name: itemLabel(l.match, 'hinglish'), catalog_id: l.match.id }} size={40} />}
+      <Pic i={{ name: itemLabel(l.match, 'hinglish'), catalog_id: l.match.id }} size={40} />
       <Tap className="fl-n fl-nb" onClick={onPick} aria-label={`${name}, ${t('change')}`}>{name}</Tap>
-      {!UI2 && <span className="fl-a">{isBill && l.price != null ? rupees(lineTotal(l)) : ''}</span>}
+      
       {isBill
-        ? <Tap className={`fl-p ${l.price == null || !l.priceSure ? 'need' : ''}`} onClick={() => onPad('price')}>{UI2 && l.price != null && l.priceSure ? <><b>{rupees(lineTotal(l))}</b>{l.qty !== 1 && <small>₹{+l.price.toFixed(2)}/{unitLabel(unit) || t('casePc')}</small>}</> : priceTxt}{l.price != null && !l.priceSure && `, ${t('priceCheck')}`}</Tap>
+        ? <Tap className={`fl-p ${l.price == null || !l.priceSure ? 'need' : ''}`} onClick={() => onPad('price')}>{(l.price != null) && l.priceSure ? <><b>{rupees(lineTotal(l))}</b>{l.qty !== 1 && <small>₹{+l.price.toFixed(2)}/{unitLabel(unit) || t('casePc')}</small>}</> : priceTxt}{l.price != null && !l.priceSure && `, ${t('priceCheck')}`}</Tap>
         : <span />}
       <div className="fl-step">
         <Tap aria-label="minus" onClick={() => (l.qty ?? 0) - step <= 0 ? onRemove() : fix({ qty: +((l.qty ?? 0) - step).toFixed(3) })}><Icon name="minus" size={22} /></Tap>
-        <Tap aria-label="quantity" className="qv" onClick={() => onPad('qty')}>{UI2 ? <><b>{l.qty == null ? '?' : +l.qty.toFixed(3)}</b><small>{unitLabel(unit) || t('casePc')}</small></> : <b>{fmtQty(l.qty, unit)}</b>}</Tap>
+        <Tap aria-label="quantity" className="qv" onClick={() => onPad('qty')}><><b>{l.qty == null ? '?' : +l.qty.toFixed(3)}</b><small>{unitLabel(unit) || t('casePc')}</small></></Tap>
         <Tap aria-label="plus" onClick={() => fix({ qty: +((l.qty ?? 0) + step).toFixed(3) })}><Icon name="plus" size={22} /></Tap>
       </div>
       {l.cases && inOne && l.qty === l.cases.n * inOne && <Tap className="fl-case" onClick={() => onPad('case')}>{t('caseIn').replace('{n}', String(+l.cases.n)).replace('{w}', t(`case_${l.cases.word}`)).replace('{x}', fmtQty(inOne, unit) + (unit === 'pc' ? ' ' + t('casePc') : ''))}</Tap>}
@@ -826,12 +783,12 @@ function QuickGrid({ shop, counts, strip, onAdd, onAll }: { shop: Shop; counts: 
   if (!quick.length) return null
   return (
           <section className="fl-quick" aria-label={t('quickAdd')}>
-            {UI2 ? <header className="hm-h"><h2>{L('Dabakar jodein', 'दबाकर जोड़ें', 'Tap to add')}</h2>{onAll && <Tap onClick={onAll}>{L('Sab maal', 'सब माल', 'All items')}<Icon name="chev" size={18} /></Tap>}</header> : <h2 className="fl-lab">{t('quickAdd')}</h2>}
+            <header className="hm-h"><h2>{L('Dabakar jodein', 'दबाकर जोड़ें', 'Tap to add')}</h2>{onAll && <Tap onClick={onAll}>{L('Sab maal', 'सब माल', 'All items')}<Icon name="chev" size={18} /></Tap>}</header>
             <div className={`fl-qg ${strip ? 'strip' : ''}`}>
               {quick.map((m) => {
                 const c = counts.get(m.id), pr = m.shop?.price ?? m.shop?.learned_price ?? m.lastPrice ?? null
                 return <Tap key={m.id} className={`fl-q ${c ? 'on' : ''}`} onClick={() => onAdd(m)}>
-                  {UI2 && <Pic i={{ name: itemLabel(m, 'hinglish'), catalog_id: m.id }} size={64} />}
+                  <Pic i={{ name: itemLabel(m, 'hinglish'), catalog_id: m.id }} size={64} />
                   <span className="nm">{itemLabel(m, lang)}</span>
                   <span className="sb">{c ? <b>× {+c.toFixed(3)}</b> : pr != null ? `₹${+pr.toFixed(2)}` : <Icon name="plus" size={18} />}</span>
                 </Tap>
@@ -920,7 +877,7 @@ function ItemPicker({ open, line, shop, counts, onClose, onPick }: { open: boole
           const pr = m.shop?.price ?? m.shop?.learned_price ?? m.lastPrice ?? null
           return (
             <Tap key={m.id} className="rowb" style={{ minHeight: 60, ...(c ? { boxShadow: 'inset 0 0 0 2px var(--ac)' } : {}) }} onClick={() => { if (!multi) setQ(''); onPick(m) }}>
-              {UI2 && <Pic i={{ name: m.hinglish, catalog_id: m.id }} size={40} />}<span className="grow">{itemLabel(m, lang)}<span className="lab" style={{ display: 'block', fontSize: 17, fontWeight: 500, lineHeight: '22px' }}>{lang === 'hi' ? m.hinglish : m.hi}{pr != null ? `, ₹${+pr.toFixed(2)}` : ''}</span></span>
+              <Pic i={{ name: m.hinglish, catalog_id: m.id }} size={40} /><span className="grow">{itemLabel(m, lang)}<span className="lab" style={{ display: 'block', fontSize: 17, fontWeight: 500, lineHeight: '22px' }}>{lang === 'hi' ? m.hinglish : m.hi}{pr != null ? `, ₹${+pr.toFixed(2)}` : ''}</span></span>
               {multi ? (c ? <b style={{ fontSize: 20 }}>× {+c.toFixed(3)}</b> : <Icon name="plus" size={22} />) : <span className="chev"><Icon name="chev" size={20} /></span>}
             </Tap>
           )
@@ -1012,7 +969,7 @@ function AnswerView({ draft, mic }: { draft: Draft; mic: MicProps }) {
       <main className="screen v2 fl-pg">
         <TopBar title={t('answerTitle')} back="/" />
         <p className="vlab">{t('heard')}: "{draft.heard}"</p>
-        {UI2 && m?.shop?.stock_known ? <Done icon="box" title={itemLabel(m, lang)} sub={t('stockLeft')} big={fmtQty(Math.max(0, m.shop.stock), m.shop.unit)}
+        {m?.shop?.stock_known ? <Done icon="box" title={itemLabel(m, lang)} sub={t('stockLeft')} big={fmtQty(Math.max(0, m.shop.stock), m.shop.unit)}
           rows={m.shop.price != null ? [[lang === 'en' ? 'Selling price' : lang === 'hi' ? 'बेचने का दाम' : 'Bechne ka daam', `₹${+(+m.shop.price).toFixed(2)}`]] : []}>
           <Tap className="btn vo" onClick={() => navigate('/bolo?manual=stock')}><Icon name="stockin" size={24} />{t('plMaalAaya')}</Tap></Done> : <div className="vc vcenter" style={{ marginTop: 16, padding: '32px 24px' }}>
           {m && <div className="h2">{lang === 'hi' ? m.hi : m.shop?.name ?? m.hinglish}</div>}
@@ -1037,7 +994,6 @@ function SavedView({ saved, onUndo }: { saved: Saved; onUndo: () => void }) {
   // WhatsApp text lists every line with its flavour/size ("Maggi Masala 70g x 2 = ₹28")
   const waText = saved.kind === 'bill' ? encodeURIComponent(billText(store?.name ?? '', lang, saved.total, saved.lines, link)) : ''
   const wa = saved.kind === 'bill' ? `https://wa.me/${saved.phone ? (saved.phone.length === 10 ? '91' + saved.phone : saved.phone) : ''}?text=${waText}` : ''
-  const lineSummary = saved.kind !== 'payment' ? saved.lines.map((l) => `${fmtQty(l.qty, l.match?.unit)} ${l.match ? itemLabel(l.match, lang) : ''}`).join(', ') : ''
   const ud = saved.kind === 'bill' && saved.pay === 'udhaar' && !!saved.customer && saved.balance != null
   const negative = saved.kind === 'bill' && wentBelowZero(saved.lines)
   const title = saved.kind === 'bill' ? (saved.queued ? t('queuedTitle') : ud ? t('wroteUdhaar') : t('billSavedV2')) : saved.kind === 'stock' ? t('stockAdded') : t('paySaved')
@@ -1058,21 +1014,12 @@ function SavedView({ saved, onUndo }: { saved: Saved; onUndo: () => void }) {
     <div className={`app at-${ud || saved.kind === 'payment' ? 'udhaar' : saved.kind === 'stock' ? 'maal' : 'bill'}`}>
       <main className="screen v2 fl-pg fl-pg2 fl-saved">
         <div className="fl-st"><h1>{billNo}</h1><Tap className="ib" aria-label={t('goHome')} onClick={() => navigate('/', true)}><Icon name="x" size={24} /></Tap></div>
-        {UI2 ? <Done icon={saved.kind === 'bill' && saved.queued ? 'cloudOff' : 'tick'} title={title} big={big != null ? rupees(big) : undefined} sub={pill || undefined} rows={rows}>
+        <Done icon={saved.kind === 'bill' && saved.queued ? 'cloudOff' : 'tick'} title={title} big={big != null ? rupees(big) : undefined} sub={pill || undefined} rows={rows}>
           {saved.kind === 'bill' && saved.queued && <p className="fl-stat">{t('queuedToast')}</p>}
           {saved.kind === 'payment' && saved.queued && <p className="fl-stat">{t('syncLater')}</p>}
           {saved.kind === 'bill' && saved.unrecorded && <p className="fl-stat">{t('unrecordedNote')}</p>}
-        </Done> : <div className="fl-mid"><div className="fl-slip">
-          <span className="fl-tick"><Icon name={saved.kind === 'bill' && saved.queued ? 'cloudOff' : 'tick'} size={48} stroke={2.4} /></span>
-          <h2 className="fl-h1" role="status">{title}</h2>
-          {big != null && <div className="fl-tot c">{rupees(big)}</div>}
-          {pill && <span className={`fl-pill ${ud ? 'ud' : ''}`}>{pill}</span>}
-          {saved.kind === 'stock' && <p className="fl-stat">+ {lineSummary}</p>}
-          {saved.kind === 'bill' && saved.queued && <p className="fl-stat">{t('queuedToast')}</p>}
-          {saved.kind === 'payment' && saved.queued && <p className="fl-stat">{t('syncLater')}</p>}
-          {saved.kind === 'bill' && saved.unrecorded && <p className="fl-stat">{t('unrecordedNote')}</p>}
-        </div></div>}
-        {!UI2 && khata && khata.who && <div className="fl-ud"><span>{sub1(t('flKhate'), khata.who)}</span><b>{t('newBal')} {rupees(khata.bal)}</b></div>}
+        </Done>
+        
         {negative && <div className="fl-note"><b>{t('stockWasZero')}</b><Tap className="btn s outline" onClick={() => navigate('/maal')}>{t('openMaal')}</Tap></div>}
         {saved.kind === 'bill' && !saved.queued && canUndo(saved.savedAt) && (
           <div className="fl-undo">

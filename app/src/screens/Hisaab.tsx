@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useT, rupees } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
 import { useStore } from '../lib/store'
-import { navigate, UI2 } from '../lib/router'
+import { navigate } from '../lib/router'
 import { Crown } from '../ui2/Tiles'
 import { HomeBtn, LoadError, Tap, TopBar } from '../components/ui'
 import { NumberSheet } from '../components/Pad'
@@ -118,28 +118,15 @@ function SalesChart({ pts, period }: { pts: Pt[]; period: Period }) {
 // ---------- blocks ----------
 const Sk = ({ h, r = 18 }: { h: number; r?: number }) => <i className="vsk" style={{ height: h, borderRadius: r }} />
 
-function Split({ cash, upi, ud, total }: { cash: number; upi: number; ud: number; total: number }) {
+function Split({ cash, upi, ud }: { cash: number; upi: number; ud: number }) {
   const { t } = useT()
   const parts = [{ k: 'cash', l: t('payCash'), v: cash }, { k: 'upi', l: t('payUpi'), v: upi }, { k: 'ud', l: t('udhaarGiven'), v: ud }]
-  const live = parts.filter((p) => p.v > 0)
   const sum = cash + upi + ud
-  if (UI2) return (
+  return (
     <div className="vc hs-split">
       <div className="hs-chead"><b>{t('hsSplit')}</b></div>
       <dl className="hm-p">{parts.map((p, i) => { const pc = sum > 0 ? Math.round((p.v / sum) * 100) : 0; return (
         <div key={p.k}><i aria-hidden="true" style={{ width: `${pc}%` }} /><dt><Icon name={['cash', 'qr', 'book'][i]} size={22} />{p.l}</dt><dd>{pc > 0 && pc < 100 && <small>{pc}%</small>}{rupees(p.v)}</dd></div>) })}</dl>
-    </div>
-  )
-  return (
-    <div className="vc hs-split">
-      <div className="hs-chead"><b>{t('hsSplit')}</b></div>
-      <div className="hs-stack" role="img" aria-label={parts.map((p) => `${p.l} ${rupees(p.v)}`).join(', ')}>
-        {live.length ? live.map((p) => <i key={p.k} className={`s-${p.k}`} style={{ flexGrow: p.v }} />) : <i className="s-nil" style={{ flexGrow: 1 }} />}
-      </div>
-      {parts.map((p) => (
-        <div key={p.k} className="hs-leg"><i className={`dot s-${p.k}`} /><b>{p.l}</b><span className={`n ${p.k === 'ud' ? 'ud' : ''}`}>{rupees(p.v)}</span></div>
-      ))}
-      {live.length > 1 && <p className="hs-proof">{t('payCash')} + {t('payUpi')} + {t('udhaarGiven')} = <b className="n">{rupees(total)}</b>{sum !== total ? ` (${rupees(sum)})` : ''}</p>}
     </div>
   )
 }
@@ -188,7 +175,7 @@ export function Hisaab() {
       {failed ? <LoadError onRetry={retry} /> : !s ? (
         <div className="vstack"><Sk h={150} /><Sk h={250} /><Sk h={210} /><Sk h={140} /></div>
       ) : empty ? (
-        <div className="vc hs-empty">
+        <div className="vempty">
           <Icon name="chart" size={40} />
           <h2>{t('hsEmptyH')}</h2>
           <p>{t('noBillsRange')}</p>
@@ -200,7 +187,7 @@ export function Hisaab() {
           {ser.v ? <SalesChart pts={ser.v} period={period} /> : ser.failed ? (
             <div className="vc hs-chart"><div className="hs-chead"><b>{t('hsNoData')}</b></div><Tap className="btn outline" onClick={ser.retry}><Icon name="undo" size={22} />{t('retry')}</Tap></div>
           ) : <Sk h={250} />}
-          <Split cash={cash} upi={upi} ud={ud} total={R} />
+          <Split cash={cash} upi={upi} ud={ud} />
           <div className="vc">
             <div className="vrow" style={{ minHeight: 64 }}><span className="t"><b>{t('udhaarBack')}</b>{net !== 0 && <span className={net > 0 ? 'ud' : ''}>{t(net > 0 ? 'hsNetUp' : 'hsNetDown').replace('{x}', rupees(Math.abs(net)))}</span>}</span><span className="a n">{rupees(Math.round(s.udhaar_collected))}</span></div>
             {s.busy_hour != null && <div className="vrow" style={{ minHeight: 64 }}><span className="t"><b>{t('busyHour')}</b><span>{hourLabel(s.busy_hour, lang)}</span></span></div>}
@@ -279,7 +266,7 @@ export function Galla() {
   const gapText = (c: Close) => { const g = Math.round((c.counted_paise - c.expected_paise) / 100); return g === 0 ? L('Barabar', 'बराबर', 'Matched') : g < 0 ? L(`${rupees(-g)} kam`, `${rupees(-g)} कम`, `${rupees(-g)} short`) : L(`${rupees(g)} zyada`, `${rupees(g)} ज़्यादा`, `${rupees(g)} extra`) }
   return (
     <main className="screen v2 has-bar">
-      <TopBar back="/" title={<>{L('Din band karein', 'दिन बंद करें', 'Close the day')}{UI2 && <Crown />}</>} />
+      <TopBar back="/" title={<>{L('Din band karein', 'दिन बंद करें', 'Close the day')}<Crown /></>} />
       {failed ? <LoadError onRetry={retry} /> : !s ? <div className="vstack"><Sk h={190} /><Sk h={140} /></div> : (
         <div className="vstack">
           {same && <div className="vbanner" role="status"><Icon name="tick" size={26} stroke={3} /><b>{L('Aaj ka din band ho chuka hai', 'आज का दिन बंद हो चुका है', 'Today is already closed')}: {gapText(closed)}</b></div>}

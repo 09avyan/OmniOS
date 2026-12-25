@@ -22,6 +22,20 @@ export function Tiles({ list }: { list: Tile[] }) {
   )
 }
 
+/** A group of jobs in one card, three to a row: picture and name, an amber number only where something waits. */
+export function Jobs({ list }: { list: Tile[] }) {
+  return (
+    <div className="vc jobs">
+      {list.map((x) => (
+        <Tap key={x.to} onClick={() => navigate(x.to)}>
+          <i><Icon name={x.icon} size={28} />{x.n ? <em>{x.n}</em> : null}{x.paid && <Crown />}</i>
+          <span>{x.word}</span>
+        </Tap>
+      ))}
+    </div>
+  )
+}
+
 /** A group of jobs in one card, a line each: what it is on the left, what is going on there on the right. */
 export function Rows({ list }: { list: Tile[] }) {
   return (

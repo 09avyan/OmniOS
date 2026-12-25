@@ -1,3 +1,4 @@
+import { navigate } from '../lib/router'
 import { useState, type ReactNode } from 'react'
 import { Icon } from './Icon'
 import { logoUrl } from '../lib/logo'
@@ -18,7 +19,7 @@ export const saveLang = (l: L3) => { try { localStorage.setItem('omni-bill-lang'
 export const initials = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '•'
 
 export const LangPick = ({ lang, onPick, wide }: { lang: L3; onPick: (l: L3) => void; wide?: boolean }) => (
-  <label className="c-lang"><span aria-hidden="true">{wide ? LANGS.find((x) => x.id === lang)!.label : 'अA'}</span>{wide && <Icon name="chev" size={18} />}<select aria-label="Language / भाषा" value={lang} onChange={(e) => onPick(e.target.value as L3)}>{LANGS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select></label>
+  <label className="c-lang"><span aria-hidden="true" className={lang === 'hi' ? undefined : 'c-sys'}>{wide ? LANGS.find((x) => x.id === lang)!.label : 'अA'}</span>{wide && <Icon name="chev" size={18} />}<select aria-label="Language / भाषा" value={lang} onChange={(e) => onPick(e.target.value as L3)}>{LANGS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select></label>
 )
 
 const BACK: Record<L3, string> = { hi: 'वापस', hinglish: 'Wapas', en: 'Back' }
@@ -44,7 +45,7 @@ export type Tab = '' | 'again' | 'aisles' | 'orders'
 /** the four places at the bottom of every shop page on a phone */
 export const Tabs = ({ lang, on, onGo }: { lang: L3; on: Tab | null; onGo: (v: string) => void }) => {
   const L = W[lang], tab = (v: Tab, label: string, icon: string) => <button aria-current={on === v ? 'page' : undefined} onClick={() => onGo(v)}><Icon name={icon} size={25} />{label}</button>
-  return <nav className="c-tabs" aria-label={L.home}>{tab('', L.home, on === '' ? 'home!' : 'home')}{tab('again', L.againTab, 'history')}{tab('aisles', L.catsTab, 'grid')}{tab('orders', L.ordersTab, 'receipt')}</nav>
+  return <nav className="c-tabs" aria-label={L.home}>{tab('', L.home, on === '' ? 'home!' : 'home')}{tab('again', L.usualTab, 'history')}{tab('aisles', L.catsTab, 'grid')}{tab('orders', L.ordersTab, 'receipt')}</nav>
 }
 
 export const CxWait = () => <div className="c-wait" aria-busy="true"><i className="c-sk" /><i className="c-sk" /><i className="c-sk" /><i className="c-sk" /></div>
@@ -54,5 +55,8 @@ export const CxNote = ({ title, text, children }: { title: string; text?: string
 
 const ERR: Record<L3, [string, string, string]> = { hi: ['नेट नहीं चल रहा', 'मोबाइल डेटा या WiFi देखें, फिर दोबारा खोलें।', 'दोबारा खोलें'], hinglish: ['Net nahi chal raha', 'Mobile data ya WiFi dekhein, phir dobara kholein.', 'Dobara kholein'], en: ['No connection', 'Check your mobile data or WiFi, then try again.', 'Try again'] }
 export const CxError = ({ lang, onRetry }: { lang: L3; onRetry: () => void }) => <CxNote title={ERR[lang][0]} text={ERR[lang][1]}><button className="c-btn main" onClick={onRetry}>{ERR[lang][2]}</button></CxNote>
+
+/** a link that leads nowhere: say so, and show the way to the shop */
+export const CxLost = ({ lang, title, text }: { lang: L3; title: string; text: string }) => <CxNote title={title} text={text}><button className="c-btn main" onClick={() => navigate('/s')}>{{ hi: 'अपनी दुकान खोजें', hinglish: 'Apni dukaan khojein', en: 'Find your shop' }[lang]}</button></CxNote>
 
 export const CxBrand = ({ photos }: { photos?: boolean }) => <footer className="c-by">Powered by Digi Udyog{photos && <small>Product photos belong to their brands. Some: Open Food Facts contributors, CC BY-SA</small>}</footer>

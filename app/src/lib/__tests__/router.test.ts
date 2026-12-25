@@ -1,16 +1,9 @@
 import { expect, it } from 'vitest'
-import { linkId, lookOf } from '../router'
+import { linkId, newAddress } from '../router'
 
-it('everything has the new look, except the shop app under /v2 and admin', () => {
-  for (const p of ['/s/balaji', '/o/tok', '/b/tok', '/k/tok']) {
-    expect(lookOf(p)).toEqual({ base: '', ui2: true })
-    expect(lookOf('/v2' + p)).toEqual({ base: '/v2', ui2: true })
-  }
-  for (const p of ['/', '/bolo', '/settings', '/orders', '/bill/1', '/v2x']) expect(lookOf(p)).toEqual({ base: '', ui2: true })
-  for (const p of ['/v4', '/v4/', '/v4/bolo']) expect(lookOf(p)).toEqual({ base: '/v4', ui2: true })
-  expect(lookOf('/v4/admin').ui2).toBe(false)
-  for (const p of ['/v2', '/v2/', '/v2/settings', '/v2/admin']) expect(lookOf(p)).toEqual({ base: '/v2', ui2: false })
-  expect(lookOf('/admin')).toEqual({ base: '', ui2: false })
+it('links to the removed looks open the same page; admin and shop pages stay where they are', () => {
+  for (const [from, to] of [['/v2', '/'], ['/v2/', '/'], ['/v2/bill/1', '/bill/1'], ['/v4/bolo', '/bolo'], ['/v3/s/balaji', '/s/balaji'], ['/v1', '/'], ['/v4/admin', '/admin']]) expect(newAddress(from)).toBe(to)
+  for (const p of ['/', '/bolo', '/v2/admin', '/admin', '/v2x', '/s/v2', '/o/tok']) expect(newAddress(p)).toBe(null)
 })
 it('a customer link still opens with something extra after it', () => {
   for (const p of ['/s/test-dukaan', '/s/test-dukaan/', '/s/test-dukaan/v2', '/s/test-dukaan.', '/s/%20test-dukaan%20']) expect(linkId(p)).toBe('test-dukaan')

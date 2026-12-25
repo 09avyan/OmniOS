@@ -1,20 +1,21 @@
 import { useEffect, useState } from 'react'
 import { clearPlanCache } from '../lib/plan'
-import { LANGS, useT } from '../lib/i18n'
+import { LANGS, useL, useT } from '../lib/i18n'
 import { useStore } from '../lib/store'
 import { flushQueue, queuedCount } from '../lib/offlineQueue'
 import { supabase } from '../lib/supabase'
 import { notifyFx, setSound, soundEnabled } from '../lib/feedback'
-import { askText, Sheet, Tap, toast, TopBar } from '../components/ui'
-import { Icon, Logo } from '../components/Icon'
+import { Sheet, Tap, toast, TopBar } from '../components/ui'
+import { Icon } from '../components/Icon'
 import { ShopMark } from '../components/ShopMark'
 import { pushOff } from '../lib/push'
-import { navigate, UI2 } from '../lib/router'
+import { navigate } from '../lib/router'
 import { setTheme, theme, type Theme } from '../lib/prefs'
 
 export function Settings() {
   const { t, lang, setLang } = useT()
-  const { store, reload } = useStore()
+  const { L } = useL()
+  const { store } = useStore()
   const [snd, setSnd] = useState(soundEnabled())
   const [askOut, setAskOut] = useState(false)
   const [phonesOpen, setPhonesOpen] = useState(false)
@@ -36,8 +37,8 @@ export function Settings() {
     setLang(l)
     if (store) supabase.from('stores').update({ language: l }).eq('id', store.id).then(() => {})
   }
-  const R = ({ icon, label, val, onClick }: { icon: string; label: string; val?: string; onClick: () => void }) => (
-    <Tap className="vrow" onClick={onClick}><Icon name={icon} size={24} /><span className="t"><b>{label}</b></span>{val && <span className="val">{val}</span>}<Icon name="chev" size={22} /></Tap>
+  const R = ({ icon, label, sub, val, onClick }: { icon: string; label: string; sub?: string; val?: string; onClick: () => void }) => (
+    <Tap className="vrow" onClick={onClick}><Icon name={icon} size={24} /><span className="t"><b>{label}</b>{sub && <span>{sub}</span>}</span>{val && <span className="val">{val}</span>}<Icon name="chev" size={22} /></Tap>
   )
   return (
     <main className="screen v2 has-bar">
@@ -46,7 +47,7 @@ export function Settings() {
         <p className="vnote" role="alert" style={{ marginBottom: 12 }}><b>{lang === 'en' ? `${alerts.length} wrong-PIN lockout(s) this week. Last: ${alerts[0].device ?? 'unknown phone'}. Change your PIN if it was not you.` : lang === 'hi' ? `इस हफ़्ते ${alerts.length} बार गलत PIN से लॉक हुआ। आख़िरी: ${alerts[0].device ?? 'अज्ञात फ़ोन'}। आप नहीं थे तो PIN बदलवाएँ।` : `Is hafte ${alerts.length} baar galat PIN se lock hua. Aakhri: ${alerts[0].device ?? 'anjaan phone'}. Aap nahi the to PIN badalwayein.`}</b></p>
       )}
       <div className="vset pl-set">
-        <div className="vc"><div className="vrow" style={{ minHeight: 80 }}>{UI2 ? <ShopMark store={store} /> : <Logo size={48} />}<span className="t"><b>{store?.name}</b><span>{t('codeLabel')}: {store?.code}</span></span></div></div>
+        <div className="vc"><div className="vrow" style={{ minHeight: 80 }}><ShopMark store={store} /><span className="t"><b>{store?.name}</b><span>{t('codeLabel')}: {store?.code}</span></span></div></div>
 
         <h2 className="pl-sec">{t('themeTitle')}</h2>
         <div className="vseg vseg3 pl-look" role="group" aria-label={t('themeTitle')}>
@@ -55,8 +56,8 @@ export function Settings() {
 
         <h2 className="pl-sec">{t('plSecShop')}</h2>
         <div className="vc">
-          <R icon="store" label={t('myStore')} onClick={() => navigate('/dukaan')} />
-          <R icon="qr" label={t('upiId')} val={store?.upi_id ?? t('upiNotSet')} onClick={async () => { const v = (await askText({ title: t('upiAsk'), initial: store?.upi_id ?? '' }) ?? '').trim(); if (!v) return; const { error } = await supabase.from('stores').update({ upi_id: v }).eq('id', store!.id); if (error) { toast({ text: t('upiBad') }); return } toast({ text: t('saved') }); reload() }} />
+          <R icon="store" label={L('Dukaan ki jaankari', 'दुकान की जानकारी', 'Shop details')} sub={L('Naam, number, pata, time, UPI ID, logo', 'नाम, नंबर, पता, समय, UPI ID, लोगो', 'Name, number, address, hours, UPI ID, logo')} onClick={() => navigate('/details')} />
+          <R icon="qr" label={t('myStore')} sub={L('Order chalu ya band, link, QR', 'ऑर्डर चालू या बंद, लिंक, QR', 'Orders on or off, link, QR')} onClick={() => navigate('/dukaan')} />
           {spon && <Tap className="vrow" role="switch" aria-checked={spon.on} aria-disabled={spon.by_admin} onClick={flipSpon}><Icon name="rate" size={24} />
             <span className="t"><b>{t('sponTitle')}</b><span>{spon.by_admin ? t('sponAdmin') : spon.items.length ? spon.items.map((i) => `${i.brand}: ${i.name}`).join(', ') : t('sponNone')}</span></span>
             <span className={`pl-sw ${spon.on ? 'on' : ''}`}>{spon.on ? t('on') : t('off')}</span></Tap>}
