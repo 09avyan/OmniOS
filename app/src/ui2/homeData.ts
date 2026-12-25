@@ -9,7 +9,6 @@ export type HD = {
   sum: Record<string, number>; rows: Row[]
   week: DayPt[] | null
   owing?: number // how many customers owe
-  best?: { name: string; unit: string; qty: number; amount: number }[] // most sold in 7 days
   sups?: number // how many suppliers are owed
   dena?: number // owed to all suppliers; missing if that lookup failed
   brief: { udhaar_total?: number; yday: { sales: number }; collect: { id: string; name: string; tag: string | null; balance: number; days: number | null }[] }
@@ -22,13 +21,12 @@ export function useHome() {
   const load = useCallback(() => {
     const now = new Date(), day = istDay(now)
     swr<HD>(`v2:home2:${day}`, async () => {
-      const [{ data, error }, sup, best] = await Promise.all([
+      const [{ data, error }, sup] = await Promise.all([
         supabase.rpc('home_data', { p_from: istDay(now, -6), p_to: day }),
         supabase.from('supplier_balances').select('due').gt('due', 0),
-        supabase.rpc('ask_top_items', { p_from: istDay(now, -6), p_to: day, p_limit: 3 }),
       ])
       if (error) throw error
-      return { ...(data as HD), dena: sup.data?.reduce((a, x) => a + +x.due, 0), sups: sup.data?.length, best: (best.data ?? []) as HD['best'] }
+      return { ...(data as HD), dena: sup.data?.reduce((a, x) => a + +x.due, 0), sups: sup.data?.length }
     }, setH).catch(() => setH((v) => v ?? null))
   }, [])
   useEffect(load, [load])

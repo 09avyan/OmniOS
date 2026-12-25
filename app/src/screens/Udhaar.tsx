@@ -55,6 +55,8 @@ export function UdhaarList() {
   const list = raw && withPending(raw, q)
   const owing = (list ?? []).filter((c) => c.balance > 0)
   const total = owing.reduce((s, c) => s + c.balance, 0)
+  const [, redraw] = useState(0)
+  const { store } = useStore()
   const paying = new URLSearchParams(location.search).has('pay') // opened from "Paisa mila": tap the person, the amount pad opens
   const days = (c: Cust) => since.get(c.id) ?? 0
   const inFlt: Record<Flt, (c: Cust) => boolean> = { all: () => true, old: (c) => c.balance > 0 && days(c) >= 30, unasked: (c) => c.balance > 0 && !(markedAt('remind', c.id) > Date.now() - 7 * 864e5), adv: (c) => c.balance < 0 }
@@ -74,13 +76,16 @@ export function UdhaarList() {
           {!paying && <Chips value={flt} onChange={setFlt} list={[['all', L('Sab', 'सब', 'All'), cnt('all')], ['old', L('30+ din', '30+ दिन', '30+ days'), cnt('old')], ['unasked', L('Yaad nahi dilaya', 'याद नहीं दिलाया', 'Not reminded'), cnt('unasked')], ['adv', t('advance'), cnt('adv')]]} />}</div>
         {!list ? <RowSk />
           : shown.length === 0 ? <div className="vempty"><h2>{find ? t('noMatch') : t('noUdhaar')}</h2>{!find && <Tap className="btn outline pl-one" onClick={() => setAdding(true)}><Icon name="plus" size={22} />{t('addPerson')}</Tap>}</div>
-          : <div className="vc">{shown.map((c) => (
-            <Tap key={c.id} className="vrow" onClick={() => navigate('/udhaar/' + c.id + (paying ? '?pay=1' : ''), paying)}>
-              <span className="vav">{initials(c.name)}</span>
+          : <div className="vc">{shown.map((c) => {
+            const sent = markedAt('remind', c.id) > Date.now() - 7 * 864e5, ask = UI2 && !paying && c.balance > 0 && !!c.share_token
+            const row = <Tap key={c.id} className="vrow" onClick={() => navigate('/udhaar/' + c.id + (paying ? '?pay=1' : ''), paying)}>
+              {!ask && <span className="vav">{initials(c.name)}</span>}
               <span className="t"><b>{custLabel(c)}</b>{(c.last_at || days(c) > 0) && <span>{c.balance > 0 && days(c) > 0 ? L(`${days(c)} din se baaki`, `${days(c)} दिन से बाकी`, `Due for ${days(c)} ${days(c) === 1 ? 'day' : 'days'}`) : dayWord(c.last_at!, lang)}</span>}</span>
               {c.balance > 0 ? <span className="a ud">{rupees(c.balance)}</span>
                 : <span className="a adv">{rupees(-c.balance)}<small>{t('advance')}</small></span>}
-            </Tap>))}</div>}
+            </Tap>
+            return ask ? <div key={c.id} className="hm-act ud-r">{row}
+              <a className={`btn s small ${sent ? 'quiet' : 'vo'}`} href={remindUrl(c, store?.name ?? '', lang)} target="_blank" rel="noreferrer" onClick={() => { reminded(c.id); redraw((n) => n + 1) }}><Icon name={sent ? 'tick' : 'wa'} size={20} />{sent ? L('Bheja', 'भेजा', 'Sent') : L('Yaad', 'याद', 'Remind')}</a></div> : row })}</div>}
       </>}
       <AddPerson open={adding} onClose={() => setAdding(false)} />
     </main>

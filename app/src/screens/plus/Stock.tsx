@@ -1,3 +1,4 @@
+import { setMark } from '../../lib/marks'
 import { useMemo, useState } from 'react'
 import { rupees } from '../../lib/i18n'
 import { useStore } from '../../lib/store'
@@ -36,6 +37,9 @@ const EDITS = 'omni-order-edits'
 const todayKey = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10)
 const readEdits = (): Edits => { try { const e = JSON.parse(localStorage.getItem(EDITS) ?? 'null') as Edits | null; if (e?.day === todayKey()) return e } catch { /* start clean */ } return { day: todayKey(), qty: {}, gone: [], add: [], sent: [] } }
 
+/** What was sent to a supplier leaves Home's "to do" list for four days. */
+const sentOff = (rows: Ord[]) => rows.forEach((r) => { if (r.id) setMark('ordered', r.id) })
+
 export function OrderList() {
   const { L, lang } = useL()
   const { store } = useStore()
@@ -68,8 +72,8 @@ export function OrderList() {
                 ))}
                 <div className="pt-act"><Tap className="btn wa" onClick={async () => {
                   // the tab opens inside the tap itself when the number is known, or the phone blocks it
-                  if (g.sup && !g.sup.phone) { const ph = await phoneFor(g.sup, L); if (ph) { edit({ sent: [...ed.sent, gk] }); data.load(); location.href = waTo(ph, text(g)) } return }
-                  edit({ sent: [...ed.sent, gk] }); window.open(waTo(g.sup?.phone, text(g)), '_blank', 'noreferrer')
+                  if (g.sup && !g.sup.phone) { const ph = await phoneFor(g.sup, L); if (ph) { sentOff(g.rows); edit({ sent: [...ed.sent, gk] }); data.load(); location.href = waTo(ph, text(g)) } return }
+                  sentOff(g.rows); edit({ sent: [...ed.sent, gk] }); window.open(waTo(g.sup?.phone, text(g)), '_blank', 'noreferrer')
                 }}><Icon name="wa" size={24} />{sent ? L('Dobara bhejein', 'दोबारा भेजें', 'Send again') : L('WhatsApp par bhejein', 'WhatsApp पर भेजें', 'Send on WhatsApp')}</Tap></div>
               </section>
             )
