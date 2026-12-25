@@ -12,6 +12,8 @@ import { startQueueSync } from './lib/offlineQueue'
 import { watchErrors } from './lib/crash'
 
 if (UI2) document.documentElement.dataset.ui = '2'
+// a customer who keeps the page on the phone gets their shop from that icon, not the shopkeeper's login
+if (/^\/[sobk](\/|$)/.test(location.pathname)) document.querySelector('link[rel=manifest]')?.setAttribute('href', '/shop.webmanifest')
 if (import.meta.env.PROD) watchErrors()
 applyTheme()
 startQueueSync()

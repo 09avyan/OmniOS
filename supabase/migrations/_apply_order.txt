@@ -39,3 +39,4 @@ Then deploy: supabase functions deploy hear ; supabase functions deploy understa
 0056_speed.sql                 speed: balances per shop, order check, low stock, billing start data, admin analytics (outputs unchanged)
 0057_last_prices.sql           speed: last sold prices in one pass (output unchanged)
 0058_order_link.sql            online orders: rings again until answered, one basket = one order, no accepting a changed order, less or a similar item, later ready time
+0059_shop_find.sql              a customer finds the shop by name or phone number; khata page leads to the online shop

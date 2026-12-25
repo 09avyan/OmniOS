@@ -36,3 +36,4 @@ Find the pilot shops · in Supabase, Authentication: turn off new sign-ups and t
 
 ## Later, if shops ask
 Returns shown on the customer's bill · customers asking for an item the shop does not list.
+- **Plan (25 Dec):** owner picks from proposal 6 in docs/pricing.md. Ours: home delivery first, after a 7-day test by hand in 3 shops.

@@ -8,7 +8,7 @@ import { Bar, CxBrand, CxError, CxNote, CxWait, readLang, saveLang } from '../co
 import { upiUrl, useCustPage } from '../lib/cust'
 
 // Public page the customer opens from the reminder: their balance and recent entries. No login.
-type Pub = { store: string; area: string | null; phone: string | null; upi: string | null; updated: string | null; customer: string; balance: number; entries: { amount: number; kind: string; at: string; bill: string | null }[] }
+type Pub = { slug?: string | null; store: string; area: string | null; phone: string | null; upi: string | null; updated: string | null; customer: string; balance: number; entries: { amount: number; kind: string; at: string; bill: string | null }[] }
 const BT: Record<L3, { due: string; clear: string; hisaab: string; took: string; paid: string; none: string; noneP: string; upi: string; call: string; after: string; upd: string; see: string }> = {
   hi: { due: 'आपका बाकी', clear: 'सब चुकता', hisaab: 'हिसाब', took: 'सामान लिया', paid: 'पैसे जमा किए', none: 'हिसाब नहीं मिला', noneP: 'यह लिंक गलत या पुराना है। दुकान से नया लिंक माँगें।', upi: 'UPI से चुकाएँ', call: 'दुकान को कॉल करें', after: 'बाकी', upd: 'अपडेट', see: 'बिल देखें' },
   hinglish: { due: 'Aapka baaki', clear: 'Sab chukta', hisaab: 'Hisaab', took: 'Saaman liya', paid: 'Paise jama kiye', none: 'Hisaab nahi mila', noneP: 'Yeh link galat ya purana hai. Dukaan se naya link maangein.', upi: 'UPI se chukayein', call: 'Dukaan ko call karein', after: 'Baaki', upd: 'Update', see: 'Bill dekhein' },
@@ -49,6 +49,7 @@ export function BalancePage({ token }: { token: string }) {
         </section>
         <div className="c-stack">
           {bal > 0 && d.upi && <a className="c-btn main" href={upiUrl(d.upi, d.store, bal, d.customer)}><Icon name="qr" size={22} />{B.upi}</a>}
+          {d.slug && <a className="c-btn" href={href('/s/' + d.slug)}><Icon name="bag" size={22} />{{ hinglish: 'Online order karein', hi: 'ऑनलाइन ऑर्डर करें', en: 'Order online' }[bl]}</a>}
           {d.phone && <a className="c-btn" href={'tel:' + d.phone}><Icon name="phone" size={22} />{B.call}</a>}
         </div>
         <section className="c-box"><header><h2>{B.hisaab}</h2></header>

@@ -663,7 +663,7 @@ button.vrow:active{background:var(--press)}
 
 /* Print QR: the page prints ONLY the QR code, centred and large */
 .qr-print-only{display:none}
-@media print{body *{visibility:hidden!important}.qr-print-only{display:block;visibility:visible!important;position:fixed;inset:0;margin:auto;width:min(80vw,80vh);height:min(80vw,80vh);image-rendering:pixelated}}
+@media print{body *{visibility:hidden!important}.qr-print-only *{visibility:visible!important}.qr-print-only{display:block;text-align:center;visibility:visible!important;position:fixed;inset:0;margin:auto;width:min(80vw,80vh);height:min(80vw,80vh);image-rendering:pixelated}}
 
 /* period chips: 3 per row, no sideways scrolling */
 .vseg.vseg3{margin:0 0 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;overflow:visible;background:none;padding:0;box-shadow:none}

@@ -162,3 +162,6 @@
 - **Stores were asked (25 Dec): the present plan is not worth ₹149 a month to them** (owner). New features may be built for it.
 - **`/v4`: the bar sits on the bottom edge**, not floating (owner).
 - **Online orders and the shop are connected more closely** (owner's go): see online-store.md, "Built on 25 Dec".
+- **25 Dec, mic and bill are one page:** search box on top, then the mic box, then the items (owner). Pressing Bolo opens it with the mic already on; pressing an item while speaking does not stop the mic.
+- **25 Dec, customers without the QR** find their shop at `/s` by name or phone. No browsing of shops, so no shop sees its customers led to a rival (our assumption, the owner can change it).
+- **25 Dec, plan:** udhaar vasooli, helpers, supplier rates, WhatsApp order to bill and profit were refused as reasons to pay ₹149. New list in docs/pricing.md, proposal 6.

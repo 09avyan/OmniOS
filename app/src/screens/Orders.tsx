@@ -498,9 +498,16 @@ export function MyStore() {
           <a className="btn outline tap" style={{ textDecoration: 'none', marginTop: 12 }} href={href('/s/' + slug)} target="_blank" rel="noreferrer"><Icon name="eye" size={24} />{t('seeAsCust')}</a>
         </div>
         <a className="btn wa tap" style={{ textDecoration: 'none' }} href={`https://wa.me/?text=${encodeURIComponent(`${store?.name} se ab online order karein, dukaan se le jaayein: ${link}`)}`} target="_blank" rel="noreferrer"><Icon name="wa" size={24} />{t('shareStore')}</a>
+        <div className="vc rw od-ways"><h2>{L('Bina QR ke bhi grahak kholein', 'बिना QR के भी ग्राहक खोलें', 'Without the QR too')}</h2>
+          {[
+            { i: 'grid' as const, b: L('Link copy karein', 'लिंक कॉपी करें', 'Copy the link'), s: L('Google Maps par apni dukaan ke “Website” mein bhi yahi daalein', 'Google Maps पर अपनी दुकान के “Website” में भी यही डालें', 'Also paste it as “Website” of your shop on Google Maps'), x: link },
+            { i: 'wa' as const, b: L('WhatsApp Business ka auto jawab', 'WhatsApp Business का ऑटो जवाब', 'WhatsApp Business auto reply'), s: L('Copy karke Greeting message mein daalein. Naye grahak ko link apne aap jayega', 'कॉपी करके Greeting message में डालें। नए ग्राहक को लिंक अपने आप जाएगा', 'Copy it into Greeting message. New customers get the link by themselves'), x: L(`Namaste! ${store?.name} mein swagat hai. Saaman yahan chunein, taiyaar milega: ${link}`, `नमस्ते! ${store?.name} में स्वागत है। सामान यहाँ चुनें, तैयार मिलेगा: ${link}`, `Welcome to ${store?.name}. Choose your items here and we keep them ready: ${link}`) },
+          ].map((w) => <Tap key={w.b} onClick={() => navigator.clipboard.writeText(w.x).then(() => { successFx(); toast({ text: L('Copy ho gaya', 'कॉपी हो गया', 'Copied') }) }, () => { errorFx(); toast({ text: w.x }) })}><i><Icon name={w.i} size={22} /></i><span className="t"><b>{w.b}</b><span>{w.s}</span></span></Tap>)}
+          <p>{L('Grahak ', 'ग्राहक ', 'A customer can open ')}<b>{location.host}/s</b>{phoneOn ? L(' kholkar dukaan ka naam ya aapka phone number likhe, to bhi dukaan khulegi.', ' खोलकर दुकान का नाम या आपका फ़ोन नंबर लिखे, तो भी दुकान खुलेगी।', ' and write your shop name or phone number.') : L(' kholkar dukaan ka naam likhe, to bhi dukaan khulegi.', ' खोलकर दुकान का नाम लिखे, तो भी दुकान खुलेगी।', ' and write your shop name.')}</p>
+        </div>
         <Tap className="btn outline" onClick={() => window.print()}><Icon name="print" size={24} />{t('printQr')}</Tap>
       </div>}
-      {qr && <img className="qr-print-only" src={qr} alt="" />}
+      {qr && <div className="qr-print-only"><b>{store?.name}</b>{L('Ghar baithe order karein. Scan karein:', 'घर बैठे ऑर्डर करें। स्कैन करें:', 'Order from home. Scan:')}<img src={qr} alt="" />{L('Ya phone mein likhein: ', 'या फ़ोन में लिखें: ', 'Or type: ')}{link.replace(/^https?:\/\//, '')}</div>}
     </main>
   )
 }

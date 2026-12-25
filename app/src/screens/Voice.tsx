@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useL, useT, rupees } from '../lib/i18n'
+import { tapFx } from '../lib/feedback'
 import { useStore } from '../lib/store'
 import { supabase } from '../lib/supabase'
 import { pickBest } from '../voice/pickBest'
@@ -100,6 +101,7 @@ export function Voice() {
   const [quiet, setQuiet] = useState<number | null>(null)   // ms before dictation closes after a pause (warning bar)
   const [busy, setBusy] = useState(false)                   // Sarvam is reading the clip: words stay on screen
   const startRef = useRef<(append: boolean) => void>(() => {})
+  const adding = useRef(false) // what is being said goes into the open bill (also when an item was pressed while speaking)
   const draftRef = useRef<Draft | null>(null)
   draftRef.current = draft
   const slot = /[?&](stock=1|manual=stock)/.test(location.search) || draft?.intent === 'stock_in' ? 'stock' as const : 'bill' as const
@@ -119,6 +121,7 @@ export function Voice() {
   function start(append = false) {
     const run = ++runRef.current           // a newer start() makes every answer of this one stale
     const live = () => run === runRef.current
+    adding.current = append
     setErr(null); setWords(''); setAppendMode(append); setQuiet(null); setBusy(false)
     if (!speechSupported()) { setErr('unsupported'); setStage(append ? 'review' : 'listen'); return }
     setListening(true)
@@ -152,15 +155,15 @@ export function Voice() {
       onDone: (text, alts) => {
         if (!live()) return
         setListening(false); setQuiet(null)
-        viaSarvam(alts.length ? alts : [text]).then((a) => { if (live()) understand(a[0], append, a) })
+        viaSarvam(alts.length ? alts : [text]).then((a) => { if (live()) understand(a[0], adding.current, a) })
       },
       onError: (e) => {
         if (!live()) return
         setListening(false); setQuiet(null)
         // the phone heard nothing but the clip may still hold words (Sarvam hears better in a noisy shop). Heard only small talk: nothing to pay for.
-        if (clip && e !== 'denied' && !said) { viaSarvam([]).then((a) => { if (!live()) return; if (a[0]) understand(a[0], append, a); else { setErr(e); errorFx() } }); return }
+        if (clip && e !== 'denied' && !said) { viaSarvam([]).then((a) => { if (!live()) return; if (a[0]) understand(a[0], adding.current, a); else { setErr(e); errorFx() } }); return }
         clip?.cancel()
-        if (e === 'network' && !append) { toast({ text: t('micNoNet') }); navigate('/bolo?manual=1', true); return }
+        if (e === 'network' && !adding.current) { toast({ text: t('micNoNet') }); navigate('/bolo?manual=1', true); return }
         setErr(e); if (e === 'no-speech' || e === 'other' || e === 'network') errorFx()
       },
     })
@@ -278,6 +281,34 @@ export function Voice() {
   )
 
   // ---------- LISTEN ----------
+  // the bill page with the mic open: search on top, the mic box, then the items. Nothing moves when the first item arrives.
+  const lost = UI2 && stage === 'review' && draft && shop && (draft.intent === 'unknown' || (draft.intent !== 'payment' && draft.intent !== 'bill' && draft.intent !== 'query' && draft.lines.length === 0 && draft.heard !== '')) ? draft.heard : null
+  if (UI2 && (stage === 'listen' || lost !== null)) {
+    const live = listening && shop && words ? (liveCache.current?.w === words ? liveCache.current.p : (liveCache.current = { w: words, p: parse(words, shop.index, shop.customers.map((c) => c.name)) }).p) : null
+    const some = !!live && (live.items.length > 0 || !!live.customer)
+    const press = (m: ShopMatchable, by = 1) => {
+      tapFx()
+      const l = firstLine(shop!, m.id)[0] ?? { key: 'q0', said: '', match: m, candidates: [m], sure: true, qty: 1, price: m.lastPrice ?? null, priceSure: false }
+      adding.current = true; setAppendMode(true); setErr(null)
+      setDraft({ intent: slot === 'stock' ? 'stock_in' : 'bill', heard: '', customerName: null, customer: null, customerSure: true, customerOthers: [], lines: [{ ...l, qty: by }], amount: null, pay: null })
+      setStage('review')
+    }
+    const say = err === 'denied' ? t('micDenied') : err === 'unsupported' ? t('noMicSupport') : err === 'network' ? t('offline') : err ? t('noSpeech') : lost ? `"${lost}"` : undefined
+    return (
+      <div className={`app ${slot === 'stock' ? 'at-maal' : ''}`}>
+        <main className="screen v2 fl-pg">
+          <TopBar title={slot === 'stock' ? t('plMaalAaya') : lang === 'en' ? 'New bill' : lang === 'hi' ? 'नया बिल' : 'Naya bill'} back="/" />
+          {shop ? <TypeAdd shop={shop} counts={new Map()} onAdd={press} onNew={(said) => void understand(said, false)} whole /> : <i className="vsk ta" style={{ height: 58 }} />}
+          <MicBox on={listening || (!late && !err && !busy && !words && lost === null)} busy={busy} words={words} quiet={quiet} eg={t('flSpeakHint')}
+            head={say === undefined ? t('micAdd') : err === 'denied' || err === 'unsupported' ? t('micOff') : err === 'network' ? t('netOff') : lost !== null ? t('notUnderstood') : t('notHeard')} sub={say ?? t('micBoxEg')}
+            onStart={() => start(false)} onStop={() => stopRef.current?.stop()} onHold={() => { stopRef.current?.hold?.(); setQuiet(null) }} />
+          {lost !== null && <div className="vc mb-eg"><p>{t('notUnderstoodBody')}</p><b>"Sharma ji, 2 kilo cheeni"</b><b>"Maal aaya, 10 Aashirvaad atta"</b><b>"Gupta ji ne 500 diye"</b><b>"Cheeni kitni bachi?"</b></div>}
+          {live && shop && <LivePreview p={live} shop={shop} />}
+          {shop ? <QuickGrid shop={shop} counts={new Map()} strip={some} onAdd={press} /> : <div className="fl-qg fl-quick" style={{ marginTop: 60 }}>{[0, 1, 2, 3, 4, 5].map((k) => <i key={k} className="vsk" style={{ height: 156, borderRadius: 16 }} />)}</div>}
+        </main>
+      </div>
+    )
+  }
   if (stage === 'listen') {
     const soon = !late && !listening && !err && !busy && !words
     const msg = err === 'denied' ? t('micDenied') : err === 'unsupported' ? t('noMicSupport') : err === 'network' ? t('offline') : err ? t('noSpeech') : null
@@ -295,7 +326,6 @@ export function Voice() {
           {live && shop && <LivePreview p={live} shop={shop} />}
           {msg && <p className="fl-calm" role="status">{msg}</p>}
           {!listening && !busy && !soon && <TypeBox focus={micOff} value={typed} onChange={setTyped} onGo={() => typed.trim() && understand(typed.trim(), false)} />}
-          {UI2 && !listening && !busy && !soon && <Tap className="btn vo" onClick={() => navigate('/bolo?manual=1', true)}><Icon name="bill" size={24} />{lang === 'en' ? 'Make the bill by tapping' : lang === 'hi' ? 'दबाकर या लिखकर बिल बनाएँ' : 'Dabakar ya likhkar bill banayein'}</Tap>}
           {listening && (
             <div className="fl-stage">
               <div className="fl-wave" aria-hidden="true">{[14, 26, 44, 22, 52, 34, 18, 48, 28, 40, 16, 30, 20].map((h, i) => <i key={i} style={{ height: h }} />)}</div>
@@ -349,7 +379,7 @@ export function Voice() {
   return (
     <ReviewScreen
       draft={draft} setDraft={setDraft} shop={shop} isBill={isBill} ready={ready} total={total} udhaarBlocked={udhaarBlocked}
-      fix={fix} mic={mic} listening={listening} words={appendMode ? words : ''}
+      fix={fix} mic={mic} listening={listening} words={appendMode ? words : ''} quiet={quiet} micBusy={busy} onHold={() => { stopRef.current?.hold?.(); setQuiet(null) }}
       onSaved={(s) => {
         keepDraft(slot, null, '')
         if (UI2 && s.kind === 'bill' && !s.queued) {
@@ -406,9 +436,9 @@ function TypeBox({ value, onChange, onGo, focus }: { value: string; onChange: (v
 }
 
 // ---------- bill / stock review card ----------
-function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlocked, fix, mic, listening, words, onSaved, onSame, billKey, onFresh }: {
+function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlocked, fix, mic, listening, words, quiet, micBusy, onHold, onSaved, onSame, billKey, onFresh }: {
   draft: Draft; setDraft: (d: Draft) => void; shop: Shop; isBill: boolean; ready: boolean; total: number; udhaarBlocked: boolean
-  fix: (l: Line) => (p: Partial<Line>) => void; mic: MicProps; listening: boolean; words: string; onSaved: (s: Saved) => void; /** it was already entered, on this phone or another: drop this copy */ onSame: (billId?: string | null) => void; billKey: string; /** the bill was reopened: throw it away and start a new one */ onFresh?: () => void
+  fix: (l: Line) => (p: Partial<Line>) => void; mic: MicProps; listening: boolean; words: string; quiet: number | null; micBusy: boolean; onHold: () => void; onSaved: (s: Saved) => void; /** it was already entered, on this phone or another: drop this copy */ onSame: (billId?: string | null) => void; billKey: string; /** the bill was reopened: throw it away and start a new one */ onFresh?: () => void
 }) {
   const { t, lang } = useT()
   const [pick, setPick] = useState<Line | null>(null)
@@ -657,31 +687,18 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
         )}
 
         {UI2 && <TypeAdd shop={shop} counts={counts} onAdd={addOne} onNew={newItem} />}
+        {UI2 && <MicBox on={listening} busy={micBusy} words={words} quiet={quiet} eg={t(n ? 'fixEg' : 'flSpeakHint')} head={t(n ? 'micFix' : 'micAdd')} sub={t(n ? 'fixEg' : 'micBoxEg')} onStart={mic.onMic!} onStop={mic.onMic!} onHold={onHold} />}
         {n === 0
           ? UI2 && quick.length > 0 ? null : <div className="fl-card fl-empty"><Icon name="mic" size={28} /><p>{t('sayItems')}</p></div>
           : <div className="fl-card fl-list">
               {draft.lines.map((l) => <LineRow key={l.key} l={l} isBill={isBill} onPick={() => setPick(l)} onChoose={(m) => applyMatch(l, m)} onPad={(field) => setPad({ line: l, field })} fix={fix(l)}
                 onRemove={() => setDraft({ ...draft, lines: draft.lines.filter((x) => x.key !== l.key) })} />)}
             </div>}
-        {listening && <p className={`fl-words sm ${words ? '' : 'eg'}`} aria-live="polite">{words || t('fixEg')}</p>}
-        {quick.length > 0 && (
-          <section className="fl-quick" aria-label={t('quickAdd')}>
-            {UI2 ? <header className="hm-h"><h2>{L2('Dabakar jodein', 'दबाकर जोड़ें', 'Tap to add')}</h2><Tap onClick={() => newItem()}>{L2('Sab maal', 'सब माल', 'All items')}<Icon name="chev" size={18} /></Tap></header> : <h2 className="fl-lab">{t('quickAdd')}</h2>}
-            <div className={`fl-qg ${strip ? 'strip' : ''}`}>
-              {quick.map((m) => {
-                const c = counts.get(m.id), pr = m.shop?.price ?? m.shop?.learned_price ?? m.lastPrice ?? null
-                return <Tap key={m.id} className={`fl-q ${c ? 'on' : ''}`} onClick={() => addOne(m)}>
-                  {UI2 && <Pic i={{ name: itemLabel(m, 'hinglish'), catalog_id: m.id }} size={64} />}
-                  <span className="nm">{itemLabel(m, lang)}</span>
-                  <span className="sb">{c ? <b>× {+c.toFixed(3)}</b> : pr != null ? `₹${+pr.toFixed(2)}` : <Icon name="plus" size={18} />}</span>
-                </Tap>
-              })}
-            </div>
-          </section>
-        )}
+        {!UI2 && listening && <p className={`fl-words sm ${words ? '' : 'eg'}`} aria-live="polite">{words || t('fixEg')}</p>}
+        <QuickGrid shop={shop} counts={counts} strip={strip} onAdd={addOne} onAll={() => newItem()} />
         <div className="fl-add">
           {(!UI2 || !quick.length) && <Tap className="btn outline s" onClick={() => newItem()}><Icon name="plus" size={22} />{t('addItemBtn')}</Tap>}
-          <Tap className={`btn vo ${UI2 ? '' : 's'} ${listening ? 'on' : ''}`} onClick={mic.onMic}><Icon name="mic" size={22} />{listening ? t('micSpeaking') : t(draft.lines.length ? 'micFix' : 'micAdd')}</Tap>
+          {!UI2 && <Tap className={`btn vo s ${listening ? 'on' : ''}`} onClick={mic.onMic}><Icon name="mic" size={22} />{listening ? t('micSpeaking') : t(draft.lines.length ? 'micFix' : 'micAdd')}</Tap>}
         </div>
         {isBill && draft.customer && <Tap className="ulink fl-notme" onClick={askName}>{t('notThisOne')}</Tap>}
       </main>
@@ -801,8 +818,47 @@ function LineRow({ l, isBill, onPick, onChoose, onPad, fix, onRemove }: { l: Lin
   )
 }
 
+/** What sells most, one press each. */
+function QuickGrid({ shop, counts, strip, onAdd, onAll }: { shop: Shop; counts: Map<string, number>; strip: boolean; onAdd: (m: ShopMatchable) => void; onAll?: () => void }) {
+  const { t, lang } = useT()
+  const { L } = useL()
+  const quick = useMemo(() => topItems(shop, 24).slice(0, 12), [shop])
+  if (!quick.length) return null
+  return (
+          <section className="fl-quick" aria-label={t('quickAdd')}>
+            {UI2 ? <header className="hm-h"><h2>{L('Dabakar jodein', 'दबाकर जोड़ें', 'Tap to add')}</h2>{onAll && <Tap onClick={onAll}>{L('Sab maal', 'सब माल', 'All items')}<Icon name="chev" size={18} /></Tap>}</header> : <h2 className="fl-lab">{t('quickAdd')}</h2>}
+            <div className={`fl-qg ${strip ? 'strip' : ''}`}>
+              {quick.map((m) => {
+                const c = counts.get(m.id), pr = m.shop?.price ?? m.shop?.learned_price ?? m.lastPrice ?? null
+                return <Tap key={m.id} className={`fl-q ${c ? 'on' : ''}`} onClick={() => onAdd(m)}>
+                  {UI2 && <Pic i={{ name: itemLabel(m, 'hinglish'), catalog_id: m.id }} size={64} />}
+                  <span className="nm">{itemLabel(m, lang)}</span>
+                  <span className="sb">{c ? <b>× {+c.toFixed(3)}</b> : pr != null ? `₹${+pr.toFixed(2)}` : <Icon name="plus" size={18} />}</span>
+                </Tap>
+              })}
+            </div>
+          </section>
+  )
+}
+
+/** The mic, always in the same place under the search box: closed it is one big button, open it shows the words as they come. */
+function MicBox({ on, busy, words, quiet, eg, head, sub, onStart, onStop, onHold }: { on: boolean; busy: boolean; words: string; quiet: number | null; eg: string; head: string; sub: string; onStart: () => void; onStop: () => void; onHold: () => void }) {
+  const { t } = useT()
+  if (!on && !busy) return <Tap className="mb" onClick={onStart}><i aria-hidden="true"><Icon name="mic" size={28} /></i><span className="t"><b>{head}</b><span role="status">{sub}</span></span></Tap>
+  return (
+    <section className="mb on">
+      <p className="mb-h" role="status"><span className="mb-w" aria-hidden="true">{[10, 20, 14, 24, 12].map((h, k) => <i key={k} style={{ height: h }} />)}</span>{busy ? t('understanding') : quiet != null ? t('flKeepTalking') : `${t('sunRaha')}…`}</p>
+      <div className={`mb-t ${words ? '' : 'eg'}`} aria-live="polite"><p>{words || eg}</p></div>
+      {!busy && <div className="mb-b">
+        {quiet != null && <button type="button" className="btn hold" onClick={onHold}><span style={{ transform: `scaleX(${Math.min(1, quiet / 1800)})` }} />{t('flHoldS')}</button>}
+        <Tap className="btn go" onClick={onStop}><Icon name="tick" size={22} stroke={2.6} />{t('hoGaya')}</Tap>
+      </div>}
+    </section>
+  )
+}
+
 /** Typing a bill: the list changes with every letter, "2 maggi" adds two, Enter takes the first. The box empties and stays ready for the next item. */
-function TypeAdd({ shop, counts, onAdd, onNew }: { shop: Shop; counts: Map<string, number>; onAdd: (m: ShopMatchable, by: number) => void; onNew: (said: string) => void }) {
+function TypeAdd({ shop, counts, onAdd, onNew, whole }: { shop: Shop; counts: Map<string, number>; onAdd: (m: ShopMatchable, by: number) => void; onNew: (said: string) => void; whole?: boolean }) {
   const { t, lang } = useT()
   const { L } = useL()
   const [q, setQ] = useState('')
@@ -814,7 +870,7 @@ function TypeAdd({ shop, counts, onAdd, onNew }: { shop: Shop; counts: Map<strin
   return (
     <div className="ta">
       <label className="pl-search"><Icon name="search" size={22} /><input ref={box} type="search" enterKeyHint="done" autoComplete="off" autoCorrect="off" spellCheck={false} value={q} placeholder={L('Likhkar jodein, jaise 2 maggi', 'लिखकर जोड़ें, जैसे 2 मैगी', 'Type to add, like 2 maggi')} aria-label={L('Likhkar jodein', 'लिखकर जोड़ें', 'Type to add')}
-        onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && list[0]) { e.preventDefault(); add(list[0]) } }} />
+        onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key !== 'Enter') return; if (whole && q.trim() && (!list[0] || q.trim().split(/\s+/).length > 3)) { e.preventDefault(); onNew(q.trim()) } else if (list[0]) { e.preventDefault(); add(list[0]) } }} />
         {q && <Tap className="od-clr" aria-label={t('remove')} onClick={() => { setQ(''); box.current?.focus() }}><Icon name="x" size={22} /></Tap>}</label>
       {text && <div className="vc ta-l">
         {list.map((m) => { const pr = m.shop?.price ?? m.shop?.learned_price ?? m.lastPrice ?? null, u = unitLabel(m.shop?.unit ?? m.unit), has = counts.get(m.id); return (
@@ -824,7 +880,7 @@ function TypeAdd({ shop, counts, onAdd, onNew }: { shop: Shop; counts: Map<strin
             <span className="t"><b>{itemLabel(m, lang)}</b><span>{[pr != null ? `₹${+pr.toFixed(2)}${u ? '/' + u : ''}` : '', has ? L(`bill mein ${+has.toFixed(3)}`, `बिल में ${+has.toFixed(3)}`, `${+has.toFixed(3)} in bill`) : ''].filter(Boolean).join(', ')}</span></span>
             <span className="ta-p"><Icon name="plus" size={20} />{+by(m).toFixed(3)}</span>
           </Tap>) })}
-        <Tap className="vrow ta-n" onClick={() => { setQ(''); onNew(text) }}><Icon name="plus" size={22} /><span className="t">{L(`"${text}" naya jodein`, `"${text}" नया जोड़ें`, `Add "${text}" as new`)}</span></Tap>
+        <Tap className="vrow ta-n" onClick={() => { setQ(''); onNew(whole ? q.trim() : text) }}><Icon name={whole ? 'chev' : 'plus'} size={22} /><span className="t">{whole ? L(`"${q.trim()}" samjhein`, `"${q.trim()}" समझें`, `Read "${q.trim()}"`) : L(`"${text}" naya jodein`, `"${text}" नया जोड़ें`, `Add "${text}" as new`)}</span></Tap>
       </div>}
     </div>
   )

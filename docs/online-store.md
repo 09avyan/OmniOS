@@ -67,3 +67,11 @@ Read in the code and database on 25 Dec, not tried with a real customer. The way
 Left out on purpose: delivery, paying in the app, a login for customers, chat. Each one makes the first order harder.
 
 **Best test before building 2 to 4:** build step 1, then have 10 real customers of one shop order. Write down how many orders were answered in 5 minutes and how many were collected. If the shop does not answer in time, no other step matters.
+
+## Reaching the shop without the QR (25 Dec 2026, migration 0059)
+- **`/s`** ("Apni dukaan kholein"): the customer writes the shop's name (Hindi or English letters) or its full phone number. Shops opened before stand on top. A wrong or old `/s/...` link opens this page too, not a dead end.
+- Doors to it: the language and login pages ("Grahak hain?"), and every link the shop already sends: bill page, khata page (new button), order page.
+- Saved on the phone's home screen, a customer page gets the icon "Meri Dukaan" and opens the last shop (`shop.webmanifest`), not the shopkeeper's login.
+- The shop's side ("Meri online dukaan"): copy the link (also for Google Maps), a ready greeting for WhatsApp Business, WhatsApp share, and a poster with the name, the QR and the written address.
+- **Decided for the shop:** no list of shops and no search by area. "Kirana" or "store" alone finds nothing. Otherwise the app would show a shop's customers its rivals. A shop that hides its number is not found by number.
+- Not built: a button that saves the icon by itself (the browser's own menu does it), a short name of our own domain (costs money).

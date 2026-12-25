@@ -19,7 +19,28 @@
 
 Source of truth is the `plans` table (migration 0040). Checks: `supabase/checks/plan-checks.sql` (29) and `supabase/checks/tools-checks.sql` (24); both undo themselves.
 
-## Proposal of 25 Dec 2026 (waiting for the owner)
+## Proposal 6 (25 Dec 2026, later the same day, waiting for the owner)
+Proposal 5 (udhaar vasooli, helpers, supplier rates, WhatsApp order to bill, profit) was refused: "none of them are good".
+Every idea below keeps to the pilot's limits: ₹0 to run, no automatic WhatsApp (the owner presses send), works in the browser of an old phone, no licence or partner needed.
+
+**What changed in the thinking:** the refused ideas tidy up money the shop already has. These bring new sales or cheaper stock.
+
+| | What the shop gets | Works with | Weak point |
+|---|---|---|---|
+| **1. Ghar delivery** | The online shop takes home delivery: the shop sets lanes, smallest order and times. A page for the delivery boy (link, no login): address, call, cash or UPI taken. In the evening his cash is matched | 1 shop | Needs someone to deliver |
+| **2. Roz ki bandhi** | Milk, bread, curd for fixed families. The app counts every day by itself; the shop marks only "aaj nahi" or "ek extra". On the 1st the bill goes into the khata with the message ready | 1 shop | Only for shops that sell milk or bread daily |
+| **3. Aaj ka offer** | Picks slow or soon-expiring stock, makes a picture with the price and the order link for WhatsApp Status, and counts what it sold | 1 shop | Useless if few customers have the shop's number saved |
+| **4. Parchi ki jaanch** | Photo of the supplier's bill: rate higher than last time, total wrong, ordered but not sent, promised free pieces missing. Writes the claim message with the rupees | 1 shop | Owner must photograph every bill |
+| **5. Aas-paas ka rate** | "You buy Fortune oil at ₹142, shops nearby at ₹136". No names shown | 3 or more shops buying the same item | Nothing to show until then; shops must agree |
+| **6. Milkar khareed** | One order for many shops at a bulk rate | About 8 to 10 shops | The founder does the bargaining by hand |
+| **7. Bank aur CA file** | One press: monthly sales and purchases as a file for a loan or the CA | 1 shop with 3 or more months of data | Used rarely; never promise a loan |
+
+**Recommendation:** ₹149 = 1 + 2 + 3 ("more orders"), then 4. Pick-up orders stay free; delivery is what is paid for.
+Sum for one shop [guessing]: 15 extra orders a month of ₹250 at 10% margin = ₹375. Press reports put a retailer's margin at 8 to 12%.
+
+**Test before building (this is the sixth version):** 3 shops, 7 days. Put the link on their WhatsApp Status daily, take delivery orders by phone, write them on paper. Fewer than 10 delivery orders in all: idea 1 is wrong. Then ask for ₹149 for the next month, in cash.
+
+## Proposal of 25 Dec 2026 (refused by the owner the same day)
 **Why it does not feel worth even ₹99:** most of the eight paid tools show a list, and the shopkeeper still does the work. Nothing in the app ever says "this brought you ₹800". More tools will not change that.
 
 **The idea in one sentence: the plan brings back udhaar, and shows the rupees.** A small shop is owed far more than ₹149; one old khata paid back covers the plan.

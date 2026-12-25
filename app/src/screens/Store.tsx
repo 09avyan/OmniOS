@@ -9,9 +9,10 @@ import { buildFind, find } from '../lib/shopFind'
 import { useWide } from '../lib/wide'
 import { navigate } from '../lib/router'
 import { tapFx, successFx, errorFx } from '../lib/feedback'
-import { addMine, addSearch, catalogOf, get, getJson, nameOf, nameOk, phoneOk, price, put, readCart, readSearches, readSeen, saveCart, saveSearches, stepOf, units, useCustPage, type Cart, type Item, type Seen } from '../lib/cust'
+import { addMine, addSearch, addShop, catalogOf, get, getJson, nameOf, nameOk, phoneOk, price, put, readCart, readSearches, readSeen, saveCart, saveSearches, stepOf, units, useCustPage, type Cart, type Item, type Seen } from '../lib/cust'
 import { CAT_ORDER, catOf, CATS, itemsOf, M, T, W, type IfOut } from '../lib/custText'
 import type { L3 as Lang } from '../components/BillCard'
+import { FindShop } from './FindShop'
 import { WholeList } from './StoreList'
 import { Card, CatPic, Grid, hasPhoto, Head, Over, Section, Shelf, sizeOf, Step, type Shop, type Spon, type StoreData, type To } from './store/parts'
 import { FirstWords, HomeBody, HomeHead, HoursLine, mostOf, partsOf, SearchDoor, smallOf, Strip, Tiles, useLast } from './store/Home'
@@ -76,7 +77,7 @@ export function StorePage({ slug }: { slug: string }) {
 
   const load = useCallback(() => {
     setFailed(false); setD(undefined)
-    pub.rpc('store_public', { p_slug: slug }).then(({ data, error }) => { if (error) setFailed(true); else setD((data as StoreData) ?? null) }, () => setFailed(true))
+    pub.rpc('store_public', { p_slug: slug }).then(({ data, error }) => { if (error) setFailed(true); else { const v = (data as StoreData) ?? null; if (v) addShop({ slug, name: v.name, area: v.area }); setD(v) } }, () => setFailed(true))
     if (editTok) pub.rpc('order_status', { p_token: editTok }).then(({ data }) => {
       const o = data as { if_out?: IfOut | null; lines: { item_id: string; qty: number }[] } | null
       if (o) { setCart(Object.fromEntries(o.lines.map((l) => [l.item_id, Number(l.qty)]))); if (o.if_out) setIfOut(o.if_out) }
@@ -162,7 +163,8 @@ export function StorePage({ slug }: { slug: string }) {
     successFx(); setErr(''); setAsked((a) => ({ ...a, [i.id]: true }))
   }
 
-  if (failed || !d) return <main className="c"><Bar lang={lang} onLang={pickLang} title={failed ? L.shop : d === null ? L.none : undefined} />{failed ? <CxError lang={lang} onRetry={load} /> : d === undefined ? <CxWait /> : <CxNote title={L.none} text={L.noneSub} />}</main>
+  if (d === null) return <FindShop bad />
+  if (failed || !d) return <main className="c"><Bar lang={lang} onLang={pickLang} title={failed ? L.shop : undefined} />{failed ? <CxError lang={lang} onRetry={load} /> : <CxWait />}</main>
 
   const s: Shop = { d, slug, lang, wide, cart, byId, groups, nm, add, addMany, go, back }
   const known = !!aisle && groups.some(([c]) => c === aisle), seenItem = itemId ? byId.get(itemId) : undefined

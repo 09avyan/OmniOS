@@ -33,3 +33,4 @@
 [data-look="4"] .crown{background:var(--tint);color:var(--ac)}
 @media (prefers-reduced-motion:reduce){[data-look="4"] .tap{transition:none}[data-look="4"] .sheet{animation:fade .2s}}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:root[data-look="4"]{--glass:var(--bg);--rim:var(--line2)}}
+[data-look="4"] .mb .btn.go{background:#fff;color:#101B2D}[data-look="4"] .mb-w i,[data-look="4"] .mb .hold span{background:#fff}
