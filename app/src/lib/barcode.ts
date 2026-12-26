@@ -18,12 +18,5 @@ export function codeWatcher(gone = 1200) {
     return c
   }
 }
-// The new bill page, tried by the owner first: open /bolo?manual=1&naya=1 once on a phone to turn it on there, naya=0 to turn it off.
-const KEY = 'omni-naya-bill'
-export function newBillOn(): boolean {
-  try {
-    const q = new URLSearchParams(location.search).get('naya')
-    if (q === '1') localStorage.setItem(KEY, '1'); else if (q === '0') localStorage.removeItem(KEY)
-    return localStorage.getItem(KEY) === '1'
-  } catch { return false }
-}
+/** Can this phone read barcodes by itself? (Chrome on Android; not iPhones.) Without it the Scan button is not shown. */
+export const canScan = () => 'BarcodeDetector' in window && !!navigator.mediaDevices?.getUserMedia
