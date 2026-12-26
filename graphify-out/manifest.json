@@ -312,9 +312,9 @@
     "semantic_hash": ""
   },
   "app/src/screens/Voice.tsx": {
-    "mtime": 1798267659.5604582,
-    "seen": 1798267694.4446747,
-    "ast_hash": "7cace1854282cb4a5a3de7c2d53230b9",
+    "mtime": 1798268173.7605247,
+    "seen": 1798268262.0594919,
+    "ast_hash": "677284f107a6c228de836fef0dee854d",
     "semantic_hash": ""
   },
   "app/src/screens/Wapas.tsx": {
@@ -864,9 +864,9 @@
     "semantic_hash": ""
   },
   "DECISIONS.md": {
-    "mtime": 1798267659.5656068,
-    "seen": 1798267694.4449875,
-    "ast_hash": "afc089e9f18c217a37f97dfc676d03f3",
+    "mtime": 1798268229.4820158,
+    "seen": 1798268262.059954,
+    "ast_hash": "1826f82bfcdae99d83d7927a76463629",
     "semantic_hash": ""
   },
   "DESIGN.md": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "docs/pricing.md": {
-    "mtime": 1798261458.6601605,
-    "seen": 1798262132.4461749,
-    "ast_hash": "504c506da6ecac84f8baed5d79ddab09",
+    "mtime": 1798267844.7292979,
+    "seen": 1798268262.0599935,
+    "ast_hash": "adbcdb948926ff9a6a92faa30e27b004",
     "semantic_hash": ""
   },
   "docs/product-overview.md": {
@@ -1158,9 +1158,9 @@
     "semantic_hash": ""
   },
   "app/src/ui2/shop.css": {
-    "mtime": 1798267659.5608783,
-    "seen": 1798267694.4447923,
-    "ast_hash": "97cee080d4184e71bda1f91c3a3632c2",
+    "mtime": 1798268277.9515355,
+    "seen": 1798268450.607528,
+    "ast_hash": "0f307d348b0c4032251854cc7d476559",
     "semantic_hash": ""
   },
   "app/src/ui2/Tiles.tsx": {
@@ -24228,14 +24228,14 @@
     "semantic_hash": ""
   },
   "app/src/ui2/Shelf.tsx": {
-    "mtime": 1798267606.49286,
-    "seen": 1798267694.4447773,
+    "mtime": 1798267844.7627916,
+    "seen": 1798268262.0596306,
     "ast_hash": "c1434044c46be8f27055a23568c53a35",
     "semantic_hash": ""
   },
   "app/src/lib/__tests__/shelf.test.ts": {
-    "mtime": 1798267606.4997542,
-    "seen": 1798267694.4445167,
+    "mtime": 1798267844.7823806,
+    "seen": 1798268262.0592794,
     "ast_hash": "c194f763dd61f1068c356a5a7c4b3add",
     "semantic_hash": ""
   },

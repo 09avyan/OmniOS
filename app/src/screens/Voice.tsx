@@ -634,9 +634,9 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
   const askName = async () => { const tg = await askText({ title: t('tagAsk') }) ?? ''; setDraft({ ...draft, customer: null, newCustomer: true, tag: tg.trim() || undefined, customerSure: true }) }
   const shelf = isNew && onShelf && !listening && !micBusy
   return (
-    <div className={`app ${isBill ? '' : 'at-maal'}`}>
+    <div className={`app ${isBill ? '' : 'at-maal'} ${isNew ? 'nbapp' : ''}`}>
       <main className={`screen v2 fl-pg ${isNew ? `nbl ${shelf ? 'nbl-s' : ''}` : ''}`}>
-        <TopBar title={isNew ? <Tap className="nbl-h" onClick={() => setCustOpen(true)}><b>{who ?? L2('Naya bill', 'नया बिल', 'New bill')}</b><small>{draft.customerName ? L2('Grahak badlein', 'ग्राहक बदलें', 'Change customer') : L2('Grahak ka naam jodein', 'ग्राहक का नाम जोड़ें', 'Add customer name')}<Icon name="chev" size={16} /></small></Tap> : isBill ? (who ?? L2('Naya bill', 'नया बिल', 'New bill')) : n === 0 ? t('plMaalAaya') : t('stockInTitle')} back="/" onBack={isNew && !shelf ? () => { if (listening) mic.onMic!(); setOnShelf(true) } : undefined} right={isBill && !isNew && <Tap className="pl-topbtn" onClick={() => setCustOpen(true)}>{draft.customerName ? t('change') : t('addName')}</Tap>} />
+        <TopBar title={isNew ? <Tap className="nbl-h" onClick={() => setCustOpen(true)}><b>{who ?? L2('Naya bill', 'नया बिल', 'New bill')}</b><small>{draft.customerName ? L2('Grahak badlein', 'ग्राहक बदलें', 'Change customer') : L2('Grahak ka naam jodein', 'ग्राहक का नाम जोड़ें', 'Add customer name')}</small></Tap> : isBill ? (who ?? L2('Naya bill', 'नया बिल', 'New bill')) : n === 0 ? t('plMaalAaya') : t('stockInTitle')} back="/" onBack={isNew && !shelf ? () => { if (listening) mic.onMic!(); setOnShelf(true) } : undefined} right={isBill && !isNew && <Tap className="pl-topbtn" onClick={() => setCustOpen(true)}>{draft.customerName ? t('change') : t('addName')}</Tap>} />
         
         {onFresh && n > 0 && <div className="fl-kept" role="status"><span>{isBill ? L2('Adhoora bill wapas khola', 'अधूरा बिल वापस खोला', 'Your unfinished bill') : L2('Adhoori list wapas kholi', 'अधूरी लिस्ट वापस खोली', 'Your unfinished list')}</span><Tap className="ulink" onClick={onFresh}>{L2('Naya shuru karein', 'नया शुरू करें', 'Start new')}</Tap></div>}
         {noNetNote}
@@ -815,7 +815,7 @@ function LineRow({ l, big, isBill, onPick, onChoose, onPad, fix, onRemove }: { l
       {big && l.price != null && <strong className="nbl-a">{rupees(lineTotal(l))}</strong>}
       <div className="fl-step">
         <Tap aria-label="minus" onClick={() => (l.qty ?? 0) - step <= 0 ? onRemove() : fix({ qty: +((l.qty ?? 0) - step).toFixed(3) })}><Icon name="minus" size={22} /></Tap>
-        <Tap aria-label="quantity" className="qv" onClick={() => onPad('qty')}><><b>{l.qty == null ? '?' : +l.qty.toFixed(3)}</b><small>{unitLabel(unit) || t('casePc')}</small></></Tap>
+        <Tap aria-label="quantity" className="qv" onClick={() => onPad('qty')}><><b>{l.qty == null ? '?' : +l.qty.toFixed(3)}</b>{(!big || unitLabel(unit)) && <small>{unitLabel(unit) || t('casePc')}</small>}</></Tap>
         <Tap aria-label="plus" onClick={() => fix({ qty: +((l.qty ?? 0) + step).toFixed(3) })}><Icon name="plus" size={22} /></Tap>
       </div>
       {l.cases && inOne && l.qty === l.cases.n * inOne && <Tap className="fl-case" onClick={() => onPad('case')}>{t('caseIn').replace('{n}', String(+l.cases.n)).replace('{w}', t(`case_${l.cases.word}`)).replace('{x}', fmtQty(inOne, unit) + (unit === 'pc' ? ' ' + t('casePc') : ''))}</Tap>}
