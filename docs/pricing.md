@@ -22,6 +22,15 @@ Source of truth is the `plans` table (migrations 0040, 0060 to 0063). Checks: `s
 ## Changed on 25 Dec 2026 (owner)
 Pilot Plus: ₹99 a month (was ₹149), 2 phones (was 5). Home delivery and 3 staff accounts join it when they are finished; until then no plan names them. The texts below with ₹149 are older proposals, kept as history.
 
+## Launch paid plans: what they cost to run (26 Dec 2026, researched; nothing decided)
+Prices without GST from vendor pages or third parties on 26 Dec; check again before launch.
+- WhatsApp (Meta, India): utility about ₹0.115 a message, marketing ₹0.86, replies to a customer who wrote first free (third-party rate figures; Meta's page confirms free service replies).
+- Sarvam voice agent ₹3.50 a minute plus phone line ₹0.40 a call (Sarvam's page). Automated calls must also be declared under TRAI rules.
+- **Plus ₹249** (about ₹105 a month to run): udhaar reminders (100: ₹14), udhaar bills sent by themselves (300: ₹41), owner's closing report (30: ₹4), 90 minutes of better voice (₹44), helper controls (₹0).
+- **Pro ₹399** (about ₹125 to ₹135): Plus, and WhatsApp order taker (owner approves), reorder forecast with the order sent to the supplier, supplier-bill check, UPI payments matched.
+- **Extra, paid per use:** offers to customers (about ₹1 a message with GST). AI phone calls: not at launch.
+- **Open:** each shop's own WhatsApp number (verification for every shop) or one Digi Udyog number (customers do not know it).
+
 ## Proposal 7 (25 Dec 2026, from web research; nothing decided, nothing built)
 No proof found that any kirana pays an app monthly for more sales. Shops do pay for a soundbox (about ₹25 to ₹150) and billing apps are listed at ₹49 to ₹349. Sources are mostly search summaries; no Indore shop was asked.
 
