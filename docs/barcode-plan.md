@@ -1,4 +1,6 @@
-# Barcode billing: plan (26 Dec 2026, a proposal, nothing built)
+# Barcode billing: plan (26 Dec 2026)
+
+**State:** steps 1 and 2 are built together, inside the new bill page, and hidden. Turn it on for one phone with `/bolo?manual=1&naya=1`, off with `naya=0` (`app/src/lib/barcode.ts`). Not yet tried on a real phone. Our own code and MRP list (step 3) is not in.
 
 The owner asked for this on 26 Dec; it replaces "barcode scanner: not to be made" of 25 Dec.
 
@@ -19,10 +21,10 @@ The owner asked for this on 26 Dec; it replaces "barcode scanner: not to be made
 ## How it works
 | Part | Plan |
 |---|---|
-| Reading the code | Chrome on Android has a reader built in (`BarcodeDetector`): nothing to download. Phones without it load a small reader only when Scan is first pressed |
+| Reading the code | Chrome on Android has a reader built in (`BarcodeDetector`): nothing to download. Phones without it (all iPhones, some old Androids) are told to speak or type; a reader to download comes only if the test shows shops need it |
 | Which item | 1) codes this shop taught, 2) our own list, 3) what other shops chose, 4) ask. Tables and functions for 1 and 3 exist since migration 0049 (`item_codes`, `code_save`, `code_guess`) |
 | Our own list | A separate file, code to item and size, with MRP. Not inside the item list: every phone downloads that one (2.5 MB). Fetched on the first scan, then kept, so it works offline |
-| Size | Today a shop code remembers the item, not the size. One added column is needed, or 70g and 280g Maggi would be the same |
+| Size | Kept: a size is its own item id, and the shop code points to that |
 | Wrong reads | Only EAN-13, EAN-8 and UPC-A, the check digit must be right, and the same code must be seen twice |
 
 ## MRP rules
@@ -31,13 +33,13 @@ The owner asked for this on 26 Dec; it replaces "barcode scanner: not to be made
 - Price-marked packs (Rs 5, Rs 10) are kept as their own size.
 
 ## Order of work
-1. **Test page, half a day of shop time:** only camera and beep, on 3 real old phones with 20 packs in the shop's light. **Go on only if at least 16 of 20 are read within 2 seconds.** Otherwise stop here.
+1. **Test on the hidden page:** 3 real old phones, 20 packs each, in the shop's light. **Go on only if at least 16 of 20 are read within 2 seconds.** Otherwise the button stays hidden.
 2. Scan on the bill page, with teaching unknown codes.
 3. Our code and MRP list.
 4. The same button in stock-in and in the price check ("yeh kitne ka hai?").
 
-## Questions for the owner
-1. Plan: free for all, or Pilot Plus? Suggestion: free. Every scan teaches the list, and a paid plan would slow that down.
-2. MRP as the price when the shop has none: filled in and marked (suggested), or always asked?
-3. After a scan: keep the camera open (suggested), or close after each pack?
-4. USB or Bluetooth scanners: later (suggested), or now? They type the number like a keyboard, so they are cheap to add.
+## Decided by the owner (26 Dec 2026)
+- Free for every shop.
+- No shop price yet: MRP is filled in and marked "Daam sahi?".
+- Phone camera only. No USB or Bluetooth scanners.
+- The bill page drawing in the layout of a shopping app is approved, in the shop app's own navy, blue and amber. Buttons for adding more must be big.

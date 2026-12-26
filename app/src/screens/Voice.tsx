@@ -33,6 +33,10 @@ import { splitQty } from '../voice/typed'
 import { billMessage } from '../components/BillCard'
 import { UpiQr } from '../components/UpiSheet'
 import { keepSize } from '../lib/when'
+import { newBillOn } from '../lib/barcode'
+import { readCache, writeCache } from '../lib/swr'
+import { Scan, ScanIcon } from '../ui2/Scan'
+import { Shelf } from '../ui2/Shelf'
 
 type Stage = 'listen' | 'review' | 'done'
 type Saved = { kind: 'bill'; billId: string; token: string; queued?: boolean; savedAt: number; total: number; discount: number; phone?: string; fromOrder?: boolean; customer: string | null; pay: string; balance: number | null; unrecorded: boolean; lines: Line[] }
@@ -476,8 +480,14 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
     else applyMatch({ key: 'new', said: '', match: null, candidates: [], sure: true, qty: by, price: null, priceSure: false }, m)
   }
   const counts = new Map(draft.lines.filter((l) => l.match).map((l) => [l.match!.id, l.qty ?? 0]))
+  // the new bill page (src/lib/barcode.ts says who has it): the shelf to pick from, then the bill; a spoken bill opens on the bill
+  const isNew = isBill && newBillOn()
+  const [onShelf, setOnShelf] = useState(draft.heard === '' && !draft.orderId)
+  const [scan, setScan] = useState(false)
+  const lessOne = (m: ShopMatchable) => { const l = draft.lines.find((x) => x.match?.id === m.id); if (!l) return; if ((l.qty ?? 0) > 1) fix(l)({ qty: +((l.qty ?? 0) - 1).toFixed(3) }); else setDraft({ ...draft, lines: draft.lines.filter((x) => x !== l) }) }
   const [strip] = useState(draft.heard !== '') // a spoken bill: one row to add from; a bill made by pressing: the whole grid. Never changes while the bill is open.
-  const quick = useMemo(() => topItems(shop, 24).slice(0, 12), [shop])
+  const usual = useMemo(() => topItems(shop, 24), [shop])
+  const quick = usual.slice(0, 12)
   // v3: one status line under the total and a footer that says why it is locked ("Pehle atta chuno")
   const nm = (l: Line) => (l.match ? itemLabel(l.match, lang) : l.said || '?')
   const unsure = draft.lines.find((l) => !l.sure || !l.match)
@@ -613,15 +623,23 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
     if (p === 'udhaar' && !draft.customerName) { setDraft({ ...draft, pay: p }); setCustOpen(true); return }
     void save(p)
   }
+  const talk = () => { setOnShelf(false); if (!listening) mic.onMic!() }
+  const openScan = () => { if (listening) mic.onMic!(); setScan(true) }
+  const dock = <div className="nbl-d">
+    <Tap className="btn say" onClick={() => { setScan(false); talk() }}><Icon name="mic" size={28} />{L2('Bolo', 'बोलो', 'Speak')}</Tap>
+    <Tap className="btn primary" disabled={n === 0} onClick={() => { setScan(false); setOnShelf(false); window.scrollTo(0, 0) }}><span><small>{n ? nStr : L2('Bill khaali hai', 'बिल ख़ाली है', 'Bill is empty')}</small>{n > 0 && <b>{rupees(net)}</b>}</span>{n > 0 && <u>{L2('Bill dekhein', 'बिल देखें', 'See bill')}<Icon name="chev" size={20} /></u>}</Tap>
+  </div>
+  const row = (l: Line) => <LineRow key={l.key} l={l} isBill={isBill} onPick={() => setPick(l)} onChoose={(m) => applyMatch(l, m)} onPad={(field) => setPad({ line: l, field })} fix={fix(l)} onRemove={() => setDraft({ ...draft, lines: draft.lines.filter((x) => x.key !== l.key) })} />
   const askName = async () => { const tg = await askText({ title: t('tagAsk') }) ?? ''; setDraft({ ...draft, customer: null, newCustomer: true, tag: tg.trim() || undefined, customerSure: true }) }
+  const shelf = isNew && onShelf && !listening && !micBusy
   return (
     <div className={`app ${isBill ? '' : 'at-maal'}`}>
-      <main className="screen v2 fl-pg">
-        <TopBar title={isBill ? (who ?? L2('Naya bill', 'नया बिल', 'New bill')) : n === 0 ? t('plMaalAaya') : t('stockInTitle')} back="/" right={isBill && <Tap className="pl-topbtn" onClick={() => setCustOpen(true)}>{draft.customerName ? t('change') : t('addName')}</Tap>} />
+      <main className={`screen v2 fl-pg ${isNew ? `nbl ${shelf ? 'nbl-s' : ''}` : ''}`}>
+        <TopBar title={isBill ? (who ?? L2('Naya bill', 'नया बिल', 'New bill')) : n === 0 ? t('plMaalAaya') : t('stockInTitle')} back="/" onBack={isNew && !shelf ? () => { if (listening) mic.onMic!(); setOnShelf(true) } : undefined} right={isBill && <Tap className="pl-topbtn" onClick={() => setCustOpen(true)}>{draft.customerName ? t('change') : t('addName')}</Tap>} />
         
         {onFresh && n > 0 && <div className="fl-kept" role="status"><span>{isBill ? L2('Adhoora bill wapas khola', 'अधूरा बिल वापस खोला', 'Your unfinished bill') : L2('Adhoori list wapas kholi', 'अधूरी लिस्ट वापस खोली', 'Your unfinished list')}</span><Tap className="ulink" onClick={onFresh}>{L2('Naya shuru karein', 'नया शुरू करें', 'Start new')}</Tap></div>}
         {noNetNote}
-        {dueCard}
+        {!shelf && dueCard}
         {isBill && draft.customerName && !draft.customer && draft.customerOthers.length > 1 && !draft.customerSure && (
           <div className="fl-card fl-qc">
             <p className="fl-qt">{t('whichOne')}</p>
@@ -643,28 +661,34 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
           </div>
         )}
 
-        <TypeAdd shop={shop} counts={counts} onAdd={addOne} onNew={newItem} />
-        <MicBox on={listening} busy={micBusy} words={words} quiet={quiet} eg={t(n ? 'fixEg' : 'flSpeakHint')} head={t(n ? 'micFix' : 'micAdd')} sub={t(n ? 'fixEg' : 'micBoxEg')} onStart={mic.onMic!} onStop={mic.onMic!} onHold={onHold} />
-        {n === 0
+        {isNew && !shelf && <div className="nbl-m">
+          <Tap onClick={() => { if (listening) mic.onMic!(); setOnShelf(true); window.scrollTo(0, 0) }}><Icon name="plus" size={28} />{L2('Aur saaman', 'और सामान', 'Add items')}</Tap>
+          <Tap onClick={openScan}><ScanIcon size={28} />Scan</Tap>
+          <Tap className="say" disabled={listening || micBusy} onClick={talk}><Icon name="mic" size={28} />{L2('Bolo', 'बोलो', 'Speak')}</Tap>
+        </div>}
+        {(!isNew || shelf) && <TypeAdd shop={shop} counts={counts} onAdd={addOne} onNew={newItem} right={isNew && <Tap className="nbl-sc" onClick={openScan}><ScanIcon />Scan</Tap>} />}
+        {shelf && <Shelf shop={shop} usual={usual} counts={counts} label={(m) => itemLabel(m, lang)} onAdd={addOne} onLess={lessOne} />}
+        {(!isNew || (!shelf && (listening || micBusy))) && <MicBox on={listening} busy={micBusy} words={words} quiet={quiet} eg={t(n ? 'fixEg' : 'flSpeakHint')} head={t(n ? 'micFix' : 'micAdd')} sub={t(n ? 'fixEg' : 'micBoxEg')} onStart={mic.onMic!} onStop={mic.onMic!} onHold={onHold} />}
+        {shelf ? null : n === 0
           ? (quick.length > 0) ? null : <div className="fl-card fl-empty"><Icon name="mic" size={28} /><p>{t('sayItems')}</p></div>
           : <div className="fl-card fl-list">
-              {draft.lines.map((l) => <LineRow key={l.key} l={l} isBill={isBill} onPick={() => setPick(l)} onChoose={(m) => applyMatch(l, m)} onPad={(field) => setPad({ line: l, field })} fix={fix(l)}
-                onRemove={() => setDraft({ ...draft, lines: draft.lines.filter((x) => x.key !== l.key) })} />)}
+              {draft.lines.map(row)}
             </div>}
         
-        <QuickGrid shop={shop} counts={counts} strip={strip} onAdd={addOne} onAll={() => newItem()} />
+        {!isNew && <QuickGrid shop={shop} counts={counts} strip={strip} onAdd={addOne} onAll={() => newItem()} />}
         <div className="fl-add">
-          {(!quick.length) && <Tap className="btn outline s" onClick={() => newItem()}><Icon name="plus" size={22} />{t('addItemBtn')}</Tap>}
+          {!isNew && (!quick.length) && <Tap className="btn outline s" onClick={() => newItem()}><Icon name="plus" size={22} />{t('addItemBtn')}</Tap>}
           
         </div>
-        {isBill && draft.customer && <Tap className="ulink fl-notme" onClick={askName}>{t('notThisOne')}</Tap>}
+        {isBill && !shelf && draft.customer && <Tap className="ulink fl-notme" onClick={askName}>{t('notThisOne')}</Tap>}
       </main>
-      <div className="fl-foot">
-        {ready
+      {scan && <ScanBill shop={shop} lines={draft.lines} row={row} dock={dock} onAdd={addOne} onClose={() => setScan(false)} label={(m) => itemLabel(m, lang)} />}
+      <div className={`fl-foot ${isNew && !shelf ? 'nbl-f' : ''}`}>
+        {shelf ? dock : ready
           ? (isBill
               ? <>
                   <div className="fl-sumr">
-                    <span>{nStr}<Tap className="ulink" onClick={() => setDiscOpen(true)}>{disc > 0 ? `${t('flChhoot')} − ${rupees(disc)}` : t('flChhoot')}</Tap></span>
+                    <span>{nStr}<Tap className={isNew ? 'nbl-c' : 'ulink'} onClick={() => setDiscOpen(true)}>{disc > 0 ? `${t('flChhoot')} − ${rupees(disc)}` : t('flChhoot')}</Tap></span>
                     <strong aria-label={t('flTotal')}>{rupees(net)}</strong>
                   </div>
                   <div className="fl-pays">{(['cash', 'upi', 'udhaar'] as const).map((p) => <Tap key={p} className={`btn ${p === 'udhaar' ? 'ud' : 'primary'}`} disabled={busy} onClick={() => payNow(p)}><Icon name={p === 'cash' ? 'cash' : p === 'upi' ? 'qr' : 'book'} size={28} />{t(p)}</Tap>)}</div>
@@ -686,6 +710,47 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
         onClose={() => setPad(null)} onDone={(n) => pad && fix(pad.line)(pad.field === 'case' ? opened(pad.line, n) : pad.field === 'price' ? { price: n, priceSure: true } : { qty: n })} />
       {pickers}
     </div>
+  )
+}
+
+/** Scanning into the open bill. A code this shop has taught is added at once; one other shops know is asked about; a new one is taught here, once. */
+function ScanBill({ shop, lines, row, dock, onAdd, onClose, label }: { shop: Shop; lines: Line[]; row: (l: Line) => React.ReactNode; dock: React.ReactNode; onAdd: (m: ShopMatchable) => void; onClose: () => void; label: (m: ShopMatchable) => string }) {
+  const { L } = useL()
+  const codes = useRef<Record<string, string>>(readCache('codes') ?? {})
+  const taught = useRef(new Map<string, ShopMatchable>())
+  const [ask, setAsk] = useState<{ code: string; guess: ShopMatchable | null } | null>(null)
+  const [last, setLast] = useState('')
+  const [pick, setPick] = useState(false)
+  useEffect(() => { supabase.rpc('codes_all').then(({ data }) => { if (data) { codes.current = { ...(data as Record<string, string>) }; writeCache('codes', data) } }) }, [])
+  const put = (m: ShopMatchable) => { successFx(); setAsk(null); setLast(m.id); onAdd(m) }
+  const teach = (code: string, m: ShopMatchable) => {
+    taught.current.set(code, m); setPick(false); put(m)
+    supabase.rpc('code_save', { p_code: code, p_item: { ...billLinePayload({ key: '', said: '', match: m, candidates: [], sure: true, qty: 1, price: null, priceSure: false }) } })
+      .then(({ error }) => { if (error) toast({ text: L('Bill mein jud gaya, par barcode yaad nahi hua', 'बिल में जुड़ गया, पर बारकोड याद नहीं हुआ', 'Added to the bill, but the barcode was not remembered') }) })
+  }
+  const onCode = (code: string) => {
+    if (ask || pick) return // one question at a time
+    const m = taught.current.get(code) ?? shop.byMatchId.get(codes.current[code] ?? '')
+    if (m) { put(m); return }
+    tapFx(); setAsk({ code, guess: null })
+    supabase.rpc('code_guess', { p_code: code }).then(({ data }) => { const g = typeof data === 'string' ? shop.byMatchId.get(data) : undefined; if (g) setAsk((a) => (a?.code === code ? { code, guess: g } : a)) })
+  }
+  const shown = [...lines].sort((a, b) => +(b.match?.id === last) - +(a.match?.id === last)).slice(0, 4)
+  return (
+    <>
+      <Scan onCode={onCode} onClose={onClose}>
+        <div className="scn-l">
+          {ask ? <section className="scn-q" role="alert">
+            <h2>{ask.guess ? L('Kya yeh hai?', 'क्या यह है?', 'Is it this?') : L('Naya barcode. Yeh kya hai?', 'नया बारकोड। यह क्या है?', 'New barcode. What is it?')}</h2>
+            {ask.guess ? <div className="vrow"><Pic i={{ name: ask.guess.hinglish, catalog_id: ask.guess.id }} size={48} /><span className="t"><b>{label(ask.guess)}</b></span></div> : <p>{L('Ek baar bata dein, agli baar khud pehchan lega.', 'एक बार बता दें, अगली बार ख़ुद पहचान लेगा।', 'Tell it once and it will know next time.')}</p>}
+            <div className="scn-k">{ask.guess && <Tap className="btn primary" onClick={() => teach(ask.code, ask.guess!)}>{L('Haan, jodein', 'हाँ, जोड़ें', 'Yes, add')}</Tap>}<Tap className={`btn ${ask.guess ? 'outline' : 'primary'}`} onClick={() => setPick(true)}>{L('Saaman chunein', 'सामान चुनें', 'Choose item')}</Tap><Tap className="btn outline" onClick={() => setAsk(null)}>{L('Rehne dein', 'रहने दें', 'Skip')}</Tap></div>
+          </section>
+          : <><h2 role="status">{last ? L('Bill mein jud gaya', 'बिल में जुड़ गया', 'Added to the bill') : L('Barcode ko khaane mein laayein', 'बारकोड को खाने में लाएँ', 'Bring the barcode into the frame')}</h2>{shown.map(row)}</>}
+        </div>
+        {dock}
+      </Scan>
+      <ItemPicker open={pick} line={{ key: 'code', said: '', match: null, candidates: [], sure: true, qty: 1, price: null, priceSure: false }} shop={shop} counts={new Map()} onClose={() => setPick(false)} onPick={(m) => { if (ask) teach(ask.code, m) }} />
+    </>
   )
 }
 
@@ -815,7 +880,7 @@ function MicBox({ on, busy, words, quiet, eg, head, sub, onStart, onStop, onHold
 }
 
 /** Typing a bill: the list changes with every letter, "2 maggi" adds two, Enter takes the first. The box empties and stays ready for the next item. */
-function TypeAdd({ shop, counts, onAdd, onNew, whole }: { shop: Shop; counts: Map<string, number>; onAdd: (m: ShopMatchable, by: number) => void; onNew: (said: string) => void; whole?: boolean }) {
+function TypeAdd({ shop, counts, onAdd, onNew, whole, right }: { right?: React.ReactNode; shop: Shop; counts: Map<string, number>; onAdd: (m: ShopMatchable, by: number) => void; onNew: (said: string) => void; whole?: boolean }) {
   const { t, lang } = useT()
   const { L } = useL()
   const [q, setQ] = useState('')
@@ -826,9 +891,9 @@ function TypeAdd({ shop, counts, onAdd, onNew, whole }: { shop: Shop; counts: Ma
   const add = (m: ShopMatchable) => { onAdd(m, by(m)); setQ(''); box.current?.focus() }
   return (
     <div className="ta">
-      <label className="pl-search"><Icon name="search" size={22} /><input ref={box} type="search" enterKeyHint="done" autoComplete="off" autoCorrect="off" spellCheck={false} value={q} placeholder={L('Likhkar jodein, jaise 2 maggi', 'लिखकर जोड़ें, जैसे 2 मैगी', 'Type to add, like 2 maggi')} aria-label={L('Likhkar jodein', 'लिखकर जोड़ें', 'Type to add')}
+      <label className="pl-search"><Icon name="search" size={22} /><input ref={box} type="search" enterKeyHint="done" autoComplete="off" autoCorrect="off" spellCheck={false} value={q} placeholder={right ? L('Saaman likhein', 'सामान लिखें', 'Type an item') : L('Likhkar jodein, jaise 2 maggi', 'लिखकर जोड़ें, जैसे 2 मैगी', 'Type to add, like 2 maggi')} aria-label={L('Likhkar jodein', 'लिखकर जोड़ें', 'Type to add')}
         onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key !== 'Enter') return; if (whole && q.trim() && (!list[0] || q.trim().split(/\s+/).length > 3)) { e.preventDefault(); onNew(q.trim()) } else if (list[0]) { e.preventDefault(); add(list[0]) } }} />
-        {q && <Tap className="od-clr" aria-label={t('remove')} onClick={() => { setQ(''); box.current?.focus() }}><Icon name="x" size={22} /></Tap>}</label>
+        {q && <Tap className="od-clr" aria-label={t('remove')} onClick={() => { setQ(''); box.current?.focus() }}><Icon name="x" size={22} /></Tap>}{!q && right}</label>
       {text && <div className="vc ta-l">
         {list.map((m) => { const pr = m.shop?.price ?? m.shop?.learned_price ?? m.lastPrice ?? null, u = unitLabel(m.shop?.unit ?? m.unit), has = counts.get(m.id); return (
           // the finger must not take the cursor out of the box, or the keyboard would close after every item
@@ -847,7 +912,7 @@ function ItemPicker({ open, line, shop, counts, onClose, onPick }: { open: boole
   const { t, lang } = useT()
   const [q, setQ] = useState('')
   const multi = line?.key === 'new'   // adding items: the list stays open, each tap adds one more; fixing a row: one tap and done
-  const list = q.trim() ? searchItems(q, shop, 8) : multi ? topItems(shop, 12) : (line?.candidates.length ? distinctItems(line.candidates) : searchItems(line?.said ?? '', shop, 8))
+  const list = q.trim() ? searchItems(q, shop, 8) : multi ? topItems(shop, 12) : (line?.candidates.length ? distinctItems(line.candidates) : line?.said ? searchItems(line.said, shop, 8) : topItems(shop, 12))
   const close = () => { setQ(''); setOwn(null); onClose() }
   const L3 = (hg: string, hi: string, en: string) => (lang === 'en' ? en : lang === 'hi' ? hi : hg)
   const [own, setOwn] = useState<{ name: string; unit: string } | null>(null)
