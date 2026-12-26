@@ -62,10 +62,12 @@ Nothing here is built, decided, or asked of a shop. ★ = worth testing first. E
 | 36 | Sample card | Food officer takes a sample; one tap shows supplier bill and batch | S | rare, but frightening when it happens |
 | 37 | Aag-baarish claim pack | Dated stock list and photos for an insurance claim | S | only the insured |
 | 38 | Packet parchi | Correct label text for shop-packed packets | S | legal wording needs a check |
-| 39 | Bank ke liye kagaz | One-tap sales record for a loan | S | used once a year |
+| ★39 | Bank ke liye kagaz | One-tap sales record for a loan | S | used once a year |
 | 40 | Bijli gayi | Note of cold stock at risk during a power cut | M | weak |
 
 ## Needs many shops or a partner (after the pilot)
+Owner, 26 Dec: 39 (loan sales record) has value; 41 (local demand) and 42 (parcel point) go in the launch plan.
+
 41 nearby demand ("aas-paas yeh maanga ja raha hai"), 42 parcel drop point, 43 bill payment and recharge commission, 44 phone-answered order line, 45 print and copy desk queue, 46 supplier credit.
 
 ## Three bundles to sell, one at a time
@@ -75,3 +77,30 @@ Nothing here is built, decided, or asked of a shop. ★ = worth testing first. E
 
 ## Evidence
 Thin. Many pages could not be opened; much is search snippets and vendor claims. No Indore shop was interviewed, and no evidence shows a shop will pay for any one of these.
+
+## Round 3 research (26 Dec 2026)
+**Owner's answers:** 5+ shops can be asked; loose goods are only part of sales; a relative or helper often runs the counter.
+
+### Counter helper (the strongest signal)
+| # | Feature | Catch |
+|---|---|---|
+| 47 | Helper can bill, but cannot change a price, delete a bill or see profit without the owner's PIN | needs staff accounts |
+| 48 | Deleted bills stay on record with who and why; the owner is told the same day | same |
+| 49 | Credit limit per customer that stops the sale | owner sets limits |
+| 50 | Item-wise "sold vs left" gap each week | needs counting |
+| 51 | "While you were away": one Hindi voice note at closing (sales, udhaar, discounts, cash short) | close to the daily report |
+| 52 | A staff notice saying what is recorded | prevents bad feeling, earns nothing |
+
+Evidence: real helper theft cases in 2026 (a wholesaler in Fatehpur lost goods for about 2 months). Staff tracking sits on the top tier of myBillBook (about ₹570 a month) and in Khata Billing (₹1,499 a year).
+
+### Loan sales record (39)
+- No lender was found that accepts an app's sales record as proof; it is a supporting paper. Banks ask 6 months of bank statement, and tax returns above about ₹2 lakh.
+- Better additions: 53 loan readiness checklist, 54 UPI matched with the bank statement, 55 photo of a loan offer explained in Hindi (what you get, what you repay), 56 monthly stock statement for shops with a bank credit limit.
+- Risk: a written sales total may worry owners about GST. Ask the shops first.
+
+### Launch: parcel point (42) and local demand (41)
+- Parcel companies advertise up to ₹10,000 to ₹15,000 a month; per-parcel pay (about ₹10 to ₹20) is unconfirmed. Footfall is the surer gain. Needs a partner agreement and a lawyer on lost parcels.
+- No evidence shops pay for a nearby-demand view. Selling shop data needs a lawyer (data protection law).
+
+### What neighbouring trades pay a month
+Water cans ₹99 to ₹599, tiffin ₹199 and up, tailors ₹499, salons ₹399 and up, repair shops about ₹417. Common to several: a helper login that hides money details.
