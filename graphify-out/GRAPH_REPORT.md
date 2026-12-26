@@ -1,7 +1,7 @@
 # Graph Report - OmniOS  (2026-12-26)
 
 ## Corpus Check
-- 335 files · ~332,675 words
+- 335 files · ~332,736 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 17 file(s) not represented in the graph (top: .woff2 8, (none) 5, .webmanifest 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5cab29d3`
+- Built from commit: `e1bfd19b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -146,14 +146,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `The gaps` --references--> `loadShop()`  [INFERRED]
   docs/offline-plan.md → app/src/lib/shop.ts
-- `useDelivery()` --indirect_call--> `staff()`  [INFERRED]
-  app/src/lib/delivery.ts → supabase/functions/login/index.ts
 - `ask()` --indirect_call--> `KEY()`  [INFERRED]
   supabase/functions/understand/index.ts → app/src/voice/flavour.ts
-- `save()` --indirect_call--> `billLinePayload()`  [INFERRED]
-  app/src/screens/Voice.tsx → app/src/voice/draft.ts
+- `useDelivery()` --indirect_call--> `staff()`  [INFERRED]
+  app/src/lib/delivery.ts → supabase/functions/login/index.ts
 - `gapText()` --calls--> `rupees()`  [EXTRACTED]
   app/src/screens/Hisaab.tsx → app/src/lib/basics.ts
+- `read()` --indirect_call--> `KEY()`  [INFERRED]
+  app/src/lib/marks.ts → app/src/voice/flavour.ts
 
 ## Import Cycles
 - 2-file cycle: `app/src/lib/basics.ts -> app/src/lib/i18n.tsx -> app/src/lib/basics.ts`
@@ -575,11 +575,11 @@ Nodes (50): NeedsNet(), NetNote(), AskHost(), ToastHost(), savedLang(), I18nProv
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `loadShop()` connect `shop.ts` to `vitest`, `Voice.tsx`, `universe.ts`, `supabase.ts`, `useT`, `listen`, `Tap`, `Store.tsx`, `Icon`, `Offline plan (built 21 Dec 2026)`, `understand`, `Maal.tsx`, `navigate`, `Poochho.tsx`?**
-  _High betweenness centrality (0.092) - this node is a cross-community bridge._
+  _High betweenness centrality (0.072) - this node is a cross-community bridge._
 - **Should `public.items` be split into smaller, more focused modules?**
   _Cohesion score 0.045244344456942885 - nodes in this community are weakly interconnected._
 - **Why does `The gaps` connect `Offline plan (built 21 Dec 2026)` to `shop.ts`?**
-  _High betweenness centrality (0.090) - this node is a cross-community bridge._
+  _High betweenness centrality (0.067) - this node is a cross-community bridge._
 - **Should `rupees` be split into smaller, more focused modules?**
   _Cohesion score 0.10317460317460317 - nodes in this community are weakly interconnected._
 - **Should `vitest` be split into smaller, more focused modules?**

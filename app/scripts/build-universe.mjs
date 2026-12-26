@@ -150,7 +150,8 @@ for (const [code, [id, variant, mrp]] of Object.entries(JSON.parse(readFileSync(
   const size = v ?? (it.variants ?? []).find((x) => x.default)
   const own = (size ? [`${it.hinglish} ${size.hinglish}`, `${it.en} ${size.hinglish}`, `${it.hi} ${size.hi}`] : [it.hinglish, it.en, it.hi]).map((a) => inCatalog.get(fold(a))).find(Boolean)
   const match = own ?? (v && !v.default ? `u:${id}:${v.id}` : `u:${id}`)
-  codes[code] = !own && mrp && (v || !it.variants?.length) ? [match, mrp] : match
+  // a price goes along only for cheap packs, which shops sell at the printed MRP (owner, 26 Dec)
+  codes[code] = !own && mrp && mrp <= 100 && (v || !it.variants?.length) ? [match, mrp] : match
 }
 const codeBody = JSON.stringify(codes), codeHash = createHash('sha256').update(codeBody).digest('hex').slice(0, 10)
 for (const f of readdirSync(out)) if (/^c\.[0-9a-f]{10}\.json$/.test(f)) unlinkSync(join(out, f))

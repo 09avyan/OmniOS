@@ -35,7 +35,7 @@ The drawn designs were removed on 26 Dec 2026 (owner): only what is live stays. 
 ## Waiting for the owner
 - Turn on Google billing before the first real shop? The free speech service may keep and review recordings.
 - May the new admin replace `/admin`?
-- Barcodes: 12,337 codes are connected to the scanner (26 Dec). Not tried with a real pack. 1,310 rows had a printed price from brand sites (compare-at), used only when the shop has no price.
+- Barcodes: 12,337 codes are connected to the scanner (26 Dec). Not tried with a real pack. A brand-site price goes to the phone only up to ₹100, and only when the shop has no price.
 - Barcode scan is live on the bill page: the owner tries 20 packs on 3 old phones; fewer than 16 read within 2 seconds means take the button away ([barcode-plan.md](barcode-plan.md)).
 - One shared admin account, or one for each teammate? Shared means nobody can see who did what, and the password must change whenever someone leaves.
 
