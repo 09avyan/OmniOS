@@ -26,6 +26,10 @@ export function command(said: string): string | null {
   return r ? r[1] + (r[2] ? `?say=${encodeURIComponent(said)}` : '') : null
 }
 
+export const isReturn = (said: string) => /\b(wapas|vapas|wapis|return)\b|वापस|लौटा/i.test(said)
+/** Something the mic inside a bill leaves alone (a payment, stock, a question, a tool): only Bolo does those. */
+export const notForBill = (said: string, intent: string) => ['payment', 'galla', 'query', 'stock_in'].includes(intent) || isReturn(said) || command(said) !== null
+
 const DROP = new Set(('ek grahak grahakon ne koi kisi kuch log aj kal abi mujse mere hamare hamari pas dukan men mein me manga mangi mange magi mang rahe raha rahi pucha puchi puche chahie chahiye '
   + 'ta ti te gaya gayi gaye gai gae ho hua hui hue nahi nahin nhi na he hen mila mili mile par pr lekin to lik lo liko likna '
   + 'expire expired expiry eksapayar eksapayri ekspayar karab damage damaged demej tut sad fat nikla nikli nikle order list bana banao banado do dijiye mal ki ka ke saman').split(' '))
