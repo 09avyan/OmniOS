@@ -104,3 +104,16 @@ Evidence: real helper theft cases in 2026 (a wholesaler in Fatehpur lost goods f
 
 ### What neighbouring trades pay a month
 Water cans ₹99 to ₹599, tiffin ₹199 and up, tailors ₹499, salons ₹399 and up, repair shops about ₹417. Common to several: a helper login that hides money details.
+
+## Round 4 (26 Dec 2026, open network, pages read in full)
+Test: a real trouble read on a page, a rupee-a-month sum, a workaround shops use today, phone only, not already listed.
+- **Passed, narrowly (2):** 57 electricity watch from meter and bill photos (about ₹160 to ₹177 a month, only for shops near a tariff limit; no shopkeeper complaint found); 58 payment-app deduction check from a monthly screenshot (about ₹148 a month, only if wrongly charged).
+- **Real but small:** a field study of 26 Mumbai shops found new customers given credit came back more often (about 74% to 92%). Capped first udhaar is worth about ₹72 a month on our assumed sum.
+- **Conclusion:** the web has given what it can. The next evidence has to come from shops.
+
+### Ask each shop (no app, no pitch)
+1. Pichhle mahine paisa kahan atka ya gaya? Kitna?
+2. Aap dukaan par nahi hote, tab sabse zyada kya gadbad hoti hai?
+3. Roz copy ya WhatsApp par kya likhte ho?
+4. Kaunsa kaam karwane ke liye aap kisi aadmi ko paisa dete ho?
+5. ₹199 mahina kis cheez ke liye turant doge?
