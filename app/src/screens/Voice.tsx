@@ -32,6 +32,7 @@ import { Done } from '../components/Done'
 import { splitQty } from '../voice/typed'
 import { billMessage } from '../components/BillCard'
 import { UpiQr } from '../components/UpiSheet'
+import { splitSize } from '../lib/aisle'
 import { keepSize } from '../lib/when'
 import { newBillOn } from '../lib/barcode'
 import { readCache, writeCache } from '../lib/swr'
@@ -629,13 +630,13 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
     <Tap className="btn say" onClick={() => { setScan(false); talk() }}><Icon name="mic" size={28} />{L2('Bolo', 'बोलो', 'Speak')}</Tap>
     <Tap className="btn primary" disabled={n === 0} onClick={() => { setScan(false); setOnShelf(false); window.scrollTo(0, 0) }}><span><small>{n ? nStr : L2('Bill khaali hai', 'बिल ख़ाली है', 'Bill is empty')}</small>{n > 0 && <b>{rupees(net)}</b>}</span>{n > 0 && <u>{L2('Bill dekhein', 'बिल देखें', 'See bill')}<Icon name="chev" size={20} /></u>}</Tap>
   </div>
-  const row = (l: Line) => <LineRow key={l.key} l={l} isBill={isBill} onPick={() => setPick(l)} onChoose={(m) => applyMatch(l, m)} onPad={(field) => setPad({ line: l, field })} fix={fix(l)} onRemove={() => setDraft({ ...draft, lines: draft.lines.filter((x) => x.key !== l.key) })} />
+  const row = (l: Line) => <LineRow key={l.key} l={l} big={isNew} isBill={isBill} onPick={() => setPick(l)} onChoose={(m) => applyMatch(l, m)} onPad={(field) => setPad({ line: l, field })} fix={fix(l)} onRemove={() => setDraft({ ...draft, lines: draft.lines.filter((x) => x.key !== l.key) })} />
   const askName = async () => { const tg = await askText({ title: t('tagAsk') }) ?? ''; setDraft({ ...draft, customer: null, newCustomer: true, tag: tg.trim() || undefined, customerSure: true }) }
   const shelf = isNew && onShelf && !listening && !micBusy
   return (
     <div className={`app ${isBill ? '' : 'at-maal'}`}>
       <main className={`screen v2 fl-pg ${isNew ? `nbl ${shelf ? 'nbl-s' : ''}` : ''}`}>
-        <TopBar title={isBill ? (who ?? L2('Naya bill', 'नया बिल', 'New bill')) : n === 0 ? t('plMaalAaya') : t('stockInTitle')} back="/" onBack={isNew && !shelf ? () => { if (listening) mic.onMic!(); setOnShelf(true) } : undefined} right={isBill && <Tap className="pl-topbtn" onClick={() => setCustOpen(true)}>{draft.customerName ? t('change') : t('addName')}</Tap>} />
+        <TopBar title={isNew ? <Tap className="nbl-h" onClick={() => setCustOpen(true)}><b>{who ?? L2('Naya bill', 'नया बिल', 'New bill')}</b><small>{draft.customerName ? L2('Grahak badlein', 'ग्राहक बदलें', 'Change customer') : L2('Grahak ka naam jodein', 'ग्राहक का नाम जोड़ें', 'Add customer name')}<Icon name="chev" size={16} /></small></Tap> : isBill ? (who ?? L2('Naya bill', 'नया बिल', 'New bill')) : n === 0 ? t('plMaalAaya') : t('stockInTitle')} back="/" onBack={isNew && !shelf ? () => { if (listening) mic.onMic!(); setOnShelf(true) } : undefined} right={isBill && !isNew && <Tap className="pl-topbtn" onClick={() => setCustOpen(true)}>{draft.customerName ? t('change') : t('addName')}</Tap>} />
         
         {onFresh && n > 0 && <div className="fl-kept" role="status"><span>{isBill ? L2('Adhoora bill wapas khola', 'अधूरा बिल वापस खोला', 'Your unfinished bill') : L2('Adhoori list wapas kholi', 'अधूरी लिस्ट वापस खोली', 'Your unfinished list')}</span><Tap className="ulink" onClick={onFresh}>{L2('Naya shuru karein', 'नया शुरू करें', 'Start new')}</Tap></div>}
         {noNetNote}
@@ -758,7 +759,7 @@ type T = ReturnType<typeof useT>['t']
 const caseAsk = (l: Line, t: T) => t('caseAsk').replace('{w}', t(`case_${l.cases!.word}`)).replace('{u}', unitLabel(l.match?.shop?.unit ?? l.match?.unit) || t('casePc'))
 const opened = (l: Line, size: number): Partial<Line> => { if (l.match) rememberCase(l.match, l.cases!.word, size); return openCases(l, size) }
 
-function LineRow({ l, isBill, onPick, onChoose, onPad, fix, onRemove }: { l: Line; isBill: boolean; onPick: () => void; onChoose: (m: ShopMatchable) => void; onPad: (f: 'qty' | 'price' | 'case') => void; fix: (p: Partial<Line>) => void; onRemove: () => void }) {
+function LineRow({ l, big, isBill, onPick, onChoose, onPad, fix, onRemove }: { l: Line; /** the new bill page: size and rate under the name, the amount above the buttons */ big?: boolean; isBill: boolean; onPick: () => void; onChoose: (m: ShopMatchable) => void; onPad: (f: 'qty' | 'price' | 'case') => void; fix: (p: Partial<Line>) => void; onRemove: () => void }) {
   const { t, lang } = useT()
   const [flOpen, setFlOpen] = useState(false)
   const unit = l.match?.shop?.unit ?? l.match?.unit
@@ -800,16 +801,18 @@ function LineRow({ l, isBill, onPick, onChoose, onPad, fix, onRemove }: { l: Lin
       </div>
     </div>
   )
+  const [base, size] = big && l.price != null && l.priceSure ? splitSize(name) : [name, '']
   const inOne = l.cases ? caseSize(l.match, l.cases.word) : null
   const priceTxt = l.price == null ? t('priceAsk') : `₹${+l.price.toFixed(2)} ${unitLabel(unit) ? '/ ' + unitLabel(unit) : ''}`.trim()
   return (
     <div className="fl-it">
       <Pic i={{ name: itemLabel(l.match, 'hinglish'), catalog_id: l.match.id }} size={40} />
-      <Tap className="fl-n fl-nb" onClick={onPick} aria-label={`${name}, ${t('change')}`}>{name}</Tap>
+      <Tap className="fl-n fl-nb" onClick={onPick} aria-label={`${name}, ${t('change')}`}>{base}</Tap>
       
       {isBill
-        ? <Tap className={`fl-p ${l.price == null || !l.priceSure ? 'need' : ''}`} onClick={() => onPad('price')}>{(l.price != null) && l.priceSure ? <><b>{rupees(lineTotal(l))}</b>{l.qty !== 1 && <small>₹{+l.price.toFixed(2)}/{unitLabel(unit) || t('casePc')}</small>}</> : priceTxt}{l.price != null && !l.priceSure && `, ${t('priceCheck')}`}</Tap>
+        ? <Tap className={`fl-p ${l.price == null || !l.priceSure ? 'need' : ''}`} onClick={() => onPad('price')}>{big && l.price != null && l.priceSure ? [size, priceTxt.replace(' /', '/')].filter(Boolean).join(', ') : (l.price != null) && l.priceSure ? <><b>{rupees(lineTotal(l))}</b>{l.qty !== 1 && <small>₹{+l.price.toFixed(2)}/{unitLabel(unit) || t('casePc')}</small>}</> : priceTxt}{l.price != null && !l.priceSure && `, ${t('priceCheck')}`}</Tap>
         : <span />}
+      {big && l.price != null && <strong className="nbl-a">{rupees(lineTotal(l))}</strong>}
       <div className="fl-step">
         <Tap aria-label="minus" onClick={() => (l.qty ?? 0) - step <= 0 ? onRemove() : fix({ qty: +((l.qty ?? 0) - step).toFixed(3) })}><Icon name="minus" size={22} /></Tap>
         <Tap aria-label="quantity" className="qv" onClick={() => onPad('qty')}><><b>{l.qty == null ? '?' : +l.qty.toFixed(3)}</b><small>{unitLabel(unit) || t('casePc')}</small></></Tap>
