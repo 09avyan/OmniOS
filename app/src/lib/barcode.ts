@@ -20,3 +20,10 @@ export function codeWatcher(gone = 1200) {
 }
 /** Can this phone read barcodes by itself? (Chrome on Android; not iPhones.) Without it the Scan button is not shown. */
 export const canScan = () => 'BarcodeDetector' in window && !!navigator.mediaDevices?.getUserMedia
+/** Our own barcode list: code -> matcher id, or [id, printed price]. Fetched on the first scan, then kept by the service worker (works offline). */
+export type CodeList = Record<string, string | [string, number]>
+let list: Promise<CodeList> | null = null
+export function loadCodes(): Promise<CodeList> {
+  return (list ??= fetch('/universe/u.json').then((r) => r.json()).then((p) => fetch(p.codes)).then((r) => r.json() as Promise<CodeList>)
+    .catch(() => { list = null; return {} })) // no net yet: try again at the next scan
+}

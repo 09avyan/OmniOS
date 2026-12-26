@@ -33,7 +33,7 @@ import { splitQty } from '../voice/typed'
 import { billMessage } from '../components/BillCard'
 import { UpiQr } from '../components/UpiSheet'
 import { keepSize } from '../lib/when'
-import { canScan } from '../lib/barcode'
+import { canScan, loadCodes } from '../lib/barcode'
 import { readCache, writeCache } from '../lib/swr'
 import { Scan, ScanIcon } from '../ui2/Scan'
 
@@ -471,18 +471,18 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
   const goPay = () => { setDraft({ ...draft, pay: null }); setStep('pay'); window.scrollTo(0, 0) } // nothing is pre-selected for money
   const choose = (p: 'cash' | 'upi' | 'udhaar') => { setDraft({ ...draft, pay: p }); if (p === 'upi') { setStep('upi'); window.scrollTo(0, 0) } }
   // the owner picked this item for a row (from "Yahi wali?" or the full list): price comes from the shop, flavour is chosen by the engine
-  const applyMatch = (line: Line, m: ShopMatchable) => {
+  const applyMatch = (line: Line, m: ShopMatchable, mrp?: number) => {
     const size = line.cases ? caseSize(m, line.cases.word) : null
-    const pr = m.shop?.price ?? m.shop?.learned_price ?? m.lastPrice ?? null
+    const pr = m.shop?.price ?? m.shop?.learned_price ?? m.lastPrice ?? mrp ?? null
     const patch = { match: m, sure: true, ...(line.priceSaid ? {} : { price: pr, priceSure: m.shop?.price != null || m.shop?.learned_price != null }), qty: line.cases ? line.qty : line.qty ?? 1, flavour: chooseFlavour(m, '', shop, shop.flavour), ...(size ? openCases({ ...line, price: line.priceSaid ? line.price : pr }, size) : {}) }
     if (line.key === 'new') setDraft({ ...draft, lines: [...draft.lines, { key: 'n' + Date.now(), said: '', candidates: [m], price: pr, priceSure: false, ...patch }] })
     else fix(line)(patch)
   }
   // one tap = one more of it (or as many as were typed): a new row, or added to the row already in the bill
-  const addOne = (m: ShopMatchable, by = 1) => {
+  const addOne = (m: ShopMatchable, by = 1, mrp?: number) => {
     const l = draft.lines.find((x) => x.match?.id === m.id)
     if (l) fix(l)({ qty: +((l.qty ?? 0) + by).toFixed(3) })
-    else applyMatch({ key: 'new', said: '', match: null, candidates: [], sure: true, qty: by, price: null, priceSure: false }, m)
+    else applyMatch({ key: 'new', said: '', match: null, candidates: [], sure: true, qty: by, price: null, priceSure: false }, m, mrp)
   }
   const counts = new Map(draft.lines.filter((l) => l.match).map((l) => [l.match!.id, l.qty ?? 0]))
   const [strip] = useState(draft.heard !== '') // a spoken bill: one row to add from; a bill made by pressing: the whole grid. Never changes while the bill is open.
@@ -670,7 +670,7 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
         </div>
         {isBill && draft.customer && <Tap className="ulink fl-notme" onClick={askName}>{t('notThisOne')}</Tap>}
       </main>
-      {scan && <ScanBill shop={shop} lines={draft.lines} row={row} total={net} onAdd={addOne} onClose={() => setScan(false)} label={(m) => itemLabel(m, lang)} />}
+      {scan && <ScanBill shop={shop} lines={draft.lines} row={row} total={net} onAdd={(m, mrp) => addOne(m, 1, mrp)} onClose={() => setScan(false)} label={(m) => itemLabel(m, lang)} />}
       <div className="fl-foot">
         {ready
           ? (isBill
@@ -701,8 +701,8 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
   )
 }
 
-/** Scanning into the open bill. A code this shop has taught is added at once; one other shops know is asked about; a new one is taught here, once. */
-function ScanBill({ shop, lines, row, total, onAdd, onClose, label }: { shop: Shop; lines: Line[]; row: (l: Line) => React.ReactNode; total: number; onAdd: (m: ShopMatchable) => void; onClose: () => void; label: (m: ShopMatchable) => string }) {
+/** Scanning into the open bill. A code this shop has taught, or our own list has, is added at once; one other shops know is asked about; a new one is taught here, once. */
+function ScanBill({ shop, lines, row, total, onAdd, onClose, label }: { shop: Shop; lines: Line[]; row: (l: Line) => React.ReactNode; total: number; onAdd: (m: ShopMatchable, mrp?: number) => void; onClose: () => void; label: (m: ShopMatchable) => string }) {
   const { L } = useL()
   const codes = useRef<Record<string, string>>(readCache('codes') ?? {})
   const taught = useRef(new Map<string, ShopMatchable>())
@@ -710,16 +710,25 @@ function ScanBill({ shop, lines, row, total, onAdd, onClose, label }: { shop: Sh
   const [last, setLast] = useState('')
   const [pick, setPick] = useState(false)
   useEffect(() => { supabase.rpc('codes_all').then(({ data }) => { if (data) { codes.current = { ...(data as Record<string, string>) }; writeCache('codes', data) } }) }, [])
-  const put = (m: ShopMatchable) => { successFx(); setAsk(null); setLast(m.id); onAdd(m) }
+  useEffect(() => { void loadCodes(); void shop.uniReady }, [shop]) // ready before the first pack is held up
+  const busy = useRef(false) // a code is being looked up
+  const put = (m: ShopMatchable, mrp?: number) => { successFx(); setAsk(null); setLast(m.id); onAdd(m, mrp) }
   const teach = (code: string, m: ShopMatchable) => {
     taught.current.set(code, m); setPick(false); put(m)
     supabase.rpc('code_save', { p_code: code, p_item: { ...billLinePayload({ key: '', said: '', match: m, candidates: [], sure: true, qty: 1, price: null, priceSure: false }) } })
       .then(({ error }) => { if (error) toast({ text: L('Bill mein jud gaya, par barcode yaad nahi hua', 'बिल में जुड़ गया, पर बारकोड याद नहीं हुआ', 'Added to the bill, but the barcode was not remembered') }) })
   }
-  const onCode = (code: string) => {
-    if (ask || pick) return // one question at a time
+  // the newest `put`: the list arrives after a moment, and the bill may have changed by then
+  const add = useRef(put); add.current = put
+  const onCode = async (code: string) => {
+    if (ask || pick || busy.current) return // one question at a time
     const m = taught.current.get(code) ?? shop.byMatchId.get(codes.current[code] ?? '')
     if (m) { put(m); return }
+    busy.current = true
+    const [list] = await Promise.all([loadCodes(), shop.uniReady])
+    busy.current = false
+    const e = list[code], [id, mrp] = Array.isArray(e) ? e : [e ?? '', undefined], known = shop.byMatchId.get(id)
+    if (known) { add.current(known, mrp); return }
     tapFx(); setAsk({ code, guess: null })
     supabase.rpc('code_guess', { p_code: code }).then(({ data }) => { const g = typeof data === 'string' ? shop.byMatchId.get(data) : undefined; if (g) setAsk((a) => (a?.code === code ? { code, guess: g } : a)) })
   }
@@ -734,6 +743,7 @@ function ScanBill({ shop, lines, row, total, onAdd, onClose, label }: { shop: Sh
             <div className="scn-k">{ask.guess && <Tap className="btn primary" onClick={() => teach(ask.code, ask.guess!)}>{L('Haan, jodein', 'हाँ, जोड़ें', 'Yes, add')}</Tap>}<Tap className={`btn ${ask.guess ? 'outline' : 'primary'}`} onClick={() => setPick(true)}>{L('Saaman chunein', 'सामान चुनें', 'Choose item')}</Tap><Tap className="btn outline" onClick={() => setAsk(null)}>{L('Rehne dein', 'रहने दें', 'Skip')}</Tap></div>
           </section>
           : <><h2 role="status">{last ? L('Bill mein jud gaya', 'बिल में जुड़ गया', 'Added to the bill') : L('Barcode ko khaane mein laayein', 'बारकोड को खाने में लाएँ', 'Bring the barcode into the frame')}</h2>{shown.map(row)}</>}
+          <p style={{ fontSize: 12, opacity: .65 }}>Barcode data: Open Food Facts (ODbL)</p>
         </div>
         <Tap className="btn primary" onClick={onClose}><Icon name="tick" size={22} stroke={2.6} />{L('Ho gaya', 'हो गया', 'Done')}{lines.length > 0 && `, ${rupees(total)}`}</Tap>
       </Scan>

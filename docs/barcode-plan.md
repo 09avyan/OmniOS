@@ -1,6 +1,6 @@
 # Barcode billing: plan (26 Dec 2026)
 
-**State:** steps 1 and 2 are live for every shop: a Scan button beside the search box on the bill page and the speaking page. Not yet tried on a real phone. Our own code and MRP list (step 3) and stock-in (step 4) are not in.
+**State:** steps 1 and 2 are live for every shop: a Scan button beside the search box on the bill page and the speaking page. Not yet tried on a real phone. Our own code and MRP list (step 3) is built: `supabase/seed/codes.json`, shipped by `build-universe.mjs` (step 3) and stock-in (step 4) are not in.
 
 The owner asked for this on 26 Dec; it replaces "barcode scanner: not to be made" of 25 Dec.
 

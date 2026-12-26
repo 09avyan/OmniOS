@@ -139,7 +139,24 @@ const hash = createHash('sha256').update(body).digest('hex').slice(0, 10)
 const out = join(here, '../public/universe'); mkdirSync(out, { recursive: true })
 for (const f of readdirSync(out)) if (/^u\.[0-9a-f]{10}\.json$/.test(f)) unlinkSync(join(out, f))
 writeFileSync(join(out, `u.${hash}.json`), body)
-writeFileSync(join(out, 'u.json'), JSON.stringify({ v: src.version, file: `/universe/u.${hash}.json`, items: rows.length, variants: nVariants }))
+// Barcodes (supabase/seed/codes.json) become their own file, fetched on the first scan only: code -> matcher id, or [id, MRP] when the size is sure.
+// An item the shop's list takes from the catalogue instead of this list (same name, lib/shop.ts `known`) gets the catalogue id. Keep fold() in step.
+const fold = (s) => s.toLowerCase().trim().replace(/[\s\-_.&]/g, '').replace(/aa/g, 'a').replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/ii/g, 'i')
+const inCatalog = new Map(JSON.parse(readFileSync(join(here, '../../supabase/seed/catalog.json'), 'utf8')).flatMap((c) => [c.hinglish, c.en, c.hi, ...c.aliases].map((a) => [fold(a), c.id])))
+const byId = new Map(src.items.map((i) => [i.id, i])), codes = {}
+for (const [code, [id, variant, mrp]] of Object.entries(JSON.parse(readFileSync(join(here, '../../supabase/seed/codes.json'), 'utf8')).codes)) {
+  const it = byId.get(id), v = (it.variants ?? []).find((x) => x.id === variant)
+  // the phone compares the size's full name ("Amul Taaza 500ml"), as the list builds it
+  const size = v ?? (it.variants ?? []).find((x) => x.default)
+  const own = (size ? [`${it.hinglish} ${size.hinglish}`, `${it.en} ${size.hinglish}`, `${it.hi} ${size.hi}`] : [it.hinglish, it.en, it.hi]).map((a) => inCatalog.get(fold(a))).find(Boolean)
+  const match = own ?? (v && !v.default ? `u:${id}:${v.id}` : `u:${id}`)
+  codes[code] = !own && mrp && (v || !it.variants?.length) ? [match, mrp] : match
+}
+const codeBody = JSON.stringify(codes), codeHash = createHash('sha256').update(codeBody).digest('hex').slice(0, 10)
+for (const f of readdirSync(out)) if (/^c\.[0-9a-f]{10}\.json$/.test(f)) unlinkSync(join(out, f))
+writeFileSync(join(out, `c.${codeHash}.json`), codeBody)
+console.log(`barcodes: ${Object.keys(codes).length}, ${(gzipSync(codeBody).length / 1024).toFixed(0)} KB gzip -> c.${codeHash}.json`)
+writeFileSync(join(out, 'u.json'), JSON.stringify({ v: src.version, file: `/universe/u.${hash}.json`, codes: `/universe/c.${codeHash}.json`, items: rows.length, variants: nVariants }))
 const gz = gzipSync(body, { level: 9 }).length
 console.log(`universe: ${rows.length} items, ${nVariants} variants, ${words.length} words, ${templates.length} shared variant lists, ${(Buffer.byteLength(body) / 1024).toFixed(1)} KB raw, ${(gz / 1024).toFixed(1)} KB gzip, ${(brotliCompressSync(body).length / 1024).toFixed(1)} KB brotli -> u.${hash}.json`)
 // phones download this once; keep it under 280 KB gzipped

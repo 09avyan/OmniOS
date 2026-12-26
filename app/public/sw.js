@@ -4,7 +4,7 @@
 const V = 'omni-v2'
 self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.add('/index.html')).catch(() => {}).then(() => self.skipWaiting())))
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V && k !== 'omni-push').map((k) => caches.delete(k)))).then(() => self.clients.claim())))
-const immutable = (p) => p.startsWith('/assets/') || /^\/universe\/u\.[0-9a-f]+\.json$/.test(p)
+const immutable = (p) => p.startsWith('/assets/') || /^\/universe\/[uc]\.[0-9a-f]+\.json$/.test(p)
 self.addEventListener('fetch', (e) => {
   const r = e.request, u = new URL(r.url)
   if (r.method !== 'GET' || u.origin !== location.origin) return
@@ -25,11 +25,11 @@ async function tidy(us) {
   const keep = new Set((await list.json()).map((f) => '/' + f))
   const entry = us.map((x) => { try { return new URL(x).pathname } catch { return '' } }).find((p) => /^\/assets\/index-[^/]+\.js$/.test(p))
   if (!entry || !keep.has(entry)) return
-  const uni = ptr.ok ? (await ptr.json()).file : null
+  const now = ptr.ok ? await ptr.json() : null, uni = now && now.file
   const c = await caches.open(V)
   for (const r of await c.keys()) {
     const p = new URL(r.url).pathname
-    if (p.startsWith('/assets/') ? !keep.has(p) : uni && /^\/universe\/u\.[0-9a-f]+\.json$/.test(p) && p !== uni) await c.delete(r)
+    if (p.startsWith('/assets/') ? !keep.has(p) : uni && /^\/universe\/[uc]\.[0-9a-f]+\.json$/.test(p) && p !== uni && p !== now.codes) await c.delete(r)
   }
 }
 // A new online order (lib/push.ts). The push itself is empty; the words are here, in the shop's language.
