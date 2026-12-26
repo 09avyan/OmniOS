@@ -18,7 +18,7 @@ import { askAi, needsAi } from '../voice/ai'
 import { billLinePayload, buildDraft, draftTotal, lineFrom, lineTotal, linesReady, dropSaid, mergeSaid, netOf, searchItems, withVariant, type Draft, type Line, customItem, distinctItems, keepDraft, keptDraft, openKept, caseSize, openCases, rememberCase } from '../voice/draft'
 import { chooseFlavour, recordSales } from '../voice/flavour'
 import { correctionRest, removeRest, isConfirm } from '../voice/correction'
-import { command } from '../voice/commands'
+import { command, isReturn, notForBill } from '../voice/commands'
 import { parse as parseQuestion } from '../lib/assistant'
 import { goBack, navigate } from '../lib/router'
 import { Pic } from '../ui2/ItemArt'
@@ -103,7 +103,8 @@ export function Voice() {
   const runRef = useRef(0)
   const [quiet, setQuiet] = useState<number | null>(null)   // ms before dictation closes after a pause (warning bar)
   const [busy, setBusy] = useState(false)                   // Sarvam is reading the clip: words stay on screen
-  const startRef = useRef<(append: boolean) => void>(() => {})
+  const startRef = useRef<(append: boolean, bolo?: boolean) => void>(() => {})
+  const bolo = useRef(true) // started by the big Bolo button: it may be anything. The mic inside a bill only makes the bill (owner)
   const adding = useRef(false) // what is being said goes into the open bill (also when an item was pressed while speaking)
   const draftRef = useRef<Draft | null>(null)
   draftRef.current = draft
@@ -122,7 +123,8 @@ export function Voice() {
   const fetchShop = () => { setShopErr(false); invalidateShop(); loadShop().then((s) => { void s.uniReady; setShop(s) }, () => setShopErr(true)) }
   useEffect(fetchShop, [])
 
-  function start(append = false) {
+  function start(append = false, viaBolo = !append) {
+    bolo.current = viaBolo
     const run = ++runRef.current           // a newer start() makes every answer of this one stale
     const live = () => run === runRef.current
     adding.current = append
@@ -184,7 +186,7 @@ export function Voice() {
       setShop(s); const d = reopen(s)!, add = firstLine(s, q.get('add'))[0], had = add && d.lines.find((l) => l.match?.id === add.match!.id)
       setDraft(!add ? d : { ...d, lines: had ? d.lines.map((l) => (l === had ? { ...l, qty: (l.qty ?? 0) + 1 } : l)) : [...d.lines, { ...add, key: 'q' + Date.now() }] })
       setStage('review')
-      if (!q.get('manual')) startRef.current(true) // the mic was pressed: keep adding by voice
+      if (!q.get('manual')) startRef.current(true, true) // Bolo was pressed: keep adding by voice
     }, () => setShopErr(true))
     else if (q.get('manual')) { const now = shopNow(); (now ? Promise.resolve(now) : loadShop()).then((s) => { setShop(s); setDraft({ intent: q.get('manual') === 'stock' ? 'stock_in' : 'bill', heard: '', customerName: null, customer: null, customerSure: true, customerOthers: [], lines: firstLine(s, q.get('add')), amount: null, pay: null }); setStage('review') }, () => setShopErr(true)) }
     else if (q.get('order')) {
@@ -239,14 +241,18 @@ export function Voice() {
         setDraft({ ...cur, lines }); setStage('review'); return
       }
       const full = parse(text, s.index, s.customers.map((c) => c.name))
-      if (back && full.intent === 'payment') { setDraft(buildDraft(full, s)); setStage('review'); return } // money taken in between: the unfinished bill stays kept
+      const other = cur.intent === 'bill' && notForBill(text, full.intent)
+      if (other && !bolo.current) { errorFx(); toast({ text: lang === 'en' ? 'Only the bill is made here. For anything else, press Speak on Home.' : lang === 'hi' ? 'यहाँ सिर्फ़ बिल बनता है। बाक़ी काम के लिए होम पर बोलो दबाएँ।' : 'Yahan sirf bill banta hai. Baaki kaam ke liye Home par Bolo dabayein.' }); setStage('review'); return }
+      if (!other) {
       const items = full.intent === 'bill' || full.intent === 'stock_in' ? full.items : parseItems(tokenize(text), s.index)
       if (full.customer && !cur.customerName && cur.intent === 'bill') { cur.customerName = full.customer; cur.customerSure = full.customerSure; cur.customer = s.customers.find((c) => c.name === full.customer) ?? null }
       const lines = mergeSaid(cur.lines, items, s)
       setDraft({ ...cur, lines, pay: full.pay ?? cur.pay }); setStage('review'); return
+      }
+      billKey.current = newClientKey(); setBack(false) // Bolo, and not about the bill: it stays kept under its own key while the rest is done
     }
     // "Sharma ji ne cheeni wapas ki": a return, not a bill
-    if (/\b(wapas|vapas|wapis|return)\b|वापस|लौटा/i.test(text) && !new URLSearchParams(location.search).get('stock')) { navigate('/wapas?q=' + encodeURIComponent(text), true); return }
+    if (isReturn(text) && !new URLSearchParams(location.search).get('stock')) { navigate('/wapas?q=' + encodeURIComponent(text), true); return }
     // "order bana do", "oreo manga tha, nahi tha", "5 maggi expire ho gayi": a tool, not a bill
     const tool = new URLSearchParams(location.search).get('stock') ? null : command(text)
     if (tool) { navigate(tool, true); return }
@@ -656,7 +662,7 @@ function ReviewScreen({ draft, setDraft, shop, isBill, ready, total, udhaarBlock
         )}
 
         <TypeAdd shop={shop} counts={counts} onAdd={addOne} onNew={newItem} onScan={isBill ? () => { if (listening) mic.onMic!(); setScan(true) } : undefined} />
-        <MicBox on={listening} busy={micBusy} words={words} quiet={quiet} eg={t(n ? 'fixEg' : 'flSpeakHint')} head={t(n ? 'micFix' : 'micAdd')} sub={t(n ? 'fixEg' : 'micBoxEg')} onStart={mic.onMic!} onStop={mic.onMic!} onHold={onHold} />
+        <MicBox on={listening} busy={micBusy} words={words} quiet={quiet} eg={t(n ? 'fixEg' : isBill ? 'micBoxEg' : 'flSpeakHint')} head={t(n ? 'micFix' : 'micAdd')} sub={t(n ? 'fixEg' : 'micBoxEg')} onStart={mic.onMic!} onStop={mic.onMic!} onHold={onHold} />
         {n === 0
           ? (quick.length > 0) ? null : <div className="fl-card fl-empty"><Icon name="mic" size={28} /><p>{t('sayItems')}</p></div>
           : <div className="fl-card fl-list">
@@ -742,7 +748,7 @@ function ScanBill({ shop, lines, row, total, onAdd, onClose, label }: { shop: Sh
             {ask.guess ? <div className="vrow"><Pic i={{ name: ask.guess.hinglish, catalog_id: ask.guess.id }} size={48} /><span className="t"><b>{label(ask.guess)}</b></span></div> : <p>{L('Ek baar bata dein, agli baar khud pehchan lega.', 'एक बार बता दें, अगली बार ख़ुद पहचान लेगा।', 'Tell it once and it will know next time.')}</p>}
             <div className="scn-k">{ask.guess && <Tap className="btn primary" onClick={() => teach(ask.code, ask.guess!)}>{L('Haan, jodein', 'हाँ, जोड़ें', 'Yes, add')}</Tap>}<Tap className={`btn ${ask.guess ? 'outline' : 'primary'}`} onClick={() => setPick(true)}>{L('Saaman chunein', 'सामान चुनें', 'Choose item')}</Tap><Tap className="btn outline" onClick={() => setAsk(null)}>{L('Rehne dein', 'रहने दें', 'Skip')}</Tap></div>
           </section>
-          : <><h2 role="status">{last ? L('Bill mein jud gaya', 'बिल में जुड़ गया', 'Added to the bill') : L('Barcode ko khaane mein laayein', 'बारकोड को खाने में लाएँ', 'Bring the barcode into the frame')}</h2>{shown.map(row)}</>}
+          : <><h2 role="status">{last ? L('Bill mein jud gaya', 'बिल में जुड़ गया', 'Added to the bill') : L('Barcode ko laal line par laayein', 'बारकोड को लाल लाइन पर लाएँ', 'Put the barcode on the red line')}</h2>{shown.map(row)}</>}
           <p style={{ fontSize: 12, opacity: .65 }}>Barcode data: Open Food Facts (ODbL)</p>
         </div>
         <Tap className="btn primary" onClick={onClose}><Icon name="tick" size={22} stroke={2.6} />{L('Ho gaya', 'हो गया', 'Done')}{lines.length > 0 && `, ${rupees(total)}`}</Tap>

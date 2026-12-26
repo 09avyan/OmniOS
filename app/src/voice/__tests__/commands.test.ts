@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { command, itemsSaid } from '../commands'
+import { command, itemsSaid, notForBill } from '../commands'
+import { parse } from '../parse'
+import { catalogIndex } from '../catalog'
 
 const path = (s: string) => command(s)?.split('?')[0] ?? null
 describe('tool commands by voice', () => {
@@ -22,4 +24,10 @@ describe('tool commands by voice', () => {
     expect(itemsSaid('order bana do', true)).toBe('')
     expect(itemsSaid('oreo aur sabudana manga tha, nahi tha', false)).toBe('oreo aur sabudana')
   })
+})
+
+describe('the mic inside a bill only makes the bill', () => {
+  const other = (s: string) => notForBill(s, parse(s, catalogIndex(), ['Gupta ji']).intent)
+  it.each(['Gupta ji ne 500 diye', 'maal aaya, 10 aashirvaad atta', 'cheeni kitni bachi', 'aaj kitna bika', 'galla mein 4200 hai', '5 maggi expire ho gayi', 'order bana do', 'Sharma ji ne cheeni wapas ki'])('not a bill: %s', (s) => expect(other(s)).toBe(true))
+  it.each(['do maggi aur ek parle g', 'Sharma ji, 2 kilo cheeni', 'ek thums up udhaar mein', 'cheeni 44 rupaye kilo', 'दो मैगी', '10 rupaye ka namkeen'])('a bill: %s', (s) => expect(other(s)).toBe(false))
 })
