@@ -10,14 +10,16 @@ import { Collect, Income, Pilot, Prices } from './Money'
 import { Bags, Customers, Requests } from './Orders'
 import { Activity, Download, Tables, Use } from './Reports'
 import { Help } from './Help'
+import { Improve, VisitForm, Visits } from './Visits'
 import { HEALTH } from './health'
 import { TASKS, findTasks, linkOf } from './tasks'
 import './desk.css'
 
-// The admin at /v2/admin, waiting for the owner's yes before it takes over /admin. Five places; what used to be separate screens are parts of them.
+// The admin at /v2/admin, waiting for the owner's yes before it takes over /admin. Six places; what used to be separate screens are parts of them.
 const NAV = [
   ['today', 'Today', 'list', []],
   ['shops', 'Shops', 'store', []],
+  ['visits', 'Visits', 'hear', [['log', 'All visits'], ['improve', 'What to improve']]],
   ['money', 'Money', 'coin', [['collect', 'To collect'], ['income', 'Income'], ['prices', 'Plans and prices'], ['pilot', 'Pilot shops'], ['adverts', 'Brand adverts']]],
   ['orders', 'Orders', 'bag', [['customers', 'From customers'], ['bags', 'Carry bags'], ['requests', 'Requests']]],
   ['reports', 'Reports', 'doc', [['use', 'How shops use it'], ['activity', 'Voice and activity'], ['tables', 'All data'], ['download', 'Download']]],
@@ -27,6 +29,7 @@ function fromHash(): At {
   const [a = '', b = '', c = ''] = location.hash.replace(/^#\/?/, '').split('/')
   if (a === 'shop' && b) return { place: 'shop', part: b, tab: c }
   if (a === 'help' || (a === 'pick' && TASKS.some((t) => t.id === b && t.tab))) return { place: a, part: b, tab: '' }
+  if (a === 'visits' && (b === 'new' || (b === 'edit' && c))) return { place: a, part: b, tab: c }
   const n = NAV.find((x) => x[0] === a) ?? NAV[0]
   return { place: n[0], part: n[3].some((p) => p[0] === b) || (a === 'shops' && (b === 'new' || HEALTH.some((h) => h[0] === b))) ? b : n[3][0]?.[0] ?? '', tab: '' }
 }
@@ -58,6 +61,10 @@ function Shell({ theme, flip }: { theme: string; flip: () => void }) {
     case 'today/': return <Today sh={sh} rev={rev} late={!!got.err} refresh={refresh} go={go} />
     case 'help/': return <Help go={go} />
     case 'shops/new': return <NewShop act={act} go={go} />
+    case 'visits/log': return <Visits act={act} go={go} shops={shops} />
+    case 'visits/improve': return <Improve act={act} shops={shops} />
+    case 'visits/new': return <VisitForm key={'new' + at.tab} store={at.tab} shops={shops} act={act} go={go} />
+    case 'visits/edit': return <VisitForm key={at.tab} id={at.tab} shops={shops} act={act} go={go} />
     case 'money/collect': return <Collect act={act} go={go} />
     case 'money/income': return <Income act={act} />
     case 'money/prices': return <Prices act={act} />
@@ -70,7 +77,7 @@ function Shell({ theme, flip }: { theme: string; flip: () => void }) {
     case 'reports/activity': return <Activity shops={shops} />
     case 'reports/tables': return <Tables shops={shops} />
     case 'reports/download': return <Download act={act} />
-    default: return at.place === 'shops' || at.place === 'pick' ? <Shops sh={sh} go={go} show={at.part} task={at.place === 'pick' ? TASKS.find((t) => t.id === at.part) : undefined} /> : at.place === 'shop' ? <Load s={sh}>{(l) => <ShopPage key={at.part} id={at.part} tab={at.tab} row={l.find((s) => s.id === at.part)} act={act} go={go} />}</Load> : <None>Nothing here.</None>
+    default: return at.place === 'shops' || at.place === 'pick' ? <Shops sh={sh} go={go} show={at.part} task={at.place === 'pick' ? TASKS.find((t) => t.id === at.part) : undefined} /> : at.place === 'shop' ? <Load s={sh}>{(l) => <ShopPage key={at.part} id={at.part} tab={at.tab} shops={l} row={l.find((s) => s.id === at.part)} act={act} go={go} />}</Load> : <None>Nothing here.</None>
   } }
   const Places = () => <>{NAV.map(([id, l, i]) => <a key={id} href={`#/${id}`} aria-current={on === id ? 'page' : undefined}><Ic n={i} s={22} /><span>{l}</span></a>)}</>
   return <>

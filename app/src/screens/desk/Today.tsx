@@ -6,6 +6,7 @@ import { HEALTH, healthOf } from './health'
 import { MEASURES, active, before, daily, range, show, tell, total, versus, type M, type Span } from './measures'
 import { Head, Load, None, Reach, Register, Sec, clock, days30, many } from './parts'
 import { todo, type Feed } from './todo'
+import { dueVisits } from './Visits'
 
 // First screen: how it is going (five numbers, one chart), who needs a call, and the register underneath. One choice of measure and of days drives all three.
 type Due = Feed['due'][number]
@@ -20,9 +21,9 @@ const FIRST = 4, ROWS = 20, SPANS: [Span, string][] = [[1, 'Today'], [7, '7 days
 const SEEN = 'omni-admin-help'
 
 export function Today({ sh, rev, late, refresh, go }: { sh: ShopsLoad; rev: number; late: boolean; refresh: () => void; go: (to: string) => void }) {
-  const d = useLoad<{ rev: Rev; bill: Bill; on: On; bags: BagOrders; req: Req; at: string }>(async () => {
-    const [r, bill, on, bags, req] = await Promise.all([call('revenue'), call('billing'), call('online'), call('bag_orders_list', { status: 'new' }), call('requests')])
-    return { rev: r, bill, on, bags, req, at: new Date().toISOString() }
+  const d = useLoad<{ rev: Rev; bill: Bill; on: On; bags: BagOrders; req: Req; visits: Feed['visits']; at: string }>(async () => {
+    const [r, bill, on, bags, req, visits] = await Promise.all([call('revenue'), call('billing'), call('online'), call('bag_orders_list', { status: 'new' }), call('requests'), dueVisits()])
+    return { rev: r, bill, on, bags, req, visits, at: new Date().toISOString() }
   }, [rev])
   const [m, setM] = useState<M>('bills'), [span, setSpan] = useState<Span>(1), [day, setDay] = useState<number | null>(null) // day = place in the last 30, today = 29
   const [all, setAll] = useState(false), [every, setEvery] = useState(false), [hint, setHint] = useState(() => { try { return !localStorage.getItem(SEEN) } catch { return false } })
@@ -36,11 +37,11 @@ export function Today({ sh, rev, late, refresh, go }: { sh: ShopsLoad; rev: numb
   }, [refresh])
   const seen = () => { setHint(false); try { localStorage.setItem(SEEN, '1') } catch { /* private mode */ } }
   const s = { data: sh.data && d.data ? { shops: sh.data, ...d.data } : null, err: sh.err || (d.data ? '' : d.err), reload: () => { sh.reload(); d.reload() } }
-  return <Load s={s} rows={9}>{({ shops, rev: money, bill, on, bags, req, at }) => {
+  return <Load s={s} rows={9}>{({ shops, rev: money, bill, on, bags, req, visits, at }) => {
     const mine = shops.filter((x) => x.trend && (x.status === 'active' || active(x.trend))), ts = mine.map((x) => x.trend!), days = days30()
     const cur = range(span, day == null ? null : day + 30), was = before(cur), name = MEASURES.find((x) => x[0] === m)![1], key = m === 'shops' ? 'bills' : m
     const got = Object.values(money.month).reduce((a, v) => a + num(v), 0), left = [...money.grace, ...money.due7].reduce((a, x) => a + num(x.price), 0), half = Date.now() - 30 * 6e4
-    const jobs = todo({ shops, due: money.due7, grace: money.grace, asked: bill.stores.filter((x) => x.request).map((x) => ({ id: x.id, name: x.name, phone: x.phone, plan: bill.plans.find((p) => p.id === x.request!.plan)?.name ?? x.request!.plan, at: x.request!.at })),
+    const jobs = todo({ shops, visits, due: money.due7, grace: money.grace, asked: bill.stores.filter((x) => x.request).map((x) => ({ id: x.id, name: x.name, phone: x.phone, plan: bill.plans.find((p) => p.id === x.request!.plan)?.name ?? x.request!.plan, at: x.request!.at })),
       waiting: on.recent.filter((r) => r.status === 'new' && Date.parse(r.at) < half), bags: bags.orders.map((b) => ({ code: b.stores?.code ?? '', name: b.stores?.name ?? 'A shop', phone: b.stores?.phone ?? null, at: b.created_at })),
       bagAsks: req.bag_requests.filter((r) => r.status === 'new').map((r) => ({ id: r.id, store_id: r.store_id, qty: r.qty, at: r.created_at })) })
     const rows = mine.map((x) => ({ id: x.id, name: x.name, since: x.created_at, trend: x.trend!, sum: total([x.trend!], key, cur) })).sort((a, b) => b.sum - a.sum || total([b.trend], key, [30, 59]) - total([a.trend], key, [30, 59]))

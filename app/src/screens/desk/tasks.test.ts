@@ -9,5 +9,5 @@ it('finds a task by any of its names', () => {
 })
 it('leads every task somewhere, and has no id twice', () => {
   expect(new Set(TASKS.map((t) => t.id)).size).toBe(TASKS.length)
-  for (const t of TASKS) expect(linkOf(t)).toMatch(/^(pick|shops|money|orders|reports)\//)
+  for (const t of TASKS) expect(linkOf(t)).toMatch(/^(pick|shops|visits|money|orders|reports)\//)
 })

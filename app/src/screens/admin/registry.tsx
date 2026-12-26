@@ -32,6 +32,7 @@ export const MODULES: Module[] = [
   { id: 'online', label: 'Online orders', icon: 'globe', group: 'Business', phase: 1, render: (c) => <Online key={c.rev} open={c.open} /> },
   { id: 'demand', label: 'Demand', icon: 'cart', group: 'Business', phase: 1, render: (c) => <Demand key={c.rev} act={c.act} /> },
   { id: 'bags', label: 'Bags', icon: 'bag', group: 'Business', phase: 1, render: (c) => <Bags key={c.rev} act={c.act} /> },
+  { id: 'visits', label: 'Visits', icon: 'book', group: 'Business', phase: 1, render: () => <p>The visit log is in the new admin: <a href="/v2/admin#/visits">open Visits</a>. The same login works.</p> },
   // Money (migrations 0032-0034)
   { id: 'billing', label: 'Collections', icon: 'cash', group: 'Money', phase: 1, render: (c) => <Billing key={c.rev} act={c.act} /> },
   { id: 'revenue', label: 'Revenue', icon: 'receipt', group: 'Money', phase: 1, render: (c) => <Revenue key={c.rev} act={c.act} /> },

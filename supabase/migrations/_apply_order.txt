@@ -46,3 +46,4 @@ Then deploy: supabase functions deploy hear ; supabase functions deploy understa
 0063_delivery_hidden.sql        home delivery and staff accounts hidden until finished
 0064_shop_details_usual.sql     shop details in the shop app, weekly off, closed today, notice; my_usual
 0065_net_limits.sql             limits per internet connection (orders, requests, adverts, errors, wrong PINs); price never below zero
+0066_visits.sql                 admin's visit log: visits, what merchants said, what to improve (admin only by row security, no function to deploy)

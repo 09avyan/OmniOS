@@ -5,7 +5,7 @@ import { todo, type Feed } from './todo'
 
 const now = Date.parse('2026-12-24T06:00:00Z') // 11:30 am in Indore
 const shop = (id: string, last: string | null, o: Partial<Shop> = {}): Shop => ({ id, code: id, name: 'Shop ' + id, status: 'active', area: null, phone: '9826012345', created_at: '2026-10-01T00:00:00Z', last_active: last, bills_30d: 0, sales_30d: 0, udhaar_outstanding: 0, phones: 1, ...o })
-const none: Feed = { shops: [], due: [], grace: [], asked: [], waiting: [], bags: [], bagAsks: [] }
+const none: Feed = { shops: [], due: [], grace: [], asked: [], waiting: [], bags: [], bagAsks: [], visits: [] }
 
 describe('todo', () => {
   it('chases a shop once, for money first, and puts a waiting customer on top', () => {
@@ -16,6 +16,10 @@ describe('todo', () => {
     expect(j[0].what).toBe('2 online orders not answered, the oldest from 1 hour ago')
     expect(j[1].what).toBe('₹149, plan ended 20 Dec')
   })
+})
+it('reminds of what was promised on a visit', () => {
+  const [j] = todo({ ...none, visits: [{ id: 'v', store_id: null, shop_name: 'Gupta Kirana', phone: '9826012345', next_step: 'Show scanning', next_on: '2026-12-24' }] }, now)
+  expect([j.about, j.who, j.what, j.phone]).toEqual(['You promised', 'Gupta Kirana', 'Show scanning, by 24 Dec', '9826012345'])
 })
 describe('when', () => {
   it('counts days by the calendar in Indore, not by 24 hours', () => {

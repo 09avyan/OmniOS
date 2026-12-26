@@ -10,11 +10,12 @@ html { background: var(--bg); -webkit-text-size-adjust: 100%; scroll-padding-top
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/24px Anek, 'Noto Sans Devanagari', sans-serif; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; overflow-wrap: break-word }
 h1, h2, p, dl, dd, ul, pre, fieldset { margin: 0; padding: 0; border: 0 }
 h1 { font-size: 28px; line-height: 34px; font-weight: 600; text-wrap: balance }
-h2 { font-size: 19px; line-height: 26px; font-weight: 600 }
+h2, h3 { font-size: 19px; line-height: 26px; font-weight: 600 }
+h3, blockquote { margin: 0 }
 b, th { font-weight: 600 }
 ul { list-style: none }
 a { color: inherit }
-button, input, select { font: inherit; color: inherit }
+button, input, select, textarea { font: inherit; color: inherit }
 button { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; touch-action: manipulation }
 :focus-visible { outline: 3px solid var(--act); outline-offset: 2px; border-radius: 3px }
 [hidden] { display: none !important }
@@ -96,7 +97,8 @@ section { margin-top: 44px }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
 input:where(:not([type=checkbox], [type=radio])), select { width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--field); border-radius: 6px; background: var(--bg) }
 select { padding: 0 8px }
-input::placeholder { color: var(--ink2); opacity: 1 }
+textarea { display: block; width: 100%; margin-top: 4px; padding: 10px 12px; border: 1px solid var(--field); border-radius: 6px; background: var(--bg); color: var(--ink); resize: vertical }
+input::placeholder, textarea::placeholder { color: var(--ink2); opacity: 1 }
 input[type=checkbox], input[type=radio] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--act) }
 input:disabled { opacity: .55 }
 label { display: block; color: var(--ink2) }
@@ -244,6 +246,16 @@ pre { margin-top: 12px; padding: 14px; background: var(--hover); border-radius: 
 .results { margin-top: 24px }
 .results .two { margin: 16px 0 24px }
 
+/* ---- Visits ---- */
+.visit { padding: 20px 0; border-bottom: 1px solid var(--line) }
+.visit h3 { font-size: 17px; line-height: 24px }
+.visit .acts, .visit .facts, .decide { margin-top: 12px }
+.decide > label:nth-child(2) { flex: 1 1 260px }
+.said { max-width: 68ch; white-space: pre-wrap }
+blockquote { max-width: 68ch; padding: 8px 0; white-space: pre-wrap }
+blockquote .line { margin: 4px 0 8px }
+.form .saying { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; align-items: end; padding-bottom: 20px; border-bottom: 1px solid var(--line) }
+
 /* ---- The guide ---- */
 .steps { margin: 0; padding-left: 22px }
 .steps li, .plain li { padding: 0 0 12px 4px; max-width: 60ch }
@@ -275,6 +287,7 @@ pre { margin-top: 12px; padding: 14px; background: var(--hover); border-radius: 
 @media (max-width: 1179px) {
   .reg .o30 { display: none }
   .t .x { display: none }
+  .mark b { display: none }
   .two { gap: 40px }
   .glance { grid-template-columns: minmax(0, 1fr) }
 }
@@ -282,9 +295,8 @@ pre { margin-top: 12px; padding: 14px; background: var(--hover); border-radius: 
   .bar { gap: 12px; padding-left: 16px; padding-right: 16px }
   .bar .places, .bar .help { display: none }
   .find { flex: 1; width: auto }
-  .mark b { display: none }
   main { padding: 20px 16px calc(96px + env(safe-area-inset-bottom)) }
-  .foot { position: fixed; z-index: 5; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, 1fr); padding-bottom: env(safe-area-inset-bottom); background: var(--bg); border-top: 1px solid var(--line) }
+  .foot { position: fixed; z-index: 5; inset: auto 0 0; display: grid; grid-template-columns: repeat(6, 1fr); padding-bottom: env(safe-area-inset-bottom); background: var(--bg); border-top: 1px solid var(--line) }
   .foot a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 60px; font-size: 14px; line-height: 18px; color: var(--ink2); text-decoration: none }
   .foot [aria-current] { color: var(--act); font-weight: 600; box-shadow: inset 0 3px 0 0 var(--act) }
   .two { grid-template-columns: minmax(0, 1fr) }

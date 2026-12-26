@@ -11,6 +11,7 @@ export type Feed = {
   asked: { id: string; name: string; phone: string | null; plan: string; at: string }[]
   waiting: { sid: string; shop: string; at: string }[]
   bags: { code: string; name: string; phone: string | null; at: string }[]
+  visits: { id: string; store_id: string | null; shop_name: string; phone: string | null; next_step: string | null; next_on: string | null }[]
   bagAsks: { id: string; store_id: string; qty: number; at: string }[]
 }
 const rs = (p: number) => '₹' + Math.round(p / 100).toLocaleString('en-IN')
@@ -33,5 +34,6 @@ export function todo(f: Feed, now = Date.now()): Job[] {
   }
   f.bags.forEach((b, i) => out.push({ key: 'b' + i, about: 'Bags to send', who: b.name, what: `Ordered ${when(b.at, now)}`, phone: b.phone, go: 'orders/bags', w: 3 }))
   for (const b of f.bagAsks) out.push({ key: 'r' + b.id, about: 'Asked for bags', who: by.get(b.store_id)?.name ?? 'A shop', what: `${b.qty} bags, asked ${when(b.at, now)}`, phone: by.get(b.store_id)?.phone, go: 'orders/requests', w: 3 })
+  for (const v of f.visits) out.push({ key: 'v' + v.id, about: 'You promised', who: v.shop_name, what: `${v.next_step}, by ${day(v.next_on)}`, phone: by.get(v.store_id ?? '')?.phone ?? v.phone, say: hi(v.shop_name), go: 'visits', w: 3 })
   return out.sort((a, b) => a.w - b.w)
 }

@@ -17,6 +17,7 @@ The drawn designs were removed on 26 Dec 2026 (owner): only what is live stays. 
 5. **Photos**: 3,693 files, for 37,616 items (25 Dec). Targets of 50,000 items and 15,000 photos are not reached: the dated sources gave out at 37,291, and studio pictures from brand sites and open databases are mostly used up (of 6,877 matches in the open food database most were shopper photos). More needs either shop-listing pictures (owner said no on 25 Dec) or photographing packs in a shop. A few old pictures may still have white parts cut out. 497 new names repeat a word.
 6. **Research document**: chapters 1 to 5 are written; "The short version" and "Sources and trust" are empty.
 7. **Pilot Plus** is ₹99 since 25 Dec (owner). Not yet proven: ask 3 shops if they would pay it.
+7d. **Visit log: built 26 Dec**, new admin, Visits (`Visits.tsx`, `0066_visits.sql`). Log the first 5 real visits, then change the form only if something was missing.
 7a. **Online orders**: built on 25 Dec, see [online-store.md](online-store.md). Try it with one shop and 10 real customers before adding more.
 7b. When `/admin` goes: delete `app/src/screens/admin/`, `app/src/ui1/` and `app/src/styles/` with it.
 7c. **Speed: done 26 Dec.** The shop's app is its own file (`src/OwnerApp.tsx`); customer pages no longer load it.

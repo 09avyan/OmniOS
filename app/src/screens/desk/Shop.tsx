@@ -5,14 +5,15 @@ import { adb, call, inr, num, useLoad, type Act, type Shop } from '../admin/core
 import { Facts, Load, Month, None, Reach, Sec, Sure, Tabs, clock, day, many, when } from './parts'
 import { ItemSetup } from './ItemSetup'
 import { Plan } from './Money'
+import { Visits } from './Visits'
 
 type Profile = { id: string; code: string; name: string; status: string; owner_name: string | null; phone: string | null; area: string | null; city: string | null; pincode: string | null; upi_id: string | null; language: string; open_at: string | null; close_at: string | null; online_on: boolean; public_slug: string | null; created_at: string }
 type Detail = { profile: Profile | null; phones: { id: string; label: string; revoked: boolean; last_seen: string }[]; top_items: { name: string; qty: number; amount: number }[]; usage_30d: Record<string, number>; last_bills: { id: string; at: string; total: number; pay: string; status: string; customer: string | null }[] }
-const ALL = [['now', 'Now'], ['items', 'Items'], ['plan', 'Plan and payments'], ['delivery', 'Home delivery'], ['details', 'Details'], ['close', 'Pause or remove']] as const, TABS = ALL.filter(([k]) => DELIVERY || k !== 'delivery')
+const ALL = [['now', 'Now'], ['items', 'Items'], ['plan', 'Plan and payments'], ['visits', 'Visits'], ['delivery', 'Home delivery'], ['details', 'Details'], ['close', 'Pause or remove']] as const, TABS = ALL.filter(([k]) => DELIVERY || k !== 'delivery')
 export const USE: Record<string, string> = { open: 'Opened the app', bill: 'Made a bill', voice: 'Spoke to the app', voice_save: 'Saved a spoken bill', receipt: 'Photographed a supplier bill', share: 'Shared a bill', udhaar: 'Wrote udhaar', stock: 'Changed stock', stock_in: 'Added stock', stock_check: 'Counted stock', return: 'Took a return', galla: 'Counted the cash box', order: 'Handled an online order', ai: 'Asked the app a question' }
 const PAY: Record<string, string> = { cash: 'Cash', upi: 'UPI', udhaar: 'Udhaar' }
 
-export function ShopPage({ id, tab, row, act, go }: { id: string; tab: string; row?: Shop; act: Act; go: (to: string) => void }) {
+export function ShopPage({ id, tab, row, shops, act, go }: { id: string; tab: string; row?: Shop; shops: Shop[]; act: Act; go: (to: string) => void }) {
   const d = useLoad<Detail>(() => call('shop_detail', { store_id: id }), [id])
   const at = TABS.find((t) => t[0] === tab)?.[0] ?? 'now', [items, setItems] = useState(at === 'items') // stays open behind the other parts, so ticks not yet saved survive
   if (at === 'items' && !items) setItems(true)
@@ -26,6 +27,7 @@ export function ShopPage({ id, tab, row, act, go }: { id: string; tab: string; r
       {at === 'now' && <Now x={x} row={row} run={run} />}
       {items && <div hidden={at !== 'items'}><ItemSetup id={id} act={act} /></div>}
       {at === 'plan' && <Plan id={id} act={act} />}
+      {at === 'visits' && <Visits store={id} shops={shops} act={act} go={go} />}
       {at === 'delivery' && <Deliver id={id} go={go} run={run} />}
       {at === 'details' && <Details key={JSON.stringify(p)} p={p} run={run} />}
       {at === 'close' && <Close p={p} run={run} go={go} />}
@@ -91,6 +93,6 @@ function Close({ p, run, go }: { p: Profile; run: Act; go: (to: string) => void 
     <tr><td><b>{on ? 'Pause' : 'Start again'}</b><span className="sub">{on ? 'The owner cannot use the app until you start it again. Nothing is deleted.' : 'The owner can use the app again, with everything as it was.'}</span></td><td className="r"><button className="b" onClick={() => run(() => call('set_status', { store_id: p.id, status: on ? 'paused' : 'active' }), on ? `${p.name} is paused.` : `${p.name} is running again.`)}>{on ? 'Pause shop' : 'Start shop'}</button></td></tr>
     <tr><td><b>Clear sales</b><span className="sub">Deletes bills, udhaar, online orders and stock history. Items, customers and suppliers stay; stock goes back to “not counted”.</span></td><td className="r"><Sure label="Clear sales" ask="This cannot be undone." word={p.code} yes="Clear sales" run={() => wipe('sales')} /></td></tr>
     <tr><td><b>Clear everything</b><span className="sub">Also deletes items, customers and suppliers. Login, plan, payments and shop details stay.</span></td><td className="r"><Sure label="Clear everything" ask="This cannot be undone." word={p.code} yes="Clear everything" run={() => wipe('all')} /></td></tr>
-    <tr><td><b>Remove the shop</b><span className="sub">Deletes the shop, its login and all its data. Open phones are cleared and logged out within a minute; a phone without internet, when it is back online. Payments you recorded stay in your income.</span></td><td className="r"><Sure label="Remove shop" ask="This cannot be undone." word={p.code} yes="Remove for good" run={() => void gone()} /></td></tr>
+    <tr><td><b>Remove the shop</b><span className="sub">Deletes the shop, its login and all its data. Open phones are cleared and logged out within a minute; a phone without internet, when it is back online. Payments you recorded and notes from your visits stay with you.</span></td><td className="r"><Sure label="Remove shop" ask="This cannot be undone." word={p.code} yes="Remove for good" run={() => void gone()} /></td></tr>
   </tbody></table>
 }
