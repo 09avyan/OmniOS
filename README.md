@@ -43,6 +43,7 @@ A voice-first app that runs a kirana (neighbourhood grocery) shop, built for own
 | Online shop | [docs/online-store.md](docs/online-store.md) |
 | Money: prices, revenue, plan history | [docs/pricing.md](docs/pricing.md), [docs/revenue.md](docs/revenue.md), [docs/monetisation-plan.md](docs/monetisation-plan.md) |
 | Backend, offline, voice assistant | [docs/backend.md](docs/backend.md), [docs/offline-plan.md](docs/offline-plan.md), [docs/assistant-plan.md](docs/assistant-plan.md) |
+| Barcode billing (planned) | [docs/barcode-plan.md](docs/barcode-plan.md) |
 | Distributor app (planned) | [docs/distributor.md](docs/distributor.md) |
 
 ## For developers

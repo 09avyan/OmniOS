@@ -9,7 +9,7 @@
 4. Open it: `DELIVERY = true` in `app/src/lib/delivery.ts`, plan feature `delivery`, `limits.staff` = 3, and the plan page. Then one shop for a week.
 
 ## In work: start here in a new chat
-Drawn screens are web pages in `docs/design-source/` (`m.html?s=1..6` shopkeeper, add `&w=320&h=640` for a small phone; `adm.html?s=1..14` admin; `ch.html`, `cu.html?s=1,2` customer). They need `packs/` = `app/public/packs` and the Figtree and Mukta fonts beside them. Delete the folder once everything is built.
+The drawn designs were removed on 26 Dec 2026 (owner): only what is live stays. They are still in the git history, in commit f06fe94, folder `docs/design-source/`.
 1. **New admin: built** and live at `/v2/admin` (pages in `app/src/screens/desk/`). Left: the Messages pages (item 3), and the owner's yes to replace `/admin`.
 2. **Speed is live** (`0056_speed.sql`; Home on a slow phone 47 s to about 1 s of work, measured by simulation). Left: test on a real old phone; names such as "nisha" or "lokesh" may be heard as items; an item outside the common list can be missed in the first 9 seconds after opening; a smaller login logo.
 3. **Inbox both ways**: tables and functions are live (`0055_inbox.sql`). Left: actions `inbox`, `thread`, `message` in `supabase/functions/admin/index.ts` and deploy; a Messages page in `app/src/screens/desk/`; the shop's icon with number in `app/src/ui2/Home.tsx` (`shop_pulse` already returns `inbox`, share it in `lib/orders.ts`), an `/inbox` screen in three languages, `inbox` in the read list of `lib/supabase.ts`; tests, and the attack check. Phone notifications for messages are left out for now. **Shop side done 25 Dec**: the bell opens `/khabar` with our messages. No box to write back until the admin Messages page exists, or shops would write to nobody. A message does not wake a closed phone yet; an order does.
@@ -35,7 +35,7 @@ Drawn screens are web pages in `docs/design-source/` (`m.html?s=1..6` shopkeeper
 ## Waiting for the owner
 - Turn on Google billing before the first real shop? The free speech service may keep and review recordings.
 - May the new admin replace `/admin`?
-- Should the item list carry a printed price as a hint? Today it may not (DECISIONS, 24 Nov).
+- Barcode billing: four questions at the end of [barcode-plan.md](barcode-plan.md).
 - One shared admin account, or one for each teammate? Shared means nobody can see who did what, and the password must change whenever someone leaves.
 
 ## Only the owner can do

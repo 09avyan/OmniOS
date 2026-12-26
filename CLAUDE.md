@@ -21,7 +21,7 @@ Voice-first PWA for kirana shops in Indore; owners are 40–65 on old, slow phon
 - Migrations only add, can be run twice, and are listed in `supabase/migrations/_apply_order.txt`. Every table has row-level security.
 - Shop screens go through i18n in Hindi, Hinglish and English; admin is English only.
 - `TEST` and `FREE` are the owner's test shops. No other shop ever gets made-up data.
-- Items and photos: follow the `item-catalogue` skill. Item names only, never prices.
+- Items and photos: follow the `item-catalogue` skill. Printed MRPs and barcodes only from a dated source; the shop's own price always wins.
 
 ## Working style
 - `ponytail` skill at level full, always: the smallest complete change; end with what was skipped and any risk.

@@ -181,3 +181,6 @@
 - **26 Dec, limits against attacks** (ours): from one internet connection at most 10 orders and 20 item requests an hour for one shop, and 15 wrong PINs in 10 minutes over all shops. Easy PINs (123456, 111111) are refused in the new admin.
 - **26 Dec, the More page** was hard to scan (owner): picture buttons, three to a row, six groups of 3 or 6. Filled amber there means only "something waits"; the paid crown is quiet (ours).
 - **26 Dec, shop's app split from the customer pages:** a customer's first visit is about 0.27 s faster; a shop's very first opening is about 0.15 s slower, daily opening the same. The More page and Settings also open without internet (ours).
+- **26 Dec, only what is live stays** (owner): the drawn designs in `docs/design-source/` are deleted (last in commit f06fe94). Older entries that name that folder are history.
+- **26 Dec, barcode billing is wanted** (owner). Replaces "not to be made" of 25 Dec. Plan first: `docs/barcode-plan.md`.
+- **26 Dec, MRP may be stored** for things normally sold at MRP (small packs, matches, cold drinks), and barcodes for all items (owner). Replaces "names only, never prices" of 24 Nov for these. The shop's own price still wins; every MRP carries its source and date (ours). Targets: 50,000 items, 5,000 photos.
